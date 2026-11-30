@@ -17,7 +17,10 @@ import { DEV_AUTORUN, DEV_SERVERS_TAB, PRS_TAB, REPO_COMMANDS_TAB } from "./pane
 import type { JsonValue } from "@get-bb/plugin-sdk/app";
 import type { rpcContract } from "./server";
 import { RepoCommandsPanel, RepoCommandsSettings } from "./repo-panel";
-import { UnreleasedSection, YourMoveSection, ThreadStatusStrip, PullRequestsPanel, PR_TONE, runInfo, threadPrs, worstPr } from "./ui-extras";
+import {
+  UnreleasedSection, YourMoveSection, ThreadStatusStrip, PullRequestsPanel, PR_TONE,
+  runInfo, threadPrs, worstPr, canReviewMerge, reviewMergeIdle, ReviewMergeAction,
+} from "./ui-extras";
 import { DecisionChips } from "./decision-choices";
 import { ThreadControl, ThreadControls } from "./thread-controls";
 import { formatWhen } from "./when";
@@ -77,8 +80,10 @@ function ThreadControlsBanner() {
   const { threads } = useSidebarThreads();
   const thread = threadId ? threads.find((candidate) => candidate.id === threadId) : undefined;
   const { state } = useFlowState();
-  const compact = useSettings().values?.compactThreadControls === true;
-  const branchPr = useBranchPr(compact ? thread?.environment?.id : null);
+  const { values } = useSettings();
+  const compact = values?.compactThreadControls === true;
+  const reviewEnabled = values?.reviewMerge === true;
+  const branchPr = useBranchPr(compact || reviewEnabled ? thread?.environment?.id : null);
   if (!threadId) return null;
 
   const choices = (
@@ -89,9 +94,13 @@ function ThreadControlsBanner() {
     />
   );
   const status = <LiveActivityBanner runningSince={state?.running ?? {}} trackedPrs={state?.threadPrs ?? {}} watches={state?.watching ?? {}} />;
-  if (!compact) return <>{choices}<NextInNowBanner />{status}</>;
-
   const prs = threadPrs(state?.threadPrs[threadId], branchPr);
+  const reviewable = reviewEnabled && !composer.isRunning && reviewMergeIdle(thread) ? prs.filter(canReviewMerge) : [];
+  const review = reviewable.length > 0
+    ? <ReviewMergeAction key={threadId} threadId={threadId} prs={reviewable} toolbar={compact} />
+    : undefined;
+  if (!compact) return <>{choices}<NextInNowBanner />{status}{review && <div className="flex">{review}</div>}</>;
+
   const openPrs = prs.filter((pr) => pr.state === "open" || pr.state === "draft");
   const worst = worstPr(openPrs.length ? openPrs : prs);
   return (
@@ -100,7 +109,7 @@ function ThreadControlsBanner() {
         {choices}
         {status}
         {worst && (
-          <ThreadControl name="prs" label={`${prs.length} PR${prs.length === 1 ? "" : "s"}`} icon="GitPullRequest" tone={PR_TONE[worst.attention]}>
+          <ThreadControl name="prs" label={`${prs.length} PR${prs.length === 1 ? "" : "s"}`} icon="GitPullRequest" tone={PR_TONE[worst.attention]} sideAction={review}>
             <PullRequestsPanel threadId={threadId} state={state} branchPr={branchPr} inline />
           </ThreadControl>
         )}

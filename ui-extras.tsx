@@ -4,9 +4,10 @@ import { inWorkspace } from "./workspaces";
 // detection, the hover preview, the thread-header status strip, the Pull
 // requests panel, and command-palette commands.
 import { forwardRef, useCallback, useEffect, useState } from "react";
+import { toast } from "sonner";
 import type { ComponentPropsWithoutRef, ReactNode } from "react";
 import * as HoverCard from "@radix-ui/react-hover-card";
-import { experimental_useAppPanel as useAppPanel, experimental_useSidebarThreads as useSidebarThreads, useBbNavigate, useComposers, useRealtime, useRpc } from "@get-bb/plugin-sdk/app";
+import { experimental_useAppPanel as useAppPanel, experimental_useSidebarThreads as useSidebarThreads, useBbNavigate, useComposers, useRealtime, useRpc, useSettings } from "@get-bb/plugin-sdk/app";
 import { PRS_TAB } from "./panel-tabs";
 import type { JsonValue, PluginSidebarThread } from "@get-bb/plugin-sdk/app";
 import type { PrStatus } from "./prs";
@@ -22,6 +23,7 @@ import { Icon } from "@/components/ui/icon";
 import { Input } from "@/components/ui/input";
 import { usePortalScopeProps } from "@/lib/portal-scope";
 import { cn } from "@/lib/utils";
+import { replyQueued } from "./needs-me";
 
 export const STUCK_AFTER_MS = 15 * 60_000;
 
@@ -148,7 +150,11 @@ export function StatusIcon({ status }: { status: RowStatus }) {
 
 // --- PR list (hover card, panel) ---------------------------------------------------
 
-export function PrList({ prs, compact = false }: { prs: readonly ThreadPr[]; compact?: boolean }) {
+export function PrList({ prs, compact = false, action }: {
+  prs: readonly ThreadPr[];
+  compact?: boolean;
+  action?: (pr: ThreadPr) => ReactNode;
+}) {
   const byRepo = new Map<string, ThreadPr[]>();
   for (const pr of prs) byRepo.set(pr.repo, [...(byRepo.get(pr.repo) ?? []), pr]);
   return (
@@ -162,7 +168,7 @@ export function PrList({ prs, compact = false }: { prs: readonly ThreadPr[]; com
           ) : null}
           <ul className="space-y-0.5">
             {list.map((pr) => (
-              <li key={pr.url} className={cn("flex items-center gap-1.5 text-xs", pr.stackedOn !== null && "pl-3")}>
+              <li key={pr.url} className={cn("flex items-center gap-1.5 text-xs", action && "flex-wrap", pr.stackedOn !== null && "pl-3")}>
                 {pr.stackedOn !== null ? <span className="text-muted-foreground">└</span> : null}
                 <Glyph name={prGlyph(pr)} className={cn("size-3.5", PR_TONE[pr.attention])} />
                 <a
@@ -176,6 +182,7 @@ export function PrList({ prs, compact = false }: { prs: readonly ThreadPr[]; com
                 </a>
                 <span className="min-w-0 flex-1 truncate">{pr.title}</span>
                 <span className={cn("shrink-0 text-[10px]", PR_TONE[pr.attention])}>{attentionLabel(pr.attention)}</span>
+                {action?.(pr)}
               </li>
             ))}
           </ul>
@@ -468,6 +475,56 @@ export function ThreadStatusStrip({
 
 // --- Pull requests panel -------------------------------------------------------------
 
+export const canReviewMerge = (pr: ThreadPr) => !!pr.repo && pr.state === "open" && pr.attention === "ready_to_merge";
+
+export const reviewMergeIdle = (thread: PluginSidebarThread | undefined) =>
+  thread?.archivedAt === null && thread.status === "idle" && !thread.hasPendingInteraction && !replyQueued(thread);
+
+/** In the composer row, one ready PR is directly actionable. A multi-PR thread uses the list to select a target. */
+export function ReviewMergeAction({ threadId, prs, toolbar = false }: {
+  threadId: string;
+  prs: readonly ThreadPr[];
+  toolbar?: boolean;
+}) {
+  const panel = useAppPanel();
+  const rpc = useRpc<typeof rpcContract>();
+  const [pending, setPending] = useState(false);
+  const [pr] = prs;
+  if (!pr) return null;
+  const choose = prs.length > 1;
+  const label = pending ? "Starting review…" : choose ? "Review & merge…" : "Review & merge";
+  const description = choose ? "Choose a pull request to review and merge" : `Review and merge ${pr.repo}#${pr.number}`;
+
+  const start = async () => {
+    if (choose) {
+      panel.openTab({ tab: PRS_TAB, title: "Pull requests" });
+      return;
+    }
+    setPending(true);
+    try {
+      const { queued } = await rpc.call("pr_review_merge", { threadId, repo: pr.repo, number: pr.number });
+      toast.success(queued ? `Review queued for ${pr.repo}#${pr.number}` : `Review started for ${pr.repo}#${pr.number}`);
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : String(error));
+    } finally {
+      setPending(false);
+    }
+  };
+  return (
+    <button
+      type="button"
+      className="jf-thread-control-side-action"
+      title={description}
+      aria-label={description}
+      disabled={pending}
+      onClick={() => void start()}
+    >
+      <Icon name="GitMerge" className="size-3.5" />
+      <span className={toolbar ? "jf-thread-control-side-action-label" : undefined}>{label}</span>
+    </button>
+  );
+}
+
 export function PullRequestsPanel({
   threadId,
   state,
@@ -482,6 +539,9 @@ export function PullRequestsPanel({
 }) {
   const rpc = useRpc<typeof rpcContract>();
   const panel = useAppPanel();
+  const { threads } = useSidebarThreads();
+  const reviewEnabled = useSettings().values?.reviewMerge === true;
+  const showReview = reviewEnabled && reviewMergeIdle(threads.find((thread) => thread.id === threadId));
   const [url, setUrl] = useState("");
   const [message, setMessage] = useState<string | null>(null);
   const [pending, setPending] = useState(false);
@@ -533,7 +593,10 @@ export function PullRequestsPanel({
       </div>
       {prs.length > 0 ? (
         <div className="rounded-lg border border-border bg-card p-3">
-          <PrList prs={prs} />
+          <PrList
+            prs={prs}
+            action={showReview ? (pr) => canReviewMerge(pr) ? <ReviewMergeAction threadId={threadId} prs={[pr]} /> : null : undefined}
+          />
         </div>
       ) : null}
       <form

@@ -31,6 +31,8 @@ removes an override; `workspaceId: null, automatic: false` forces No workspace.
 
 A UI feature of the Triage list, on by default (**Now and Focus** in the plugin settings). The **Now** group at the top ranks what to do next: threads blocked on you, unread asks, threads marked as **Focus** that want something from you, and threads with a deadline coming up. Reading a thread doesn't clear it from Now. **Moving** holds Focus threads that don't need you right now. Press `f` on a row to add or remove Focus. A thread keeps its section while it's in Focus.
 
+**Pin** keeps a thread accessible in Pinned at the top of the sidebar. **Focus** tracks whose turn it is in Now and Moving. The two marks can be used together.
+
 Due dates: press `d` on a row, or run `bb jb-flow due <thread-id|--self> <when|none> [--reason <text>]`. Agents use the `set_thread_due` tool for real outside deadlines only. A date the user set can't be changed by an agent.
 
 `bb jb-flow now [--json]` lists Now in order, and `bb jb-flow next` opens the next thread in it. Subthreads that need the user are in Now under their parent's row, and `next` opens the subthread itself. Tabs count what's waiting on the user in each workspace, subthreads included.
@@ -139,6 +141,8 @@ Never poll GitHub in loops. That means no `gh pr checks --watch`, no `gh run wat
   The message only comes once your thread is idle. While you keep working, nothing arrives, so use `pr_status` to check a PR yourself.
 
   Say what you'll do once checks pass with `after_green` (CLI `--after-green`): `merge` when merging is part of your task, `continue` when more work follows (the next PR in a stack, a deploy step), `nothing` when green needs no action from you.
+
+**Review & merge** in **Settings → Your Move** (off by default) shows a button for ready PRs on idle threads. A click starts an agent review loop for the selected PR. The thread checks the head, addresses findings, and waits for required checks and reviews before merging the reviewed commit. In this loop use `after_green: "continue"` so the worker gets the CI result and can finish its review.
 - **Releases:** when you're blocked on a release, say so plainly ("waiting for release") and end your turn.
   - In projects with `releaseWatch` configured, the thread is woken with "released: …" once a release PR merges and its workflows pass.
   - To register explicitly: `bb jb-flow release-wait --self`.

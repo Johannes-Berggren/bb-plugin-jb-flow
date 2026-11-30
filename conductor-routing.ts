@@ -2,7 +2,7 @@
 // conductor. Pure, so the rules can be tested apart from gh and bb.
 //
 // A worker is woken only for news it must act on itself (a failure, review
-// feedback, or green when it said it has more to do). Routine news (green,
+// feedback, or a check result when it said it has more to do). Routine news (green,
 // merged, closed, no checks, a released build) goes to the conductor, which
 // merges, cleans up or forwards. Without a conductor everything goes to the
 // worker, exactly as before.
@@ -42,7 +42,7 @@ const WORKER_KINDS: ReadonlySet<CiNoteKind> = new Set(["failed", "review", "chan
 
 export function routeNote(note: Pick<CiNote, "kind" | "afterGreen">): Route {
   if (WORKER_KINDS.has(note.kind)) return "worker";
-  if (note.kind === "green") return note.afterGreen === "continue" ? "worker" : "conductor";
+  if (note.afterGreen === "continue" && (note.kind === "green" || note.kind === "no-checks")) return "worker";
   return "conductor";
 }
 

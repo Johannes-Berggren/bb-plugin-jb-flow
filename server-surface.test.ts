@@ -3,9 +3,10 @@
 // thread event handlers) and how a few of its handlers behave, end to end
 // against bb's fake plugin host. Written before server.ts was split into
 // modules, so the split can be checked against the server as it was.
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { createFakePluginHost, makePluginAgentConfigurationContext } from "@get-bb/plugin-sdk/testing";
 import plugin from "./server";
+import * as github from "./gh";
 
 const DAY = 86_400_000;
 
@@ -34,17 +35,25 @@ function thread(id: string, overrides: Record<string, unknown> = {}) {
 }
 
 /** A fake host whose sections and threads behave like a small bb. */
-function host(options: { settings?: Record<string, boolean | number | string>; threads?: ReturnType<typeof thread>[]; output?: string } = {}) {
+function host(options: {
+  settings?: Record<string, boolean | number | string>;
+  threads?: ReturnType<typeof thread>[];
+  output?: string;
+  branchPrs?: Record<string, unknown>;
+} = {}) {
   const sections: Section[] = [{ id: "sec_a", name: "Area" }];
   const threads = new Map((options.threads ?? []).map((entry) => [entry.id, { ...entry }]));
+  const send = vi.fn(async (_input: unknown) => ({ ok: true, delivery: "sent" }));
   const fake = createFakePluginHost({
     pluginId: "jb-flow",
     settings: options.settings ?? {},
     sdk: {
       projects: { list: async () => [] },
+      plugins: { callRpc: async () => options.branchPrs ?? {} },
       threads: {
-        list: async (args: { sectionId?: string; offset: number }) =>
-          args.offset > 0 ? [] : [...threads.values()].filter((entry) => args.sectionId === undefined || entry.sectionId === args.sectionId),
+        list: async (args: { sectionId?: string; offset: number; threadIds?: string[] }) =>
+          args.offset > 0 ? [] : [...threads.values()].filter((entry) =>
+            (args.sectionId === undefined || entry.sectionId === args.sectionId) && (!args.threadIds || args.threadIds.includes(entry.id))),
         get: async ({ threadId }: { threadId: string }) => threads.get(threadId) ?? thread(threadId),
         update: async ({ threadId, sectionId }: { threadId: string; sectionId: string | null }) => {
           const current = threads.get(threadId) ?? thread(threadId);
@@ -52,7 +61,7 @@ function host(options: { settings?: Record<string, boolean | number | string>; t
           return threads.get(threadId);
         },
         markUnread: async () => ({}),
-        send: async () => ({}),
+        send,
         stop: async () => ({}),
         open: async () => ({}),
         archive: async ({ threadId }: { threadId: string }) => ({ archivedThreadIds: [threadId] }),
@@ -75,7 +84,7 @@ function host(options: { settings?: Record<string, boolean | number | string>; t
       },
     } as never,
   });
-  return { ...fake, sections, threads };
+  return { ...fake, sections, threads, send };
 }
 
 async function state(harness: ReturnType<typeof host>["harness"]) {
@@ -116,6 +125,7 @@ describe("server surface", () => {
         "plan_models",
         "pr_link",
         "pr_refresh",
+        "pr_review_merge",
         "repo_config_get",
         "repo_config_set",
         "repo_run",
@@ -419,6 +429,50 @@ describe("server handlers", () => {
       /^Snoozed until .+ with reminder: ping Sam\.$/,
     );
     expect(await harness.callAgentTool("pr_status", {}, { threadId: "thr_a" })).toMatchInlineSnapshot(`"No PRs linked to this thread. PRs opened with gh pr create are linked automatically; others via \`bb jb-flow pr-link <url> --self\`."`);
+  });
+
+  it("starts a review only for an idle thread's selected PR, after checking GitHub", async () => {
+    const url = "https://github.com/acme/web-app/pull/12";
+    const headRefOid = "b".repeat(40);
+    const ready = {
+      number: 12, url, title: "Fix export", state: "OPEN", isDraft: false, mergeable: "MERGEABLE",
+      reviewDecision: null, headRefName: "fix/export", baseRefName: "main", headRefOid, mergedAt: null,
+      commits: { nodes: [{ commit: { statusCheckRollup: { state: "SUCCESS" } } }] },
+    };
+    const live = vi.spyOn(github, "ghGraphql")
+      .mockResolvedValueOnce({ r0: { p12: ready } })
+      .mockResolvedValueOnce({ repository: { pullRequest: { ...ready, reviewDecision: "REVIEW_REQUIRED" } } })
+      .mockResolvedValue({ repository: { pullRequest: ready } });
+    try {
+      const { bb, harness, threads, send } = host({
+        threads: [thread("thr_a"), thread("thr_b", { environmentId: "env_b" })],
+        branchPrs: { env_b: { outcome: "available", pullRequest: { ...ready, state: "open", attention: "ready_to_merge" } } },
+      });
+      await plugin(bb);
+      const click = { threadId: "thr_a", repo: "acme/web-app", number: 12 };
+      await expect(harness.callRpc("pr_review_merge", click)).rejects.toThrow("Turn on Review & merge");
+      await harness.setSettings({ reviewMerge: true });
+      await harness.callRpc("pr_link", { threadId: "thr_a", url, remove: false });
+      await expect(harness.callRpc("pr_review_merge", { ...click, number: 13 })).rejects.toThrow("no longer linked");
+      threads.set("thr_a", thread("thr_a", { queuedWork: "waiting" }));
+      await expect(harness.callRpc("pr_review_merge", click)).rejects.toThrow("idle thread");
+      threads.set("thr_a", thread("thr_a"));
+      await expect(harness.callRpc("pr_review_merge", click)).rejects.toThrow("no longer confirmed ready");
+      expect(send).not.toHaveBeenCalled();
+
+      await expect(harness.callRpc("pr_review_merge", click)).resolves.toEqual({ queued: false });
+      expect(send).toHaveBeenCalledWith({
+        threadId: "thr_a", mode: "start",
+        input: [{ type: "text", mentions: [], text: expect.stringContaining(`${url}. I authorize`) }],
+      });
+      await expect(harness.callRpc("pr_review_merge", { ...click, threadId: "thr_b" })).resolves.toEqual({ queued: false });
+      expect(send).toHaveBeenLastCalledWith({
+        threadId: "thr_b", mode: "start",
+        input: [{ type: "text", mentions: [], text: expect.stringContaining(`bb jb-flow pr-link ${url} --self`) }],
+      });
+    } finally {
+      live.mockRestore();
+    }
   });
 
   it("previews a thread from its last reply and outline", async () => {
