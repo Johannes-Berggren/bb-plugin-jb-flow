@@ -27,6 +27,13 @@ RPC equivalents are `workspaces_get(null)`, `workspace_save(workspace)`,
 `workspace_assign({ threadId, workspaceId, automatic })`. `automatic: true`
 removes an override; `workspaceId: null, automatic: false` forces No workspace.
 
+## Sidebar views
+
+Beside **Filters**, choose **Last updated** for one list of threads in the current
+workspace, newest update first. Pinned threads and subthreads also follow that
+order. Choose **Triage** to return to the grouped view and its folds. Both views
+use the active filters, and the sidebar remembers the view after a reload.
+
 ## Now and Focus
 
 A UI feature of the Triage list, on by default (**Now and Focus** in the plugin settings). The **Now** group at the top ranks what to do next: threads blocked on you, unread asks, threads marked as **Focus** that want something from you, and threads with a deadline coming up. Reading a thread doesn't clear it from Now. **Moving** holds Focus threads that don't need you right now. Press `f` on a row to add or remove Focus. A thread keeps its section while it's in Focus.
