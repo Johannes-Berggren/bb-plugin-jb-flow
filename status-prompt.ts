@@ -1,17 +1,27 @@
 // What "Update status" sends when the Status report prompt setting is empty.
 // The thread monitor parses these fields (see thread-status.ts); the Blocked
 // line's release wording is what release-wait.ts looks for.
+const BLOCKED_LINE = '**Blocked:** <only if blocked: what and on whom. Release blocks: "Waiting for release (last: <version>, <date>).">';
+const DUE_LINE = "**Due:** <only if the work has a real outside deadline: YYYY-MM-DD · what falls due>";
+
 export const DEFAULT_STATUS_PROMPT = [
   'Session status report. Use exactly this template and order. Leave out any section with nothing real to say; never write "N/A" or filler. No preamble, no closing remarks.',
   "",
+  "Put each labeled field in its own Markdown paragraph, with a blank line between fields.",
+  "",
   "**Goal:** <one sentence: the goal of the session>",
+  "",
   "**Done:** <one sentence: what we just did>",
+  "",
   '**Next:** <one sentence: what we\'re doing next, or "Nothing pending.">',
-  '**Blocked:** <only if blocked: what and on whom. Release blocks: "Waiting for release (last: <version>, <date>).">',
+  "",
+  BLOCKED_LINE,
   "",
   "### Stack",
-  "Only if this work has pull requests or deploys. Oldest → newest, one line each, indented for stacked PRs:",
-  "`<icon> [#123 short title](url) · <≤6-word note>`",
+  "Only if this work has pull requests or deployments. Use one Markdown bullet per entry, oldest → newest, and nest stacked PRs. Keep links clickable.",
+  "",
+  "- <icon> [#123 short title](url) · <≤6-word note>",
+  "",
   "Icons: ✅ merged · 🚀 deployed · 👀 in review · 📝 draft · ⏳ awaiting release · ❌ failing",
   "Mention CI only when it isn't green.",
   "",
@@ -50,13 +60,10 @@ export const DEFAULT_STATUS_PROMPT = [
   "Rules: high level and concise. Link every PR, ticket, deploy and doc. Check PR, CI and deploy state live with tools (pr_status or `gh`) instead of from memory, and take the timestamp from `date`.",
 ].join("\n");
 
-const BLOCKED_LINE = '**Blocked:** <only if blocked: what and on whom. Release blocks: "Waiting for release (last: <version>, <date>).">';
-const DUE_LINE = "**Due:** <only if the work has a real outside deadline: YYYY-MM-DD · what falls due>";
-
 /** `withDue` adds the deadline line to the built-in prompt. A prompt of your own stays exactly as you wrote it. */
 export function statusPrompt(setting: unknown, withDue = false): string {
   if (typeof setting === "string" && setting.trim() !== "") return setting;
-  return withDue ? DEFAULT_STATUS_PROMPT.replace(BLOCKED_LINE, `${BLOCKED_LINE}\n${DUE_LINE}`) : DEFAULT_STATUS_PROMPT;
+  return withDue ? DEFAULT_STATUS_PROMPT.replace(BLOCKED_LINE, `${BLOCKED_LINE}\n\n${DUE_LINE}`) : DEFAULT_STATUS_PROMPT;
 }
 
 /** Numbered options marked "(recommended)" become one-click replies (see decisions.ts). */
