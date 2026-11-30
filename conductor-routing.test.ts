@@ -22,11 +22,13 @@ test("routine news goes to the conductor", () => {
   }
 });
 
-test("green goes to the worker only when it has more to do", () => {
-  assert.equal(routeNote(note("green")), "conductor");
-  assert.equal(routeNote(note("green", { afterGreen: "merge" })), "conductor");
-  assert.equal(routeNote(note("green", { afterGreen: "nothing" })), "conductor");
-  assert.equal(routeNote(note("green", { afterGreen: "continue" })), "worker");
+test("green and no-checks go to the worker when it has more to do", () => {
+  for (const kind of ["green", "no-checks"] as const) {
+    assert.equal(routeNote(note(kind)), "conductor");
+    assert.equal(routeNote(note(kind, { afterGreen: "merge" })), "conductor");
+    assert.equal(routeNote(note(kind, { afterGreen: "nothing" })), "conductor");
+    assert.equal(routeNote(note(kind, { afterGreen: "continue" })), "worker");
+  }
 });
 
 test("without a conductor the worker gets every note, in order", () => {

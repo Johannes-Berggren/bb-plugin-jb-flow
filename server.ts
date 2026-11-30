@@ -165,6 +165,12 @@ export default async function plugin(bb: BbPluginApi) {
       description: "Keep reply choices, status and pull requests in one row above the composer. Open one panel at a time.",
       default: true,
     },
+    reviewMerge: {
+      type: "boolean",
+      label: "Review & merge",
+      description: "Show a button on ready pull requests. Clicking it asks the thread's agent to review, fix and verify the PR, then merge it. Uses agent quota.",
+      default: false,
+    },
     statusPrompt: {
       type: "string",
       label: "Status report prompt",
@@ -296,7 +302,7 @@ export default async function plugin(bb: BbPluginApi) {
   );
   const wakeups = createWakeups(bb, { settings, changed, watchers, autoContinueOverrides });
   const { watchingByThread } = wakeups;
-  const prCi = createPrCi({ prTracker, watchers, listThreadsCached });
+  const prCi = createPrCi({ bb, prTracker, watchers, listThreadsCached, reviewMergeEnabled: async () => (await settings.get()).reviewMerge });
   const { watchThreadCi, prRadar } = prCi;
   const activity = createActivity(bb, changed);
   const threadStatus = createThreadStatus(bb, changed);

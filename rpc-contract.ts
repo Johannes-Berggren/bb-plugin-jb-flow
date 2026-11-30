@@ -257,6 +257,14 @@ export const rpcContract = defineRpcContract({
     output: z.object({ ok: z.boolean() }),
   },
   pr_refresh: { input: z.null(), output: z.object({ ok: z.boolean() }) },
+  pr_review_merge: {
+    input: z.object({
+      threadId: z.string().min(1),
+      repo: z.string().regex(/^[\w.-]+\/[\w.-]+$/),
+      number: z.number().int().positive(),
+    }),
+    output: z.object({ queued: z.boolean() }),
+  },
   next_needs_me: {
     input: z.object({ archiveThreadId: z.string().nullable() }),
     output: z.object({ opened: z.string().nullable() }),
