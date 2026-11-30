@@ -68,6 +68,15 @@ Hand-backs that end with a status report (Goal/Done/Next/Blocked plus Next steps
 well in Catch up: the latest reply is at the bottom of the card's thread, and its next
 steps show under *Your next move* in the composer.
 
+## Model reminders
+
+**Highlight high-cost models** in JB Flow settings accepts one model ID per line.
+Use `bb provider models <providerId>` to find the IDs. Append `= Short label` to
+customize the badge. Listed selections show an amber badge above the composer.
+The plan review shows **Continues with …** beside **Approve plan** when the
+waiting turn used a listed model and BB can identify it. Clear the list to turn
+both cues off.
+
 ## Snooze
 
 Snoozing moves a thread into the hidden "😴 Snoozed" section. Once a minute a

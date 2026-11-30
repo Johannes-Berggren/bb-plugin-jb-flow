@@ -2,7 +2,7 @@
 // approval" setting). Core renderers can't be replaced, so this overlay finds the
 // plan card by BB's own test id and portals its controls into the card's footer.
 // The approval itself runs on the server (plan-model.ts).
-import { useEffect, useState } from "react";
+import { useEffect, useId, useState } from "react";
 import { createPortal } from "react-dom";
 import * as DropdownMenuPrimitive from "@radix-ui/react-dropdown-menu";
 import { useBbContext, useRpc, useSettings, useSidebarSplitLayout } from "@get-bb/plugin-sdk/app";
@@ -12,6 +12,7 @@ import type { PlanModels } from "./plan-model";
 import { Button } from "@/components/ui/button";
 import { Icon } from "@/components/ui/icon";
 import { usePortalScopeProps } from "@/lib/portal-scope";
+import { HighCostModelBadge, useHighCostModels } from "./high-cost-model";
 
 const PLAN_BANNER = 'section[data-testid="plan-review-banner"]';
 const HOST_CLASS = "jf-plan-model";
@@ -37,14 +38,14 @@ export function findPlanCards(root: ParentNode): { approve: HTMLButtonElement; p
   });
 }
 
-type PlanHost = { host: HTMLElement; paneId: string | null };
+type PlanHost = { host: HTMLElement; paneId: string | null; approve: HTMLButtonElement };
 
 /** A host element just before each Approve plan button, kept in step with the DOM. */
 function usePlanFooterHosts(enabled: boolean): PlanHost[] {
   const [hosts, setHosts] = useState<PlanHost[]>([]);
   useEffect(() => {
     if (!enabled) return;
-    let current: (PlanHost & { approve: HTMLButtonElement })[] = [];
+    let current: PlanHost[] = [];
     const sync = () => {
       const cards = findPlanCards(document);
       const unchanged =
@@ -57,11 +58,11 @@ function usePlanFooterHosts(enabled: boolean): PlanHost[] {
       for (const held of current) held.host.remove();
       current = cards.map(({ approve, paneId }) => {
         const host = document.createElement("span");
-        host.className = `${HOST_CLASS} inline-flex items-center gap-1`;
+        host.className = `${HOST_CLASS} contents`;
         approve.before(host);
         return { host, paneId, approve };
       });
-      setHosts(current.map(({ host, paneId }) => ({ host, paneId })));
+      setHosts(current);
     };
     sync();
     const observer = new MutationObserver(sync);
@@ -93,18 +94,24 @@ function writeLastModel(model: string | null) {
 }
 
 export function PlanModelPicker() {
-  const enabled = useSettings().values?.planModelChoice === true;
+  const modelChoice = useSettings().values?.planModelChoice === true;
+  const highCostModels = useHighCostModels();
+  const enabled = modelChoice || highCostModels.size > 0;
   const { threadId: routeThreadId } = useBbContext();
   const split = useSidebarSplitLayout();
   const hosts = usePlanFooterHosts(enabled);
   if (!enabled) return null;
   return (
     <>
-      {hosts.map(({ host, paneId }) => {
+      {hosts.map(({ host, paneId, approve }) => {
         // Each card approves its own pane's thread, focused or not. Outside a
         // split, the single pane shows the route's thread.
         const threadId = split ? (split.panes.find((pane) => pane.paneId === paneId)?.threadId ?? null) : routeThreadId;
-        return threadId ? createPortal(<PlanModelMenu key={threadId} threadId={threadId} />, host, `${paneId ?? "page"}:${threadId}`) : null;
+        return threadId ? createPortal(
+          <PlanModelMenu threadId={threadId} modelChoice={modelChoice} highCostModels={highCostModels} approveButton={approve} />,
+          host,
+          `${paneId ?? "page"}:${threadId}`,
+        ) : null;
       })}
     </>
   );
@@ -113,12 +120,33 @@ export function PlanModelPicker() {
 /** When to ask again while the server doesn't list the card's plan as waiting yet. */
 const RETRIES_MS = [500, 1500, 4000];
 
-export function PlanModelMenu({ threadId }: { threadId: string }) {
+function PlanApprovalModelCue({ label, button }: { label: string; button: HTMLButtonElement | undefined }) {
+  const id = useId();
+  useEffect(() => {
+    if (!button) return;
+    const descriptions = () => button.getAttribute("aria-describedby")?.split(/\s+/).filter(Boolean) ?? [];
+    button.setAttribute("aria-describedby", [...descriptions(), id].join(" "));
+    return () => {
+      const remaining = descriptions().filter((description) => description !== id);
+      if (remaining.length) button.setAttribute("aria-describedby", remaining.join(" "));
+      else button.removeAttribute("aria-describedby");
+    };
+  }, [button, id]);
+  return <HighCostModelBadge id={id}>Continues with {label}</HighCostModelBadge>;
+}
+
+export function PlanModelMenu({ threadId, modelChoice = true, highCostModels, approveButton }: {
+  threadId: string;
+  modelChoice?: boolean;
+  highCostModels?: ReadonlyMap<string, string>;
+  approveButton?: HTMLButtonElement;
+}) {
   const rpc = useRpc<typeof rpcContract>();
   const portalScope = usePortalScopeProps();
   const [data, setData] = useState<PlanModels | null>(null);
   const [lastModel, setLastModel] = useState(readLastModel);
   const [busy, setBusy] = useState(false);
+  const includeApprovalModel = (highCostModels?.size ?? 0) > 0;
 
   useEffect(() => {
     let live = true;
@@ -126,7 +154,7 @@ export function PlanModelMenu({ threadId }: { threadId: string }) {
     // The card can show a moment before the server lists its plan as waiting:
     // look again a few times before giving up.
     const read = (attempt: number) =>
-      rpc.call("plan_models", { threadId }).then(
+      rpc.call("plan_models", includeApprovalModel ? { threadId, includeApprovalModel } : { threadId }).then(
         (result) => {
           if (!live) return;
           setData(result);
@@ -139,13 +167,17 @@ export function PlanModelMenu({ threadId }: { threadId: string }) {
       live = false;
       window.clearTimeout(timer);
     };
-  }, [rpc, threadId]);
+  }, [rpc, threadId, includeApprovalModel]);
 
-  if (!data?.pending || data.models.length < 2) return null;
-  const quick = data.models.find((option) => option.model === lastModel && option.model !== data.current);
+  if (!data?.pending) return null;
+  const active = data.approvalModel ?? data.current;
+  const label = data.approvalModel ? highCostModels?.get(data.approvalModel) : undefined;
+  const cue = label ? <PlanApprovalModelCue label={label} button={approveButton} /> : null;
+  if (!modelChoice || data.models.length < 2) return cue;
+  const quick = data.models.find((option) => option.model === lastModel && option.model !== active);
 
   const approve = (model: string) => {
-    const isCurrent = model === data.current;
+    const isCurrent = model === active && model === data.current;
     writeLastModel(isCurrent ? null : model);
     setLastModel(isCurrent ? null : model);
     setBusy(true);
@@ -162,44 +194,47 @@ export function PlanModelMenu({ threadId }: { threadId: string }) {
     "relative flex cursor-default select-none items-center gap-2 rounded-sm px-2 py-1.5 text-xs outline-none data-[highlighted]:bg-state-hover";
   return (
     <>
-      {quick && (
-        <Button type="button" size="sm" variant="outline" disabled={busy} onClick={() => approve(quick.model)}>
-          {busy && <Icon name="Spinner" className="size-3 animate-spin" />}
-          Approve with {quick.name}
-        </Button>
-      )}
-      <DropdownMenuPrimitive.Root>
-        <DropdownMenuPrimitive.Trigger asChild>
-          <Button
-            type="button"
-            size="sm"
-            variant="outline"
-            disabled={busy}
-            aria-label="Approve with another model"
-            className="px-2"
-          >
-            {quick ? null : "Approve with"}
-            <Icon name="ChevronDown" className="size-3" />
+      <span className="inline-flex items-center gap-1">
+        {quick && (
+          <Button type="button" size="sm" variant="outline" disabled={busy} onClick={() => approve(quick.model)}>
+            {busy && <Icon name="Spinner" className="size-3 animate-spin" />}
+            Approve with {quick.name}
           </Button>
-        </DropdownMenuPrimitive.Trigger>
-        <DropdownMenuPrimitive.Portal>
-          <DropdownMenuPrimitive.Content
-            {...portalScope}
-            align="end"
-            sideOffset={6}
-            className="z-50 min-w-48 max-w-80 overflow-hidden rounded-md border bg-popover p-1 text-popover-foreground shadow-md"
-          >
-            <DropdownMenuPrimitive.Label className="px-2 pb-1 pt-1.5 text-[11px] text-muted-foreground">
-              Approve and implement with
-            </DropdownMenuPrimitive.Label>
-            {data.models.map((option) => (
-              <DropdownMenuPrimitive.Item key={option.model} className={item} onSelect={() => approve(option.model)}>
-                {option.model === data.current ? `${option.name} (current)` : option.name}
-              </DropdownMenuPrimitive.Item>
-            ))}
-          </DropdownMenuPrimitive.Content>
-        </DropdownMenuPrimitive.Portal>
-      </DropdownMenuPrimitive.Root>
+        )}
+        <DropdownMenuPrimitive.Root>
+          <DropdownMenuPrimitive.Trigger asChild>
+            <Button
+              type="button"
+              size="sm"
+              variant="outline"
+              disabled={busy}
+              aria-label="Approve with another model"
+              className="px-2"
+            >
+              {quick ? null : "Approve with"}
+              <Icon name="ChevronDown" className="size-3" />
+            </Button>
+          </DropdownMenuPrimitive.Trigger>
+          <DropdownMenuPrimitive.Portal>
+            <DropdownMenuPrimitive.Content
+              {...portalScope}
+              align="end"
+              sideOffset={6}
+              className="z-50 min-w-48 max-w-80 overflow-hidden rounded-md border bg-popover p-1 text-popover-foreground shadow-md"
+            >
+              <DropdownMenuPrimitive.Label className="px-2 pb-1 pt-1.5 text-[11px] text-muted-foreground">
+                Approve and implement with
+              </DropdownMenuPrimitive.Label>
+              {data.models.map((option) => (
+                <DropdownMenuPrimitive.Item key={option.model} className={item} onSelect={() => approve(option.model)}>
+                  {option.model === active ? `${option.name} (current)` : option.name}
+                </DropdownMenuPrimitive.Item>
+              ))}
+            </DropdownMenuPrimitive.Content>
+          </DropdownMenuPrimitive.Portal>
+        </DropdownMenuPrimitive.Root>
+      </span>
+      {cue}
     </>
   );
 }

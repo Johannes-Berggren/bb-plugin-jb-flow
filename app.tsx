@@ -44,6 +44,7 @@ import { EXPAND_PLANS_FLAG, mountPlanExpander } from "./plan-expander";
 import { CONDUCTOR_PANEL, ConductorPage, ConductorSettings } from "./conductor-page";
 import { DoneForYouSection } from "./conductor-brief";
 import { PlanModelPicker } from "./plan-model-picker";
+import { HighCostModelBanner } from "./high-cost-model";
 
 // --- thread status strip (above the composer) + Pull requests panel ------------------
 
@@ -494,6 +495,11 @@ export default definePluginApp((app) => {
   app.composer.customize({
     id: "thread-controls",
     banners: [{ id: "thread-controls", chrome: "bare", component: ThreadControlsBanner }],
+  });
+  app.composer.customize({
+    id: "high-cost-model",
+    scopes: ["thread", "new-thread"],
+    banners: [{ id: "high-cost-model", chrome: "bare", component: HighCostModelBanner }],
   });
   app.slots.homepageSection({
     id: "unreleased",

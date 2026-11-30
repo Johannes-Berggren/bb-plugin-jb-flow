@@ -6,6 +6,7 @@ type Call = [string, unknown];
 
 interface FakeOptions {
   plan?: boolean;
+  acceptedPlanModel?: string;
   updateFails?: boolean;
   resolveFails?: boolean;
   /** How bb answers the steer: held behind the waiting plan, or sent at once. */
@@ -16,6 +17,7 @@ function fakeSdk(options: FakeOptions = {}) {
   const calls: Call[] = [];
   const plan = {
     id: "pint_plan",
+    turnId: "turn_plan",
     status: "pending",
     payload: { kind: "approval", subject: { kind: "plan" } },
   };
@@ -33,6 +35,28 @@ function fakeSdk(options: FakeOptions = {}) {
         return { providerId: "acme-agent", projectId: "proj_1", environmentId: "env_1" };
       },
       defaultExecutionOptions: async () => ({ model: "acme-small" }),
+      events: {
+        list: async (args: { types: string[] }) => {
+          calls.push(["events.list", args]);
+          const scopes = [
+            { turnId: "another_turn", clientRequestId: "another_request" },
+            { turnId: plan.turnId, clientRequestId: "plan_request" },
+          ];
+          if (args.types.includes("turn/input/accepted")) {
+            return scopes.map(({ turnId, clientRequestId }) => ({
+              type: "turn/input/accepted",
+              scope: { kind: "turn", turnId },
+              data: { clientRequestId },
+            }));
+          }
+          return [
+            { type: "client/turn/requested", data: { requestId: "another_request", execution: { model: "acme-small" } } },
+            ...(options.acceptedPlanModel ? [
+              { type: "client/turn/requested", data: { requestId: "plan_request", execution: { model: options.acceptedPlanModel } } },
+            ] : []),
+          ];
+        },
+      },
       update: async (args: unknown) => {
         calls.push(["threads.update", args]);
         if (options.updateFails) throw new Error('Model "nope" is not available');
@@ -86,6 +110,7 @@ test("lists the thread provider's models while a plan waits", async () => {
   assert.deepEqual(await planModels(sdk, "thr_1"), {
     pending: true,
     current: "acme-small",
+    approvalModel: null,
     models: [
       { model: "acme-small", name: "Acme Small" },
       { model: "acme-large", name: "Acme Large" },
@@ -95,11 +120,24 @@ test("lists the thread provider's models while a plan waits", async () => {
     providerId: "acme-agent",
     environmentId: "env_1",
   });
+  assert.ok(!calls.some(([name]) => name === "events.list"));
+});
+
+test("reads the waiting turn's accepted model independently of the next request's default", async () => {
+  const { sdk } = fakeSdk({ acceptedPlanModel: "acme-large" });
+  const data = await planModels(sdk, "thr_1", true);
+  assert.equal(data.current, "acme-small");
+  assert.equal(data.approvalModel, "acme-large");
+});
+
+test("omits the approval model when the waiting turn has no matching request", async () => {
+  const { sdk } = fakeSdk();
+  assert.equal((await planModels(sdk, "thr_1", true)).approvalModel, null);
 });
 
 test("reports nothing to offer when no plan waits", async () => {
   const { sdk } = fakeSdk({ plan: false });
-  assert.deepEqual(await planModels(sdk, "thr_1"), { pending: false, current: null, models: [] });
+  assert.deepEqual(await planModels(sdk, "thr_1"), { pending: false, current: null, approvalModel: null, models: [] });
 });
 
 test("sets the model, steers while the plan still waits, then approves", async () => {

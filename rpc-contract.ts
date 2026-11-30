@@ -264,10 +264,11 @@ export const rpcContract = defineRpcContract({
   /** The threads that need you, most urgent first: what "next" walks through. */
   needs_me_queue: { input: z.null(), output: z.object({ threadIds: z.array(z.string()) }) },
   plan_models: {
-    input: z.object({ threadId: z.string() }),
+    input: z.object({ threadId: z.string(), includeApprovalModel: z.boolean().optional() }),
     output: z.object({
       pending: z.boolean(),
       current: z.string().nullable(),
+      approvalModel: z.string().nullable(),
       models: z.array(z.object({ model: z.string(), name: z.string() })),
     }),
   },

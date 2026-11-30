@@ -199,6 +199,13 @@ export default async function plugin(bb: BbPluginApi) {
       description: "Plans awaiting approval open expanded. Drag the handle under a plan to set its height.",
       default: true,
     },
+    highCostModels: {
+      type: "string",
+      label: "Highlight high-cost models",
+      description: "One model ID per line. Add = Short label to customize the badge. Clear the list to turn off the composer and plan approval cues.",
+      experimental_multiline: true,
+      default: "",
+    },
     planModelChoice: {
       type: "boolean",
       label: "Model choice on plan approval",
@@ -351,7 +358,7 @@ export default async function plugin(bb: BbPluginApi) {
       await bb.sdk.threads.stop({ threadId });
       return { ok: true };
     },
-    plan_models: ({ threadId }) => planModels(bb.sdk, threadId),
+    plan_models: ({ threadId, includeApprovalModel }) => planModels(bb.sdk, threadId, includeApprovalModel),
     plan_approve: async ({ threadId, model }) => {
       await approvePlan(bb.sdk, { threadId, model });
       return { ok: true };

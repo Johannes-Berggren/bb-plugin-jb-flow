@@ -11,6 +11,7 @@ afterEach(() => {
 const models = {
   pending: true,
   current: "acme-small",
+  approvalModel: null,
   models: [
     { model: "acme-small", name: "Acme Small" },
     { model: "acme-large", name: "Acme Large" },
@@ -86,9 +87,12 @@ it("in a split, each plan card gets a menu for its own pane's thread, focused or
     { component: PlanModelPicker },
     {},
     {
-      settings: { planModelChoice: true },
+      settings: { planModelChoice: true, highCostModels: "acme-large = Acme Large" },
       rpc: {
-        plan_models: ({ threadId }: { threadId: string }) => (asked.push(threadId), models),
+        plan_models: ({ threadId }: { threadId: string }) => {
+          asked.push(threadId);
+          return { ...models, approvalModel: threadId === "t3" ? "acme-large" : "acme-small" };
+        },
         plan_approve: vi.fn(),
       },
       // The focused pane has no plan; the two others do.
@@ -105,8 +109,40 @@ it("in a split, each plan card gets a menu for its own pane's thread, focused or
   await waitFor(() => expect(document.querySelectorAll('button[aria-label="Approve with another model"]')).toHaveLength(2));
   expect([...asked].sort()).toEqual(["t2", "t3"]);
   expect(document.querySelector('[data-split-pane-id="p1"] .jf-plan-model')).toBeNull();
+  expect(document.querySelector('[data-split-pane-id="p2"] .jf-high-cost-model')).toBeNull();
+  expect(document.querySelector('[data-split-pane-id="p3"] .jf-high-cost-model')?.textContent).toBe("Continues with Acme Large");
   slot.lifecycle.unmount();
   document.getElementById("qa-split")?.remove();
+});
+
+it("describes native approval even when the model menu is off", async () => {
+  const root = document.createElement("div");
+  document.body.append(root);
+  root.innerHTML = '<section data-testid="plan-review-banner"><button aria-describedby="existing">Approve plan</button></section>';
+  const nativeApproval = root.querySelector("button")!;
+  const slot = renderSlot({ component: PlanModelPicker }, {}, {
+    context: { threadId: "t1" },
+    settings: { planModelChoice: false, highCostModels: "acme-large = Acme Large" },
+    rpc: { plan_models: () => ({ ...models, approvalModel: "acme-large", models: [] }) },
+  });
+  const cue = await slot.findByText("Continues with Acme Large");
+  expect(nativeApproval.getAttribute("aria-describedby")).toBe(`existing ${cue.id}`);
+  expect(slot.queryByRole("button", { name: "Approve with another model" })).toBeNull();
+  slot.lifecycle.unmount();
+  expect(nativeApproval.getAttribute("aria-describedby")).toBe("existing");
+  root.remove();
+});
+
+it("offers the saved implementation model when it differs from the waiting turn", async () => {
+  localStorage.setItem(LAST_MODEL_KEY, "acme-small");
+  const approve = vi.fn(async () => ({ ok: true }));
+  const slot = renderSlot(
+    { component: PlanModelMenu },
+    { threadId: "t1", highCostModels: new Map([["acme-large", "Acme Large"]]) },
+    { rpc: { plan_models: () => ({ ...models, approvalModel: "acme-large" }), plan_approve: approve } },
+  );
+  fireEvent.click(await slot.findByRole("button", { name: "Approve with Acme Small" }));
+  await waitFor(() => expect(approve).toHaveBeenCalledWith({ threadId: "t1", model: "acme-small" }));
 });
 
 it("asks again when the card shows before the server lists the plan as waiting", async () => {
@@ -115,7 +151,7 @@ it("asks again when the card shows before the server lists the plan as waiting",
   const slot = renderSlot(
     { component: PlanModelMenu },
     { threadId: "t1" },
-    { rpc: { plan_models: () => (calls += 1) > 1 ? models : { pending: false, current: null, models: [] }, plan_approve: vi.fn() } },
+    { rpc: { plan_models: () => (calls += 1) > 1 ? models : { pending: false, current: null, approvalModel: null, models: [] }, plan_approve: vi.fn() } },
   );
   await waitFor(() => expect(calls).toBe(1));
   await vi.advanceTimersByTimeAsync(600);

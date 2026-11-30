@@ -1,0 +1,15 @@
+.jf-high-cost-model {
+  display: inline-block;
+  align-self: start;
+  justify-self: start;
+  max-width: 100%;
+  padding: 3px 8px;
+  border: 1px solid color-mix(in oklab, var(--warning) 45%, transparent);
+  border-radius: 6px;
+  background: color-mix(in oklab, var(--warning) 14%, transparent);
+  color: var(--warning-text);
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.25;
+  overflow-wrap: anywhere;
+}
