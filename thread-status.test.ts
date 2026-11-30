@@ -188,19 +188,31 @@ it("asks for numbered options the reply buttons can offer, with or without a pro
 });
 
 it("reads a report written to the built-in template, Stack and Architecture included", () => {
-  expect(DEFAULT_STATUS_PROMPT).toContain("### Stack");
+  const sections = statusPrompt("", true).split("\n\n");
+  expect(sections.filter((section) => section.startsWith("**")).map((section) => section.split("**")[1])).toEqual([
+    "Goal:",
+    "Done:",
+    "Next:",
+    "Blocked:",
+    "Due:",
+  ]);
+  expect(sections).toContain("- <icon> [#123 short title](url) · <≤6-word note>");
   expect(DEFAULT_STATUS_PROMPT).toContain("### Architecture");
   const report = parseStatusReport(
     [
       "**Goal:** Ship the importer",
+      "",
       "**Done:** Merged the parser",
+      "",
       "**Next:** Nothing pending.",
+      "",
       "**Blocked:** Waiting for release (last: v1.2.0, 2026-11-01).",
+      "",
       "**Due:** 2026-11-20 · customer demo",
       "",
       "### Stack",
-      "`✅ [#12 Parser](https://example.com/pr/12) · merged`",
-      "  `👀 [#13 Importer](https://example.com/pr/13) · in review`",
+      "- ✅ [#12 Parser](https://example.com/pr/12) · merged",
+      "  - 👀 [#13 Importer](https://example.com/pr/13) · in review",
       "",
       "### Progress",
       "```",
