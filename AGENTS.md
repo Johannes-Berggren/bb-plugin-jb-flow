@@ -1,6 +1,6 @@
-# Working on JB Flow
+# Working on Your Move
 
-JB Flow is a public plugin in the BB Community marketplace. Anyone can install it, so it must work for a
+Your Move is a public plugin in the BB Community marketplace. Anyone can install it, so it must work for a
 stranger with a fresh bb install, not only for the maintainer's machine.
 
 ## Keep it generic
