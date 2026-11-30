@@ -1,10 +1,23 @@
-# bb-plugin-jb-flow
+# JB Flow
 
-A [bb](https://getbb.app) plugin for people who run a lot of agent threads at once. It adds a Triage sidebar that puts threads waiting on you at the top, snooze, a stale-thread digest, PR and CI tracking that wakes threads instead of having agents poll, and dev-server buttons in the side panel.
+See which agent needs your answer. Open its thread in **Now**, pick a numbered reply, then follow **Next in Now** to the next thread waiting in your workspace.
+
+<picture>
+  <source media="(prefers-reduced-motion: reduce)" srcset="media/decision.png">
+  <img src="media/answer-threads.webp" alt="Two threads need decisions. Choose CSV for the invoice export, then open the help search question with Next in Now.">
+</picture>
+
+Install from the [BB marketplace](https://getbb.app/marketplace/jb-flow) or use the CLI.
+
+```sh
+bb plugin install jb-flow
+```
+
+Start in **All** to see decisions across projects. If you've selected another sidebar, choose **Triage** under **Settings → Appearance → Thread list**. The decision workflow works without configuring workspaces or connecting GitHub.
 
 ## Requirements
 
-- bb 0.46 or later **with Plugin SDK 0.6.54 or later**. Workspace navigation uses APIs newer than the SDK bundled with early 0.46.1 builds; update BB before installing this version.
+- BB 0.49 or later with Plugin SDK 0.6.132 or later.
 - The [GitHub CLI](https://cli.github.com) (`gh`), logged in with `gh auth login`, for everything PR-related: PR tracking, `wait_for_ci`, `pr_status`, the release watcher and the Unreleased section. Repos must be on github.com. Snooze, the digest and the Triage list work without it.
 - Auto-continue after usage limits recognises Claude Code's limit message only. Everything else works with any provider.
 
