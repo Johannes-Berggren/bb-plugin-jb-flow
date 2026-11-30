@@ -1,4 +1,4 @@
-import { defineRpcContract } from "@get-bb/plugin-sdk";
+import type { PluginRpcContract } from "@get-bb/plugin-sdk/app";
 import { z } from "zod";
 
 export const GITHUB_PR_STATUS = "bb--github-pr-status";
@@ -12,8 +12,8 @@ const branchPr = z.object({
 });
 export type BranchPr = z.infer<typeof branchPr>;
 
-/** The part of GitHub PR Status's `pullRequests` contract Your Move reads. */
-export const githubPrStatus = defineRpcContract({
+// Shared by the app and server. BB's browser build does not shim the root SDK entry.
+export const githubPrStatus = {
   pullRequests: {
     input: z.object({ keys: z.array(z.string()) }),
     output: z.record(z.string(), z.discriminatedUnion("outcome", [
@@ -22,4 +22,4 @@ export const githubPrStatus = defineRpcContract({
       z.object({ outcome: z.literal("unavailable"), message: z.string() }),
     ])),
   },
-});
+} satisfies PluginRpcContract;
