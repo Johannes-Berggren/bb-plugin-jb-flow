@@ -5,7 +5,7 @@ import { defineRpcContract } from "@get-bb/plugin-sdk";
 import { experimental_useRpcKeyedQuery as useRpcKeyedQuery } from "@get-bb/plugin-sdk/app";
 import { z } from "zod";
 
-/** The part of GitHub PR Status's `pullRequests` contract JB Flow reads. */
+/** The part of GitHub PR Status's `pullRequests` contract Your Move reads. */
 export const githubPrStatus = defineRpcContract({
   pullRequests: {
     input: z.object({ keys: z.array(z.string()) }),

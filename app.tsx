@@ -293,7 +293,7 @@ export default definePluginApp((app) => {
   app.slots.experimental_appOverlay({ id: "focus-reporter", component: FocusReporter });
   app.slots.experimental_appOverlay({ id: "plan-model-picker", component: PlanModelPicker });
   app.slots.experimental_sidebarNavigation({
-    id: "workspaces", title: "JB Flow workspaces", placement: "list",
+    id: "workspaces", title: "Your Move workspaces", placement: "list",
     description: "Workspace tabs with projects, threads, sections and tools.",
     component: WorkspaceNavigation,
   });
@@ -347,7 +347,7 @@ export default definePluginApp((app) => {
   const inThread = ({ threadId }: { threadId: string | null }) => threadId !== null;
   app.commands.register({
     id: "palette",
-    title: "Open JB Flow palette",
+    title: "Open Your Move palette",
     run: () => {
       window.dispatchEvent(new CustomEvent(PALETTE_EVENT));
     },

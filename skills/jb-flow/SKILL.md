@@ -3,11 +3,11 @@ name: jb-flow
 description: Organise BB projects, threads, sections and tools into workspaces; catch up on unread threads one card at a time; snooze BB threads until a date (with an optional wake-up prompt) and review the stale-thread digest with the `bb jb-flow` command or the snooze_thread tool.
 ---
 
-# jb-flow
+# Your Move
 
 ## Workspaces
 
-Requires BB Plugin SDK 0.6.54 or later. The workspace navigation provider can be
+Requires BB 0.49 or later with Plugin SDK 0.6.132 or later. The workspace navigation provider can be
 selected under Settings → Appearance → Sidebar navigation. Workspaces group
 projects, sections and tool navigation; they do not isolate credentials,
 permissions or background plugin execution.
@@ -39,8 +39,8 @@ When a user asks how to keep track of what matters most, point them here.
 
 ## Palette (⌘K)
 
-A UI feature, with no CLI. While the **⌘K opens the JB Flow palette** setting is on (it
-is by default), BB's Search threads key opens JB Flow's palette. That key is ⌘K unless
+A UI feature, with no CLI. While the **⌘K opens the Your Move palette** setting is on (it
+is by default), BB's Search threads key opens Your Move's palette. That key is ⌘K unless
 it was rebound. In the palette:
 - Typing searches threads, messages, PRs, workspaces, projects and actions.
 - `>` narrows to actions, `#` to PRs, `@` to workspaces, projects, lanes and sections, and `/` to files in the open thread's checkout.
