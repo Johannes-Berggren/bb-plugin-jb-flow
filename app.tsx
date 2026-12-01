@@ -6,6 +6,7 @@ import "./flow-ui.css";
 import { mountWorkspaceTopBar } from "./workspace-topbar";
 import { toast } from "sonner";
 import { WorkspaceNavigation, WorkspaceTopBar, WorkspaceRouteBridge, WorkspaceSettings } from "./workspace-ui";
+import { NewThreadWorkspaceBridge, NewThreadWorkspacePicker } from "./new-thread-workspace";
 import { useWorkspaces } from "./workspace-client";
 import { mountTimelineActivity } from "./timeline-activity";
 import { COPY_CODE_FLAG, mountInlineCodeCopy } from "./inline-code-copy";
@@ -307,6 +308,12 @@ export default definePluginApp((app) => {
     component: WorkspaceNavigation,
   });
   app.slots.experimental_appOverlay({ id: "workspace-route", component: WorkspaceRouteBridge });
+  app.slots.experimental_appOverlay({ id: "new-thread-workspace", component: NewThreadWorkspaceBridge });
+  app.composer.customize({
+    id: "new-thread-workspace",
+    scopes: ["new-thread"],
+    actions: [{ id: "new-thread-workspace", component: NewThreadWorkspacePicker }],
+  });
   app.slots.settingsSection({ id: "workspaces", title: "Workspaces", component: () => <WorkspaceSettings /> });
   app.slots.experimental_threadAction({
     id: "workspace", title: "Workspace", icon: "Folder", group: "organize",
