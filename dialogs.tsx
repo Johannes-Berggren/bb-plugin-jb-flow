@@ -1,6 +1,6 @@
 // Dialogs opened from the sidebar, rows and commands: snooze, tags, rename,
 // sections, confirmations, deadlines and the Focus limit.
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { ThreadTitle, useRpc } from "@get-bb/plugin-sdk/app";
 import type { PluginSidebarThread } from "@get-bb/plugin-sdk/app";
 import type { rpcContract } from "./server";
@@ -8,10 +8,68 @@ import { useSidebarThreadActions } from "./thread-actions";
 import { DUE_PRESETS, SNOOZE_PRESETS, formatDue, formatWhen, parseDue, parseWhen } from "./when";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { Icon } from "@/components/ui/icon";
 import { Input } from "@/components/ui/input";
 import { cn } from "@/lib/utils";
 import { useFlowState, errorText } from "./flow-state";
 // --- dialogs --------------------------------------------------------------------
+
+function localDate(date: Date): string {
+  const pad = (n: number) => String(n).padStart(2, "0");
+  return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`;
+}
+
+/** Calendar button next to a free-text time field: picking a day fills in YYYY-MM-DD. */
+function DatePickerButton({
+  label,
+  disabled,
+  minDaysAhead,
+  onPick,
+}: {
+  label: string;
+  disabled?: boolean;
+  minDaysAhead: number;
+  onPick: (date: string) => void;
+}) {
+  const ref = useRef<HTMLInputElement>(null);
+  const min = new Date();
+  min.setDate(min.getDate() + minDaysAhead);
+  return (
+    <span className="relative inline-flex shrink-0">
+      <Button
+        type="button"
+        variant="outline"
+        size="sm"
+        className="w-8 px-0"
+        disabled={disabled}
+        aria-label={label}
+        onClick={() => {
+          const input = ref.current;
+          if (input === null) return;
+          try {
+            input.showPicker();
+          } catch {
+            input.focus();
+            input.click();
+          }
+        }}
+      >
+        <Icon name="Calendar" className="size-4" />
+      </Button>
+      <input
+        ref={ref}
+        type="date"
+        tabIndex={-1}
+        aria-hidden
+        min={localDate(min)}
+        className="pointer-events-none absolute inset-0 opacity-0"
+        onChange={(event) => {
+          if (event.target.value !== "") onPick(event.target.value);
+        }}
+      />
+    </span>
+  );
+}
 
 export function SnoozeDialog({
   threadId,
@@ -96,6 +154,7 @@ export function SnoozeDialog({
             placeholder="3d, fri, 2026-10-12…"
             aria-label="Custom snooze time"
           />
+          <DatePickerButton label="Pick a date" disabled={pending} minDaysAhead={1} onPick={setCustom} />
           <Button
             type="submit"
             size="sm"
@@ -370,6 +429,7 @@ export function DueDialog({ threadId, onClose }: { threadId: string; onClose: ()
           }}
         >
           <Input value={custom} onChange={(event) => setCustom(event.target.value)} placeholder="fri, 2026-10-12…" aria-label="Custom due date" />
+          <DatePickerButton label="Pick a date" disabled={pending} minDaysAhead={0} onPick={setCustom} />
           <Button type="submit" size="sm" disabled={pending || custom.trim() === ""}>
             Set
           </Button>
