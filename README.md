@@ -48,7 +48,10 @@ navigation visibility, not plugin execution, credentials or permissions.
 A thread uses an explicit workspace assignment first, then inherits its
 parent's assignment, then its section or project. Use **Move to workspace** in
 the sidebar context menu or BB's thread menu to override this, choose
-**No workspace**, or restore **Automatic**. Removing a workspace keeps its
+**No workspace**, or restore **Automatic**. To choose before the thread
+exists, use the workspace menu in the new-thread composer: it starts on the
+workspace tab in view, and the thread is assigned there when it opens.
+**Automatic** leaves it to the rule above. Removing a workspace keeps its
 threads, projects and native sections. Explicit assignments to the removed
 workspace move to No workspace. Section order is saved per workspace; workflow
 lanes remain available with that workspace's threads. Workspace configuration
