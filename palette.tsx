@@ -1,8 +1,8 @@
-// The Your Move palette: one search over threads, messages, PRs, workspaces,
+// The JB Flow palette: one search over threads, messages, PRs, workspaces,
 // projects and actions, with a triage home for an empty query and an action
 // list for any thread (Tab). It opens on the key bb's own thread search is
 // bound to (⌘K by default) while the Palette setting is on, and from the
-// "Open Your Move palette" command either way. Ranking lives in palette-model.ts.
+// "Open JB Flow palette" command either way. Ranking lives in palette-model.ts.
 import "./palette.css";
 import { useCallback, useEffect, useId, useMemo, useRef, useState } from "react";
 import type { KeyboardEvent as ReactKeyboardEvent, ReactNode } from "react";
@@ -1274,7 +1274,7 @@ export function Palette({
           if (restored) inputRef.current?.select();
         }}
       >
-        <DialogTitle className="sr-only">Your Move palette</DialogTitle>
+        <DialogTitle className="sr-only">JB Flow palette</DialogTitle>
         <DialogDescription className="sr-only">
           Arrow keys choose, Enter opens, {mod}Enter opens in a split, Tab shows actions, Escape goes back or closes.
         </DialogDescription>
@@ -1301,7 +1301,7 @@ export function Palette({
             aria-controls={listId}
             aria-autocomplete="list"
             aria-activedescendant={rows.length ? `${listId}-${activeIndex}` : undefined}
-            aria-label="Search the Your Move palette"
+            aria-label="Search the JB Flow palette"
             placeholder={placeholder}
             value={query}
             spellCheck={false}

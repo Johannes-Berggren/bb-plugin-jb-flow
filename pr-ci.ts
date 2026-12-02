@@ -82,7 +82,7 @@ export function createPrCi({ bb, prTracker, watchers, listThreadsCached, reviewM
       return { ok: true };
     },
     pr_review_merge: async ({ threadId, repo, number }) => {
-      if (!(await reviewMergeEnabled())) throw new Error("Turn on Review & merge in Your Move settings first.");
+      if (!(await reviewMergeEnabled())) throw new Error("Turn on Review & merge in JB Flow settings first.");
       if (dispatchingReview.has(threadId)) throw new Error("A PR review is already starting in this thread.");
       dispatchingReview.add(threadId);
       try {

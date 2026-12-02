@@ -1,4 +1,4 @@
-# Your Move
+# JB Flow
 
 See which agent needs your answer. Open its thread in **Now**, pick a numbered reply, then follow **Next in Now** to the next thread waiting in your workspace.
 
@@ -6,8 +6,6 @@ See which agent needs your answer. Open its thread in **Now**, pick a numbered r
   <source media="(prefers-reduced-motion: reduce)" srcset="media/decision.png">
   <img src="media/answer-threads.webp" alt="Two threads need decisions. Choose CSV for the invoice export, then open the help search question with Next in Now.">
 </picture>
-
-Previously published as **JB Flow**. Existing installations receive updates under the same `jb-flow` ID.
 
 Install from the [BB marketplace](https://getbb.app/marketplace/jb-flow) or use the CLI.
 
@@ -27,7 +25,7 @@ Start in **All** to see decisions across projects. If you've selected another si
 
 ### Workspaces
 
-On by default (turn off under Settings → Your Move → **Workspaces**). Choose **Your Move workspaces** under Settings → Appearance → Sidebar navigation
+On by default (turn off under Settings → JB Flow → **Workspaces**). Choose **JB Flow workspaces** under Settings → Appearance → Sidebar navigation
 if another navigation provider is pinned. A new install has no workspaces yet: the bar shows **Create your first workspace**, which
 opens a form to name it and pick its projects. After that your workspaces, plus **All** and
 **No workspace**, appear as tabs (**+** adds another, the gear manages them) across the top of the BB window and filter its threads, sections
@@ -38,7 +36,7 @@ uses its first available project. Opening a thread from another workspace
 reveals its workspace automatically. Switching does not stop agents.
 
 A new install starts with no workspaces of its own. Use the **Manage workspaces** settings icon beside the tabs
-or Settings → Your Move → Workspaces to create or rename workspaces, choose
+or Settings → JB Flow → Workspaces to create or rename workspaces, choose
 projects, assign sections and select tools. Selecting a project or section
 moves that grouping from its previous workspace. Tools may belong to several
 workspaces; unassigned tools remain shared. **More tools** always reaches the
@@ -86,9 +84,9 @@ ID to edit it; names must be unique. These commands return JSON.
 
 ### Command palette (⌘K)
 
-On by default (turn off under Settings → Your Move → **⌘K opens the Your Move palette**).
+On by default (turn off under Settings → JB Flow → **⌘K opens the JB Flow palette**).
 The key BB uses for Search threads (⌘K, or Ctrl+K on Windows and Linux, unless you
-rebound it under Settings → Keyboard) opens Your Move's palette instead. Press the key
+rebound it under Settings → Keyboard) opens JB Flow's palette instead. Press the key
 again or Escape to close it.
 
 - **An empty query shows your triage.** Sections: *Now* (with **Now and Focus** on, in the sidebar's order), *Needs you* (oldest first),
@@ -159,7 +157,7 @@ hover card. When the selection isn't a thread, the pane shows the scopes and key
 
 Close the palette without running anything and reopen it within 30 seconds: your
 query and scope come back, selected, so typing replaces them. Running something
-clears them. The command *Open Your Move palette* (in BB's quick palette, rebindable
+clears them. The command *Open JB Flow palette* (in BB's quick palette, rebindable
 under Settings → Keyboard) opens the palette even with the setting off.
 
 The setting is off, or the plugin is disabled? Then the key is BB's Search threads
@@ -170,7 +168,7 @@ this browser only.
 
 ### Ctrl+Tab switcher
 
-On by default (turn off under Settings → Your Move → **Ctrl+Tab switches threads and
+On by default (turn off under Settings → JB Flow → **Ctrl+Tab switches threads and
 workspaces**). Hold Ctrl and tap Tab: a card lists the threads you viewed most recently,
 the one you're in first. Each Tab steps further back, Shift+Tab steps forward, and letting
 go of Ctrl opens the selected thread. A quick Ctrl+Tab flips straight to the previous
@@ -181,7 +179,7 @@ Ctrl+Tab switches browser tabs. Visit history is stored in this browser only.
 
 ### Catch up
 
-On by default (turn off under Settings → Your Move → **Catch up**). Goes through your
+On by default (turn off under Settings → JB Flow → **Catch up**). Goes through your
 unread threads one card at a time, each with the thread itself, so you can read and
 answer them without opening each one.
 Open it from the **Catch up** page in the navigation (its badge counts unread threads
@@ -230,11 +228,11 @@ Settings → Keyboard), from ⌘K, or from the *Catch up · N unread* line on th
 
 With the setting off, the command, palette entry, home-page line and badge are gone and
 the page says it's off. bb's own navigation rail still lists the page, because a
-plugin page can't hide itself yet; Your Move's workspace navigation hides it.
+plugin page can't hide itself yet; JB Flow's workspace navigation hides it.
 
 ### Split panes
 
-**Frame the active split pane** (Settings → Your Move, on by default) draws a frame
+**Frame the active split pane** (Settings → JB Flow, on by default) draws a frame
 around the pane you're working in whenever two or more panes are open, in its
 workspace's color or BB's accent color when it has none. The other panes get a
 thin line in their own workspace's color, so each pane shows where it belongs.
@@ -274,7 +272,7 @@ it, so nothing is marked read.
   split falls back to fitting the window until the plugin catches up.
 
 Two commands work on the whole split. Both are in BB's command palette and the
-Your Move palette:
+JB Flow palette:
 
 - **Open what needs me side by side** (Alt+Shift+O) opens the threads that need
   you as panes beside the ones already open, most urgent first, until the split
@@ -290,7 +288,7 @@ Your Move palette:
 
 ### App-wide appearance
 
-**Polish the entire BB interface** (Settings → Your Move, on by default) applies
+**Polish the entire BB interface** (Settings → JB Flow, on by default) applies
 across the standard BB interface: inset sidebar selections, refined section
 headings and rail controls, layered page surfaces, elevated composers, panel tabs,
 menus, dialogs, and the command palette. The selected workspace tab and Triage row
@@ -382,7 +380,7 @@ options marked *(recommended)*, so the monitor keeps itself current and the repl
 when their session next starts.
 The monitor refreshes on thread
 events and reconnects. Running agents retain the live command/workflow view;
-idle headers reflect pending input, errors and Your Move watches. Milestone bars
+idle headers reflect pending input, errors and JB Flow watches. Milestone bars
 show the values reported by the agent, separately from measured plan, workflow,
 context and token-budget meters. No overall completion percentage is inferred.
 Saved information remains visible during refresh failures; native activity
@@ -432,7 +430,7 @@ context or links stay visible in the message. Turn off **Hide options the reply
 buttons repeat** to show both.
 
 ### Triage sidebar
-A replacement thread list. **Installing Your Move switches your sidebar to it**: bb uses the first installed thread-list plugin while **Settings → Appearance → Thread list** is on *Automatic*. Switch back there at any time. The list offers to create its lane sections the first time (or use **Settings → Your Move → Triage lanes**).
+A replacement thread list. **Installing JB Flow switches your sidebar to it**: bb uses the first installed thread-list plugin while **Settings → Appearance → Thread list** is on *Automatic*. Switch back there at any time. The list offers to create its lane sections the first time (or use **Settings → JB Flow → Triage lanes**).
 
 - **Last updated** shows one list for the current workspace, newest update first. Pinned threads and subthreads appear in timestamp order alongside the other threads. Your filters apply in both views. Choose **Triage** to return to your groups and folds. The sidebar remembers your choice after a reload.
 - **Groups**, top to bottom:
@@ -542,7 +540,7 @@ A replacement thread list. **Installing Your Move switches your sidebar to it**:
   | Alt+Shift+D | Start dev servers |
   | Alt+Shift+P | Show pull requests |
   | Alt+Shift+W | Watch CI |
-  | BB's Search threads key (⌘K) | Open the Your Move palette (see above) |
+  | BB's Search threads key (⌘K) | Open the JB Flow palette (see above) |
 
 ### Watchers (no polling)
 - **Auto-continue after usage limits** (switch per thread in the thread monitor; the setting *Continue after usage-limit resets* is the default for threads, off unless you change it): when Claude Code stops with "You've hit your session limit · resets 10pm", "continue" is scheduled for 90 seconds after the reset.
@@ -559,7 +557,7 @@ A replacement thread list. **Installing Your Move switches your sidebar to it**:
   - A thread that is still working gets nothing. Once it goes idle, the next check sends one message with the current state of all its PRs.
   - Checks are waited for up to 3 hours and reviews up to 7 days. The thread is told when a watch runs out.
   - Agents can say what they'll do once checks pass with `after_green`: `merge`, `continue` (more work follows) or `nothing`.
-- **Review & merge** (off by default): turn it on in **Settings → Your Move** to show the button above an idle thread's composer when a PR is ready. If several are ready, pick one in the Pull requests panel. Clicking asks the agent to review that PR, fix findings, and wait for checks and required reviews before merging the reviewed commit. This uses agent quota.
+- **Review & merge** (off by default): turn it on in **Settings → JB Flow** to show the button above an idle thread's composer when a PR is ready. If several are ready, pick one in the Pull requests panel. Clicking asks the agent to review that PR, fix findings, and wait for checks and required reviews before merging the reviewed commit. This uses agent quota.
 - **Wake-ups aren't lost.** A CI or release watch ends only after its message has been sent. A failed send is tried again on the next check, for about an hour, unless the thread is gone.
 
 ### Conductor (one per workspace, off by default)
@@ -572,14 +570,14 @@ A conductor is a permanent agent thread that looks after one workspace. Its work
 - **Batched wake-ups.** The conductor agent is woken only for judgement calls. Once the oldest one has waited *Conductor: minutes to collect news* (default 10) and the conductor is idle, it gets one message with everything since. The first wake-up of each day compacts its conversation first, so a permanent thread stays small.
 - **Autopilot: routine PR work, done without an agent.** The plugin itself acts on the routed news:
   - **Merges.** CI green on a PR whose worker said it merges once checks pass (`after_green: "merge"`, or its status report says so): it merges with the repo's default method, only the commit that went green, never bypassing protection. A refusal goes to the conductor.
-  - **Archives.** A worker that reports completion after its last PR can be archived automatically. Your Move checks the thread and the workers BB would archive with it for unfinished work, and checks managed workspaces for uncommitted changes or files in non-Git folders. An archive hold is recorded in Activity.
+  - **Archives.** A worker that reports completion after its last PR can be archived automatically. JB Flow checks the thread and the workers BB would archive with it for unfinished work, and checks managed workspaces for uncommitted changes or files in non-Git folders. An archive hold is recorded in Activity.
   - **Notes.** Green the worker didn't ask about is only noted; nobody is woken.
   - **Forwards.** What a worker must act on (a closed PR, a watch that ran out, a release) is passed on to it.
   - **Done for you.** On the home page, *Done for you* lists what autopilot did today and how many wake-ups that spared, costed at each thread's last turn. Archives can be undone.
 - **The conductor (an agent) only gets judgement calls:** a merge GitHub refused, a PR autopilot couldn't handle, anything unusual. When it has something for you, its headline replaces the automatic one for that thread in Now. It never decides product, scope or outward-facing questions for you. `bb jb-flow conductor briefing <workspace-id>` prints its current items.
 - **Permanent.** The thread is hidden from the thread list. Archiving it brings it straight back, and a deleted one is started again at the next wake-up. Preferences you state ("always merge dependency bumps") are kept with its `conductor_memory` tool and included in its instructions.
 - **Only its own workspace.** Its tools (`conductor_inbox`, `fleet_status`, `thread_brief`, `merge_pr`, `rerun_failed`, `forward_to_thread`, `thread_action`, `post_briefing`, `conductor_memory`) are given to conductor threads only. They act only on threads and PRs of its workspace.
-- **The Conductor page.** Each conductor has its own page, reached from the conductors listed in *Done for you* or under *More tools* (Your Move's sidebar doesn't list it, since the conductor comes to you). It has three tabs:
+- **The Conductor page.** Each conductor has its own page, reached from the conductors listed in *Done for you* or under *More tools* (JB Flow's sidebar doesn't list it, since the conductor comes to you). It has three tabs:
   - **Conversation.** Ask “Which threads are stuck, and which can I archive?” for a read-only review with links and next steps. Ask it to archive specific candidates when ready. It checks their latest replies, the threads BB archives with them, and their managed workspaces before acting.
   - **Threads.** Workspace triage groups visible threads and subthreads by what needs attention, what is waiting or running, and which workers report completion. A thread opens beside the page.
   - **Activity.** What the conductor did: merges, reruns, forwards, archives and wake-ups.
@@ -602,7 +600,7 @@ A conductor is a permanent agent thread that looks after one workspace. Its work
 
 ## Install
 
-Install **Your Move** from the bb plugin marketplace, or from source:
+Install **JB Flow** from the bb plugin marketplace, or from source:
 
 ```sh
 git clone https://github.com/Johannes-Berggren/bb-plugin-jb-flow
@@ -616,7 +614,7 @@ After code changes: `bb plugin build && bb plugin reload jb-flow`.
 
 ## Settings
 
-Under **Settings → Your Move**:
+Under **Settings → JB Flow**:
 
 - **Polish the entire BB interface**: restyles bb, shows `> [!TIP]` callouts as callouts and folds finished commands behind *Show trace* (on by default).
 - **Frame the active split pane**: a frame on the active pane in a split, each pane's workspace color, and a line in that color over a lone thread's header (on by default).
@@ -629,7 +627,7 @@ Under **Settings → Your Move**:
 - **Workspaces**: workspace tabs across the top of bb (on by default).
 - **Thread counts on workspace tabs**: each tab's thread total beside its name (on by default). Off leaves only the count of threads waiting on you.
 - **Swipe between workspaces**: a two-finger sideways swipe on the sidebar moves to the next or previous workspace tab, and the sidebar slides as the workspace changes (off by default).
-- **⌘K opens the Your Move palette**: the palette takes over BB's Search threads key (on by default).
+- **⌘K opens the JB Flow palette**: the palette takes over BB's Search threads key (on by default).
 - **Catch up**: the Catch up page, the ⌥⇧C command, its palette entry and home-page line (on by default).
 - **Now and Focus**: the ranked Now group, the Focus mark and due dates, including the `set_thread_due` agent tool (on by default). Off restores Needs me.
 - **Focus limit**: how many threads can be in Focus before marking another one asks you to drop one (default 7).
@@ -652,7 +650,7 @@ Under **Settings → Your Move**:
 
 Release watches and sidebar chip names are set in JSON in the **Advanced config** setting. A `local.config.json` in the plugin folder (gitignored; see `local.config.example.json`) still works, and is copied into the setting the first time the plugin loads with the setting empty, because a marketplace update replaces the plugin folder. The setting wins key by key. Reload the plugin after a change.
 
-- `repoCommands`: pinned side-panel commands, keyed by bb project name. A command has `id`, `label`, and `slots[]`. Each slot has a `command`, a `url` (or `null`), and the `ports` it binds. These can also be edited per project under **Settings → Your Move → Repo commands**, which overrides the JSON.
+- `repoCommands`: pinned side-panel commands, keyed by bb project name. A command has `id`, `label`, and `slots[]`. Each slot has a `command`, a `url` (or `null`), and the `ports` it binds. These can also be edited per project under **Settings → JB Flow → Repo commands**, which overrides the JSON.
 - `projectShortNames`: the label shown on a project's sidebar chip.
 - `stripProjectPrefixes`: prefixes removed from project names on chips.
 - `releaseWatch`: per project, either `{ "base": "main", "titlePattern": "^Release\\b" }` (a merged release PR counts, after its workflows finish) or `{ "mode": "release" }` (a published GitHub release counts). Both take an optional `"repo": "owner/name"`. In release mode, an optional `"deliveredWhen": { "url": "https://example.com/version.json", "field": "version" }` holds the message until that public JSON shows the release's version or a newer one, for releases that still have steps after publishing. If it never does, threads are told after two hours that the release was published but not delivered.

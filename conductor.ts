@@ -415,7 +415,7 @@ export async function createConductor(bb: BbPluginApi, deps: ConductorDeps) {
   }
 
   async function start(workspaceId: string, options: { projectId?: string; providerId?: string; model?: string } = {}) {
-    if (!deps.options().enabled) throw new Error("Turn on Conductor in the Your Move settings first.");
+    if (!deps.options().enabled) throw new Error("Turn on Conductor in the JB Flow settings first.");
     const workspace = (await deps.workspaces()).workspaces.find((candidate) => candidate.id === workspaceId);
     if (!workspace) throw new Error(`No workspace ${workspaceId}.`);
     names.set(workspaceId, workspace.name);
@@ -437,7 +437,7 @@ export async function createConductor(bb: BbPluginApi, deps: ConductorDeps) {
    * Its standing preferences and briefing carry over; only the conversation starts anew.
    */
   async function restart(workspaceId: string) {
-    if (!deps.options().enabled) throw new Error("Turn on Conductor in the Your Move settings first.");
+    if (!deps.options().enabled) throw new Error("Turn on Conductor in the JB Flow settings first.");
     const record = records[workspaceId];
     if (!record) throw new Error(`Workspace ${workspaceId} has no conductor.`);
     const previous = record.threadId;
