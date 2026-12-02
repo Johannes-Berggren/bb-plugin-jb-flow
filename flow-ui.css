@@ -18,6 +18,12 @@
   color: var(--muted-foreground);
   font-size: 11px;
 }
+.jf-triage-heading-sticky {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  background: var(--sidebar);
+}
 .jf-triage-heading button {
   min-height: 28px;
   border-radius: 5px;
@@ -39,8 +45,24 @@
   text-overflow: ellipsis;
   white-space: nowrap;
 }
-.jf-triage-keyboard {
+.jf-sidebar-view {
+  display: flex;
+  flex: none;
   margin-left: auto;
+  padding: 1px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  white-space: nowrap;
+}
+.jf-triage-heading .jf-sidebar-view button {
+  min-height: 24px;
+}
+.jf-sidebar-view button[aria-pressed="true"] {
+  color: var(--foreground);
+  background: var(--sidebar-accent);
+}
+.jf-triage-keyboard {
+  flex: none;
   cursor: help;
 }
 .jf-triage-filters {

@@ -7,7 +7,7 @@ import { loadPluginApp, renderSlot } from "@get-bb/plugin-sdk/testing/app";
 import { useComposer } from "@get-bb/plugin-sdk/app";
 import { useBranchPr } from "./branch-pr";
 import { PRS_TAB } from "./panel-tabs";
-import { ThreadStatusStrip } from "./ui-extras";
+import { PullRequestsPanel, ReviewMergeAction, ThreadStatusStrip } from "./ui-extras";
 import { HighCostModelBanner } from "./high-cost-model";
 
 afterEach(() => cleanup());
@@ -18,6 +18,10 @@ const pr = {
   url: "https://github.com/acme/web-app/pull/12",
   state: "open" as const,
   attention: "checks_failed",
+};
+const readyPr = { ...pr, attention: "ready_to_merge", repo: "acme/web-app", stackedOn: null } as const;
+const idleThread = {
+  id: "thr_a", status: "idle", archivedAt: null, environment: { id: "env_1" }, queuedWork: "none", hasPendingInteraction: false,
 };
 
 function BranchPr({ environmentId }: { environmentId: string | null }) {
@@ -114,5 +118,52 @@ describe("bb SDK surfaces", () => {
     });
     fireEvent.click(slot.getByRole("button", { name: "#12" }));
     expect(slot.experimental_panelCalls).toEqual([{ method: "openTab", options: { tab: PRS_TAB, title: "Pull requests" } }]);
+  });
+
+  it.each([true, false])("starts the branch PR review from the composer (compact: %s)", async (compact) => {
+    const app = await loadPluginApp(() => import("./app"));
+    const banner = app.composerCustomizations.find((item) => item.id === "thread-controls")!.banners![0]!;
+    const slot = renderSlot(banner, {}, {
+      settings: { reviewMerge: true, compactThreadControls: compact },
+      composer: { scope: { kind: "thread", threadId: "thr_a" } },
+      sidebarThreads: { threads: [idleThread] } as never,
+      rpc: {
+        state_get: () => ({ threadPrs: {}, running: {}, watching: {} }),
+        decision_options: () => ({ mode: "choice", options: [] }),
+        pullRequests: () => ({ env_1: { outcome: "available", pullRequest: readyPr } }),
+        pr_review_merge: () => ({ queued: false }),
+      } as never,
+    });
+    const button = await slot.findByRole("button", { name: "Review and merge acme/web-app#12" });
+    expect(slot.rpcCalls.some((call) => call.method === "pr_review_merge")).toBe(false);
+    fireEvent.click(button);
+    await waitFor(() => expect(slot.rpcCalls.filter((call) => call.method === "pr_review_merge")).toEqual([
+      { method: "pr_review_merge", input: { threadId: "thr_a", repo: "acme/web-app", number: 12 } },
+    ]));
+  });
+
+  it("offers each ready PR separately in the panel and hides the controls when disabled or busy", () => {
+    const branchPr = { ...readyPr, number: 13, url: "https://github.com/acme/api/pull/13" };
+    const state = { threadPrs: { thr_a: [readyPr, { ...readyPr, number: 14, url: "https://github.com/acme/web-app/pull/14", attention: "checks_failed" }] } };
+    const mount = (reviewMerge: boolean, status = "idle") => renderSlot({
+      component: () => <PullRequestsPanel threadId="thr_a" state={state as never} branchPr={branchPr} />,
+    }, {}, { settings: { reviewMerge }, sidebarThreads: { threads: [{ ...idleThread, status }] } as never });
+    const enabled = mount(true);
+    expect(enabled.getAllByRole("button", { name: /^Review and merge/ }).map((button) => button.getAttribute("aria-label"))).toEqual([
+      "Review and merge acme/web-app#12", "Review and merge acme/api#13",
+    ]);
+    enabled.lifecycle.unmount();
+    expect(mount(false).queryAllByRole("button", { name: /^Review and merge/ })).toHaveLength(0);
+    expect(mount(true, "active").queryAllByRole("button", { name: /^Review and merge/ })).toHaveLength(0);
+  });
+
+  it("opens the PR picker instead of starting a review when several PRs are ready", () => {
+    const prs = [readyPr, { ...readyPr, number: 13, url: "https://github.com/acme/web-app/pull/13" }] as const;
+    const slot = renderSlot({ component: () => <ReviewMergeAction threadId="thr_a" prs={prs} /> }, {}, {
+      experimental_panel: { openTab: () => true },
+    });
+    fireEvent.click(slot.getByRole("button", { name: "Choose a pull request to review and merge" }));
+    expect(slot.experimental_panelCalls).toEqual([{ method: "openTab", options: { tab: PRS_TAB, title: "Pull requests" } }]);
+    expect(slot.rpcCalls).toEqual([]);
   });
 });

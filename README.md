@@ -432,9 +432,11 @@ buttons repeat** to show both.
 ### Triage sidebar
 A replacement thread list. **Installing JB Flow switches your sidebar to it**: bb uses the first installed thread-list plugin while **Settings → Appearance → Thread list** is on *Automatic*. Switch back there at any time. The list offers to create its lane sections the first time (or use **Settings → JB Flow → Triage lanes**).
 
+- **Last updated** shows one list for the current workspace, newest update first. Pinned threads and subthreads appear in timestamp order alongside the other threads. Your filters apply in both views. Choose **Triage** to return to your groups and folds. The sidebar remembers your choice after a reload.
 - **Groups**, top to bottom:
   - **Now** (with **Now and Focus** on, the default; otherwise **Needs me** sits here, without the ranking): one ranked list of what to do next. It holds threads blocked on a prompt, a permission or a failure, unread threads whose last message asks you something, threads you marked as **Focus** that want something from you, and threads with something for you to do before a deadline. Unread status updates stay in their section, in bold. A subthread that needs you brings its parent's row here, with the subthread under it saying why (its conductor headline, if it has one). While the subthread is folded away, the parent's row says it instead.
     - **Focus** is a mark on the thread, separate from its section: press `f` on a row, or use the right-click menu. A star shows on the row. Marking more than the **Focus limit** (default 7) asks you to drop one, or keep them all. The first time, threads in your Priority lane start in Focus.
+    - **Pin** keeps a thread in Pinned at the top of the sidebar for quick access. **Focus** tracks the handoff between Now and Moving. You can use both on one thread.
     - **Due dates:** press `d` on a row or use the right-click menu; `bb jb-flow due` does the same. Agents set them too, with the `set_thread_due` tool or a `**Due:** YYYY-MM-DD · what falls due` line in a status report, for real outside deadlines only. A day means the end of that day. A date you set is never changed by an agent, and a date you clear isn't proposed again. The hover preview shows who set it and why.
     - **When a deadline counts:** within 48 hours, a thread that wants something from you joins Now without Focus. Idle threads and threads waiting on someone else keep their deadline in their existing group. A snoozed thread with an action for you comes back into Now once its deadline is within 24 hours.
     - **Order:** Focus or soon-due threads that are blocked, then anything overdue or due within 24 hours (soonest first), then Focus threads waiting on you (longest wait first), then threads due within 48 hours, then everything else, oldest first. Seven rows show before *Show N more*.
@@ -559,13 +561,14 @@ Add model IDs to **Highlight high-cost models** in the JB Flow settings, one per
   - A thread that is still working gets nothing. Once it goes idle, the next check sends one message with the current state of all its PRs.
   - Checks are waited for up to 3 hours and reviews up to 7 days. The thread is told when a watch runs out.
   - Agents can say what they'll do once checks pass with `after_green`: `merge`, `continue` (more work follows) or `nothing`.
+- **Review & merge** (off by default): turn it on in **Settings → JB Flow** to show the button above an idle thread's composer when a PR is ready. If several are ready, pick one in the Pull requests panel. Clicking asks the agent to review that PR, fix findings, and wait for checks and required reviews before merging the reviewed commit. This uses agent quota.
 - **Wake-ups aren't lost.** A CI or release watch ends only after its message has been sent. A failed send is tried again on the next check, for about an hour, unless the thread is gone.
 
 ### Conductor (one per workspace, off by default)
 A conductor is a permanent agent thread that looks after one workspace. Its worker threads stop being woken for routine news; the plugin and the conductor handle that news, so you aren't left with a pile of unread threads that only say "merged".
 - **Routing.** With a conductor running, the CI watcher and the release watcher split each thread's news:
   - CI failures and review feedback still wake the worker straight away.
-  - CI green, merged or closed PRs, "no checks", timeouts and released builds go to the conductor's inbox. The exception is green when the worker said `after_green: "continue"`.
+  - CI green, merged or closed PRs, "no checks", timeouts and released builds go to the conductor's inbox. With `after_green: "continue"`, the worker gets both green and "no checks" results.
   - Without a conductor, or with the setting off, every thread hears its own news as before.
 - **Headlines from the workers' own words, at no cost.** In Now, a thread that needs you says what it needs instead of who holds it: the decision it asks for, what it's blocked on, or the question its reply ends with (hover for its recommendation). They're built from its own status report; no agent is involved. A headline older than the thread's latest news isn't shown.
 - **Batched wake-ups.** The conductor agent is woken only for judgement calls. Once the oldest one has waited *Conductor: minutes to collect news* (default 10) and the conductor is idle, it gets one message with everything since. The first wake-up of each day compacts its conversation first, so a permanent thread stays small.
@@ -624,6 +627,7 @@ Under **Settings → JB Flow**:
 - **Pane strip in the workspace bar**: one chip per open split pane with its color, title and state; click to go to it (on by default).
 - **Thread monitor**: the activity card with live activity and the last status report (on by default).
 - **Compact thread controls**: reply choices, status and PRs share one row above the composer (on by default).
+- **Review & merge**: show the review-and-merge button for ready PRs (off by default).
 - **Workspaces**: workspace tabs across the top of bb (on by default).
 - **Thread counts on workspace tabs**: each tab's thread total beside its name (on by default). Off leaves only the count of threads waiting on you.
 - **Swipe between workspaces**: a two-finger sideways swipe on the sidebar moves to the next or previous workspace tab, and the sidebar slides as the workspace changes (off by default).

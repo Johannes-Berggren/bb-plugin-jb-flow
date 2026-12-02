@@ -62,6 +62,8 @@ function threadHost(thread: PluginSidebarThread, machines: FlowState["machines"]
 }
 
 const COLLAPSE_KEY = "jb-flow:collapsed";
+const VIEW_KEY = "jb-flow:sidebar-view";
+type SidebarView = "triage" | "last-updated";
 
 function useCollapsed(defaults: Record<string, boolean>) {
   const [stored, setStored] = useState<Record<string, boolean>>(() => {
@@ -179,6 +181,14 @@ export function TriageThreadList({
   );
 
   const filterPanelId = useId();
+  const [view, setView] = useState<SidebarView>(() => {
+    try {
+      return localStorage.getItem(VIEW_KEY) === "last-updated" ? "last-updated" : "triage";
+    } catch {
+      return "triage";
+    }
+  });
+  const lastUpdated = view === "last-updated";
   const [smart, setSmart] = useState<Filter | null>(null);
   useEffect(() => { setTagFilter(null); setSmart(null); setExpanded({}); }, [selectedWorkspace]);
   const machines = state?.machines;
@@ -202,8 +212,18 @@ export function TriageThreadList({
   const swipeOn = listSettings?.workspaceSwipe === true;
   const workspacesOn = listSettings?.workspaces === true;
   const onSwipe = useWorkspaceSwipe();
-  // Whatever switched the workspace (a swipe or a tab click), slide the new one in.
   const listRef = useRef<HTMLElement>(null);
+  const switchView = (next: SidebarView) => {
+    if (next === view) return;
+    if (listRef.current) listRef.current.scrollTop = 0;
+    setView(next);
+    try {
+      localStorage.setItem(VIEW_KEY, next);
+    } catch {
+      // Switching still works when the browser blocks persistent storage.
+    }
+  };
+  // Whatever switched the workspace (a swipe or a tab click), slide the new one in.
   const shownWorkspace = useRef(selectedWorkspace);
   useLayoutEffect(() => {
     const before = shownWorkspace.current;
@@ -547,6 +567,23 @@ export function TriageThreadList({
       if (host) machineCounts.set(host, (machineCounts.get(host) ?? 0) + 1);
     }
 
+    const machineId = smart?.startsWith("machine:") ? smart.slice("machine:".length) : null;
+    const onMachine = (thread: PluginSidebarThread) => threadHost(thread, machines) === machineId;
+
+    if (lastUpdated) {
+      // Smart and machine filters use the same candidates as their counts.
+      // Tag-only and unfiltered views also include snoozed threads.
+      const matches = smart === null
+        ? liveThreads.filter(tagged)
+        : counted.filter(machineId === null ? sets[smart as SmartId] : onMachine);
+      return {
+        smartCounts,
+        machineCounts,
+        shown: null,
+        groups: [{ id: "last-updated", title: "Last updated", threads: sortRows(matches, false) }] satisfies Group[],
+      };
+    }
+
     // A filter shows the rows with a match at or under them, and under each row
     // only the subthreads that match or lead to one. Its groups count the matches.
     const filterOf = (matches: (thread: PluginSidebarThread) => boolean) => {
@@ -557,9 +594,8 @@ export function TriageThreadList({
 
     // One machine's threads, across every section.
     if (smart?.startsWith("machine:")) {
-      const hostId = smart.slice("machine:".length);
-      const host = machines?.hosts.find((candidate) => candidate.id === hostId);
-      const filter = filterOf((thread) => threadHost(thread, machines) === hostId);
+      const host = machines?.hosts.find((candidate) => candidate.id === machineId);
+      const filter = filterOf(onMachine);
       return {
         smartCounts,
         machineCounts,
@@ -751,7 +787,7 @@ export function TriageThreadList({
       dynamic: { glyph: "alarm", tone: "text-muted-foreground" },
     });
     return { groups: result, smartCounts, machineCounts, shown: tagShown };
-  }, [threads, liveRows, trees, rootOf, queue, nowRows, sections, lanes, otherSections, state, tags, tagFilter, smart, rpc, sectionKeys, activeThreadId, machines, createdOrder, workspace, projectById, workspaceState, allThreads, projects, navigate]);
+  }, [threads, liveThreads, liveRows, trees, rootOf, queue, nowRows, sections, lanes, otherSections, state, tags, tagFilter, smart, lastUpdated, rpc, sectionKeys, activeThreadId, machines, createdOrder, workspace, projectById, workspaceState, allThreads, projects, navigate]);
 
   const defaults = useMemo(
     () => ({ ...Object.fromEntries(groups.map((group) => [group.id, group.defaultCollapsed ?? false])), filters: true }),
@@ -774,7 +810,7 @@ export function TriageThreadList({
   // With a filter on, its matches show whatever is folded, as its sections do.
   const isFolded = (threadId: string) => isCollapsed(foldKey(threadId));
   const subthreadToggle = (thread: PluginSidebarThread) => {
-    if (shown) return undefined;
+    if (lastUpdated || shown) return undefined;
     const under = descendants(thread.id, subthreads);
     if (under.length === 0) return undefined;
     return {
@@ -843,13 +879,13 @@ export function TriageThreadList({
   return (
     <DragContext.Provider value={drag}>
     <nav
-      aria-label="Triage"
+      aria-label={lastUpdated ? "Threads by last update" : "Triage"}
       data-jf-color={workspacesOn ? workspace?.color : undefined}
       ref={listRef}
       onWheel={swipeOn ? onSwipe : undefined}
       className="jf-triage flex min-h-0 flex-1 flex-col overflow-y-auto px-1 pb-4"
     >
-      <div className="jf-triage-heading">
+      <div className={cn("jf-triage-heading", lastUpdated && "jf-triage-heading-sticky")}>
         <button type="button" className="jf-filter-toggle" aria-expanded={filtersOpen} aria-controls={filterPanelId}
           onClick={() => toggle("filters")}>
           <Icon name="Filter" className="size-3.5" />
@@ -857,7 +893,11 @@ export function TriageThreadList({
           <Icon name={filtersOpen ? "ChevronUp" : "ChevronDown"} className="size-3" />
         </button>
         {activeFilters && <button type="button" aria-label="Clear filters" onClick={() => { setSmart(null); setTagFilter(null); }}>Clear</button>}
-        <span className="jf-triage-keyboard" title={`Keys on a focused row: 1–5 move to lane · s snooze · t tag${nowEnabled ? " · f Focus · d due date" : ""} · e archive · u unread · ←/→ fold subthreads, ← to the parent · j/k move`}><Icon name="Info" className="size-3" /></span>
+        <div className="jf-sidebar-view" role="group" aria-label="Thread view">
+          <button type="button" aria-pressed={!lastUpdated} onClick={() => switchView("triage")}>Triage</button>
+          <button type="button" aria-pressed={lastUpdated} onClick={() => switchView("last-updated")}>Last updated</button>
+        </div>
+        <span className="jf-triage-keyboard" title={`Keys on a focused row: 1–5 move to lane · s snooze · t tag${nowEnabled ? " · f Focus · d due date" : ""} · e archive · u unread${lastUpdated ? "" : " · ←/→ fold subthreads, ← to the parent"} · j/k move`}><Icon name="Info" className="size-3" /></span>
       </div>
       <div id={filterPanelId} hidden={!filtersOpen}>
         <div className="jf-triage-filters">
@@ -921,8 +961,15 @@ export function TriageThreadList({
         ) : null}
       </div>
       {/* Before the groups: a new install has no sections, so no "Your sections" divider to hang it on. */}
-      <MissingLanesHint sections={sections} pinned={state?.laneSections ?? {}} />
+      {!lastUpdated && <MissingLanesHint sections={sections} pinned={state?.laneSections ?? {}} />}
       {groups.map((group) => {
+        if (group.id === "last-updated") {
+          return group.threads.length > 0 ? group.threads.map((thread) => renderRow(thread, group, 0)) : (
+            <p key={group.id} className="px-3 py-2 text-xs text-muted-foreground">
+              {activeFilters ? "No matching threads." : "No threads yet."}
+            </p>
+          );
+        }
         const keepEmpty =
           group.id === "needs-me" || group.id === "now" || group.id.startsWith("smart:") || group.id.startsWith("section:") || group.firstUserGroup;
         if (group.threads.length === 0 && !keepEmpty) return null;
