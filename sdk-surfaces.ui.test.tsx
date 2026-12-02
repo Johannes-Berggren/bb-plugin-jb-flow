@@ -1,4 +1,4 @@
-// The bb surfaces Your Move moved to with SDK 0.6.132: thread tabs, the Snooze
+// The bb surfaces JB Flow moved to with SDK 0.6.132: thread tabs, the Snooze
 // header button, the status strip above the composer, and branch PRs read
 // from bb's GitHub PR Status plugin.
 import { afterEach, describe, expect, it } from "vitest";

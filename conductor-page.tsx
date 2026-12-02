@@ -1,4 +1,4 @@
-// The Conductor page: one workspace's conductor, native to Your Move. Its
+// The Conductor page: one workspace's conductor, native to JB Flow. Its
 // Conversation, the workspace's Threads and the conductor's Activity, as tabs.
 import "./conductor-page.css";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
@@ -110,7 +110,7 @@ export function ConductorPage({ subPath }: PluginNavPanelProps) {
     return (
       <div className="jf-cd-page">
         <EmptyNote icon="Workflow" title="Conductor is off">
-          Turn it on under Settings → Your Move, then start one for a workspace under Settings → Conductors.
+          Turn it on under Settings → JB Flow, then start one for a workspace under Settings → Conductors.
         </EmptyNote>
       </div>
     );

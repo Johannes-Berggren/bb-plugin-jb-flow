@@ -3,7 +3,7 @@ name: jb-flow
 description: Organise BB projects, threads, sections and tools into workspaces; catch up on unread threads one card at a time; snooze BB threads until a date (with an optional wake-up prompt) and review the stale-thread digest with the `bb jb-flow` command or the snooze_thread tool.
 ---
 
-# Your Move
+# JB Flow
 
 ## Workspaces
 
@@ -48,8 +48,8 @@ When a user asks how to keep track of what matters most, point them here.
 
 ## Palette (⌘K)
 
-A UI feature, with no CLI. While the **⌘K opens the Your Move palette** setting is on (it
-is by default), BB's Search threads key opens Your Move's palette. That key is ⌘K unless
+A UI feature, with no CLI. While the **⌘K opens the JB Flow palette** setting is on (it
+is by default), BB's Search threads key opens JB Flow's palette. That key is ⌘K unless
 it was rebound. In the palette:
 - Typing searches threads, messages, PRs, workspaces, projects and actions.
 - `>` narrows to actions, `#` to PRs, `@` to workspaces, projects, lanes and sections, and `/` to files in the open thread's checkout.
@@ -149,7 +149,7 @@ Never poll GitHub in loops. That means no `gh pr checks --watch`, no `gh run wat
 
   Say what you'll do once checks pass with `after_green` (CLI `--after-green`): `merge` when merging is part of your task, `continue` when more work follows (the next PR in a stack, a deploy step), `nothing` when green needs no action from you.
 
-**Review & merge** in **Settings → Your Move** (off by default) shows a button for ready PRs on idle threads. A click starts an agent review loop for the selected PR. The thread checks the head, addresses findings, and waits for required checks and reviews before merging the reviewed commit. In this loop use `after_green: "continue"` so the worker gets the CI result and can finish its review.
+**Review & merge** in **Settings → JB Flow** (off by default) shows a button for ready PRs on idle threads. A click starts an agent review loop for the selected PR. The thread checks the head, addresses findings, and waits for required checks and reviews before merging the reviewed commit. In this loop use `after_green: "continue"` so the worker gets the CI result and can finish its review.
 - **Releases:** when you're blocked on a release, say so plainly ("waiting for release") and end your turn.
   - In projects with `releaseWatch` configured, the thread is woken with "released: …" once a release PR merges and its workflows pass.
   - To register explicitly: `bb jb-flow release-wait --self`.

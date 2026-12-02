@@ -1,4 +1,4 @@
-// Your Move is public: nothing from one person's setup may ship in it (see
+// JB Flow is public: nothing from one person's setup may ship in it (see
 // AGENTS.md). This fails on known personal names, companies, repos and paths in
 // any tracked file. Make the change generic instead of loosening the list.
 import assert from "node:assert/strict";

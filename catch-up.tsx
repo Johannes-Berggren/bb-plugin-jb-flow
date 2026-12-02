@@ -282,7 +282,7 @@ export function CatchUpPage({ flow }: { flow: FlowState | null }) {
   if (!enabled) {
     return (
       <div className="jf-catchup-page">
-        <p className="jf-catchup-empty">Catch up is off. Turn it on under Settings → Your Move.</p>
+        <p className="jf-catchup-empty">Catch up is off. Turn it on under Settings → JB Flow.</p>
       </div>
     );
   }
