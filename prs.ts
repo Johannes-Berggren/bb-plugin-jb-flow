@@ -120,6 +120,9 @@ type GqlPr = {
   commits: { nodes: Array<{ commit: { statusCheckRollup: { state: string } | null } }> };
 };
 
+const PR_FIELDS = `number title url state isDraft mergeable reviewDecision baseRefName headRefName mergedAt
+  commits(last: 1) { nodes { commit { statusCheckRollup { state } } } }`;
+
 function attentionOf(pr: GqlPr): PrStatus["attention"] {
   if (pr.state === "MERGED") return "merged";
   if (pr.state === "CLOSED") return "closed";
@@ -348,6 +351,21 @@ export function createPrTracker(bb: BbPluginApi, changed: () => void) {
   }
 
   type Batch = Record<string, Record<string, GqlPr | null> | null>;
+  async function readForReview({ repo, number }: PrRef) {
+    const [owner, name] = repo.split("/");
+    const result = await ghGraphql<{ repository: { pullRequest: (GqlPr & { headRefOid: string }) | null } | null }>(
+      `query { repository(owner: ${JSON.stringify(owner)}, name: ${JSON.stringify(name)}) {
+        pullRequest(number: ${number}) { ${PR_FIELDS} headRefOid }
+      } }`,
+      { signal: lifetime.signal },
+    );
+    const pr = result.repository?.pullRequest;
+    if (!pr || pr.mergeable !== "MERGEABLE" || attentionOf(pr) !== "ready_to_merge" || !/^[a-f0-9]{40}$/.test(pr.headRefOid)) {
+      throw new Error(`${repo}#${number} is no longer confirmed ready to merge. Refresh its status and try again.`);
+    }
+    return { base: pr.baseRefName, headSha: pr.headRefOid };
+  }
+
   async function fetchBatch(query: string, signal: AbortSignal): Promise<{ data: Batch } | { error: unknown }> {
     try {
       // Up to 40 PRs with their checks: GitHub can take a while.
@@ -393,8 +411,7 @@ export function createPrTracker(bb: BbPluginApi, changed: () => void) {
             .join(" ")} }`;
         })
         .join(" ")} }
-        fragment F on PullRequest { number title url state isDraft mergeable reviewDecision baseRefName headRefName mergedAt
-          commits(last: 1) { nodes { commit { statusCheckRollup { state } } } } }`;
+        fragment F on PullRequest { ${PR_FIELDS} }`;
       // One deleted repo or inaccessible PR can fail the whole query; then retry
       // repo by repo so the rest still updates. A GitHub outage stops the run.
       const whole = await fetchBatch(queryFor(allRepos), signal);
@@ -510,5 +527,5 @@ export function createPrTracker(bb: BbPluginApi, changed: () => void) {
     },
   });
 
-  return { scan, link, refresh, refreshThread, byThread, openPrsFor };
+  return { scan, link, refresh, refreshThread, byThread, openPrsFor, readForReview };
 }

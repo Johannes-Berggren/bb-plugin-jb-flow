@@ -1,13 +1,13 @@
 {
   "name": "bb-plugin-jb-flow",
-  "version": "0.1.15",
+  "version": "0.1.17",
   "type": "module",
   "engines": {
     "bb": ">=0.49",
     "bbPluginSdk": ">=0.6.132"
   },
   "bb": {
-    "name": "JB Flow",
+    "name": "Your Move",
     "description": "See which agent needs your answer. Pick a numbered reply and jump to the next waiting thread.",
     "branding": {
       "icon": "TimeSchedule"
