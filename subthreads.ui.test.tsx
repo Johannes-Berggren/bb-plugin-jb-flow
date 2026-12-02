@@ -1,8 +1,14 @@
-import { afterEach, describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { cleanup, fireEvent, waitFor, within } from "@testing-library/react";
 import { loadPluginApp, renderSlot } from "@get-bb/plugin-sdk/testing/app";
-import type { PluginSidebarThread } from "@get-bb/plugin-sdk/app";
+import { experimental_useSidebarThreads as useSidebarThreads, type PluginSidebarThread } from "@get-bb/plugin-sdk/app";
 import type { FlowState } from "./server";
+import { TriageThreadList } from "./triage-list";
+
+vi.mock(import("@get-bb/plugin-sdk/app"), async (importOriginal) => {
+  const sdk = await importOriginal();
+  return { ...sdk, experimental_useSidebarThreads: vi.fn(sdk.experimental_useSidebarThreads) };
+});
 
 const NOW = Date.now();
 const HOUR = 3_600_000;
@@ -128,6 +134,7 @@ const family = () => [
 describe("Subthreads", () => {
   afterEach(() => {
     cleanup();
+    vi.mocked(useSidebarThreads).mockReset();
     localStorage.clear();
   });
 
@@ -153,6 +160,66 @@ describe("Subthreads", () => {
     await waitFor(() => expect(rows(again.container)).toEqual(["parent", "other"]));
     fireEvent.click(toggleOf(again.container, "parent")!);
     await waitFor(() => expect(rows(again.container)).toEqual(["parent", "child-a", "grandchild", "child-b", "other"]));
+  });
+
+  it("switches from folded Triage groups to an independent list by last update and back", async () => {
+    const threads = [
+      thread("parent", 5, { createdAt: NOW - 10_000 }),
+      thread("pinned", 3, { isPinned: true, createdAt: NOW - 5_000 }),
+      thread("child", 1, { parentThreadId: "parent" }),
+      thread("hidden", 0, { isHidden: true }),
+      thread("archived", 0, { isArchived: true }),
+    ];
+    const slot = await mount(threads, { createdRowOrder: true });
+    expect(slot.getByRole("button", { name: "Triage", pressed: true })).toBeTruthy();
+    await waitFor(() => expect(toggleOf(slot.container, "parent")).not.toBeNull());
+    fireEvent.click(toggleOf(slot.container, "parent")!);
+    expect(rows(slot.container)).toEqual(["pinned", "parent"]);
+
+    fireEvent.click(slot.getByRole("button", { name: "Last updated" }));
+    expect(rows(slot.container)).toEqual(["child", "pinned", "parent"]);
+    expect(row(slot.container, "child").hasAttribute("data-jb-flow-subthread")).toBe(false);
+    expect(heading(slot.container, "Pinned")).toBeUndefined();
+    expect(toggleOf(slot.container, "parent")).toBeNull();
+
+    fireEvent.click(slot.getByRole("button", { name: "Triage" }));
+    expect(rows(slot.container)).toEqual(["pinned", "parent"]);
+    expect(heading(slot.container, "Pinned")).toBeDefined();
+    expect(toggleOf(slot.container, "parent")?.getAttribute("aria-expanded")).toBe("false");
+  });
+
+  it("keeps active filters when switching views and remembers the view on reload", async () => {
+    const threads = [
+      thread("parent", 3),
+      thread("other", 1, running),
+      thread("child", 2, { parentThreadId: "parent", ...running }),
+    ];
+    const slot = await mount(threads);
+    fireEvent.click(slot.getByRole("button", { name: "Filters" }));
+    fireEvent.click(chip(slot.container, "Running")!);
+    expect(rows(slot.container)).toEqual(["other", "parent", "child"]);
+
+    fireEvent.click(slot.getByRole("button", { name: "Last updated" }));
+    expect(rows(slot.container)).toEqual(["other", "child"]);
+    expect(chip(slot.container, "Running")?.getAttribute("aria-pressed")).toBe("true");
+    fireEvent.click(slot.getByRole("button", { name: "Triage" }));
+    expect(rows(slot.container)).toEqual(["other", "parent", "child"]);
+    fireEvent.click(slot.getByRole("button", { name: "Last updated" }));
+
+    const updated = threads.map((item) => item.id === "child" ? { ...item, updatedAt: NOW } : item);
+    const readSidebar = vi.mocked(useSidebarThreads).getMockImplementation()!;
+    const sidebar = vi.mocked(useSidebarThreads).mockImplementation(() => ({
+      ...readSidebar(),
+      threads: updated,
+    }));
+    slot.lifecycle.rerender(<TriageThreadList activeThreadId={null} onNavigate={() => {}} />);
+    expect(rows(slot.container)).toEqual(["child", "other"]);
+    slot.lifecycle.unmount();
+    sidebar.mockReset();
+
+    const reloaded = await mount(updated);
+    expect(reloaded.getByRole("button", { name: "Last updated", pressed: true })).toBeTruthy();
+    expect(rows(reloaded.container)).toEqual(["child", "other", "parent"]);
   });
 
   it("folds and unfolds with the arrow keys", async () => {

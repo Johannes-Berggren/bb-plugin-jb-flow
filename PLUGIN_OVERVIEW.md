@@ -8,6 +8,7 @@ Previously published as **JB Flow**. The install command is `bb plugin install j
 
 ## Other ways to catch up
 
+- **Last updated** shows the workspace's threads in one list, newest update first. Switch back to **Triage** for your grouped view.
 - **Catch up** shows unread threads one at a time with their live conversation. Reply, keep an update unread or snooze it until later.
 - **Workspaces** group projects, threads and tools. The command palette searches threads, messages and pull requests within the selected workspace.
 - **Focus and due dates** keep a time-sensitive thread in Now. The agent can call `set_thread_due` or use `snooze_thread` for a reminder.
