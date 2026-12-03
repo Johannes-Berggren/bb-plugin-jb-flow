@@ -24,8 +24,10 @@ export interface PlanModelOption {
 export interface PlanModels {
   /** A plan on this thread is waiting for approval. */
   pending: boolean;
-  /** The model the thread is on now, when known. */
+  /** The thread's selected model for the next request, when known. */
   current: string | null;
+  /** The model of the last request the waiting turn accepted, if found. */
+  approvalModel: string | null;
   /** Models offered by the thread's provider; empty when they can't be listed. */
   models: PlanModelOption[];
 }
@@ -39,13 +41,32 @@ export function pendingPlan(interactions: readonly Interaction[]): Interaction |
   );
 }
 
-export async function planModels(sdk: Sdk, threadId: string): Promise<PlanModels> {
-  const interactions = await sdk.threads.interactions.list({ threadId });
-  if (!pendingPlan(interactions)) return { pending: false, current: null, models: [] };
-  return { pending: true, ...(await threadModels(sdk, threadId)) };
+export async function planModels(sdk: Sdk, threadId: string, includeApprovalModel = false): Promise<PlanModels> {
+  const plan = pendingPlan(await sdk.threads.interactions.list({ threadId }));
+  if (!plan) return { pending: false, current: null, approvalModel: null, models: [] };
+  const [defaults, approvalModel] = await Promise.all([
+    threadModels(sdk, threadId),
+    includeApprovalModel && plan.turnId ? acceptedModel(sdk, threadId, plan.turnId).catch(() => null) : null,
+  ]);
+  return { pending: true, ...defaults, approvalModel };
 }
 
-async function threadModels(sdk: Sdk, threadId: string): Promise<Omit<PlanModels, "pending">> {
+async function acceptedModel(sdk: Sdk, threadId: string, turnId: string): Promise<string | null> {
+  // Native approval resumes the waiting turn. The composer can already be
+  // set to a different model for a later request.
+  const [accepted, requests] = await Promise.all([
+    sdk.threads.events.list({ threadId, types: ["turn/input/accepted"], order: "desc", limit: "20" }),
+    sdk.threads.events.list({ threadId, types: ["client/turn/requested"], order: "desc", limit: "20" }),
+  ]);
+  const input = accepted.find((event) => event.type === "turn/input/accepted" &&
+    event.scope.kind === "turn" && event.scope.turnId === turnId);
+  if (input?.type !== "turn/input/accepted") return null;
+  const request = requests.find((event) => event.type === "client/turn/requested" &&
+    event.data.requestId === input.data.clientRequestId);
+  return request?.type === "client/turn/requested" ? request.data.execution.model : null;
+}
+
+async function threadModels(sdk: Sdk, threadId: string): Promise<Pick<PlanModels, "current" | "models">> {
   const thread = await sdk.threads.get({ threadId });
   const [options, defaults] = await Promise.all([
     sdk.system

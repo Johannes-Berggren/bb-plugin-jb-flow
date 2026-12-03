@@ -4,9 +4,11 @@
 import { afterEach, describe, expect, it } from "vitest";
 import { cleanup, fireEvent, waitFor } from "@testing-library/react";
 import { loadPluginApp, renderSlot } from "@get-bb/plugin-sdk/testing/app";
+import { useComposer } from "@get-bb/plugin-sdk/app";
 import { useBranchPr } from "./branch-pr";
 import { PRS_TAB } from "./panel-tabs";
 import { PullRequestsPanel, ReviewMergeAction, ThreadStatusStrip } from "./ui-extras";
+import { HighCostModelBanner } from "./high-cost-model";
 
 afterEach(() => cleanup());
 
@@ -57,6 +59,40 @@ describe("bb SDK surfaces", () => {
     const app = await loadPluginApp(() => import("./app"));
     expect(app.threadContextSegments.map((segment) => segment.id)).toContain("status");
     expect(app.threadActions.some((action) => action.id === "status")).toBe(false);
+  });
+
+  it("updates the high-cost cue on model changes in its own compact composer", async () => {
+    const component = () => {
+      const composer = useComposer();
+      return (
+        <>
+          <HighCostModelBanner />
+          <button onClick={() => void composer.setSelection({ model: "acme-small" })}>Switch model</button>
+        </>
+      );
+    };
+    const settings = { highCostModels: "acme-large = Acme Large\r\nacme-pro" };
+    const firstPane = renderSlot({ component }, {}, {
+      settings,
+      composer: { layout: "compact", selection: { model: "acme-large" } },
+    });
+    const secondPane = renderSlot({ component: HighCostModelBanner }, {}, {
+      settings,
+      composer: { selection: { model: "acme-pro" } },
+    });
+    expect(firstPane.container.textContent).toContain("High-cost model · Acme Large");
+    expect(secondPane.container.textContent).toBe("High-cost model · acme-pro");
+    fireEvent.click(firstPane.getByRole("button", { name: "Switch model" }));
+    await waitFor(() => expect(firstPane.container.textContent).toBe("Switch model"));
+    expect(secondPane.container.textContent).toBe("High-cost model · acme-pro");
+  });
+
+  it("hides the high-cost cue when the list is empty", () => {
+    const slot = renderSlot({ component: HighCostModelBanner }, {}, {
+      settings: { highCostModels: " \n " },
+      composer: { selection: { model: "acme-large" } },
+    });
+    expect(slot.container.textContent).toBe("");
   });
 
   it("reads a branch's PR from GitHub PR Status, and shows none when it has none", async () => {

@@ -508,6 +508,10 @@ A replacement thread list. **Installing JB Flow switches your sidebar to it**: b
 - The last choice is remembered on this device and shown as a one-click **Approve with …** button. Picking the current model clears it.
 - Every plan card on screen gets the menu, including in split panes that aren't focused; each one approves its own pane's thread. The menu shows only when the thread's provider lists at least two models. It depends on bb's plan-banner markup.
 
+### Highlight high-cost models
+
+Add model IDs to **Highlight high-cost models** in the JB Flow settings, one per line. You can append `= Short label` to an ID, for example `acme-large = Acme Large`. Each composer shows an amber **High-cost model** badge while a listed model is selected. If BB identifies a waiting plan's model and it is on the list, **Continues with …** appears next to **Approve plan**. Clear the list to turn both cues off. The list starts empty.
+
 ### Multi-PR threads (stacked and cross-repo)
 - Every PR a thread opens with `gh pr create` is linked automatically, in any repo. You can also link PRs manually.
 - One batched GitHub GraphQL query every 10 minutes keeps their state current: checks, review, conflicts, draft or merged.
@@ -637,6 +641,7 @@ Under **Settings → JB Flow**:
 - **Stale after (days)**: when an unsectioned thread shows up in the digest (default 7).
 - **Continue after usage-limit resets**: whether threads auto-continue after a Claude Code usage limit unless switched in the monitor (off by default).
 - **Expand plan reviews**: expanded, resizable plan reviews (on by default).
+- **Highlight high-cost models**: model IDs to highlight in the composer and beside native plan approval (empty by default).
 - **Model choice on plan approval**: a model menu next to *Approve plan* to implement on another of the thread's models (on by default).
 - **Hide options the reply buttons repeat**: while the reply choices show, hide the same numbered list and its "Reply with…" line in the agent's message (on by default).
 - **Copy buttons on code**: hovering an inline code snippet in a chat message shows a copy button (off by default). Fenced code blocks already have BB's own *Copy code*.
