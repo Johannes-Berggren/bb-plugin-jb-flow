@@ -206,7 +206,7 @@ describe("server surface", () => {
     `);
     expect(registrations.schedules.map((schedule) => `${schedule.name} ${schedule.cron}`)).toMatchInlineSnapshot(`
       [
-        "pr-refresh */3 * * * *",
+        "pr-refresh */10 * * * *",
         "release-watch */3 * * * *",
         "ci-watch */2 * * * *",
         "leftover-worktrees 0 8 * * 1",
