@@ -170,7 +170,7 @@ export function registerPrTools(bb: BbPluginApi, { prTracker, watchThreadCi }: P
   bb.agents.registerTool({
     name: "pr_status",
     description:
-      "State of every PR this thread created (any repo, stack order): checks, review decision, conflicts, draft/merged, base/head. Served from the plugin's cache, refreshed every 3 minutes; pass refresh: true for a live read. Use this instead of gh pr view / gh pr checks to check PR state.",
+      "State of every PR this thread created (any repo, stack order): checks, review decision, conflicts, draft/merged, base/head. Served from the plugin's cache, refreshed every 10 minutes; pass refresh: true for a live read. Use this instead of gh pr view / gh pr checks to check PR state.",
     instructions:
       "To check the state of this thread's PRs, call pr_status (one call, all repos) instead of gh pr view / gh pr checks. Use gh only to read full review comments or logs.",
     parameters: z.object({

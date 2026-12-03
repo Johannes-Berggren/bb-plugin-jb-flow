@@ -498,7 +498,7 @@ export function createPrTracker(bb: BbPluginApi, changed: () => void) {
   // Single flight: a slow run (GitHub having a bad day) mustn't queue up more
   // full runs behind it; the next tick after it finishes picks up from there.
   let scheduled: Promise<void> | null = null;
-  bb.background.schedule("pr-refresh", "*/3 * * * *", () => {
+  bb.background.schedule("pr-refresh", "*/10 * * * *", () => {
     if (scheduled !== null || lifetime.signal.aborted) return;
     scheduled = refresh().finally(() => (scheduled = null));
     return scheduled;
