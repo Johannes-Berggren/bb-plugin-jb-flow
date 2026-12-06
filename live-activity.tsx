@@ -588,11 +588,12 @@ export function ActivityCard({
   const completed = todos.filter((todo) => todo.status === "completed").length;
   const goal = data.goal;
   const context = data.contextWindowUsage;
-  const active =
-    running ||
-    tasks.some(
-      (task) => task.taskStatus === "running" || task.taskStatus === "pending",
-    );
+  // Background tasks can outlive a turn (and their terminal event may be
+  // missing). They are not evidence that the foreground agent is still busy.
+  const backgroundActive = tasks.some(
+    (task) => task.taskStatus === "running" || task.taskStatus === "pending",
+  );
+  const hasActivity = running || backgroundActive;
   // A report the agent has replied past, an old one, or none at all: ask for a
   // fresh one prominently instead of presenting stale text as current.
   const reportAge = monitor?.report ? now - monitor.report.capturedAt : null;
@@ -605,7 +606,7 @@ export function ActivityCard({
         : age === "old" && reportAge !== null
           ? `Last report ${elapsed(reportAge)} ago`
           : null;
-  const canRequest = !active && !!onRequestStatus;
+  const canRequest = !running && !!onRequestStatus;
   const outdated = canRequest && outdatedReason !== null;
   const requestStatus = async () => {
     if (!onRequestStatus || requestInFlight.current) return;
@@ -635,7 +636,6 @@ export function ActivityCard({
         ? "Waiting for your input"
         : action.title
     : (idleLabel ??
-      primary?.description ??
       (goal?.status === "complete"
         ? "Goal complete"
         : goal?.status === "paused"
@@ -657,10 +657,10 @@ export function ActivityCard({
     ["Last reply", monitor?.latest],
   ] as const).find(([, text]) => !!text);
   const [label, preview]: readonly [string, string?] = !connected ? ["Reconnecting"]
-    : active ? (phase === "working" ? ["Working", primary?.description || action.title] : [title])
-      : savedHeadline ?? [monitor === undefined ? "Status" : "No report"];
+    : running ? (phase === "working" ? ["Working", primary?.description || action.title] : [title])
+      : savedHeadline ?? (backgroundActive ? ["Idle", "Background work reported"] : [monitor === undefined ? "Status" : "No report"]);
   const reportHours = Math.floor((reportAge ?? 0) / 3_600_000);
-  const badge = connected && !active && report && age
+  const badge = connected && !running && report && age
     ? reportHours >= 24 ? `${Math.floor(reportHours / 24)}d old` : reportHours >= 6 ? `${reportHours}h old` : "Stale"
     : undefined;
   const compactTitle = `Status · ${label}${preview ? `: ${preview}` : ""}${badge ? ` · ${badge}` : ""}`;
@@ -690,9 +690,9 @@ export function ActivityCard({
       data-collapsed={collapsed}
       data-expanded={expanded}
       data-connected={connected}
-      data-active={phase === "working" && active}
+      data-active={phase === "working" && running}
       // Nothing to say but "idle": Catch up hides it, since its card already shows the state.
-      data-quiet={!active && connected && !goal && !idleLabel && count === 0 && todos.length === 0 && watches.length === 0 ? "" : undefined}
+      data-quiet={!hasActivity && connected && !goal && !idleLabel && count === 0 && todos.length === 0 && watches.length === 0 ? "" : undefined}
     >
       <div className="jf-live-heading">
         <span className="jf-live-orbit" aria-hidden="true">
@@ -703,16 +703,15 @@ export function ActivityCard({
             {title}
           </strong>
         </div>
-        {/* The title already says the agent is idle; the chip only marks Live or Reconnecting.
-            A collapsed card keeps "Idle" because its title is truncated. */}
-        {(active || !connected || collapsed) && (
-          <span className="jf-live-live">
+        {/* A background task has its own lifecycle. Only a foreground turn is Live. */}
+        {(hasActivity || !connected || collapsed) && (
+          <span className="jf-live-live" data-background={!running && backgroundActive && connected}>
             <span aria-hidden="true" />
-            {connected ? (active ? "Live" : "Idle") : "Reconnecting"}
+            {connected ? (running ? "Live" : backgroundActive ? "Background" : "Idle") : "Reconnecting"}
           </span>
         )}
-        {active && startedAt !== null && (
-          <time className="jf-live-elapsed" aria-label="Elapsed time">
+        {hasActivity && startedAt !== null && (
+          <time className="jf-live-elapsed" aria-label="Elapsed time" title={!running ? "Reported background task age" : undefined}>
             {elapsed(now - startedAt)}
           </time>
         )}
@@ -760,13 +759,18 @@ export function ActivityCard({
         )}
       </div>
       <div id={bodyId} hidden={collapsed} className="jf-monitor-body">
-        {goal && !((!active || expanded) && monitor?.report) && (
+        {!running && backgroundActive && primary && (
+          <p className="jf-live-summary jf-live-background-summary" title={primary.description}>
+            Background work reported: <span>{primary.description}</span>
+          </p>
+        )}
+        {goal && !((!running || expanded) && monitor?.report) && (
           <div className="jf-live-goal">
             <Icon name="Target" className="size-3.5" />
             <p title={goal.objective}>{goal.objective}</p>
           </div>
         )}
-        {(!active || expanded) && (
+        {(!running || expanded) && (
           <div className="jf-monitor-report" data-outdated={outdated}>
             {outdated && (
               <div className="jf-monitor-outdated" role="status">
@@ -880,7 +884,7 @@ export function ActivityCard({
           <p className="jf-live-summary">{primary.summary}</p>
         )}
         <div className="jf-live-meters">
-          {active &&
+          {running &&
             phase === "working" &&
             todos.length === 0 &&
             steps.length === 0 &&
@@ -926,7 +930,7 @@ export function ActivityCard({
               text={`${Math.round((goal.tokensUsed / goal.tokenBudget) * 100)}%`}
             />
           )}
-          {context && (active || expanded) && (
+          {context && (hasActivity || expanded) && (
             <Meter
               kind="context"
               label={
@@ -974,7 +978,7 @@ export function ActivityCard({
                 +{prs.length - 2} PRs
               </button>
             )}
-            {!active && !expanded && (() => {
+            {!hasActivity && !expanded && (() => {
               // Quiet one-line summary; the bars are in Details.
               const milestones = monitor?.report?.milestones ?? [];
               const parts = [
@@ -1006,7 +1010,7 @@ export function ActivityCard({
               />
             )}
           {statusError && <span role="alert" className="jf-monitor-error">{statusError}</span>}
-          {active && hasLiveData && (!connected || now - updatedAt > 10000) && (
+          {hasActivity && hasLiveData && (!connected || now - updatedAt > 10000) && (
             <span className="jf-live-freshness">
               {connected
                 ? `Updated ${elapsed(now - updatedAt)} ago`
@@ -1237,7 +1241,7 @@ export function LiveActivityBanner({
         await rpc.call("thread_reply", { threadId, text: statusPrompt(values?.statusPrompt, values?.nowQueue === true) });
       }}
       running={running}
-      startedAt={runningSince[threadId]?.since ?? taskStart}
+      startedAt={running ? runningSince[threadId]?.since ?? taskStart : taskStart}
       now={now}
       updatedAt={updatedAt}
       connected={connection === "connected"}

@@ -358,6 +358,11 @@ over 6 hours old, or there is none), a call-out at the top of the report says wh
 button, and the old report is dimmed (Blocked stays readable). When it's current, the caption says "up to date" and a
 small refresh icon in the header does the same.
 
+Background commands, agents and workflows may continue after a turn ends (or
+BB may still report an old task as running). The monitor shows them separately
+from the agent's turn and keeps the idle agent's report and update action
+available.
+
 In compact mode, the closed **Status** control shows one line from the report.
 It leads with a blocker, then current work or an actionable next step, then
 what was done. An older report shows its age and has an **Update status**

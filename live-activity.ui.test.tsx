@@ -3,7 +3,7 @@ import { act, cleanup, fireEvent, waitFor } from "@testing-library/react";
 import { renderSlot } from "@get-bb/plugin-sdk/testing/app";
 import { MONITOR_COLLAPSE_KEY } from "./monitor-collapse";
 import { ThreadControls } from "./thread-controls";
-import type { useSdk } from "@get-bb/plugin-sdk/app";
+import type { PluginSidebarThread, useSdk } from "@get-bb/plugin-sdk/app";
 import {
   ActivityCard,
   LiveActivityBanner,
@@ -524,6 +524,86 @@ it("requests the actual Status prompt only on click and leaves the composer draf
   ]);
   expect(slot.inspection.composer.text).toBe("My unsent draft");
   slot.lifecycle.unmount();
+});
+
+it("allows status updates in a compact idle thread even when an old command is still reported running", async () => {
+  const now = Date.now();
+  const command: ActivityTask = {
+    ...task,
+    taskType: "command",
+    workflow: null,
+    description: "Check deployment readiness",
+    startedAt: now - 49 * 3_600_000,
+  };
+  const request = vi.fn(async () => ({ ok: true }));
+  const slot = renderSlot(
+    { component: () => (
+      <ThreadControls><LiveActivityBanner runningSince={{ t1: { since: now - 3_600_000 } }} /></ThreadControls>
+    ) },
+    {},
+    {
+      settings: { threadMonitor: true },
+      composer: { scope: { kind: "thread", threadId: "t1" }, isRunning: false, text: "My unsent draft" },
+      sidebarThreads: {
+        status: "ready", projects: [], sections: [],
+        threads: [{
+          id: "t1", projectId: "p1", displayTitle: "Deployment readiness", status: "idle", isArchived: false,
+          hasPendingInteraction: false, indicator: "background-command",
+          activity: { workflows: 0, backgroundAgents: 0, backgroundCommands: 1, planMode: 0 },
+        } as PluginSidebarThread],
+      },
+      sdk: {
+        subscribe: () => () => {},
+        threads: {
+          timeline: async () => ({ ...snapshot, activeBackgroundCommands: [command], pendingTodos: null }),
+        },
+      },
+      rpc: {
+        thread_status: () => ({ ...savedMonitor, latestAt: now, report: { ...savedMonitor.report, capturedAt: now - 7 * 3_600_000 } }),
+        thread_reply: request,
+      },
+    },
+  );
+  const toggle = await slot.findByRole("button", { name: /Status · Blocked: Waiting for feedback/ });
+  expect(slot.getByRole("button", { name: "Update status" })).toBeTruthy();
+  expect(slot.queryByRole("button", { name: /Status · Working/ })).toBeNull();
+  fireEvent.click(toggle);
+  expect((await slot.findByText("Background work reported:")).textContent).toContain(command.description);
+  expect(slot.getByText("Agent idle")).toBeTruthy();
+  expect(slot.getByText("Background")).toBeTruthy();
+  expect(slot.queryByText("Live")).toBeNull();
+  expect(slot.getByLabelText("Elapsed time").textContent).toContain("49h");
+  expect(slot.getByRole("region", { name: "Agent activity" }).getAttribute("data-active")).toBe("false");
+  expect(slot.getByText("Review the design")).toBeTruthy();
+  expect(request).not.toHaveBeenCalled();
+  fireEvent.click(slot.getByRole("button", { name: "Update status" }));
+  await waitFor(() => expect(request).toHaveBeenCalledTimes(1));
+  expect(request).toHaveBeenCalledWith({ threadId: "t1", text: expect.stringContaining("**Goal:**") });
+  expect(slot.inspection.composer.text).toBe("My unsent draft");
+  slot.lifecycle.unmount();
+});
+
+it("keeps fresh-report refresh available during background work but not during a foreground turn", () => {
+  for (const running of [false, true]) {
+    const slot = renderSlot(
+      { component: ActivityCard },
+      {
+        data,
+        running,
+        startedAt: 1000,
+        now: 2000,
+        updatedAt: 2000,
+        connected: true,
+        monitor: { ...savedMonitor, latestAt: 1000 },
+        onRequestStatus: async () => {},
+      },
+    );
+    expect(!!slot.queryByRole("button", { name: "Refresh status" })).toBe(!running);
+    expect(!!slot.queryByText("Live")).toBe(running);
+    expect(!!slot.queryByText("Review the design")).toBe(!running);
+    expect(slot.getByText("1 background agent")).toBeTruthy();
+    slot.lifecycle.unmount();
+  }
 });
 it("does not leak a saved report into another thread while its snapshot is loading", async () => {
   const slot = renderSlot(

@@ -64,6 +64,9 @@
   border-radius: 50%;
   background: currentColor;
 }
+.jf-live-live[data-background="true"] {
+  color: var(--muted-foreground);
+}
 .jf-live-card[data-connected="true"][data-active="true"] .jf-live-live > span {
   animation: jf-live-pulse 2.4s ease-in-out infinite;
 }
@@ -118,6 +121,11 @@
   font-size: 12px;
   line-height: 1.6;
   color: var(--muted-foreground);
+}
+.jf-live-background-summary {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 .jf-live-footer {
   display: flex;
