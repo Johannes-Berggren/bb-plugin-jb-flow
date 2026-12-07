@@ -7,7 +7,7 @@ import { loadPluginApp, renderSlot } from "@get-bb/plugin-sdk/testing/app";
 import { useComposer } from "@get-bb/plugin-sdk/app";
 import { useBranchPr } from "./branch-pr";
 import { PRS_TAB } from "./panel-tabs";
-import { PullRequestsPanel, ReviewMergeAction, ThreadStatusStrip } from "./ui-extras";
+import { PullRequestsPanel, ReviewMergeAction, ThreadStatusStrip, threadPrs } from "./ui-extras";
 import { HighCostModelBanner } from "./high-cost-model";
 
 afterEach(() => cleanup());
@@ -155,6 +155,19 @@ describe("bb SDK surfaces", () => {
     enabled.lifecycle.unmount();
     expect(mount(false).queryAllByRole("button", { name: /^Review and merge/ })).toHaveLength(0);
     expect(mount(true, "active").queryAllByRole("button", { name: /^Review and merge/ })).toHaveLength(0);
+  });
+
+  it.each([true, false])("keeps a merged PR out of review-and-merge actions (tracked merged: %s)", (trackedMerged) => {
+    const tracked = { ...readyPr, stackedOn: 11, base: "feature-a", head: "feature-b", checkedAt: 123 };
+    const merged = { ...tracked, state: "merged" as const, attention: "merged" as const };
+    const created = [trackedMerged ? merged : tracked];
+    const branch = { ...(trackedMerged ? readyPr : merged), url: "https://github.com/ACME/web-app/pull/12" };
+    expect(threadPrs(created, branch)).toEqual([merged]);
+    const slot = renderSlot({
+      component: () => <PullRequestsPanel threadId="thr_a" state={{ threadPrs: { thr_a: created } } as never} branchPr={branch} />,
+    }, {}, { settings: { reviewMerge: true }, sidebarThreads: { threads: [idleThread] } as never });
+    expect(slot.getByText("merged")).toBeTruthy();
+    expect(slot.queryAllByRole("button", { name: /^Review and merge/ })).toHaveLength(0);
   });
 
   it("opens the PR picker instead of starting a review when several PRs are ready", () => {

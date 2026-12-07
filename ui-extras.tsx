@@ -11,6 +11,7 @@ import { experimental_useAppPanel as useAppPanel, experimental_useSidebarThreads
 import { PRS_TAB } from "./panel-tabs";
 import type { JsonValue, PluginSidebarThread } from "@get-bb/plugin-sdk/app";
 import type { PrStatus } from "./prs";
+import { mergeBranchPrs } from "./branch-pr";
 import { PR_ATTENTION_RANK } from "./palette-model";
 import type { FlowState, rpcContract } from "./server";
 import type { Unreleased as UnreleasedState } from "./unreleased";
@@ -54,24 +55,20 @@ export function prGlyph(pr: Pick<ThreadPr, "state">): GlyphName {
 
 export const attentionLabel = (attention: string) => attention.replace(/_/g, " ");
 
-/** Merges the plugin's created-PR list with bb's branch PR, worst first. */
+/** Merges the plugin's created-PR list with bb's branch PR, keeping stack order. */
 export function threadPrs(
   created: readonly PrStatus[] | undefined,
   branch: { number: number; title: string; url: string; state: string; attention: string } | null,
 ): ThreadPr[] {
-  const prs: ThreadPr[] = [...(created ?? [])];
-  if (branch && !prs.some((pr) => pr.url === branch.url)) {
-    prs.push({
-      repo: /github\.com\/([^/]+\/[^/]+)\//.exec(branch.url)?.[1] ?? "",
-      number: branch.number,
-      title: branch.title,
-      url: branch.url,
-      state: branch.state as ThreadPr["state"],
-      attention: branch.attention as ThreadPr["attention"],
-      stackedOn: null,
-    });
-  }
-  return prs;
+  return mergeBranchPrs<ThreadPr>(created ?? [], branch ? {
+    repo: /github\.com\/([^/]+\/[^/]+)\//.exec(branch.url)?.[1] ?? "",
+    number: branch.number,
+    title: branch.title,
+    url: branch.url,
+    state: branch.state as ThreadPr["state"],
+    attention: branch.attention as ThreadPr["attention"],
+    stackedOn: null,
+  } : null);
 }
 
 export function worstPr(prs: readonly ThreadPr[]): ThreadPr | null {
