@@ -691,8 +691,9 @@ export function ActivityCard({
       data-expanded={expanded}
       data-connected={connected}
       data-active={phase === "working" && running}
-      // Nothing to say but "idle": Catch up hides it, since its card already shows the state.
-      data-quiet={!hasActivity && connected && !goal && !idleLabel && count === 0 && todos.length === 0 && watches.length === 0 ? "" : undefined}
+      // Catch up hides quiet standalone monitors. The compact row already controls
+      // visibility, so never hide its body when someone explicitly opens Status.
+      data-quiet={!compact && !hasActivity && connected && !goal && !idleLabel && count === 0 && todos.length === 0 && watches.length === 0 ? "" : undefined}
     >
       <div className="jf-live-heading">
         <span className="jf-live-orbit" aria-hidden="true">

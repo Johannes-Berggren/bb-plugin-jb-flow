@@ -951,6 +951,47 @@ it("starts collapsed inside Catch up and opens there without changing the device
   slot.lifecycle.unmount();
 });
 
+it.each([
+  { monitor: savedMonitor, label: /Status · Blocked: Waiting for feedback/, detail: "Review the design" },
+  { monitor: { ...savedMonitor, report: null, latest: "" }, label: /Status · No report/, detail: "Ready when you are." },
+])("reveals the compact idle status panel in Catch up ($detail)", ({ monitor, label, detail }) => {
+  localStorage.setItem(MONITOR_COLLAPSE_KEY, "true");
+  const slot = renderSlot(
+    {
+      component: () => (
+        <div className="jf-catchup-chat">
+          <ThreadControls>
+            <ActivityCard
+              data={{ ...data, activeBackgroundCommands: [], pendingTodos: null }}
+              running={false}
+              startedAt={null}
+              now={61000}
+              updatedAt={61000}
+              connected
+              monitor={monitor}
+            />
+          </ThreadControls>
+        </div>
+      ),
+    },
+    {},
+  );
+  const toggle = slot.getByRole("button", { name: label });
+  expect(toggle.getAttribute("aria-expanded")).toBe("false");
+  expect(slot.queryByRole("region", { name: "Agent activity" })).toBeNull();
+  fireEvent.click(toggle);
+  expect(toggle.getAttribute("aria-expanded")).toBe("true");
+  const region = slot.getByRole("region", { name: "Agent activity" });
+  // Catch up's stylesheet hides quiet cards, even inside a visible control panel.
+  expect(region.hasAttribute("data-quiet")).toBe(false);
+  expect(region.textContent).toContain(detail);
+  fireEvent.click(toggle);
+  expect(toggle.getAttribute("aria-expanded")).toBe("false");
+  expect(slot.queryByRole("region", { name: "Agent activity" })).toBeNull();
+  expect(localStorage.getItem(MONITOR_COLLAPSE_KEY)).toBe("true");
+  slot.lifecycle.unmount();
+});
+
 it("marks an idle monitor with nothing to show as quiet, so Catch up can hide it", () => {
   const empty: ActivityData = { activeBackgroundCommands: [], goal: null, activeWorkflows: [], rows: [], pendingTodos: null } as unknown as ActivityData;
   const slot = renderSlot(
