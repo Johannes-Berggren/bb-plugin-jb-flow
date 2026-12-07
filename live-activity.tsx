@@ -9,7 +9,7 @@ import {
   UrlLink,
   experimental_useSidebarThreads as useSidebarThreads,
 } from "@get-bb/plugin-sdk/app";
-import { useBranchPr } from "./branch-pr";
+import { mergeBranchPrs, useBranchPr } from "./branch-pr";
 import * as DropdownMenuPrimitive from "@radix-ui/react-dropdown-menu";
 import { toast } from "sonner";
 import { Icon } from "@/components/ui/icon";
@@ -1211,12 +1211,7 @@ export function LiveActivityBanner({
   const tasks = activityTasks(activity);
   const taskStart =
     tasks.length > 0 ? Math.min(...tasks.map((task) => task.startedAt)) : null;
-  const prs = [...(trackedPrs[threadId] ?? [])];
-  if (pullRequest) {
-    const index = prs.findIndex((pr) => pr.url === pullRequest.url);
-    if (index < 0) prs.push(pullRequest);
-    else prs[index] = pullRequest;
-  }
+  const prs = mergeBranchPrs<ActivityPr>(trackedPrs[threadId] ?? [], pullRequest, true);
   return (
     <ActivityCard
       key={threadId}

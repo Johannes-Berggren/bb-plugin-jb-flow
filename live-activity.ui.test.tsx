@@ -384,6 +384,32 @@ it("keeps read-only PR summaries available when idle and rejects unsafe links", 
   slot.lifecycle.unmount();
 });
 
+it.each([true, false])("keeps the monitor's merged badge when one PR source lags (tracked merged: %s)", async (trackedMerged) => {
+  const ready = {
+    number: 12,
+    title: "Fix exports",
+    url: "https://github.com/acme/web-app/pull/12",
+    state: "open" as const,
+    attention: "ready_to_merge",
+  };
+  const merged = { ...ready, state: "merged" as const, attention: "merged" };
+  const branch = trackedMerged ? ready : merged;
+  const slot = renderSlot({ component: LiveActivityBanner }, {
+    runningSince: {},
+    trackedPrs: { t1: [trackedMerged ? merged : ready] },
+  }, {
+    settings: { threadMonitor: true },
+    composer: { scope: { kind: "thread", threadId: "t1" } },
+    sidebarThreads: { threads: [{ id: "t1", status: "idle", environment: { id: "env_1" } }] } as never,
+    sdk: { subscribe: () => () => {}, threads: { timeline: async () => snapshot } },
+    rpc: { pullRequests: () => ({ env_1: { outcome: "available", pullRequest: branch } }) } as never,
+  });
+  await waitFor(() => expect(slot.getByRole("region", { name: "Agent activity" }).getAttribute("data-jb-flow-branch-pr")).toBe("true"));
+  expect(slot.getByRole("link", { name: /12.*Merged/ })).toBeTruthy();
+  expect(slot.getAllByRole("link", { name: /#12/ })).toHaveLength(1);
+  expect(slot.queryByText(/ready to merge/i)).toBeNull();
+});
+
 it("shows indeterminate activity when completion totals are unknown", () => {
   const slot = renderSlot(
     { component: ActivityCard },

@@ -18,3 +18,24 @@ export function useBranchPr(environmentId: string | null | undefined): BranchPr 
   const row = environmentId ? data?.[environmentId] : undefined;
   return row?.outcome === "available" ? row.pullRequest : null;
 }
+
+/** Combine the two PR sources without letting an older snapshot undo a merge. */
+export function mergeBranchPrs<T extends { url: string; title: string; state: string; attention: string }>(
+  tracked: readonly T[],
+  branch: T | null,
+  preferBranch = false,
+): T[] {
+  const prs = [...tracked];
+  if (!branch) return prs;
+  const index = prs.findIndex((pr) => pr.url.toLowerCase() === branch.url.toLowerCase());
+  if (index === -1) prs.push(branch);
+  else {
+    const current = prs[index]!;
+    // GitHub cannot reopen a merged PR. Closed PRs can be reopened, and open
+    // PRs' checks change, so retain the caller's usual preference for those.
+    if (current.state !== "merged" && (branch.state === "merged" || preferBranch)) {
+      prs[index] = { ...current, title: branch.title, state: branch.state, attention: branch.attention };
+    }
+  }
+  return prs;
+}
