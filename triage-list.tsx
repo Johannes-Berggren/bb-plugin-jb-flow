@@ -505,8 +505,16 @@ export function TriageThreadList({
     const isSnoozed = (thread: PluginSidebarThread) => snoozedSectionId !== null && thread.sectionId === snoozedSectionId;
     const snoozed = visible.filter(isSnoozed);
     const awake = visible.filter((thread) => !isSnoozed(thread));
+    const wakeAt = (threadId: string) => state?.snoozes[threadId]?.until ?? 0;
+    const snoozedGroup = (threads: PluginSidebarThread[], wakeTime = (thread: PluginSidebarThread) => wakeAt(thread.id)): Group => ({
+      id: "snoozed",
+      title: "Snoozed",
+      threads: threads.sort((a, b) => wakeTime(a) - wakeTime(b)),
+      defaultCollapsed: true,
+      dynamic: { glyph: "alarm", tone: "text-muted-foreground" },
+    });
     // What the filter chips count: every awake row and its subthreads, each on its own.
-    const counted = awake.flatMap(treeOf).filter(tagged);
+    const counted = awake.flatMap(treeOf).filter((thread) => tagged(thread) && (!lastUpdated || !isSnoozed(thread)));
 
     const needs = (thread: PluginSidebarThread) => needsMe(thread, state?.awaiting);
     const busy = (thread: PluginSidebarThread) => thread.status === "active" || thread.status === "starting";
@@ -576,11 +584,22 @@ export function TriageThreadList({
       const matches = smart === null
         ? liveThreads.filter(tagged)
         : counted.filter(machineId === null ? sets[smart as SmartId] : onMachine);
+      const updated: PluginSidebarThread[] = [];
+      const sleeping: PluginSidebarThread[] = [];
+      const snoozedRootIds = new Set(snoozed.map((thread) => thread.id));
+      for (const thread of sortRows(matches, false)) {
+        // A snoozed top-level row parks its subthreads, even in the flat view.
+        if (isSnoozed(thread) || snoozedRootIds.has(rootOf.get(thread.id) ?? "")) sleeping.push(thread);
+        else updated.push(thread);
+      }
       return {
         smartCounts,
         machineCounts,
         shown: null,
-        groups: [{ id: "last-updated", title: "Last updated", threads: sortRows(matches, false) }] satisfies Group[],
+        groups: [
+          ...(updated.length > 0 || sleeping.length === 0 ? [{ id: "last-updated", title: "Last updated", threads: updated }] : []),
+          snoozedGroup(sleeping, (thread) => wakeAt(isSnoozed(thread) ? thread.id : rootOf.get(thread.id) ?? thread.id)),
+        ] satisfies Group[],
       };
     }
 
@@ -779,13 +798,7 @@ export function TriageThreadList({
       dynamic: { glyph: "check", tone: "text-green-500" },
       action: done.length > 0 ? { label: "Archive all", run: () => void rpc.call("archive", { threadIds: done.map((thread) => thread.id) }) } : undefined,
     });
-    result.push({
-      id: "snoozed",
-      title: "Snoozed",
-      threads: snoozed.filter((thread) => !nowRows.has(thread.id)).sort((a, b) => (state?.snoozes[a.id]?.until ?? 0) - (state?.snoozes[b.id]?.until ?? 0)),
-      defaultCollapsed: true,
-      dynamic: { glyph: "alarm", tone: "text-muted-foreground" },
-    });
+    result.push(snoozedGroup(snoozed.filter((thread) => !nowRows.has(thread.id))));
     return { groups: result, smartCounts, machineCounts, shown: tagShown };
   }, [threads, liveThreads, liveRows, trees, rootOf, queue, nowRows, sections, lanes, otherSections, state, tags, tagFilter, smart, lastUpdated, rpc, sectionKeys, activeThreadId, machines, createdOrder, workspace, projectById, workspaceState, allThreads, projects, navigate]);
 
@@ -1027,6 +1040,7 @@ export function TriageThreadList({
             ) : (
               <>
                 {group.threads.slice(0, limit).flatMap((thread) => {
+                  if (lastUpdated) return [renderRow(thread, group, 0)];
                   const under = shown ? subthreadRows(thread.id, subthreads, () => false, shown) : subthreadRows(thread.id, subthreads, isFolded);
                   // A row in Now only for a subthread folded away under it says why itself,
                   // in the subthread's words (its conductor headline, if it has one).

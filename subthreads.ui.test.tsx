@@ -2,6 +2,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { cleanup, fireEvent, waitFor, within } from "@testing-library/react";
 import { loadPluginApp, renderSlot } from "@get-bb/plugin-sdk/testing/app";
 import { experimental_useSidebarThreads as useSidebarThreads, type PluginSidebarThread } from "@get-bb/plugin-sdk/app";
+import { forgetFlowState } from "./flow-state";
 import type { FlowState } from "./server";
 import { TriageThreadList } from "./triage-list";
 
@@ -24,7 +25,6 @@ const state: FlowState = {
   machines: { hosts: [], threadHosts: {}, environmentHosts: {}, localHostId: null },
   laneSections: {},
   sectionProjects: {},
-  // Flow state is cached between mounts, so the Done test's PRs live here.
   threadPrs: Object.fromEntries(
     ["finished", "busy-parent"].map((id) => [
       id,
@@ -134,6 +134,7 @@ const family = () => [
 describe("Subthreads", () => {
   afterEach(() => {
     cleanup();
+    forgetFlowState();
     vi.mocked(useSidebarThreads).mockReset();
     localStorage.clear();
   });
@@ -220,6 +221,47 @@ describe("Subthreads", () => {
     const reloaded = await mount(updated);
     expect(reloaded.getByRole("button", { name: "Last updated", pressed: true })).toBeTruthy();
     expect(rows(reloaded.container)).toEqual(["child", "other", "parent"]);
+  });
+
+  it("keeps snoozed threads in a collapsible section below the Last updated list", async () => {
+    const sectionId = "sec_snoozed";
+    const snooze = (hours: number) => ({ until: NOW + hours * HOUR, snoozedAt: NOW, note: null, fromSectionId: null });
+    const slot = await mount([
+      thread("sleep-later", 1, { sectionId, ...running }),
+      thread("sleeping-child", 2, { parentThreadId: "sleep-later" }),
+      thread("sleep-sooner", 3, { sectionId, parentThreadId: "awake-newer", ...running }),
+      thread("awake-newer", 4, running),
+      thread("awake-older", 5),
+    ], {}, {
+      state_get: () => ({
+        ...state,
+        snoozedSectionId: sectionId,
+        snoozes: { "sleep-later": snooze(3), "sleep-sooner": snooze(1) },
+        tags: { "sleeping-child": ["follow-up"] },
+      }),
+    });
+    fireEvent.click(slot.getByRole("button", { name: "Last updated" }));
+    const snoozed = await slot.findByRole("button", { name: "Snoozed", expanded: false });
+    expect(headerCount(slot.container, "Snoozed")).toBe("3");
+    expect(rows(slot.container)).toEqual(["awake-newer", "awake-older"]);
+
+    fireEvent.click(snoozed);
+    expect(rows(slot.container)).toEqual(["awake-newer", "awake-older", "sleep-sooner", "sleep-later", "sleeping-child"]);
+    expect(rowsUnder(slot.container, "Snoozed")).toEqual(["sleep-sooner", "sleep-later", "sleeping-child"]);
+    expect(row(slot.container, "sleeping-child").hasAttribute("data-jb-flow-subthread")).toBe(false);
+    fireEvent.click(slot.getByRole("button", { name: "Triage" }));
+    expect(slot.getByRole("button", { name: "Snoozed", expanded: true })).toBeTruthy();
+    fireEvent.click(slot.getByRole("button", { name: "Last updated" }));
+
+    fireEvent.click(slot.getByRole("button", { name: "Filters" }));
+    fireEvent.click(slot.getByRole("button", { name: "#follow-up" }));
+    expect(rowsUnder(slot.container, "Snoozed")).toEqual(["sleeping-child"]);
+    expect(slot.queryByText("No matching threads.")).toBeNull();
+    fireEvent.click(slot.getByRole("button", { name: "Clear filters" }));
+    expect(chipCount(slot.container, "Running")).toBe("1");
+    fireEvent.click(chip(slot.container, "Running")!);
+    expect(rows(slot.container)).toEqual(["awake-newer"]);
+    expect(heading(slot.container, "Snoozed")).toBeUndefined();
   });
 
   it("folds and unfolds with the arrow keys", async () => {

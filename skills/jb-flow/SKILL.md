@@ -29,10 +29,11 @@ removes an override; `workspaceId: null, automatic: false` forces No workspace.
 
 ## Sidebar views
 
-Beside **Filters**, choose **Last updated** for one list of threads in the current
-workspace, newest update first. Pinned threads and subthreads also follow that
-order. Choose **Triage** to return to the grouped view and its folds. Both views
-use the active filters, and the sidebar remembers the view after a reload.
+Beside **Filters**, choose **Last updated** to list the current workspace's
+threads by most recent update, including pinned threads and subthreads. The
+collapsible **Snoozed** section below the list shows threads in wake-up order.
+Choose **Triage** to return to the grouped view and its folds. Both views use the
+active filters, and the sidebar remembers the view after a reload.
 
 ## Now and Focus
 
