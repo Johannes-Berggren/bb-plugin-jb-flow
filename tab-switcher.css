@@ -58,6 +58,10 @@
     background-color var(--jf-dur-fast) var(--jf-ease),
     border-color var(--jf-dur-fast) var(--jf-ease);
 }
+/* All and No workspace have no color of their own; don't take the root's. */
+.jf-switcher-workspace:not([data-jf-color]) {
+  --jf-tab-color: var(--jf-accent);
+}
 .jf-switcher-workspace[data-current] {
   color: var(--jf-text);
   font-weight: 500;
