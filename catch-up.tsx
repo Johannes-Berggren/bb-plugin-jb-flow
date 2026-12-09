@@ -214,19 +214,29 @@ export function useCatchUpBadge(flow: FlowState | null, enabled: boolean): Catch
   return enabled && ready ? badgeFor(queue) : null;
 }
 
-/** "Catch up · 9 unread (2 need you)" above Your move on the home page. */
+/** "Catch up: 9 unread · 2 need you" above Your move on the home page. */
 export function CatchUpHomeEntry({ flow }: { flow: FlowState | null }) {
   const enabled = useSettings().values?.catchUp === true;
   const { queue, ready } = useQueue(flow, false);
   if (!enabled || !ready || queue.length === 0) return null;
   const need = queue.filter((entry) => needsYou(entry.tier)).length;
   return (
-    <button type="button" className="jf-catchup-home" onClick={() => window.dispatchEvent(new CustomEvent(CATCH_UP_EVENT))}>
-      <Icon name="MailOpen" className="size-4" />
-      <span className="jf-catchup-home-text">
-        <strong>Catch up</strong> · {queue.length} unread{need > 0 ? ` (${need} need${need === 1 ? "s" : ""} you)` : ""}
+    <button
+      type="button"
+      className="jf-catchup-home"
+      data-needs={need > 0 || undefined}
+      onClick={() => window.dispatchEvent(new CustomEvent(CATCH_UP_EVENT))}
+    >
+      <span className="jf-catchup-home-icon" aria-hidden="true">
+        <Icon name="MailOpen" className="size-4" />
       </span>
-      <Icon name="ArrowRight" className="size-3.5" />
+      <span className="jf-catchup-home-text">
+        <strong>Catch up</strong>
+        <span className="jf-catchup-home-detail">
+          {queue.length} unread{need > 0 ? ` · ${need} need${need === 1 ? "s" : ""} you` : ""}
+        </span>
+      </span>
+      <Icon name="ArrowRight" className="jf-catchup-home-go size-3.5" />
     </button>
   );
 }

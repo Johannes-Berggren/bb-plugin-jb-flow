@@ -308,7 +308,12 @@ function SwitcherPanel({
     onPick(row, index);
   };
   return (
-    <div className="jf-switcher" role="dialog" aria-label="Switch thread or workspace">
+    <div
+      className="jf-switcher"
+      role="dialog"
+      aria-label="Switch thread or workspace"
+      data-jf-color={workspaceColor(selected, workspaceState.workspaces)}
+    >
       {switcher.workspaces.length > 0 ? (
         <div className="jf-switcher-workspaces" role="listbox" aria-label="Workspaces" data-active={switcher.row === "workspaces" || undefined}>
           {switcher.workspaces.map((tab, index) => {

@@ -2,14 +2,13 @@
    page follows light, dark and custom themes. */
 .jf-cd,
 .jf-cd-page {
-  --cd-decision: var(--primary, #6d5bc2);
-  --cd-blocked: var(--warning, #aa6c16);
-  --cd-ready: var(--success, #28724e);
-  --cd-fyi: var(--muted-foreground, #8a8790);
-  --cd-radius: 10px;
+  --cd-decision: var(--jf-accent);
+  --cd-blocked: var(--jf-tone-needs-text);
+  --cd-ready: var(--jf-tone-ready);
+  --cd-fyi: var(--jf-tone-muted);
   font-size: 13px;
   line-height: 1.5;
-  color: var(--foreground);
+  color: var(--jf-text);
 }
 .jf-cd {
   display: flex;
@@ -39,7 +38,7 @@
   font-weight: 600;
 }
 .jf-cd-muted {
-  color: var(--muted-foreground);
+  color: var(--jf-text-muted);
   font-size: 12px;
 }
 .jf-cd-error {
@@ -77,7 +76,7 @@
 }
 .jf-cd-dot[data-state="blocked"],
 .jf-cd-dot[data-state="stalled"] {
-  background: var(--destructive, #b33d4b);
+  background: var(--jf-tone-failed);
 }
 .jf-cd-dot[data-state="yours"],
 .jf-cd-dot[data-state="go"] {
@@ -119,12 +118,12 @@
   place-items: center;
   width: 32px;
   height: 32px;
-  border-radius: 9px;
+  border-radius: var(--jf-radius-md);
   color: var(--cd-decision);
   background: color-mix(in oklch, var(--cd-decision) 14%, transparent);
 }
 .jf-cd-avatar[data-state="off"] {
-  color: var(--muted-foreground);
+  color: var(--jf-text-muted);
   background: color-mix(in oklch, var(--cd-fyi) 14%, transparent);
 }
 .jf-cd-identity {
@@ -145,7 +144,7 @@
 
 /* --- tabs --- */
 .jf-cd-tabs {
-  border-bottom: 1px solid var(--border);
+  border-bottom: 1px solid var(--jf-surface-border);
 }
 .jf-cd-tabs-inner {
   display: flex;
@@ -158,31 +157,31 @@
   align-items: center;
   gap: 6px;
   padding: 7px 8px 9px;
-  color: var(--muted-foreground);
+  color: var(--jf-text-muted);
   font-size: 12.5px;
   font-weight: 500;
   cursor: pointer;
 }
 .jf-cd-tab:hover {
-  color: var(--foreground);
+  color: var(--jf-text);
 }
 .jf-cd-tab[aria-selected="true"] {
-  color: var(--foreground);
+  color: var(--jf-text);
 }
 .jf-cd-tab[aria-selected="true"]::after {
   content: "";
   position: absolute;
   inset: auto 6px -1px;
   height: 2px;
-  border-radius: 2px;
-  background: var(--foreground);
+  border-radius: var(--jf-radius-xs);
+  background: var(--jf-text);
 }
 .jf-cd-count {
   min-width: 18px;
   padding: 0 5px;
-  border-radius: 999px;
-  background: color-mix(in oklch, var(--foreground) 9%, transparent);
-  color: var(--foreground);
+  border-radius: var(--jf-radius-pill);
+  background: var(--jf-fill-muted);
+  color: var(--jf-text);
   font-size: 11px;
   font-variant-numeric: tabular-nums;
   text-align: center;
@@ -220,9 +219,9 @@
   width: 36px;
   height: 36px;
   margin-bottom: 4px;
-  border-radius: 10px;
-  color: var(--muted-foreground);
-  background: color-mix(in oklch, var(--foreground) 6%, transparent);
+  border-radius: var(--jf-radius-lg);
+  color: var(--jf-text-muted);
+  background: var(--jf-fill-muted);
 }
 .jf-cd-empty-title {
   margin: 0;
@@ -249,7 +248,7 @@
   align-items: flex-start;
   gap: 4px;
   padding: 7px 0;
-  border-bottom: 1px solid var(--border);
+  border-bottom: 1px solid var(--jf-surface-border);
 }
 .jf-cd-fleet li .jf-cd-dot {
   margin-top: 6px;
@@ -264,13 +263,13 @@
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-  color: var(--muted-foreground);
+  color: var(--jf-text-muted);
   text-align: left;
   cursor: pointer;
 }
 .jf-cd-fleet li[data-needs-you] .jf-cd-fleet-title,
 .jf-cd-fleet-title[data-unread] {
-  color: var(--foreground);
+  color: var(--jf-text);
   font-weight: 500;
 }
 .jf-cd-fleet-title:hover {
@@ -281,7 +280,7 @@
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-  color: var(--muted-foreground);
+  color: var(--jf-text-muted);
   font-size: 12px;
 }
 .jf-cd-fleet-side {
@@ -317,9 +316,9 @@
   place-items: center;
   width: 24px;
   height: 24px;
-  border-radius: 7px;
-  color: var(--muted-foreground);
-  background: color-mix(in oklch, var(--foreground) 6%, transparent);
+  border-radius: var(--jf-radius-md);
+  color: var(--jf-text-muted);
+  background: var(--jf-fill-muted);
 }
 .jf-cd-activity-icon [data-icon-root] {
   width: 13px;
@@ -356,7 +355,7 @@
 }
 .jf-cd-overview li {
   padding: 10px 0;
-  border-bottom: 1px solid var(--border);
+  border-bottom: 1px solid var(--jf-surface-border);
 }
 .jf-cd-overview-name {
   font-weight: 600;
@@ -370,12 +369,23 @@
   flex-direction: column;
   gap: 6px;
   padding: 10px 0;
-  border-bottom: 1px solid var(--border);
+  border-bottom: 1px solid var(--jf-surface-border);
 }
 .jf-cd-settings select {
   padding: 2px 6px;
-  border: 1px solid var(--input, var(--border));
-  border-radius: 6px;
+  border: 1px solid var(--input, var(--jf-surface-border));
+  border-radius: var(--jf-radius-sm);
   background: transparent;
   font: inherit;
+}
+
+/* With shell polish: the selected tab gets the accent gradient. */
+.jb-flow-shell .jf-cd-tab[aria-selected="true"]::after {
+  background: var(--jf-gradient);
+  box-shadow: 0 0 8px color-mix(in oklch, var(--jf-accent) 50%, transparent);
+}
+.jb-flow-shell .jf-cd-empty-icon {
+  background: var(--jf-gradient);
+  box-shadow: 0 0 16px -4px color-mix(in oklch, var(--jf-accent) 60%, transparent);
+  color: var(--jf-on-accent);
 }

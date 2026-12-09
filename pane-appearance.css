@@ -20,7 +20,7 @@
 .jb-flow-active-pane #split-workspace-main-panel [data-split-pane-id][data-focused="true"]::after {
   inset: 0;
   border: 2px solid var(--jf-pane-color, var(--primary));
-  border-radius: 3px;
+  border-radius: var(--jf-radius-xs);
 }
 /* A maximized pane fills the split area, so a frame says nothing. */
 .jb-flow-active-pane #split-workspace-main-panel [data-split-pane-id][data-maximized="true"]::after {

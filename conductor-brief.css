@@ -1,8 +1,8 @@
 /* The home page's "done for you" feed: what autopilot did today. */
 .jf-feed {
-  --cd-decision: var(--primary, #6d5bc2);
-  --cd-blocked: var(--warning, #aa6c16);
-  font-size: 13px;
+  --cd-decision: var(--jf-accent);
+  --cd-blocked: var(--jf-tone-needs-text);
+  font-size: var(--jf-text-base);
   line-height: 1.45;
 }
 .jf-feed-summary {
@@ -20,21 +20,32 @@
 }
 .jf-feed-refused {
   color: var(--cd-blocked);
-  font-size: 12px;
+  font-size: var(--jf-text-sm);
 }
 .jf-feed-list {
   margin: 0;
   padding: 0;
+  overflow: hidden;
+  border: 1px solid var(--jf-surface-border);
+  border-radius: var(--jf-radius-lg);
+  background: var(--jf-surface);
   list-style: none;
+}
+.jb-flow-shell .jf-feed-list {
+  box-shadow: var(--jf-highlight), var(--jf-shadow-sm);
 }
 .jf-feed-list li {
   display: flex;
   align-items: center;
-  gap: 8px;
-  padding: 4px 0;
+  gap: 10px;
+  padding: 8px 12px;
+  transition: background-color var(--jf-dur-fast) var(--jf-ease);
+}
+.jf-feed-list li:hover {
+  background: var(--jf-fill-hover);
 }
 .jf-feed-list li + li {
-  border-top: 1px solid var(--border-hairline, var(--border));
+  border-top: 1px solid var(--jf-hairline);
 }
 .jf-feed-icon {
   display: grid;
@@ -42,9 +53,9 @@
   place-items: center;
   width: 22px;
   height: 22px;
-  border-radius: 6px;
-  color: var(--muted-foreground);
-  background: color-mix(in oklch, var(--foreground) 6%, transparent);
+  border-radius: var(--jf-radius-sm);
+  color: var(--jf-text-muted);
+  background: var(--jf-fill-muted);
 }
 .jf-feed-icon [data-icon-root] {
   width: 12px;
@@ -81,28 +92,28 @@
   min-width: 0;
   overflow: hidden;
   text-overflow: ellipsis;
-  color: var(--muted-foreground);
+  color: var(--jf-text-muted);
 }
 .jf-feed-meta {
   display: flex;
   flex: none;
   align-items: center;
   gap: 8px;
-  color: var(--muted-foreground);
-  font-size: 12px;
+  color: var(--jf-text-muted);
+  font-size: var(--jf-text-sm);
   font-variant-numeric: tabular-nums;
 }
 .jf-feed-undo,
 .jf-feed-more {
-  color: var(--muted-foreground);
-  font-size: 12px;
+  color: var(--jf-text-muted);
+  font-size: var(--jf-text-sm);
   text-decoration: underline;
   text-underline-offset: 2px;
   cursor: pointer;
 }
 .jf-feed-undo:hover,
 .jf-feed-more:hover {
-  color: var(--foreground);
+  color: var(--jf-text);
 }
 .jf-feed-conductors {
   display: flex;
@@ -110,19 +121,24 @@
   align-items: center;
   gap: 4px 6px;
   margin: 0 0 6px;
-  color: var(--muted-foreground);
-  font-size: 12px;
+  color: var(--jf-text-muted);
+  font-size: var(--jf-text-sm);
 }
 .jf-feed-conductors button {
   display: inline-flex;
   align-items: center;
   gap: 5px;
   padding: 1px 8px;
-  border: 1px solid var(--border);
-  border-radius: 999px;
-  color: var(--foreground);
+  border: 1px solid var(--jf-surface-border);
+  border-radius: var(--jf-radius-pill);
+  color: var(--jf-text);
   cursor: pointer;
 }
 .jf-feed-conductors button:hover {
-  background: color-mix(in oklch, var(--foreground) 6%, transparent);
+  background: var(--jf-fill-muted);
+}
+@media (prefers-reduced-motion: reduce) {
+  .jf-feed-list li {
+    transition: none;
+  }
 }
