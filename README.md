@@ -184,7 +184,7 @@ unread threads one card at a time, each with the thread itself, so you can read 
 answer them without opening each one.
 Open it from the **Catch up** page in the navigation (its badge counts unread threads
 in the current workspace), with ⌥⇧C (*Catch up on unread threads*, rebindable under
-Settings → Keyboard), from ⌘K, or from the *Catch up · N unread* line on the home page.
+Settings → Keyboard), from ⌘K, or from the *Catch up* card above Your move on the home page.
 
 - **What's in it.** Unread top-level threads (and forks) in the current workspace tab;
   the chip in the header switches to all workspaces. Snoozed, archived and hidden
@@ -288,22 +288,29 @@ JB Flow palette:
 
 ### App-wide appearance
 
-**Polish the entire BB interface** (Settings → JB Flow, on by default) applies
-across the standard BB interface: inset sidebar selections, refined section
-headings and rail controls, layered page surfaces, elevated composers, panel tabs,
-menus, dialogs, and the command palette. The selected workspace tab and Triage row
-share a color accent. Open thread titles use BB’s interface typeface, with
-a subtle workspace tint across the header when pane highlighting is enabled.
-Callouts in chat messages (`> [!TIP]`,
-`[!NOTE]`, `[!IMPORTANT]`, `[!WARNING]`, `[!CAUTION]`), which BB shows as literal
-text, become tinted boxes with a label. It works with any palette; Graphite adds
-coordinated sidebar, card, popover, and recessed colors in light and dark mode.
+**Polish the entire BB interface** (Settings → JB Flow, on by default) gives BB
+a glass look. A soft backdrop takes the selected workspace's color, and the
+sidebar and bars are translucent over it. The main content sits on a raised
+sheet, and the thread header and composer are frosted. Menus, dialogs and the
+command palettes stay nearly opaque, so they are easy to read.
+
+One accent gradient marks the primary action, the selection, the recommended
+reply and progress. A soft glow is kept for focus, the selected row and tab, and
+threads that need you. JB Flow's own surfaces use the same colors, radii and
+motion: the ⌘K palette, the Ctrl+Tab switcher, Catch up, the home-page sections,
+reply choices and the thread monitor.
+
+Callouts in chat messages (`> [!TIP]`, `[!NOTE]`, `[!IMPORTANT]`, `[!WARNING]`,
+`[!CAUTION]`), which BB shows as literal text, become tinted cards with a label.
+It works with any palette; Graphite adds a second accent color and coordinated
+sidebar, card, popover and recessed colors in light and dark mode.
 
 **Graphite**, under **Settings → Appearance**, is an optional app-wide palette:
-charcoal in dark mode, warm ivory in light mode, and a soft violet accent.
+warm ivory or deep charcoal sheets in a cooler frame, with a violet-to-azure accent.
 
-Turn the setting off to restore standard shell styling while keeping the palette. The content script removes its root class and event listeners on
-reload or disable. Reduced motion and forced colors are respected. BB continues
+Turn the setting off to restore standard shell styling while keeping the palette;
+JB Flow's own surfaces then use BB's solid colors. The content script removes its root class and event listeners on
+reload or disable. Reduced motion, reduced transparency, higher contrast and forced colors are respected. BB continues
 to own navigation, panel resizing, conversations, touch targets, and scrolling.
 This setting changes shell styling; Workspaces separately uses BB's navigation
 and app-overlay APIs to arrange its tabs and tools. Shell selectors use the current host's DOM attributes and
@@ -403,8 +410,8 @@ unloads. Unrecognized markup stays native. Reduced motion disables the sweep.
 
 ### Reply choices
 
-Numbered decisions appear as one compact list with a row per option: a number
-badge, up to two lines of text, and a Recommended label on the right. A long
+Numbered decisions appear as one compact card with a row per option: a number
+keycap, up to two lines of text, and a Recommended pill on the right. A long
 list scrolls inside a capped box instead of pushing the composer. Choosing
 one sends only its number, with visible sending/sent feedback. Duplicate clicks
 are blocked; failed sends show an error and allow retry. Choices reset when the
@@ -528,7 +535,7 @@ Add model IDs to **Highlight high-cost models** in the JB Flow settings, one per
 - **Decision buttons:** when an agent's last message ends with numbered options, open **Your next move** above the composer to answer. The recommended one is highlighted. A decision sends the option's number in one click; **Pick several** (or ⌘-click) ticks several and sends `1,3`. A decision that asks for several numbers opens ticked to the recommended ones. A list of steps to run with go (a status report's **Next steps**, or a list ending "Reply go for all, or go 1,3") lets you tick steps, then **Go** sends `go`, or `go 1,3` with steps ticked.
 - **Leftover worktrees:** bb removes a thread's worktree when it's archived, but extra checkouts an agent adds next to it (cross-repo work) and failed teardowns stay on disk. A weekly scan (Mondays 08:00) lists them under the stale digest with their PR state, uncommitted changes and node_modules, plus a button that deletes the merged, clean ones. Also `bb jb-flow leftovers`.
 - **Ready to go:** a status report that only offers steps with **Reply go** means nothing is stuck on you, so these threads aren't in Needs me or Your move. A **Ready to go** filter above the list collects them, and they stay out of Done.
-- **Your move:** a home-page section lists threads whose agent handed the next step to you, oldest first. With Catch up on, a *Catch up · N unread* line above it opens the deck. Threads waiting 3+ days are flagged, and each has Snooze 3d and Archive. Also `bb jb-flow your-move`.
+- **Your move:** a home-page section lists threads whose agent handed the next step to you, oldest first. With Catch up on, a *Catch up* card above it shows the unread count and opens the deck. Threads waiting 3+ days are flagged, and each has Snooze 3d and Archive. Also `bb jb-flow your-move`.
 - **Unreleased:** a home-page section (above Your move) lists the PRs merged into the selected project's default branch that haven't been released yet, newest first, with author, age and a compare link. If the repo has a `main` branch next to its default branch (`dev`), unreleased means on `dev` but not yet on `main`; otherwise it means merged since the latest release or `v*` tag. Cached for 5 minutes; Refresh reads GitHub again. With no project picked in the composer, a workspace tab reports on the first of its projects with a GitHub repo and names that repo. Where there is none (on **All**, or a project without a GitHub repo), the section is hidden, title included.
 - **`pr_status` agent tool:** all of a thread's PRs in one call, so agents stop running `gh pr view` / `gh pr checks` loops.
 
