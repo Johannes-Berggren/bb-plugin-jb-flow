@@ -116,7 +116,8 @@
   --jf-fill-selected: color-mix(in oklch, var(--jf-accent) 13%, transparent);
   --jf-surface: color-mix(in oklch, var(--card) 80%, transparent);
   --jf-surface-raised: color-mix(in oklch, var(--card) 72%, transparent);
-  --jf-surface-overlay: color-mix(in oklch, var(--popover) 84%, transparent);
+  /* Menus stay nearly opaque: text must read over anything behind them. */
+  --jf-surface-overlay: color-mix(in oklch, var(--popover) 92%, transparent);
   --jf-surface-bar: color-mix(in oklch, var(--sidebar, var(--canvas)) 58%, transparent);
   --jf-surface-recessed: color-mix(in oklch, var(--ink, var(--foreground)) 4%, transparent);
   --jf-surface-border: color-mix(in oklch, var(--ink, var(--foreground)) 11%, transparent);
@@ -135,7 +136,6 @@
 }
 .dark.jb-flow-shell {
   --jf-highlight: inset 0 1px 0 rgb(255 255 255 / 0.06);
-  --jf-surface-overlay: color-mix(in oklch, var(--popover) 80%, transparent);
   --jf-fill-selected: color-mix(in oklch, var(--jf-accent) 17%, transparent);
 }
 

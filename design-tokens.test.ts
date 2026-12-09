@@ -85,6 +85,16 @@ test("border radii stay on the scale", () => {
   assert.deepEqual(offenders, [], "Use --jf-radius-xs/sm/md/lg/xl/pill from design-tokens.css.");
 });
 
+test("blur and masks are written unprefixed", () => {
+  // bb's CSS build adds vendor prefixes itself. Given a hand-written pair it can
+  // keep only the -webkit- one, which Chromium ignores for backdrop-filter, so
+  // the blur is lost.
+  const offenders = css.filter((name) =>
+    /-webkit-(?:backdrop-filter|mask)/.test(withoutComments(readFileSync(name, "utf8"))),
+  );
+  assert.deepEqual(offenders, [], "Write backdrop-filter and mask unprefixed.");
+});
+
 test("legacy lists only name files that still need migrating", () => {
   for (const name of LEGACY_RAW_COLORS) assert.ok(css.includes(name), `${name} no longer exists`);
   for (const name of LEGACY_RADII) assert.ok(css.includes(name), `${name} no longer exists`);

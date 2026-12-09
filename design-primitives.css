@@ -216,7 +216,6 @@ button.jf-chip:hover {
   background: var(--jf-surface-overlay);
   box-shadow: var(--jf-highlight), var(--jf-shadow-lg);
   backdrop-filter: var(--jf-blur);
-  -webkit-backdrop-filter: var(--jf-blur);
 }
 .jf-card {
   border: 1px solid var(--jf-surface-border);
@@ -239,10 +238,6 @@ button.jf-chip:hover {
   background: var(--jf-gradient);
   opacity: 0;
   pointer-events: none;
-  -webkit-mask:
-    var(--jf-mask-fill) content-box,
-    var(--jf-mask-fill);
-  -webkit-mask-composite: xor;
   mask:
     var(--jf-mask-fill) content-box exclude,
     var(--jf-mask-fill);

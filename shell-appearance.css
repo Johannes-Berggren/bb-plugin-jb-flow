@@ -78,7 +78,6 @@
 .jb-flow-shell .jf-triage-heading-sticky {
   background: color-mix(in oklch, var(--sidebar, var(--canvas)) 70%, transparent);
   backdrop-filter: var(--jf-blur);
-  -webkit-backdrop-filter: var(--jf-blur);
 }
 .jb-flow-shell [data-nav-rail-item] :is(button, a) {
   border-radius: var(--jf-radius-md);
@@ -223,13 +222,24 @@
 .jb-flow-shell form[data-promptbox] {
   border-color: var(--jf-surface-border);
   border-radius: var(--jf-radius-xl);
-  background: var(--jf-surface);
   box-shadow: var(--jf-highlight), var(--jf-shadow-md);
-  backdrop-filter: var(--jf-blur);
-  -webkit-backdrop-filter: var(--jf-blur);
+  /* The glass sits on ::before: a blur on the form itself would become the
+     containing block for any fixed-position menu inside it. */
+  isolation: isolate;
+  background: transparent;
   transition:
     border-color var(--jf-dur) var(--jf-ease),
     box-shadow var(--jf-dur-slow) var(--jf-ease);
+}
+.jb-flow-shell form[data-promptbox]::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  background: var(--jf-surface);
+  backdrop-filter: var(--jf-blur);
+  pointer-events: none;
 }
 .jb-flow-shell form[data-promptbox]::after {
   content: "";
@@ -240,10 +250,6 @@
   background: var(--jf-gradient);
   opacity: 0;
   pointer-events: none;
-  -webkit-mask:
-    var(--jf-mask-fill) content-box,
-    var(--jf-mask-fill);
-  -webkit-mask-composite: xor;
   mask:
     var(--jf-mask-fill) content-box exclude,
     var(--jf-mask-fill);
@@ -286,7 +292,6 @@
   background: var(--jf-surface-overlay);
   box-shadow: var(--jf-highlight), var(--jf-shadow-lg);
   backdrop-filter: var(--jf-blur-strong);
-  -webkit-backdrop-filter: var(--jf-blur-strong);
 }
 .jb-flow-shell [role="menuitem"],
 .jb-flow-shell [role="menuitemcheckbox"],
@@ -296,7 +301,6 @@
 .jb-flow-shell [data-slot="dialog-overlay"],
 .jb-flow-shell [data-slot="drawer-overlay"] {
   backdrop-filter: blur(3px) saturate(120%);
-  -webkit-backdrop-filter: blur(3px) saturate(120%);
 }
 .jb-flow-shell [data-testid="command-palette"] {
   border-color: var(--jf-surface-border);
