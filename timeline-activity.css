@@ -4,7 +4,7 @@
   margin-block: 10px;
   padding: 13px 15px 10px;
   border: 1px solid color-mix(in srgb, var(--primary) 24%, var(--border));
-  border-radius: 16px;
+  border-radius: var(--jf-radius-xl);
   background: linear-gradient(125deg, color-mix(in srgb, var(--primary) 5%, var(--background)), var(--background));
   box-shadow: 0 5px 24px color-mix(in srgb, var(--foreground) 3%, transparent);
 }
@@ -13,7 +13,7 @@
   display: block;
   height: 3px;
   margin-bottom: 10px;
-  border-radius: 99px;
+  border-radius: var(--jf-radius-pill);
   background: linear-gradient(90deg, transparent, color-mix(in srgb, var(--primary) 65%, transparent), transparent);
   background-size: 45% 100%;
   background-repeat: no-repeat;
@@ -23,7 +23,7 @@
 .jb-flow-shell [data-jb-flow-trace] [data-timeline-row-id]:has(.animate-shine) {
   margin-block: 8px;
   padding: 8px;
-  border-radius: 9px;
+  border-radius: var(--jf-radius-md);
   background: color-mix(in srgb, var(--primary) 6%, var(--background));
 }
 .jb-flow-shell [data-jb-flow-trace] .animate-shine { color: var(--foreground); }
@@ -31,7 +31,7 @@
   display: block;
   margin: 8px 0 0 8px;
   padding: 5px 9px;
-  border-radius: 7px;
+  border-radius: var(--jf-radius-md);
   color: var(--muted-foreground);
   font-size: 11px;
   font-weight: 500;

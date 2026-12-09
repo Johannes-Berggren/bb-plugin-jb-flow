@@ -1,72 +1,53 @@
-/* "> [!TIP]" callouts in chat messages; callouts.ts tags them while polish is on. */
+/* "> [!TIP]" callouts in chat messages; callouts.ts tags them while polish is on.
+   Each kind takes its color from the theme's status tokens. */
 html.jb-flow-shell blockquote[data-jf-callout] {
-  --jf-callout: #0969da;
-  margin: 10px 0;
-  padding: 8px 12px 9px;
-  border: 1px solid color-mix(in srgb, var(--jf-callout) 24%, var(--border));
+  --jf-callout: var(--jf-accent-2);
+  margin: 12px 0;
+  padding: 9px 14px 10px;
+  border: 1px solid color-mix(in oklch, var(--jf-callout) 22%, var(--jf-surface-border));
   border-left: 3px solid var(--jf-callout);
-  border-radius: 8px;
-  background: color-mix(in srgb, var(--jf-callout) 6%, transparent);
+  border-radius: var(--jf-radius-lg);
+  background: color-mix(in oklch, var(--jf-callout) 7%, var(--jf-surface));
+  box-shadow: var(--jf-highlight);
 }
 html.jb-flow-shell blockquote[data-jf-callout]::before {
   display: block;
   margin-bottom: 4px;
   color: var(--jf-callout);
-  font-size: 10px;
+  font-size: var(--jf-text-xs);
   font-weight: 600;
-  letter-spacing: 0.06em;
   line-height: 1.4;
-  text-transform: uppercase;
 }
 /* A marker on a line of its own leaves an empty paragraph behind. */
 html.jb-flow-shell blockquote[data-jf-callout] > p:empty {
   display: none;
 }
-html.jb-flow-shell blockquote[data-jf-callout="note"] {
-  --jf-callout: #0969da;
-}
 html.jb-flow-shell blockquote[data-jf-callout="note"]::before {
   content: "Note";
 }
 html.jb-flow-shell blockquote[data-jf-callout="tip"] {
-  --jf-callout: #1a7f37;
+  --jf-callout: var(--jf-tone-ready);
 }
 html.jb-flow-shell blockquote[data-jf-callout="tip"]::before {
   content: "Tip";
 }
 html.jb-flow-shell blockquote[data-jf-callout="important"] {
-  --jf-callout: #8250df;
+  --jf-callout: var(--jf-tone-merged);
 }
 html.jb-flow-shell blockquote[data-jf-callout="important"]::before {
   content: "Important";
 }
 html.jb-flow-shell blockquote[data-jf-callout="warning"] {
-  --jf-callout: #9a6700;
+  --jf-callout: var(--jf-tone-needs-text);
 }
 html.jb-flow-shell blockquote[data-jf-callout="warning"]::before {
   content: "Warning";
 }
 html.jb-flow-shell blockquote[data-jf-callout="caution"] {
-  --jf-callout: #cf222e;
+  --jf-callout: var(--jf-tone-failed);
 }
 html.jb-flow-shell blockquote[data-jf-callout="caution"]::before {
   content: "Caution";
-}
-/* Lighter shades read better on dark surfaces. */
-html.dark.jb-flow-shell blockquote[data-jf-callout="note"] {
-  --jf-callout: #4493f8;
-}
-html.dark.jb-flow-shell blockquote[data-jf-callout="tip"] {
-  --jf-callout: #3fb950;
-}
-html.dark.jb-flow-shell blockquote[data-jf-callout="important"] {
-  --jf-callout: #ab7df8;
-}
-html.dark.jb-flow-shell blockquote[data-jf-callout="warning"] {
-  --jf-callout: #d29922;
-}
-html.dark.jb-flow-shell blockquote[data-jf-callout="caution"] {
-  --jf-callout: #f85149;
 }
 @media (forced-colors: active) {
   html.jb-flow-shell blockquote[data-jf-callout] {
