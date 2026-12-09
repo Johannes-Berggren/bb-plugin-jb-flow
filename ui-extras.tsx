@@ -683,23 +683,18 @@ export function YourMoveSection({ lead = null }: { lead?: ReactNode } = {}) {
         {scopedItems.length} thread{scopedItems.length === 1 ? "" : "s"} where the agent handed the next step to you, oldest first
         {stale > 0 ? ` · ${stale} waiting 3+ days` : ""}.
       </p>
-      <ul className="divide-y divide-border overflow-hidden rounded-lg border border-border bg-card">
+      <ul className="jf-home-list">
         {shown.map((item) => {
           const age = now - item.since;
+          const waiting = age > 3 * 86_400_000;
           return (
-            <li key={item.threadId} className="group flex items-start gap-3 px-3 py-2">
-              <span
-                className={cn(
-                  "mt-0.5 w-10 shrink-0 text-right text-xs tabular-nums",
-                  age > 3 * 86_400_000 ? cn("font-medium", tone("needs")) : "text-muted-foreground",
-                )}
-              >
-                {duration(age)}
-              </span>
-              <button type="button" className="min-w-0 flex-1 text-left" onClick={() => navigate.toThread(item.threadId)}>
-                <div className="truncate text-sm font-medium group-hover:underline">{item.title}</div>
-                {item.ask ? <div className="jf-home-summary line-clamp-2 text-xs text-muted-foreground">{item.ask}</div> : null}
+            <li key={item.threadId} className="jf-home-row group">
+              <span className="jf-home-dot" data-waiting={waiting || undefined} aria-hidden="true" />
+              <button type="button" className="jf-home-row-main" onClick={() => navigate.toThread(item.threadId)}>
+                <span className="jf-home-row-title group-hover:underline">{item.title}</span>
+                {item.ask ? <span className="jf-home-summary">{item.ask}</span> : null}
               </button>
+              <span className="jf-home-age" data-waiting={waiting || undefined}>{duration(age)}</span>
               <div className="jf-home-row-actions flex shrink-0 gap-1 opacity-0 group-hover:opacity-100">
                 <Button
                   size="sm"
@@ -820,21 +815,16 @@ export function UnreleasedSection({ projectId: routeProjectId }: { projectId: st
         </Button>
       </div>
       {shown.length > 0 ? (
-        <ul className="divide-y divide-border overflow-hidden rounded-lg border border-border bg-card">
+        <ul className="jf-home-list">
           {shown.map((pr) => (
-            <li key={pr.number}>
-              <a
-                href={pr.url}
-                target="_blank"
-                rel="noreferrer"
-                className="group flex items-baseline gap-3 px-3 py-2 hover:bg-muted/50"
-              >
-                <span className="w-14 shrink-0 text-right text-xs tabular-nums text-muted-foreground">#{pr.number}</span>
-                <span className="min-w-0 flex-1 truncate text-sm group-hover:underline">{pr.title}</span>
-                <span className="shrink-0 text-xs text-muted-foreground">{pr.author}</span>
-                <span className="w-8 shrink-0 text-right text-xs tabular-nums text-muted-foreground">
-                  {pr.mergedAt !== null ? shortAge(now - pr.mergedAt) : ""}
+            <li key={pr.number} className="jf-home-row">
+              <a href={pr.url} target="_blank" rel="noreferrer" className="jf-home-row-link group">
+                <span className="jf-home-lead">#{pr.number}</span>
+                <span className="jf-home-row-main">
+                  <span className="jf-home-row-title group-hover:underline">{pr.title}</span>
                 </span>
+                <span className="jf-home-by">{pr.author}</span>
+                <span className="jf-home-age">{pr.mergedAt !== null ? shortAge(now - pr.mergedAt) : ""}</span>
               </a>
             </li>
           ))}

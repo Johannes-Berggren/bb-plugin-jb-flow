@@ -13,26 +13,6 @@ const uiSource = readdirSync("components/ui")
   .filter((name) => /\.(ts|tsx)$/.test(name))
   .map((name) => `components/ui/${name}`);
 
-// Stylesheets not yet moved onto the tokens. Remove a file from a list when it
-// is migrated; never add one.
-const LEGACY_RAW_COLORS = new Set([
-  "conductor-brief.css",
-  "conductor-page.css",
-  "pane-edge-hints.css",
-  "tab-switcher.css",
-]);
-const LEGACY_RADII = new Set([
-  "catch-up.css",
-  "conductor-brief.css",
-  "conductor-page.css",
-  "palette.css",
-  "pane-appearance.css",
-  "pane-commands.css",
-  "pane-edge-hints.css",
-  "split-scroll.css",
-  "tab-switcher.css",
-]);
-
 const withoutComments = (text: string) => text.replace(/\/\*[\s\S]*?\*\//g, "");
 
 test("TSX uses tone classes, not Tailwind palette colors", () => {
@@ -54,7 +34,7 @@ test("TSX uses tone classes, not Tailwind palette colors", () => {
 test("stylesheets read colors from tokens", () => {
   const raw = /#[0-9a-fA-F]{3,8}\b|\brgba?\(|\bhsla?\(/;
   const offenders = css
-    .filter((name) => name !== "design-tokens.css" && !LEGACY_RAW_COLORS.has(name))
+    .filter((name) => name !== "design-tokens.css")
     .filter((name) => raw.test(withoutComments(readFileSync(name, "utf8"))));
   assert.deepEqual(offenders, [], "Raw colors belong in design-tokens.css or a theme.");
 });
@@ -62,7 +42,7 @@ test("stylesheets read colors from tokens", () => {
 test("border radii stay on the scale", () => {
   const allowed = /^(?:0|50%|inherit|var\(--jf-radius-(?:xs|sm|md|lg|xl|pill)\))$/;
   const offenders = css
-    .filter((name) => name !== "design-tokens.css" && !LEGACY_RADII.has(name))
+    .filter((name) => name !== "design-tokens.css")
     .flatMap((name) =>
       [...withoutComments(readFileSync(name, "utf8")).matchAll(/border(?:-[a-z]+)*-radius:\s*([^;]+);/g)]
         .map((match) => match[1].trim())
@@ -80,9 +60,4 @@ test("blur and masks are written unprefixed", () => {
     /-webkit-(?:backdrop-filter|mask)/.test(withoutComments(readFileSync(name, "utf8"))),
   );
   assert.deepEqual(offenders, [], "Write backdrop-filter and mask unprefixed.");
-});
-
-test("legacy lists only name files that still need migrating", () => {
-  for (const name of LEGACY_RAW_COLORS) assert.ok(css.includes(name), `${name} no longer exists`);
-  for (const name of LEGACY_RADII) assert.ok(css.includes(name), `${name} no longer exists`);
 });

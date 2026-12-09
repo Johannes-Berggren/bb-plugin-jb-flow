@@ -11,7 +11,7 @@
   display: grid;
   gap: 1px;
   padding: 6px 8px;
-  border-radius: 6px;
+  border-radius: var(--jf-radius-sm);
   background: color-mix(in oklch, var(--foreground) 4%, transparent);
 }
 .jf-status-panes-title {

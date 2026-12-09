@@ -4,9 +4,9 @@
   display: flex;
   flex-direction: column;
   min-height: 0;
-  font-size: 13px;
+  font-size: var(--jf-text-base);
   line-height: 1.45;
-  color: var(--foreground);
+  color: var(--jf-text);
   background: var(--popover, var(--background));
   outline: none;
 }
@@ -36,7 +36,7 @@
   justify-content: space-between;
   gap: 12px;
   padding: 8px 12px;
-  border-bottom: 1px solid var(--border);
+  border-bottom: 1px solid var(--jf-surface-border);
 }
 .jf-catchup[data-variant="page"] .jf-catchup-bar {
   padding: 0 0 6px;
@@ -52,8 +52,8 @@
 }
 .jf-catchup-count,
 .jf-catchup-resumed {
-  color: var(--muted-foreground);
-  font-size: 12px;
+  color: var(--jf-text-muted);
+  font-size: var(--jf-text-sm);
   font-variant-numeric: tabular-nums;
 }
 .jf-catchup-tools {
@@ -72,18 +72,18 @@
 .jf-catchup-progress > span {
   display: block;
   height: 100%;
-  background: var(--primary);
-  transition: width 200ms ease-out;
+  background: var(--jf-accent);
+  transition: width var(--jf-dur-slow) var(--jf-ease);
 }
 
 /* --- buttons --- */
 .jf-catchup kbd {
   padding: 0 4px;
-  border: 1px solid var(--border);
-  border-radius: 4px;
-  color: var(--muted-foreground);
+  border: 1px solid var(--jf-surface-border);
+  border-radius: var(--jf-radius-xs);
+  color: var(--jf-text-muted);
   font-family: inherit;
-  font-size: 10px;
+  font-size: var(--jf-text-2xs);
   line-height: 1.5;
 }
 .jf-catchup-tool,
@@ -97,22 +97,22 @@
   gap: 6px;
   height: 26px;
   padding: 0 9px;
-  border-radius: 7px;
-  font-size: 12px;
+  border-radius: var(--jf-radius-md);
+  font-size: var(--jf-text-sm);
   white-space: nowrap;
   cursor: pointer;
 }
 .jf-catchup-tool,
 .jf-catchup-action {
-  border: 1px solid var(--border);
+  border: 1px solid var(--jf-surface-border);
   background: transparent;
-  color: var(--foreground);
+  color: var(--jf-text);
 }
 .jf-catchup-tool:hover,
 .jf-catchup-action:hover,
 .jf-catchup-icon:hover,
 .jf-catchup-chip:hover {
-  background: var(--accent);
+  background: var(--jf-fill-hover);
 }
 .jf-catchup-tools .jf-catchup-tool,
 .jf-catchup-tools .jf-catchup-chip {
@@ -123,31 +123,31 @@
   justify-content: center;
   width: 26px;
   padding: 0;
-  color: var(--muted-foreground);
+  color: var(--jf-text-muted);
 }
 .jf-catchup-chip {
-  border: 1px dashed var(--border);
-  color: var(--muted-foreground);
+  border: 1px dashed var(--jf-surface-border);
+  color: var(--jf-text-muted);
 }
 .jf-catchup-chip[aria-pressed="true"] {
   border-style: solid;
-  color: var(--foreground);
+  color: var(--jf-text);
 }
 .jf-catchup-pill {
   height: 24px;
-  border-radius: 999px;
-  background: var(--primary);
-  color: var(--primary-foreground, var(--background));
-  font-weight: 550;
+  border-radius: var(--jf-radius-pill);
+  background: var(--jf-accent);
+  color: var(--jf-on-accent);
+  font-weight: 600;
 }
 .jf-catchup-primary {
-  border: 1px solid var(--primary);
-  background: var(--primary);
-  color: var(--primary-foreground, var(--background));
-  font-weight: 550;
+  border: 1px solid var(--jf-accent);
+  background: var(--jf-accent);
+  color: var(--jf-on-accent);
+  font-weight: 600;
 }
 .jf-catchup-primary kbd {
-  border-color: color-mix(in srgb, currentColor 35%, transparent);
+  border-color: color-mix(in oklch, currentColor 35%, transparent);
   color: inherit;
 }
 .jf-catchup-primary:disabled {
@@ -155,7 +155,7 @@
   cursor: default;
 }
 .jf-catchup button:focus-visible {
-  outline: 2px solid var(--ring, var(--primary));
+  outline: 2px solid var(--ring, var(--jf-accent));
   outline-offset: 1px;
 }
 
@@ -184,11 +184,11 @@
   flex-direction: column;
   min-height: 0;
   overflow: hidden;
-  border: 1px solid var(--border);
-  border-radius: 12px;
+  border: 1px solid var(--jf-surface-border);
+  border-radius: var(--jf-radius-lg);
   background: var(--card, var(--background));
-  animation: jf-catchup-deal 160ms ease-out;
-  transition: transform 160ms ease-out;
+  animation: jf-catchup-deal var(--jf-dur) var(--jf-ease);
+  transition: transform var(--jf-dur) var(--jf-ease);
 }
 /* On the page the card is the page: no box around the thread's own boxes. */
 .jf-catchup[data-variant="page"] .jf-catchup-card {
@@ -198,10 +198,10 @@
 }
 .jf-catchup[data-variant="page"] .jf-catchup-card[data-tier="0"],
 .jf-catchup[data-variant="page"] .jf-catchup-card[data-tier="1"] {
-  border-left: 2px solid var(--warning-text, var(--primary));
+  border-left: 2px solid var(--jf-tone-needs-text);
 }
 .jf-catchup[data-variant="page"] .jf-catchup-card[data-tier="1"] {
-  border-left-color: var(--destructive-text);
+  border-left-color: var(--jf-tone-failed);
 }
 .jf-catchup[data-variant="page"] .jf-catchup-summary {
   padding: 2px 4px 6px 10px;
@@ -214,28 +214,28 @@
 }
 .jf-catchup-card[data-tier="0"],
 .jf-catchup-card[data-tier="1"] {
-  border-left: 3px solid var(--warning-text, var(--primary));
+  border-left: 3px solid var(--jf-tone-needs-text);
 }
 .jf-catchup-card[data-tier="1"] {
-  border-left-color: var(--destructive-text);
+  border-left-color: var(--jf-tone-failed);
 }
 .jf-catchup-swipe-hint {
   position: absolute;
   top: 12px;
   padding: 2px 8px;
-  border-radius: 999px;
-  font-size: 11px;
+  border-radius: var(--jf-radius-pill);
+  font-size: var(--jf-text-xs);
   font-weight: 600;
 }
 .jf-catchup-swipe-hint[data-side="done"] {
   left: 12px;
-  background: var(--success, var(--primary));
+  background: var(--jf-tone-ready);
   color: var(--background);
 }
 .jf-catchup-swipe-hint[data-side="kept"] {
   right: 12px;
-  background: var(--muted, var(--accent));
-  color: var(--foreground);
+  background: var(--jf-fill-muted);
+  color: var(--jf-text);
 }
 /* The summary over the thread: never more than about half the card. */
 .jf-catchup-summary {
@@ -250,7 +250,7 @@
   flex: 1;
   flex-direction: column;
   min-height: 240px;
-  border-top: 1px solid var(--border);
+  border-top: 1px solid var(--jf-surface-border);
 }
 .jf-catchup-chat > * {
   flex: 1;
@@ -264,18 +264,18 @@
   flex-wrap: wrap;
   align-items: center;
   gap: 2px 8px;
-  color: var(--muted-foreground);
-  font-size: 11.5px;
+  color: var(--jf-text-muted);
+  font-size: var(--jf-text-xs);
 }
 .jf-catchup-tier {
-  font-weight: 550;
+  font-weight: 600;
 }
 .jf-catchup-tier-needs {
-  color: var(--warning-text, var(--primary));
+  color: var(--jf-tone-needs-text);
 }
 .jf-catchup-title {
   margin: 1px 0 0;
-  font-size: 14px;
+  font-size: var(--jf-text-md);
   font-weight: 600;
   line-height: 1.35;
   overflow-wrap: anywhere;
@@ -292,30 +292,30 @@
 }
 .jf-catchup-title-open:hover {
   text-decoration: underline;
-  text-decoration-color: var(--border);
+  text-decoration-color: var(--jf-surface-border);
   text-underline-offset: 3px;
 }
 .jf-catchup-notice {
   margin: 6px 0 0;
   padding: 4px 8px;
-  border-radius: 8px;
-  background: var(--accent);
-  font-size: 12px;
+  border-radius: var(--jf-radius-md);
+  background: var(--jf-fill-selected);
+  font-size: var(--jf-text-sm);
 }
 .jf-catchup-callout {
   margin: 6px 0 0;
   padding: 4px 8px;
-  border-radius: 8px;
-  background: color-mix(in srgb, var(--warning-text, var(--primary)) 12%, transparent);
-  font-size: 12.5px;
+  border-radius: var(--jf-radius-md);
+  background: color-mix(in oklch, var(--jf-tone-needs-text) 12%, transparent);
+  font-size: var(--jf-text-sm);
 }
 .jf-catchup-callout-error {
-  background: color-mix(in srgb, var(--destructive-text) 12%, transparent);
+  background: color-mix(in oklch, var(--jf-tone-failed) 12%, transparent);
 }
 .jf-catchup-muted {
   margin: 6px 0 0;
-  color: var(--muted-foreground);
-  font-size: 12px;
+  color: var(--jf-text-muted);
+  font-size: var(--jf-text-sm);
 }
 
 
@@ -333,12 +333,12 @@
 .jf-catchup-link {
   flex-shrink: 0;
   margin-left: auto;
-  color: var(--muted-foreground);
-  font-size: 11.5px;
+  color: var(--jf-text-muted);
+  font-size: var(--jf-text-xs);
   cursor: pointer;
 }
 .jf-catchup-link:hover {
-  color: var(--foreground);
+  color: var(--jf-text);
   text-decoration: underline;
 }
 
@@ -350,20 +350,20 @@
   align-items: center;
   gap: 8px;
   padding: 10px 14px;
-  border-top: 1px solid var(--border);
+  border-top: 1px solid var(--jf-surface-border);
   background: var(--card, var(--background));
 }
 .jf-catchup-confirm {
   border-top: 0;
-  border-bottom: 1px solid var(--border);
+  border-bottom: 1px solid var(--jf-surface-border);
 }
 .jf-catchup-confirm > span {
   flex: 1;
   min-width: 12rem;
 }
 .jf-catchup-sheet-label {
-  color: var(--muted-foreground);
-  font-size: 12px;
+  color: var(--jf-text-muted);
+  font-size: var(--jf-text-sm);
 }
 .jf-catchup-presets {
   display: flex;
@@ -377,8 +377,8 @@
 }
 .jf-catchup-custom input {
   min-width: 0;
-  border: 1px solid var(--border);
-  border-radius: 7px;
+  border: 1px solid var(--jf-surface-border);
+  border-radius: var(--jf-radius-md);
   background: var(--background);
   color: inherit;
   font: inherit;
@@ -404,7 +404,7 @@
 }
 .jf-catchup-help dd {
   margin: 0;
-  font-size: 12px;
+  font-size: var(--jf-text-sm);
 }
 
 /* --- action bar and undo line --- */
@@ -414,7 +414,7 @@
   justify-content: space-between;
   gap: 6px;
   padding: 6px 10px;
-  border-top: 1px solid var(--border);
+  border-top: 1px solid var(--jf-surface-border);
 }
 .jf-catchup[data-variant="page"] .jf-catchup-actions {
   padding: 6px 0 0;
@@ -426,17 +426,17 @@
   gap: 6px;
 }
 .jf-catchup-done {
-  border-color: var(--primary);
-  background: var(--primary);
-  color: var(--primary-foreground, var(--background));
-  font-weight: 550;
+  border-color: var(--jf-accent);
+  background: var(--jf-accent);
+  color: var(--jf-on-accent);
+  font-weight: 600;
 }
 .jf-catchup-done:hover {
-  background: var(--primary);
+  background: var(--jf-accent);
   filter: brightness(1.08);
 }
 .jf-catchup-done kbd {
-  border-color: color-mix(in srgb, currentColor 35%, transparent);
+  border-color: color-mix(in oklch, currentColor 35%, transparent);
   color: inherit;
 }
 .jf-catchup-strip {
@@ -445,10 +445,10 @@
   justify-content: space-between;
   gap: 10px;
   padding: 5px 12px;
-  border-top: 1px solid var(--border);
-  background: var(--accent);
-  font-size: 12px;
-  animation: jf-catchup-deal 160ms ease-out;
+  border-top: 1px solid var(--jf-surface-border);
+  background: var(--jf-fill-selected);
+  font-size: var(--jf-text-sm);
+  animation: jf-catchup-deal var(--jf-dur) var(--jf-ease);
 }
 .jf-catchup-strip > span {
   min-width: 0;
@@ -461,18 +461,18 @@
   flex-shrink: 0;
   align-items: center;
   gap: 6px;
-  font-weight: 550;
+  font-weight: 600;
   cursor: pointer;
 }
 .jf-catchup-strip-error {
-  color: var(--destructive-text);
+  color: var(--jf-tone-failed);
 }
 
 /* --- empty and end --- */
 .jf-catchup-empty {
   margin: 0;
   padding: 32px 0;
-  color: var(--muted-foreground);
+  color: var(--jf-text-muted);
   text-align: center;
 }
 .jf-catchup-end {
@@ -486,7 +486,7 @@
 .jf-catchup-end-icon {
   width: 28px;
   height: 28px;
-  color: var(--success, var(--primary));
+  color: var(--jf-tone-ready);
 }
 .jf-catchup-end-title {
   margin: 4px 0 0;
@@ -495,7 +495,7 @@
 }
 .jf-catchup-end-detail {
   margin: 0;
-  color: var(--muted-foreground);
+  color: var(--jf-text-muted);
 }
 .jf-catchup-end-actions {
   display: flex;
@@ -509,24 +509,44 @@
 .jf-catchup-home {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: 10px;
   width: 100%;
   margin-bottom: 8px;
   padding: 8px 12px;
-  border: 1px solid var(--border);
-  border-radius: 8px;
+  border: 1px solid var(--jf-surface-border);
+  border-radius: var(--jf-radius-md);
   background: var(--card, var(--background));
-  color: var(--foreground);
-  font-size: 13px;
+  color: var(--jf-text);
+  font-size: var(--jf-text-base);
   text-align: left;
   cursor: pointer;
 }
 .jf-catchup-home:hover {
-  background: var(--accent);
+  background: var(--jf-fill-hover);
+}
+.jf-catchup-home-icon {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  color: var(--jf-text-muted);
 }
 .jf-catchup-home-text {
+  display: flex;
   flex: 1;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0 8px;
   min-width: 0;
+}
+.jf-catchup-home-detail {
+  color: var(--jf-text-muted);
+  font-size: var(--jf-text-sm);
+  font-variant-numeric: tabular-nums;
+}
+.jf-catchup-home-go {
+  flex-shrink: 0;
+  color: var(--jf-text-muted);
 }
 
 /* --- small screens: the dialog is a bottom sheet --- */
@@ -596,6 +616,112 @@
   }
 }
 
+/* --- with shell polish --- */
+.jb-flow-shell .jf-catchup-progress {
+  background: var(--jf-fill-muted);
+}
+.jb-flow-shell .jf-catchup-progress > span {
+  border-radius: var(--jf-radius-pill);
+  background: var(--jf-gradient);
+  box-shadow: 0 0 10px color-mix(in oklch, var(--jf-accent) 55%, transparent);
+}
+.jb-flow-shell .jf-catchup[data-variant="overlay"] {
+  background: transparent;
+}
+/* In the dialog the card sits on a stack: the edges of the cards still to come. */
+.jb-flow-shell .jf-catchup[data-variant="overlay"] .jf-catchup-stage {
+  padding-bottom: 20px;
+}
+.jb-flow-shell .jf-catchup[data-variant="overlay"] .jf-catchup-card {
+  background: var(--card, var(--background));
+  box-shadow:
+    var(--jf-highlight),
+    0 7px 0 -4px var(--card, var(--background)),
+    0 7px 0 -3px var(--jf-surface-border),
+    0 14px 0 -8px color-mix(in oklch, var(--card, var(--background)) 75%, transparent),
+    0 14px 0 -7px color-mix(in oklch, var(--jf-surface-border) 60%, transparent),
+    var(--jf-shadow-md);
+}
+.jb-flow-shell .jf-catchup kbd {
+  border-bottom-width: 2px;
+  background: var(--jf-surface-raised);
+}
+.jb-flow-shell .jf-catchup-primary kbd,
+.jb-flow-shell .jf-catchup-done kbd {
+  background: transparent;
+}
+.jb-flow-shell .jf-catchup-actions {
+  background: var(--jf-surface-recessed);
+}
+.jb-flow-shell .jf-catchup[data-variant="page"] .jf-catchup-actions {
+  background: transparent;
+}
+.jb-flow-shell .jf-catchup-tool,
+.jb-flow-shell .jf-catchup-action,
+.jb-flow-shell .jf-catchup-icon,
+.jb-flow-shell .jf-catchup-chip {
+  transition: background-color var(--jf-dur-fast) var(--jf-ease);
+}
+.jb-flow-shell .jf-catchup-primary,
+.jb-flow-shell .jf-catchup-done,
+.jb-flow-shell .jf-catchup-done:hover,
+.jb-flow-shell .jf-catchup-pill {
+  border-color: transparent;
+  background: var(--jf-gradient);
+  color: var(--jf-on-accent);
+  box-shadow: var(--jf-highlight), var(--jf-glow);
+}
+.jb-flow-shell .jf-catchup-strip {
+  background: var(--jf-fill-selected);
+}
+/* Home: a hero card with a gradient edge. */
+.jb-flow-shell .jf-catchup-home {
+  margin-bottom: 12px;
+  padding: 10px 12px;
+  border-color: transparent;
+  border-radius: var(--jf-radius-lg);
+  background:
+    linear-gradient(
+        120deg,
+        color-mix(in oklch, var(--jf-accent) 8%, var(--card, var(--background))),
+        var(--card, var(--background)) 60%
+      )
+      padding-box,
+    linear-gradient(
+        120deg,
+        color-mix(in oklch, var(--jf-accent) 55%, transparent),
+        color-mix(in oklch, var(--jf-accent-2) 30%, transparent) 50%,
+        var(--jf-surface-border)
+      )
+      border-box;
+  box-shadow:
+    var(--jf-highlight),
+    0 10px 28px -16px color-mix(in oklch, var(--jf-accent) 60%, transparent);
+  transition:
+    transform var(--jf-dur) var(--jf-ease),
+    box-shadow var(--jf-dur) var(--jf-ease);
+}
+.jb-flow-shell .jf-catchup-home:hover {
+  transform: translateY(-1px);
+  box-shadow:
+    var(--jf-highlight),
+    0 14px 32px -16px color-mix(in oklch, var(--jf-accent) 75%, transparent);
+}
+.jb-flow-shell .jf-catchup-home-icon {
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  background: var(--jf-gradient);
+  box-shadow: 0 0 14px -2px color-mix(in oklch, var(--jf-accent) 60%, transparent);
+  color: var(--jf-on-accent);
+}
+.jb-flow-shell .jf-catchup-home[data-needs] .jf-catchup-home-detail {
+  color: var(--jf-tone-needs-text);
+}
+.jb-flow-shell .jf-catchup-home:hover .jf-catchup-home-go {
+  color: var(--jf-accent);
+}
+
 @keyframes jf-catchup-deal {
   from {
     opacity: 0;
@@ -603,8 +729,12 @@
   }
 }
 @media (prefers-reduced-motion: reduce) {
+  .jb-flow-shell .jf-catchup-home:hover {
+    transform: none;
+  }
   .jf-catchup-card,
   .jf-catchup-strip,
+  .jf-catchup-home,
   .jf-catchup-progress > span {
     animation: none;
     transition: none;
