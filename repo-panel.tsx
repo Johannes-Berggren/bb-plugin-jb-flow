@@ -11,6 +11,7 @@ import { Button } from "@/components/ui/button";
 import { Glyph } from "@/components/ui/glyph";
 import { Icon } from "@/components/ui/icon";
 import { cn } from "@/lib/utils";
+import { tone } from "./tone";
 
 type Status = {
   projectName: string;
@@ -53,11 +54,11 @@ function CommandRow({
         className={cn(
           "size-1.5 shrink-0 rounded-full",
           run?.status === "ready"
-            ? "bg-green-500"
+            ? cn("bg-current", tone("ready"))
             : run?.status === "starting"
-              ? "animate-pulse bg-amber-500"
+              ? cn("motion-safe:animate-pulse bg-current", tone("needs"))
               : run?.status === "timeout"
-                ? "bg-amber-500"
+                ? cn("bg-current", tone("needs"))
                 : "bg-transparent",
         )}
       />
@@ -92,7 +93,7 @@ function CommandRow({
           onClick={onRun}
           aria-label={`Run ${row.label}`}
         >
-          {pending ? <Glyph name="spinner" className="size-3.5 animate-spin" /> : <Icon name="Play" className="size-3.5" />}
+          {pending ? <Glyph name="spinner" className="size-3.5 motion-safe:animate-spin" /> : <Icon name="Play" className="size-3.5" />}
         </Button>
       )}
     </li>

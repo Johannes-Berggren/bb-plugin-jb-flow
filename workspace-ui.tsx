@@ -40,7 +40,7 @@ import {
   DialogTitle,
   DialogDescription,
 } from "./components/ui/dialog";
-import { WORKSPACE_BAR_EVENT } from "./workspace-topbar";
+import { WORKSPACE_AMBIENT_EVENT, WORKSPACE_BAR_EVENT } from "./workspace-topbar";
 import { PaneStrip } from "./pane-strip";
 import { createSwipeTracker, swipeTarget, workspaceTabOrder, type SwipeTab } from "./workspace-swipe";
 import "./workspaces.css";
@@ -153,6 +153,13 @@ function WorkspaceTopBarInner({
     if (ready && selected && selected !== "unassigned" && !active)
       selectWorkspace(null);
   }, [ready, selected, active]);
+  const ambientColor = active?.color ?? null;
+  useEffect(() => {
+    window.dispatchEvent(new CustomEvent(WORKSPACE_AMBIENT_EVENT, { detail: ambientColor }));
+    return () => {
+      window.dispatchEvent(new CustomEvent(WORKSPACE_AMBIENT_EVENT, { detail: null }));
+    };
+  }, [ambientColor]);
   const choose = (id: string | null) =>
     switchWorkspace(id, { state, threads, projects, currentThreadId: context.threadId, navigate });
   const summary = (id: string | null) => {

@@ -2,6 +2,9 @@
 // header, the stale-thread digest on the homepage, and the area-tag migration
 // in settings. All plugin state comes from server.ts over RPC and refreshes on
 // the "jb-flow-changed" realtime signal.
+// Tokens and primitives first: every surface stylesheet reads them.
+import "./design-tokens.css";
+import "./design-primitives.css";
 import "./flow-ui.css";
 import { mountWorkspaceTopBar } from "./workspace-topbar";
 import { toast } from "sonner";

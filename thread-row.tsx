@@ -17,6 +17,7 @@ import { Glyph } from "@/components/ui/glyph";
 import type { GlyphName } from "@/components/ui/glyph";
 import { Icon } from "@/components/ui/icon";
 import { cn } from "@/lib/utils";
+import { tone } from "./tone";
 import { DragContext } from "./drag";
 import { replyQueued } from "./needs-me";
 import { arrowAction } from "./subthreads";
@@ -289,7 +290,7 @@ export function ThreadRow({
           ) : null}
           {focused ? (
             <span role="img" aria-label="In Focus" title="In Focus" className="shrink-0">
-              <Glyph name="star" className="size-3 text-amber-500" />
+              <Glyph name="star" className={cn("size-3", tone("accent"))} />
             </span>
           ) : null}
           <span className="jf-row-copy">
@@ -309,7 +310,7 @@ export function ThreadRow({
               title={`${subthreads.count} subthread${subthreads.count === 1 ? "" : "s"}${subthreads.tone === "needs" ? ", one needs you" : subthreads.tone === "running" ? ", running" : ""}`}
               className={cn(
                 "flex shrink-0 items-center gap-0.5 text-[10px] tabular-nums",
-                subthreads.tone === "needs" ? "font-medium text-amber-600" : subthreads.tone === "running" ? "text-sky-600" : "text-muted-foreground",
+                subthreads.tone === "needs" ? cn("font-medium", tone("needs")) : subthreads.tone === "running" ? tone("running") : "text-muted-foreground",
               )}
             >
               <Icon name="CornerDownRight" fallback="ChevronRight" className="size-3" />
@@ -317,12 +318,12 @@ export function ThreadRow({
             </span>
           ) : null}
           {run && !reasonChip ? (
-            <span className={cn("shrink-0 text-[10px] tabular-nums", run.stuck ? "font-medium text-amber-600" : "text-sky-600")}>
+            <span className={cn("shrink-0 text-[10px] tabular-nums", run.stuck ? cn("font-medium", tone("needs")) : tone("running"))}>
               {run.stuck ? `stuck ${duration(run.silent)}` : duration(run.elapsed)}
             </span>
           ) : null}
           {due && !reasonChip ? (
-            <span className={cn("shrink-0 text-[10px] tabular-nums", due.at - now <= DUE_NOW_MS ? "font-medium text-amber-600" : "text-muted-foreground")}>
+            <span className={cn("shrink-0 text-[10px] tabular-nums", due.at - now <= DUE_NOW_MS ? cn("font-medium", tone("needs")) : "text-muted-foreground")}>
               {formatDue(due.at, new Date(now))}
             </span>
           ) : null}

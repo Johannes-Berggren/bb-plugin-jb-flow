@@ -48,6 +48,8 @@ const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
     return (
       <Comp
         className={cn(buttonVariants({ variant, size, className }))}
+        // The polish stylesheet gives default buttons the accent gradient.
+        data-jf-button={variant ?? "default"}
         ref={ref}
         {...props}
       />

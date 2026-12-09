@@ -197,7 +197,7 @@ export function PlanModelMenu({ threadId, modelChoice = true, highCostModels, ap
       <span className="inline-flex items-center gap-1">
         {quick && (
           <Button type="button" size="sm" variant="outline" disabled={busy} onClick={() => approve(quick.model)}>
-            {busy && <Icon name="Spinner" className="size-3 animate-spin" />}
+            {busy && <Icon name="Spinner" className="size-3 motion-safe:animate-spin" />}
             Approve with {quick.name}
           </Button>
         )}

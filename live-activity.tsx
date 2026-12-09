@@ -13,6 +13,7 @@ import { mergeBranchPrs, useBranchPr } from "./branch-pr";
 import * as DropdownMenuPrimitive from "@radix-ui/react-dropdown-menu";
 import { toast } from "sonner";
 import { Icon } from "@/components/ui/icon";
+import { tone } from "./tone";
 import { usePortalScopeProps } from "@/lib/portal-scope";
 import "./live-activity.css";
 import { useMonitorCollapse } from "./monitor-collapse";
@@ -1120,7 +1121,7 @@ export function ActivityCard({
       preview={preview}
       badge={badge}
       title={compactTitle}
-      tone={label === "Blocked" ? "text-amber-600" : undefined}
+      tone={label === "Blocked" ? tone("needs") : undefined}
       icon="Activity"
       sideAction={updateButton}
     >
