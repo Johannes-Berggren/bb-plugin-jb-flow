@@ -48,7 +48,8 @@
 }
 .jb-flow-shell .jf-edge-hint {
   border-color: var(--jf-surface-border);
-  background: var(--jf-surface-overlay);
+  /* Solid: there is no blur behind a marker this small. */
+  background: var(--popover, var(--background));
   box-shadow: var(--jf-highlight), var(--jf-shadow-md);
 }
 .jb-flow-shell .jf-edge-hint:hover {

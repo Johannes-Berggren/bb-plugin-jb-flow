@@ -14,8 +14,9 @@
   transform: translateX(-50%);
   border: 1px solid var(--jf-surface-border);
   border-radius: var(--jf-radius-xl);
-  /* Nearly opaque, no backdrop blur: blurring the whole window behind it made every step lag. */
-  background: var(--jf-surface-overlay);
+  /* Solid, no backdrop blur: blurring the whole window behind it made every step lag,
+     and without blur a translucent card lets the text behind show through. */
+  background: var(--popover, var(--background));
   box-shadow: var(--jf-highlight), var(--jf-shadow-lg);
   color: var(--popover-foreground, var(--jf-text));
   font-size: var(--jf-text-base);
@@ -28,7 +29,7 @@
 .jb-flow-shell .jf-switcher {
   background:
     radial-gradient(120% 80px at 50% 0, color-mix(in oklch, var(--jf-switch-color) 10%, transparent), transparent),
-    var(--jf-surface-overlay);
+    var(--popover, var(--background));
 }
 
 /* --- workspace tabs --- */
