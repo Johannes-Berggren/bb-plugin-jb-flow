@@ -91,18 +91,21 @@
   box-shadow: inset 0 0 0 1px var(--jf-surface-border);
 }
 
-/* --- The content sheet: content sits on a raised sheet beside the sidebar */
-.jb-flow-shell [data-testid="app-layout-root"] > main {
-  /* clip, not hidden: no new scroll container, sticky headers keep working,
-     and fixed-position descendants are not clipped. */
-  overflow: clip;
-  outline: 1px solid var(--jf-surface-border);
-  outline-offset: -1px;
-  box-shadow: var(--jf-shadow-lg);
-}
-.jb-flow-shell [data-testid="app-layout-root"] > main,
-.jb-flow-shell [data-testid="app-layout-root"] > main > [data-app-content-shell] {
-  border-start-start-radius: var(--jf-radius-xl);
+/* --- The content sheet: on desktop, content sits on a raised sheet beside
+   the sidebar. Phones slide the sidebar over the content, so no sheet there. */
+@media (min-width: 768px) {
+  .jb-flow-shell [data-testid="app-layout-root"] > main {
+    /* clip, not hidden: no new scroll container, sticky headers keep working,
+       and fixed-position descendants are not clipped. */
+    overflow: clip;
+    outline: 1px solid var(--jf-surface-border);
+    outline-offset: -1px;
+    box-shadow: var(--jf-shadow-lg);
+  }
+  .jb-flow-shell [data-testid="app-layout-root"] > main,
+  .jb-flow-shell [data-testid="app-layout-root"] > main > [data-app-content-shell] {
+    border-start-start-radius: var(--jf-radius-xl);
+  }
 }
 .jb-flow-shell [data-app-content-shell] {
   background:
@@ -304,8 +307,9 @@
   border-radius: var(--jf-radius-md);
 }
 
-/* --- Scrollbars: thin and quiet until hovered --------------------------- */
-.jb-flow-shell * {
+/* --- Scrollbars: thin and quiet. Zero specificity, so any element that
+   styles or hides its own scrollbar keeps doing so. */
+:where(.jb-flow-shell *) {
   scrollbar-width: thin;
   scrollbar-color: color-mix(in oklch, var(--ink, var(--foreground)) 18%, transparent) transparent;
 }
@@ -321,15 +325,10 @@
     border-radius: var(--jf-radius-xl);
   }
 }
-/* Phones: the sidebar slides over the content, so keep it solid and skip the sheet. */
+/* Phones: the sidebar slides over the content, so keep it solid. */
 @media (max-width: 767px) {
   .jb-flow-shell [data-sidebar="panel"] {
     background: var(--sidebar, var(--background));
-  }
-  .jb-flow-shell [data-testid="app-layout-root"] > main,
-  .jb-flow-shell [data-testid="app-layout-root"] > main > [data-app-content-shell] {
-    border-start-start-radius: 0;
-    box-shadow: none;
   }
 }
 @media (prefers-reduced-motion: reduce) {
