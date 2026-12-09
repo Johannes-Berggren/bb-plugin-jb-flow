@@ -191,6 +191,8 @@ const DialogOverlay = React.forwardRef<
   <DialogPrimitive.Overlay
     ref={ref}
     {...usePortalScopeProps()}
+    // JB Flow: styled by design-primitives.css under the polish setting.
+    data-jf-dialog-overlay=""
     className={cn(
       "fixed inset-0 z-50 bg-black/40 data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0",
       className,
@@ -255,6 +257,7 @@ const DialogContent = React.forwardRef<HTMLDivElement, DialogContentProps>(
         <DialogPrimitive.Content
           ref={ref}
           {...scopeProps}
+          data-jf-dialog=""
           onCloseAutoFocus={(event) => {
             onCloseAutoFocus?.(event);
             queueMicrotask(() => onAfterCloseAutoFocus?.());

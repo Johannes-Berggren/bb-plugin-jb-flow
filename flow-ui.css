@@ -14,9 +14,9 @@
   display: flex;
   align-items: center;
   gap: 6px;
-  padding: 4px 5px;
-  color: var(--muted-foreground);
-  font-size: 11px;
+  padding: 6px 5px 4px;
+  color: var(--jf-text-muted);
+  font-size: var(--jf-text-xs);
 }
 .jf-triage-heading-sticky {
   position: sticky;
@@ -25,14 +25,17 @@
   background: var(--sidebar);
 }
 .jf-triage-heading button {
-  min-height: 28px;
-  border-radius: 5px;
-  padding: 0 5px;
+  min-height: 26px;
+  border-radius: var(--jf-radius-sm);
+  padding: 0 6px;
   cursor: pointer;
+  transition:
+    background-color var(--jf-dur-fast) var(--jf-ease),
+    color var(--jf-dur-fast) var(--jf-ease);
 }
 .jf-triage-heading button:hover {
-  color: var(--foreground);
-  background: var(--sidebar-accent);
+  color: var(--jf-text);
+  background: var(--jf-fill-hover);
 }
 .jf-filter-toggle {
   display: flex;
@@ -45,40 +48,82 @@
   text-overflow: ellipsis;
   white-space: nowrap;
 }
+/* Triage | Last updated: a recessed track with a raised thumb. */
 .jf-sidebar-view {
   display: flex;
   flex: none;
+  gap: 2px;
   margin-left: auto;
-  padding: 1px;
-  border: 1px solid var(--border);
-  border-radius: 6px;
+  padding: 2px;
+  border-radius: var(--jf-radius-md);
+  background: var(--jf-fill-muted);
   white-space: nowrap;
 }
 .jf-triage-heading .jf-sidebar-view button {
-  min-height: 24px;
+  min-height: 22px;
+  padding: 0 8px;
 }
 .jf-sidebar-view button[aria-pressed="true"] {
-  color: var(--foreground);
-  background: var(--sidebar-accent);
+  color: var(--jf-text);
+  background: var(--jf-surface-raised);
+  box-shadow: var(--jf-highlight), var(--jf-shadow-sm);
 }
 .jf-triage-keyboard {
   flex: none;
   cursor: help;
 }
+/* Filters: one wrapping row of pills. */
 .jf-triage-filters {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 2px 4px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  padding: 4px 4px 6px;
 }
-.jf-triage .jf-filter-chip {
-  justify-content: flex-start;
+.jf-filter-chip,
+.jf-tag-chip {
+  display: inline-flex;
+  align-items: center;
   min-width: 0;
-  height: 29px;
-  gap: 7px;
-  padding-inline: 7px;
-  border: 0;
-  font-size: 11px;
+  max-width: 100%;
+  border: 1px solid var(--jf-surface-border);
+  border-radius: var(--jf-radius-pill);
+  color: var(--jf-text-muted);
   cursor: pointer;
+  transition:
+    background-color var(--jf-dur-fast) var(--jf-ease),
+    border-color var(--jf-dur-fast) var(--jf-ease),
+    color var(--jf-dur-fast) var(--jf-ease),
+    box-shadow var(--jf-dur) var(--jf-ease);
+}
+.jf-filter-chip {
+  height: 24px;
+  gap: 5px;
+  padding-inline: 8px 9px;
+  font-size: var(--jf-text-xs);
+}
+.jf-tag-chip {
+  height: 20px;
+  padding-inline: 8px;
+  font-size: var(--jf-text-2xs);
+}
+.jf-filter-chip:hover,
+.jf-tag-chip:hover {
+  background: var(--jf-fill-hover);
+  color: var(--jf-text);
+}
+.jf-filter-chip[aria-pressed="true"],
+.jf-tag-chip[aria-pressed="true"] {
+  border-color: color-mix(in oklch, var(--jf-accent) 45%, transparent);
+  background: var(--jf-fill-selected);
+  color: var(--jf-text);
+  box-shadow: var(--jf-glow);
+}
+.jf-filter-chip[data-jf-needs] {
+  border-color: color-mix(in oklch, var(--jf-tone-needs) 40%, transparent);
+  color: var(--jf-text);
+}
+.jb-flow-shell .jf-filter-chip[data-jf-needs] {
+  box-shadow: 0 0 14px -4px color-mix(in oklch, var(--jf-tone-needs) 60%, transparent);
 }
 .jf-filter-label {
   overflow: hidden;
@@ -86,13 +131,12 @@
   text-overflow: ellipsis;
 }
 .jf-filter-count {
-  margin-left: auto;
-  color: var(--muted-foreground);
-  font-size: 10px;
+  color: var(--jf-text-subtle);
+  font-size: var(--jf-text-2xs);
 }
-.jf-filter-chip[aria-pressed="true"] {
-  background: var(--accent);
-  color: var(--foreground);
+.jf-filter-chip[data-jf-needs] .jf-filter-count {
+  color: var(--jf-tone-needs-text);
+  font-weight: 600;
 }
 .jf-machine-filters {
   margin: 8px 0 2px;
@@ -119,16 +163,30 @@
 .jf-leftovers[open] summary > :last-child {
   rotate: 180deg;
 }
+/* Group headers: one quiet style, the count as a muted numeral. */
 .jf-triage [data-jb-flow-section-header] {
-  padding: 16px 7px 7px;
-  font-size: 11px;
-  letter-spacing: 0;
+  padding: 16px 8px 6px;
+  color: var(--jf-text-muted);
+  font-size: var(--jf-text-sm);
+  font-weight: 600;
+  letter-spacing: var(--jf-tracking-tight);
 }
 .jf-triage [data-jb-flow-section-header] > span:last-child {
   background: transparent;
   padding: 0 3px;
-  font-size: 10px;
-  color: var(--muted-foreground);
+  color: var(--jf-text-subtle);
+  font-size: var(--jf-text-xs);
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+}
+.jf-section-tag {
+  padding: 0 5px;
+  border-radius: var(--jf-radius-xs);
+  background: var(--jf-fill-muted);
+  color: var(--jf-text-subtle);
+  font-size: var(--jf-text-2xs);
+  font-weight: 500;
+  line-height: 16px;
 }
 .jf-triage [data-jb-flow-section-header] button {
   min-width: 0;
@@ -136,21 +194,26 @@
 .jf-triage .jf-thread-row {
   min-height: 34px;
   height: auto;
-  padding: 7px 7px 7px 18px;
-  font-size: 12px;
-  gap: 7px;
+  padding: 7px 8px 7px 18px;
+  font-size: var(--jf-text-sm);
+  gap: 8px;
+}
+/* Status glyphs: the one that needs you glows, the rest stay quiet. */
+.jb-flow-shell .jf-status-icon[data-jf-status="needs"] svg {
+  filter: drop-shadow(0 0 4px color-mix(in oklch, var(--jf-tone-needs) 75%, transparent));
 }
 .jf-row-copy {
   flex: 1;
   min-width: 0;
 }
 .jf-row-reason {
-  font-size: 11px;
+  margin-top: 1px;
+  font-size: var(--jf-text-xs);
   line-height: 1.35;
-  color: var(--muted-foreground);
+  color: var(--jf-text-muted);
 }
 .jf-row-reason-urgent {
-  color: var(--warning-text);
+  color: var(--jf-tone-needs-text);
 }
 .jf-project-chip {
   display: inline-flex;
@@ -159,12 +222,12 @@
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-  padding: 1px 5px;
-  border: 1px solid var(--border);
-  border-radius: 4px;
-  color: var(--muted-foreground);
-  font-size: 9px;
-  line-height: 14px;
+  padding: 0 5px;
+  border-radius: var(--jf-radius-xs);
+  background: var(--jf-fill-muted);
+  color: var(--jf-text-muted);
+  font-size: var(--jf-text-2xs);
+  line-height: 16px;
   font-weight: 400;
 }
 .jf-triage .jf-sections-divider {
@@ -191,7 +254,7 @@
 }
 .jf-home > ul,
 .jf-side-panel ul {
-  border-radius: 8px;
+  border-radius: var(--jf-radius-md);
   background: transparent;
 }
 .jf-home > ul > li {
@@ -285,7 +348,7 @@
 }
 .jf-pr-panel li > span:last-child {
   padding: 2px 6px;
-  border-radius: 4px;
+  border-radius: var(--jf-radius-xs);
   background: var(--muted);
 }
 .jf-pr-link-form {
@@ -429,7 +492,7 @@
   flex-direction: column;
   overflow: hidden;
   border: 1px solid var(--border);
-  border-radius: var(--radius-lg, 10px);
+  border-radius: var(--jf-radius-lg);
   background: var(--card);
 }
 .jf-skeleton-row {
@@ -444,7 +507,7 @@
 }
 .jf-skeleton-bar {
   height: 10px;
-  border-radius: 4px;
+  border-radius: var(--jf-radius-xs);
   background: color-mix(in oklch, var(--foreground) 8%, transparent);
   animation: jf-skeleton-pulse 1.4s ease-in-out infinite;
 }
@@ -490,7 +553,7 @@ section:has(> [data-bb-plugin-root] > [data-jf-hidden-section]) {
 .jf-next-dismiss {
   min-height: 28px;
   padding: 3px 6px;
-  border-radius: 5px;
+  border-radius: var(--jf-radius-sm);
   cursor: pointer;
 }
 .jf-next-target {
@@ -513,4 +576,14 @@ section:has(> [data-bb-plugin-root] > [data-jf-hidden-section]) {
 }
 .jf-next-in-now button:focus-visible {
   outline: 2px solid var(--ring);
+}
+
+/* Forced colors: selected pills and view buttons keep a visible outline. */
+@media (forced-colors: active) {
+  .jf-sidebar-view button[aria-pressed="true"],
+  .jf-filter-chip[aria-pressed="true"],
+  .jf-tag-chip[aria-pressed="true"] {
+    outline: 2px solid Highlight;
+    outline-offset: -2px;
+  }
 }

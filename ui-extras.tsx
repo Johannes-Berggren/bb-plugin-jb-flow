@@ -140,7 +140,12 @@ export function rowStatus(
 
 export function StatusIcon({ status }: { status: RowStatus }) {
   return (
-    <span title={status.label} aria-label={status.label} className="flex size-4 shrink-0 items-center justify-center">
+    <span
+      title={status.label}
+      aria-label={status.label}
+      data-jf-status={status.tone === tone("needs") ? "needs" : undefined}
+      className="jf-status-icon flex size-4 shrink-0 items-center justify-center"
+    >
       <Glyph name={status.glyph} className={cn("size-3.5", status.tone, status.spin && "motion-safe:animate-spin")} />
     </span>
   );

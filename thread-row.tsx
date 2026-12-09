@@ -547,13 +547,13 @@ export function GroupHeader({
         {auto ? (
           <span
             title="Fills itself: unfiled threads whose agent is waiting on someone else, or whose open PRs all wait on a reviewer. Threads you move here stay."
-            className="rounded border border-border px-1 text-[9px] font-normal uppercase leading-3 tracking-wide text-muted-foreground"
+            className="jf-section-tag"
           >
             auto
           </span>
         ) : null}
         {hint ? (
-          <kbd className="rounded border border-border px-1 text-[10px] font-normal leading-4 opacity-0 group-hover/header:opacity-100">{hint}</kbd>
+          <kbd className="jf-kbd opacity-0 group-hover/header:opacity-100">{hint}</kbd>
         ) : null}
       </button>
       {action ? (
