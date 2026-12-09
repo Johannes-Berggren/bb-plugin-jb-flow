@@ -6,6 +6,7 @@ import { useBbNavigate, useSdk } from "@get-bb/plugin-sdk/app";
 import type { ConductorFeed } from "./server";
 import { Icon } from "@/components/ui/icon";
 import { tokens, useConductorFeed, useConductorList } from "./conductor-client";
+import { HiddenSection } from "./ui-extras";
 
 const FEED: Record<string, { icon: string; label: string }> = {
   "auto-merged": { icon: "GitMerge", label: "Merged" },
@@ -37,7 +38,8 @@ export function DoneForYouSection() {
   const navigate = useBbNavigate();
   const [showAll, setShowAll] = useState(false);
   const [restored, setRestored] = useState<Set<string>>(new Set());
-  if (!feed) return null;
+  // Without a feed (the Conductor is off) the whole section hides, title included.
+  if (!feed) return <HiddenSection />;
   const shown = showAll ? feed.entries : feed.entries.slice(0, 6);
   return (
     <section className="jf-feed" aria-label="Done for you">

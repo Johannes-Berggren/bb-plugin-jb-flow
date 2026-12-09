@@ -23,6 +23,11 @@ const feed: ConductorFeed = {
 afterEach(() => cleanup());
 
 describe("Done for you", () => {
+  it("hides the whole section, title included, while the Conductor is off", async () => {
+    const slot = renderSlot({ component: DoneForYouSection }, {}, { settings: { conductor: false } });
+    await waitFor(() => expect(slot.container.querySelector("[data-jf-hidden-section]")).not.toBeNull());
+  });
+
   it("lists what autopilot did today on the home page, with what it spared and an undo", async () => {
     const slot = renderSlot({ component: DoneForYouSection }, {}, {
       settings: { conductor: true },
