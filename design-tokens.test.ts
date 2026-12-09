@@ -16,29 +16,21 @@ const uiSource = readdirSync("components/ui")
 // Stylesheets not yet moved onto the tokens. Remove a file from a list when it
 // is migrated; never add one.
 const LEGACY_RAW_COLORS = new Set([
-  "callouts.css",
   "conductor-brief.css",
   "conductor-page.css",
   "pane-edge-hints.css",
   "tab-switcher.css",
 ]);
 const LEGACY_RADII = new Set([
-  "callouts.css",
   "catch-up.css",
   "conductor-brief.css",
   "conductor-page.css",
-  "decision-choices.css",
-  "high-cost-model.css",
-  "inline-code-copy.css",
-  "live-activity.css",
   "palette.css",
   "pane-appearance.css",
   "pane-commands.css",
   "pane-edge-hints.css",
   "split-scroll.css",
   "tab-switcher.css",
-  "thread-controls.css",
-  "timeline-activity.css",
 ]);
 
 const withoutComments = (text: string) => text.replace(/\/\*[\s\S]*?\*\//g, "");

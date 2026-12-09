@@ -20,22 +20,30 @@
   min-block-size: 32px;
   padding: 3px 7px;
   border: 1px solid transparent;
-  border-radius: 7px;
+  border-radius: var(--jf-radius-md);
   background: transparent;
-  font-size: 12px;
+  font-size: var(--jf-text-sm);
   line-height: 1.25;
   cursor: pointer;
+  transition:
+    background-color var(--jf-dur) var(--jf-ease),
+    border-color var(--jf-dur) var(--jf-ease),
+    box-shadow var(--jf-dur) var(--jf-ease);
 }
 
-.jf-thread-control-toggle:hover,
+.jf-thread-control-toggle:hover {
+  background: var(--jf-fill-hover);
+}
+
 .jf-thread-control-toggle[aria-expanded="true"] {
-  border-color: var(--border);
-  background: var(--accent);
+  border-color: var(--jf-surface-border);
+  background: var(--jf-surface-raised);
+  box-shadow: var(--jf-highlight), var(--jf-shadow-sm);
 }
 
 .jf-thread-control-toggle:focus-visible {
-  outline: 2px solid var(--ring);
-  outline-offset: -2px;
+  outline: none;
+  box-shadow: var(--jf-ring);
 }
 
 .jf-thread-control-label {
@@ -56,8 +64,8 @@
 
 .jf-thread-control-count {
   padding: 0 4px;
-  border-radius: 4px;
-  background: var(--muted);
+  border-radius: var(--jf-radius-xs);
+  background: var(--jf-fill-muted);
   color: var(--muted-foreground);
   font-variant-numeric: tabular-nums;
 }
@@ -83,8 +91,8 @@
 .jf-thread-control-badge {
   flex: none;
   padding: 1px 4px;
-  border-radius: 4px;
-  background: var(--muted);
+  border-radius: var(--jf-radius-xs);
+  background: var(--jf-fill-muted);
   color: var(--muted-foreground);
   font-size: 10px;
   white-space: nowrap;
@@ -107,43 +115,52 @@
   min-inline-size: 28px;
   min-block-size: 28px;
   padding-inline: 6px;
-  border-radius: 6px;
+  border-radius: var(--jf-radius-sm);
   font-size: 12px;
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
 }
 
 .jf-thread-choice-button {
-  border: 1px solid var(--border);
-  background: var(--card);
+  border: 1px solid var(--jf-surface-border);
+  border-bottom-width: 2px;
+  background: var(--jf-surface-raised);
+  box-shadow: var(--jf-highlight);
   font-weight: 600;
   cursor: pointer;
+  transition:
+    background-color var(--jf-dur) var(--jf-ease),
+    border-color var(--jf-dur) var(--jf-ease),
+    box-shadow var(--jf-dur) var(--jf-ease);
 }
 
 .jf-thread-choice-button:hover:not(:disabled) {
-  background: var(--accent);
+  border-color: color-mix(in oklch, var(--jf-accent) 40%, var(--jf-surface-border));
+  background: var(--jf-fill-hover);
 }
 
 .jf-thread-choice-button[data-recommended="true"] {
-  border-color: color-mix(in srgb, var(--primary) 60%, var(--border));
-  color: var(--primary);
+  border-color: color-mix(in oklch, var(--jf-accent) 55%, var(--jf-surface-border));
+  color: var(--jf-accent);
+  box-shadow: var(--jf-highlight), var(--jf-glow);
 }
 
 .jf-thread-choice-button[data-selected="true"],
 .jf-thread-choice-submit {
-  border-color: var(--primary);
-  background: var(--primary);
-  color: var(--primary-foreground);
+  border-color: transparent;
+  background: var(--jf-gradient);
+  color: var(--jf-on-accent);
 }
 
 .jf-thread-choice-submit:hover:not(:disabled),
 .jf-thread-choice-button[data-selected="true"]:hover:not(:disabled) {
-  background: color-mix(in srgb, var(--primary) 85%, var(--foreground));
+  background: var(--jf-gradient);
+  box-shadow: var(--jf-highlight), var(--jf-glow-strong);
 }
 
 .jf-thread-choice-button:focus-visible {
-  outline: 2px solid var(--ring);
-  outline-offset: 1px;
+  outline: none;
+  box-shadow: var(--jf-ring);
 }
 
 .jf-thread-choice-button:disabled {
@@ -165,15 +182,15 @@
   block-size: 28px;
   padding-inline: 5px;
   border: 1px solid var(--border);
-  border-radius: 6px;
-  background: var(--card);
+  border-radius: var(--jf-radius-md);
+  background: var(--jf-surface-raised);
   color: var(--foreground);
   font-size: 12px;
   cursor: pointer;
 }
 
 .jf-thread-control-side-action:hover:not(:disabled) {
-  background: var(--accent);
+  background: var(--jf-fill-hover);
 }
 
 .jf-thread-control-side-action:focus-visible {
@@ -205,6 +222,24 @@
 
 .jf-thread-control-panel[hidden] {
   display: none;
+}
+
+/* Panels open with a short spring. */
+.jf-thread-control-panel:not([hidden]) {
+  animation: jf-thread-panel-in var(--jf-dur-slow) var(--jf-ease-spring);
+}
+
+@keyframes jf-thread-panel-in {
+  from {
+    opacity: 0;
+    transform: translateY(4px) scale(0.985);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .jf-thread-control-panel:not([hidden]) {
+    animation: none;
+  }
 }
 
 .jf-thread-control-panel .jf-choices-list {

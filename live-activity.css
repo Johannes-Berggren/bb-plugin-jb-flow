@@ -1,14 +1,14 @@
 .jf-live-card {
-  --live-accent: var(--primary);
+  --live-accent: var(--jf-accent);
   position: relative;
   overflow: hidden;
   isolation: isolate;
   padding: 17px 19px 0;
-  border: 1px solid var(--border);
-  border-radius: 10px;
-  color: var(--foreground);
-  background: var(--card);
-  box-shadow: none;
+  border: 1px solid var(--jf-surface-border);
+  border-radius: var(--jf-radius-lg);
+  color: var(--jf-text);
+  background: var(--jf-surface);
+  box-shadow: var(--jf-highlight), var(--jf-shadow-md);
 }
 .jf-live-heading {
   display: flex;
@@ -23,20 +23,29 @@
   width: 32px;
   height: 32px;
   border: 1px solid color-mix(in oklch, var(--live-accent) 28%, transparent);
-  border-radius: 10px;
+  border-radius: var(--jf-radius-lg);
   color: var(--live-accent);
   background: color-mix(in oklch, var(--live-accent) 8%, transparent);
 }
+/* A running agent: a soft ring sweeps around the status orb. Only the
+   pseudo-element rotates, so it stays on the compositor. */
 .jf-live-card[data-connected="true"][data-active="true"] .jf-live-orbit::after {
   content: "";
   position: absolute;
-  inset: -4px;
-  border: 1px solid color-mix(in oklch, var(--live-accent) 22%, transparent);
-  border-top-color: var(--live-accent);
-  border-right-color: transparent;
-  border-radius: 13px;
-  display: none;
+  inset: -3px;
+  padding: 1.5px;
+  border-radius: var(--jf-radius-lg);
+  background: conic-gradient(from 0deg, transparent 0 55%, var(--jf-accent-2) 80%, var(--live-accent));
+  mask:
+    var(--jf-mask-fill) content-box exclude,
+    var(--jf-mask-fill);
   pointer-events: none;
+  animation: jf-spin 1.6s linear infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+  .jf-live-card[data-connected="true"][data-active="true"] .jf-live-orbit::after {
+    animation: none;
+  }
 }
 .jf-live-heading-copy {
   display: flex;
@@ -46,10 +55,10 @@
   gap: 8px 12px;
 }
 .jf-live-eyebrow {
-  font-size: 10px;
-  letter-spacing: 0.05em;
-  font-weight: 650;
-  color: var(--muted-foreground);
+  font-size: var(--jf-text-2xs);
+  letter-spacing: var(--jf-tracking-eyebrow);
+  font-weight: 600;
+  color: var(--jf-text-muted);
 }
 .jf-live-live {
   display: inline-flex;
@@ -86,7 +95,7 @@
   font-size: 10px;
   padding: 5px 7px;
   border: 1px solid color-mix(in oklch, var(--ink) 12%, transparent);
-  border-radius: 6px;
+  border-radius: var(--jf-radius-sm);
   background: transparent;
   cursor: pointer;
 }
@@ -143,7 +152,7 @@
 .jf-live-badges > span {
   font-size: 10px;
   padding: 3px 7px;
-  border-radius: 5px;
+  border-radius: var(--jf-radius-sm);
   background: color-mix(in oklch, var(--live-accent) 6%, transparent);
   border: 1px solid color-mix(in oklch, var(--live-accent) 12%, transparent);
   color: var(--muted-foreground);
@@ -186,7 +195,7 @@
 }
 .jf-live-task {
   border: 1px solid color-mix(in oklch, var(--ink) 10%, transparent);
-  border-radius: 9px;
+  border-radius: var(--jf-radius-md);
   padding: 12px;
   background: color-mix(in oklch, var(--canvas) 70%, transparent);
 }
@@ -256,7 +265,7 @@
   height: 4px;
   margin-top: 6px;
   border: 0;
-  border-radius: 3px;
+  border-radius: var(--jf-radius-xs);
   overflow: hidden;
   background: var(--muted);
   accent-color: var(--success);
@@ -361,7 +370,7 @@
 .jb-flow-shell
   [data-app-composer]
   :is(section, div):has(> div > button[id="thread-prompt-banner-git-toggle"]) {
-  border-radius: 12px;
+  border-radius: var(--jf-radius-lg);
   border-color: var(--jb-shell-line);
   background: var(--jb-shell-raised);
 }
@@ -464,10 +473,10 @@
 .jf-live-orbit {
   width: 28px;
   height: 28px;
-  border-radius: 9px;
+  border-radius: var(--jf-radius-md);
 }
 .jf-live-orbit::after {
-  border-radius: 12px;
+  border-radius: var(--jf-radius-lg);
 }
 .jf-live-heading-copy {
   flex-direction: column;
@@ -541,10 +550,10 @@
   min-width: 0;
 }
 .jf-live-meter[data-kind="workflow"] {
-  --meter-color: var(--primary);
+  --meter-color: var(--jf-accent);
 }
 .jf-live-meter[data-kind="context"] {
-  --meter-color: var(--primary);
+  --meter-color: var(--jf-accent);
 }
 .jf-live-meter[data-kind="budget"],
 .jf-live-meter[data-kind="context"][data-high="true"] {
@@ -570,18 +579,25 @@
   height: 4px;
   margin-top: 6px;
   border: 0;
-  border-radius: 3px;
+  border-radius: var(--jf-radius-xs);
   overflow: hidden;
   accent-color: var(--meter-color);
-  background: var(--muted);
+  background: var(--jf-fill-muted);
 }
 .jf-live-meter progress::-webkit-progress-bar {
-  background: var(--muted);
+  background: var(--jf-fill-muted);
 }
 .jf-live-meter progress::-webkit-progress-value {
   background: var(--meter-color);
-  border-radius: 3px;
-  transition: width 300ms ease;
+  border-radius: var(--jf-radius-xs);
+  transition: width var(--jf-dur-slow) var(--jf-ease);
+}
+/* Progress toward the goal fills with the accent gradient. */
+.jf-live-meter[data-kind="workflow"] progress::-webkit-progress-value {
+  background: var(--jf-gradient);
+}
+.jf-live-meter[data-kind="workflow"] progress::-moz-progress-bar {
+  background: var(--jf-gradient);
 }
 .jf-live-meter progress::-moz-progress-bar {
   background: var(--meter-color);
@@ -590,14 +606,14 @@
   height: 4px;
   overflow: hidden;
   margin-top: 6px;
-  border-radius: 3px;
-  background: var(--muted);
+  border-radius: var(--jf-radius-xs);
+  background: var(--jf-fill-muted);
 }
 .jf-live-indeterminate > span {
   display: block;
   height: 100%;
   width: 30%;
-  background: linear-gradient(90deg, transparent, var(--primary), transparent);
+  background: linear-gradient(90deg, transparent, var(--jf-accent), var(--jf-accent-2), transparent);
   animation: jf-live-scan 3.5s ease-in-out infinite;
 }
 .jf-live-footer {
@@ -627,7 +643,7 @@
   align-items: center;
   gap: 5px;
   border: 1px solid var(--jb-shell-line, var(--border));
-  border-radius: 5px;
+  border-radius: var(--jf-radius-sm);
   padding: 2px 6px;
   color: var(--muted-foreground);
   font-size: 10px;
@@ -832,7 +848,7 @@
 .jf-monitor-controls button {
   padding: 5px 9px;
   border: 1px solid var(--border);
-  border-radius: 7px;
+  border-radius: var(--jf-radius-md);
   font-size: 11px;
   cursor: pointer;
 }
@@ -876,7 +892,7 @@
 }
 .jf-live-card[data-collapsed="true"] {
   padding: 5px 10px;
-  border-radius: 12px;
+  border-radius: var(--jf-radius-lg);
 }
 .jf-live-card[data-collapsed="true"] .jf-live-heading {
   flex-wrap: nowrap;
@@ -892,7 +908,7 @@
 .jf-live-card[data-collapsed="true"] .jf-live-orbit {
   width: 24px;
   height: 24px;
-  border-radius: 7px;
+  border-radius: var(--jf-radius-md);
 }
 .jf-live-card[data-collapsed="true"] .jf-live-orbit::after {
   inset: -2px;
@@ -909,7 +925,7 @@
 .jf-monitor-update {
   padding: 6px 12px;
   border: 1px solid var(--primary);
-  border-radius: 8px;
+  border-radius: var(--jf-radius-md);
   background: var(--primary);
   color: var(--primary-foreground);
   font-size: 12px;
@@ -942,7 +958,7 @@
   margin: 0 0 12px;
   padding: 10px 10px 10px 12px;
   border: 1px solid color-mix(in oklab, var(--warning) 55%, transparent);
-  border-radius: 10px;
+  border-radius: var(--jf-radius-lg);
   background: color-mix(in oklab, var(--warning) 14%, transparent);
 }
 .jf-monitor-outdated > svg {
@@ -1000,7 +1016,7 @@
   height: 28px;
   padding: 0;
   border: 0;
-  border-radius: 7px;
+  border-radius: var(--jf-radius-md);
   background: transparent;
   color: var(--muted-foreground);
   cursor: pointer;
@@ -1125,7 +1141,7 @@
   gap: 5px;
   margin-left: auto;
   padding: 2px 6px;
-  border-radius: 6px;
+  border-radius: var(--jf-radius-sm);
   font-size: 10.5px;
   color: var(--muted-foreground);
   cursor: pointer;
