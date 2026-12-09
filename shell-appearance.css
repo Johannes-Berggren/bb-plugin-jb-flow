@@ -196,9 +196,6 @@
   outline: none;
   box-shadow: var(--jf-ring);
 }
-.jb-flow-shell .jf-workspace-tabs [role="tab"][aria-selected="true"] {
-  background: color-mix(in oklch, var(--jf-ws-color, var(--jf-accent)) 12%, transparent);
-}
 
 /* --- Conversation ------------------------------------------------------ */
 /* Text stays in BB's measured layout and native scroll owner. */

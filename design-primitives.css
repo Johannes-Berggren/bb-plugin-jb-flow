@@ -210,6 +210,18 @@ button.jf-chip:hover {
   box-shadow: var(--jf-ring);
 }
 
+/* Dialogs: a frosted sheet over a softly blurred page (polish only). */
+.jb-flow-shell [data-jf-dialog] {
+  border-color: var(--jf-surface-border);
+  border-radius: var(--jf-radius-xl);
+  background: var(--jf-surface-overlay);
+  box-shadow: var(--jf-highlight), var(--jf-shadow-lg);
+  backdrop-filter: var(--jf-blur-strong);
+}
+.jb-flow-shell [data-jf-dialog-overlay] {
+  backdrop-filter: blur(3px) saturate(120%);
+}
+
 /* Glass surface: cards, popovers and bars that float over content */
 .jf-glass {
   border: 1px solid var(--jf-surface-border);

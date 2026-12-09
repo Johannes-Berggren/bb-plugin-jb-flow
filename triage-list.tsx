@@ -98,7 +98,7 @@ function useCollapsed(defaults: Record<string, boolean>) {
   return { isCollapsed, toggle, pruneFoldsOf };
 }
 
-function FilterChip({ hint, active, onClick, glyph, tone, label, count }: {
+function FilterChip({ hint, active, onClick, glyph, tone: glyphTone, label, count }: {
   hint: string;
   active: boolean;
   onClick: () => void;
@@ -113,14 +113,11 @@ function FilterChip({ hint, active, onClick, glyph, tone, label, count }: {
       title={hint}
       aria-pressed={active}
       onClick={onClick}
-      className={cn(
-        "jf-filter-chip flex h-6 items-center gap-1 rounded-md border px-1.5 text-[11px] transition-colors",
-        active
-          ? "border-foreground/20 bg-accent text-foreground"
-          : "border-transparent text-muted-foreground hover:bg-accent hover:text-foreground",
-      )}
+      // Lights up while threads wait on you.
+      data-jf-needs={glyphTone === tone("needs") && count > 0 ? "" : undefined}
+      className="jf-filter-chip"
     >
-      <Glyph name={glyph} className={cn("size-3", tone)} />
+      <Glyph name={glyph} className={cn("size-3", glyphTone)} />
       <span className="jf-filter-label">{label}</span>
       <span className="jf-filter-count tabular-nums">{count}</span>
     </button>
@@ -961,12 +958,7 @@ export function TriageThreadList({
                 type="button"
                 aria-pressed={tagFilter === tag}
                 onClick={() => setTagFilter((current) => (current === tag ? null : tag))}
-                className={cn(
-                  "rounded-full border px-2 text-[10px] leading-4",
-                  tagFilter === tag
-                    ? "border-foreground bg-foreground text-background"
-                    : "border-border text-muted-foreground hover:text-foreground",
-                )}
+                className="jf-tag-chip"
               >
                 #{tag}
               </button>

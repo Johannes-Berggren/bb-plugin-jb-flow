@@ -20,9 +20,7 @@ const LEGACY_RAW_COLORS = new Set([
   "conductor-brief.css",
   "conductor-page.css",
   "pane-edge-hints.css",
-  "pane-strip.css",
   "tab-switcher.css",
-  "workspaces.css",
 ]);
 const LEGACY_RADII = new Set([
   "callouts.css",
@@ -30,7 +28,6 @@ const LEGACY_RADII = new Set([
   "conductor-brief.css",
   "conductor-page.css",
   "decision-choices.css",
-  "flow-ui.css",
   "high-cost-model.css",
   "inline-code-copy.css",
   "live-activity.css",
@@ -38,12 +35,10 @@ const LEGACY_RADII = new Set([
   "pane-appearance.css",
   "pane-commands.css",
   "pane-edge-hints.css",
-  "pane-strip.css",
   "split-scroll.css",
   "tab-switcher.css",
   "thread-controls.css",
   "timeline-activity.css",
-  "workspaces.css",
 ]);
 
 const withoutComments = (text: string) => text.replace(/\/\*[\s\S]*?\*\//g, "");
