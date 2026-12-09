@@ -1,0 +1,461 @@
+/* Shared building blocks for JB Flow surfaces. Each pattern is defined once;
+   surface stylesheets add layout, not new looks. Values come from
+   design-tokens.css, so the same markup is solid without polish and glass with it. */
+
+/* Keyboard hint */
+.jf-kbd {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 18px;
+  height: 18px;
+  padding: 0 5px;
+  border: 1px solid var(--jf-surface-border);
+  border-bottom-width: 2px;
+  border-radius: var(--jf-radius-xs);
+  background: var(--jf-surface-raised);
+  color: var(--jf-text-muted);
+  font: 500 var(--jf-text-2xs) / 1 var(--font-sans, inherit);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+/* Count: muted by default; tones color it, "needs" also glows with polish on */
+.jf-count {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 18px;
+  height: 18px;
+  padding: 0 6px;
+  border-radius: var(--jf-radius-pill);
+  background: var(--jf-fill-muted);
+  color: var(--jf-text-muted);
+  font-size: var(--jf-text-2xs);
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+}
+.jf-count:empty {
+  min-width: 8px;
+  height: 8px;
+  padding: 0;
+}
+.jf-count[data-tone="needs"] {
+  background: var(--jf-tone-needs);
+  color: var(--canvas, var(--background));
+  font-weight: 600;
+}
+.jf-count[data-tone="accent"] {
+  background: var(--jf-gradient);
+  color: var(--jf-on-accent);
+  font-weight: 600;
+}
+.jb-flow-shell .jf-count[data-tone="needs"] {
+  box-shadow: 0 0 12px -2px color-mix(in oklch, var(--jf-tone-needs) 70%, transparent);
+}
+.jb-flow-shell .jf-count[data-tone="accent"] {
+  box-shadow: 0 0 12px -2px color-mix(in oklch, var(--jf-accent) 70%, transparent);
+}
+.jf-count[data-tone="quiet"] {
+  min-width: 0;
+  padding: 0;
+  background: none;
+  color: var(--jf-text-subtle);
+  font-weight: 400;
+}
+
+/* Status dot */
+.jf-dot {
+  position: relative;
+  display: inline-block;
+  flex-shrink: 0;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: currentColor;
+  color: var(--jf-tone-muted);
+}
+.jf-dot[data-state="needs"] {
+  color: var(--jf-tone-needs);
+}
+.jf-dot[data-state="running"] {
+  color: var(--jf-tone-running);
+}
+.jf-dot[data-state="failed"] {
+  color: var(--jf-tone-failed);
+}
+.jf-dot[data-state="ready"] {
+  color: var(--jf-tone-ready);
+}
+.jf-dot[data-state="merged"] {
+  color: var(--jf-tone-merged);
+}
+.jf-dot[data-state="idle"] {
+  background: transparent;
+  box-shadow: inset 0 0 0 1.5px currentColor;
+}
+.jb-flow-shell .jf-dot:is([data-state="needs"], [data-state="failed"], [data-state="running"]) {
+  box-shadow: 0 0 10px -1px currentColor;
+}
+.jf-dot[data-state="needs"]::after,
+.jf-dot[data-state="running"]::after {
+  content: "";
+  position: absolute;
+  inset: -3px;
+  border-radius: 50%;
+  border: 1.5px solid currentColor;
+  opacity: 0;
+  animation: jf-pulse 2s var(--jf-ease) infinite;
+}
+
+/* Eyebrow: the one small label style */
+.jf-eyebrow {
+  color: var(--jf-text-muted);
+  font-size: var(--jf-text-xs);
+  font-weight: 500;
+  letter-spacing: var(--jf-tracking-eyebrow);
+}
+
+/* Chip: small inline token; [aria-pressed]/[data-active] select it */
+.jf-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 24px;
+  padding: 0 9px;
+  border: 1px solid transparent;
+  border-radius: var(--jf-radius-pill);
+  background: var(--jf-fill-muted);
+  color: var(--jf-text-muted);
+  font-size: var(--jf-text-xs);
+  white-space: nowrap;
+  transition:
+    background-color var(--jf-dur) var(--jf-ease),
+    color var(--jf-dur) var(--jf-ease),
+    box-shadow var(--jf-dur) var(--jf-ease);
+}
+button.jf-chip {
+  cursor: pointer;
+}
+button.jf-chip:hover {
+  background: var(--jf-fill-hover);
+  color: var(--jf-text);
+}
+.jf-chip:is([aria-pressed="true"], [data-active="true"]) {
+  background: var(--jf-fill-selected);
+  color: var(--jf-text);
+  box-shadow: var(--jf-glow);
+}
+
+/* Buttons */
+.jf-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  height: 28px;
+  padding: 0 11px;
+  border: 1px solid var(--jf-surface-border);
+  border-radius: var(--jf-radius-sm);
+  background: var(--jf-surface-raised);
+  color: var(--jf-text);
+  font-size: var(--jf-text-sm);
+  font-weight: 500;
+  white-space: nowrap;
+  cursor: pointer;
+  box-shadow: var(--jf-highlight);
+  transition:
+    background-color var(--jf-dur-fast) var(--jf-ease),
+    border-color var(--jf-dur-fast) var(--jf-ease),
+    box-shadow var(--jf-dur) var(--jf-ease),
+    transform var(--jf-dur-fast) var(--jf-ease);
+}
+.jf-btn:hover {
+  background: var(--jf-fill-hover);
+}
+.jf-btn:active {
+  transform: translateY(0.5px);
+}
+.jf-btn:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+.jf-btn[data-variant="primary"] {
+  border-color: transparent;
+  background: var(--jf-gradient);
+  color: var(--jf-on-accent);
+  font-weight: 600;
+}
+.jf-btn[data-variant="primary"]:hover {
+  box-shadow: var(--jf-highlight), var(--jf-glow-strong);
+}
+.jf-btn[data-variant="ghost"] {
+  border-color: transparent;
+  background: transparent;
+  box-shadow: none;
+  color: var(--jf-text-muted);
+}
+.jf-btn[data-variant="ghost"]:hover {
+  background: var(--jf-fill-hover);
+  color: var(--jf-text);
+}
+.jf-btn[data-size="icon"] {
+  width: 28px;
+  padding: 0;
+}
+.jf-btn:focus-visible,
+.jf-chip:focus-visible {
+  outline: none;
+  box-shadow: var(--jf-ring);
+}
+
+/* Glass surface: cards, popovers and bars that float over content */
+.jf-glass {
+  border: 1px solid var(--jf-surface-border);
+  background: var(--jf-surface-overlay);
+  box-shadow: var(--jf-highlight), var(--jf-shadow-lg);
+  backdrop-filter: var(--jf-blur);
+  -webkit-backdrop-filter: var(--jf-blur);
+}
+.jf-card {
+  border: 1px solid var(--jf-surface-border);
+  border-radius: var(--jf-radius-lg);
+  background: var(--jf-surface);
+  box-shadow: var(--jf-highlight), var(--jf-shadow-sm);
+}
+
+/* A 1px gradient outline that follows the border radius. Turn it on with
+   data-ring="on" or by hover/focus rules in the surface stylesheet. */
+.jf-gradient-ring {
+  position: relative;
+}
+.jf-gradient-ring::after {
+  content: "";
+  position: absolute;
+  inset: -1px;
+  padding: 1px;
+  border-radius: inherit;
+  background: var(--jf-gradient);
+  opacity: 0;
+  pointer-events: none;
+  -webkit-mask:
+    var(--jf-mask-fill) content-box,
+    var(--jf-mask-fill);
+  -webkit-mask-composite: xor;
+  mask:
+    var(--jf-mask-fill) content-box exclude,
+    var(--jf-mask-fill);
+  transition: opacity var(--jf-dur) var(--jf-ease);
+}
+.jb-flow-shell .jf-gradient-ring[data-ring="on"]::after {
+  opacity: 1;
+}
+
+/* Tabs: an underline in the item's color (--jf-ws-color) or the accent */
+.jf-tabs {
+  display: flex;
+  align-items: stretch;
+  gap: 2px;
+}
+.jf-tabs > [role="tab"] {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 0 10px;
+  border-radius: var(--jf-radius-sm);
+  color: var(--jf-text-muted);
+  font-size: var(--jf-text-sm);
+  font-weight: 500;
+  cursor: pointer;
+  transition:
+    color var(--jf-dur) var(--jf-ease),
+    background-color var(--jf-dur) var(--jf-ease);
+}
+.jf-tabs > [role="tab"]:hover {
+  color: var(--jf-text);
+  background: var(--jf-fill-hover);
+}
+.jf-tabs > [role="tab"][aria-selected="true"] {
+  color: var(--jf-text);
+}
+.jf-tabs > [role="tab"]::after {
+  content: "";
+  position: absolute;
+  inset-inline: 10px;
+  bottom: -1px;
+  height: 2px;
+  border-radius: var(--jf-radius-pill);
+  background: var(--jf-ws-color, var(--jf-gradient));
+  opacity: 0;
+  transform: scaleX(0.4);
+  transition:
+    opacity var(--jf-dur) var(--jf-ease),
+    transform var(--jf-dur-slow) var(--jf-ease-spring);
+}
+.jf-tabs > [role="tab"][aria-selected="true"]::after {
+  opacity: 1;
+  transform: none;
+}
+
+/* Segmented control */
+.jf-segmented {
+  display: inline-flex;
+  padding: 2px;
+  gap: 2px;
+  border-radius: var(--jf-radius-sm);
+  background: var(--jf-fill-muted);
+}
+.jf-segmented > button {
+  min-height: 22px;
+  padding: 0 8px;
+  border-radius: var(--jf-radius-xs);
+  color: var(--jf-text-muted);
+  font-size: var(--jf-text-xs);
+  font-weight: 500;
+  cursor: pointer;
+  transition:
+    background-color var(--jf-dur) var(--jf-ease),
+    color var(--jf-dur) var(--jf-ease),
+    box-shadow var(--jf-dur) var(--jf-ease);
+}
+.jf-segmented > button:hover {
+  color: var(--jf-text);
+}
+.jf-segmented > button:is([aria-pressed="true"], [aria-selected="true"]) {
+  background: var(--jf-surface-raised);
+  color: var(--jf-text);
+  box-shadow: var(--jf-highlight), var(--jf-shadow-sm);
+}
+
+/* Empty state, notice and error */
+.jf-empty {
+  display: grid;
+  justify-items: center;
+  gap: 6px;
+  padding: 28px 16px;
+  border: 1px dashed var(--jf-surface-border);
+  border-radius: var(--jf-radius-lg);
+  color: var(--jf-text-muted);
+  font-size: var(--jf-text-sm);
+  text-align: center;
+}
+.jf-notice {
+  --jf-notice-tone: var(--jf-accent);
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  padding: 10px 12px;
+  border: 1px solid color-mix(in oklch, var(--jf-notice-tone) 35%, transparent);
+  border-radius: var(--jf-radius-md);
+  background: color-mix(in oklch, var(--jf-notice-tone) 9%, transparent);
+  color: var(--jf-text);
+  font-size: var(--jf-text-sm);
+}
+.jf-notice[data-tone="needs"] {
+  --jf-notice-tone: var(--jf-tone-needs-text);
+}
+.jf-notice[data-tone="failed"] {
+  --jf-notice-tone: var(--jf-tone-failed);
+}
+.jf-notice[data-tone="ready"] {
+  --jf-notice-tone: var(--jf-tone-ready);
+}
+.jf-error {
+  color: var(--jf-tone-failed);
+  font-size: var(--jf-text-xs);
+}
+
+/* Tone utilities for icons and text (replace hard-coded palette colors) */
+.jf-tone-needs {
+  color: var(--jf-tone-needs-text);
+}
+.jf-tone-running {
+  color: var(--jf-tone-running);
+}
+.jf-tone-failed {
+  color: var(--jf-tone-failed);
+}
+.jf-tone-ready {
+  color: var(--jf-tone-ready);
+}
+.jf-tone-merged {
+  color: var(--jf-tone-merged);
+}
+.jf-tone-muted {
+  color: var(--jf-tone-muted);
+}
+.jf-tone-accent {
+  color: var(--jf-accent);
+}
+.jf-tone-faint {
+  color: var(--jf-tone-muted);
+  opacity: 0.45;
+}
+
+@keyframes jf-pulse {
+  0% {
+    opacity: 0.55;
+    transform: scale(0.6);
+  }
+  70%,
+  100% {
+    opacity: 0;
+    transform: scale(1.35);
+  }
+}
+@keyframes jf-spin {
+  to {
+    transform: rotate(1turn);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .jf-dot::after {
+    animation: none;
+  }
+  .jf-chip,
+  .jf-btn,
+  .jf-tabs > [role="tab"],
+  .jf-tabs > [role="tab"]::after,
+  .jf-segmented > button,
+  .jf-gradient-ring::after {
+    transition: none;
+  }
+}
+@media (forced-colors: active) {
+  .jf-dot,
+  .jf-count,
+  .jf-chip,
+  .jf-kbd {
+    forced-color-adjust: none;
+    outline: 1px solid CanvasText;
+  }
+  .jf-chip:is([aria-pressed="true"], [data-active="true"]),
+  .jf-tabs > [role="tab"][aria-selected="true"],
+  .jf-segmented > button:is([aria-pressed="true"], [aria-selected="true"]) {
+    outline: 2px solid Highlight;
+  }
+}
+
+/* The shared shadcn Button (components/ui/button.tsx). Without polish it keeps
+   BB's ink button; with polish the primary action carries the accent gradient. */
+.jb-flow-shell [data-jf-button="default"] {
+  background: var(--jf-gradient);
+  color: var(--jf-on-accent);
+  font-weight: 600;
+  box-shadow: var(--jf-highlight), var(--jf-shadow-sm);
+}
+.jb-flow-shell [data-jf-button="default"]:hover:not(:disabled) {
+  background: var(--jf-gradient);
+  box-shadow: var(--jf-highlight), var(--jf-glow-strong);
+}
+.jb-flow-shell [data-jf-button="outline"] {
+  border-color: var(--jf-surface-border);
+  background: var(--jf-surface-raised);
+  box-shadow: var(--jf-highlight);
+}
+.jb-flow-shell [data-jf-button]:focus-visible {
+  box-shadow: var(--jf-ring);
+}

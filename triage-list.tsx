@@ -23,6 +23,7 @@ import { Glyph } from "@/components/ui/glyph";
 import type { GlyphName } from "@/components/ui/glyph";
 import { Icon } from "@/components/ui/icon";
 import { cn } from "@/lib/utils";
+import { tone } from "./tone";
 import { useFlowState, errorText } from "./flow-state";
 import { SnoozeDialog, TagDialog, RenameDialog, SectionNameDialog, ConfirmDialog, DueDialog, FocusLimitDialog } from "./dialogs";
 import { Group, ThreadRow, GroupHeader, machineLabel } from "./thread-row";
@@ -43,15 +44,15 @@ type SmartId = "needs" | "stalled" | "yourMove" | "readyToGo" | "running" | "prA
 /** A smart filter, or one machine's threads (`machine:<hostId>`). */
 type Filter = SmartId | `machine:${string}`;
 const SMART: Array<{ id: SmartId; label: string; glyph: GlyphName; tone: string; hint: string }> = [
-  { id: "needs", label: "Needs me", glyph: "question", tone: "text-amber-500", hint: "Waiting for your input, failed, or finished and unread" },
-  { id: "stalled", label: "Stalled", glyph: "hourglass", tone: "text-orange-500", hint: "The agent said it would report back, but has been idle for over an hour. Nudge it" },
-  { id: "yourMove", label: "Your move", glyph: "question", tone: "text-sky-500", hint: "You've read it, but the agent's last message asks you to decide, answer or act" },
+  { id: "needs", label: "Needs me", glyph: "question", tone: tone("needs"), hint: "Waiting for your input, failed, or finished and unread" },
+  { id: "stalled", label: "Stalled", glyph: "hourglass", tone: tone("needs"), hint: "The agent said it would report back, but has been idle for over an hour. Nudge it" },
+  { id: "yourMove", label: "Your move", glyph: "question", tone: tone("accent"), hint: "You've read it, but the agent's last message asks you to decide, answer or act" },
   { id: "readyToGo", label: "Ready to go", glyph: "check", tone: "text-muted-foreground", hint: "The agent has next steps lined up and is waiting for your go. Nothing is stuck" },
-  { id: "running", label: "Running", glyph: "spinner", tone: "text-sky-500", hint: "Agents working right now" },
-  { id: "prAction", label: "PR action", glyph: "pr", tone: "text-red-500", hint: "An open PR has failing checks, requested changes or conflicts" },
-  { id: "readyToMerge", label: "Ready to merge", glyph: "pr", tone: "text-green-500", hint: "An open PR is green and ready" },
-  { id: "autopilot", label: "Autopilot", glyph: "hourglass", tone: "text-violet-500", hint: "Waiting on CI, a release or a usage-limit reset; you'll be pinged" },
-  { id: "done", label: "Done", glyph: "check", tone: "text-green-500", hint: "Unfiled threads whose PRs are all merged or closed" },
+  { id: "running", label: "Running", glyph: "spinner", tone: tone("running"), hint: "Agents working right now" },
+  { id: "prAction", label: "PR action", glyph: "pr", tone: tone("failed"), hint: "An open PR has failing checks, requested changes or conflicts" },
+  { id: "readyToMerge", label: "Ready to merge", glyph: "pr", tone: tone("ready"), hint: "An open PR is green and ready" },
+  { id: "autopilot", label: "Autopilot", glyph: "hourglass", tone: tone("merged"), hint: "Waiting on CI, a release or a usage-limit reset; you'll be pinged" },
+  { id: "done", label: "Done", glyph: "check", tone: tone("ready"), hint: "Unfiled threads whose PRs are all merged or closed" },
 ];
 
 
@@ -625,7 +626,7 @@ export function TriageThreadList({
             title: `On ${host ? machineLabel(host.name) : "machine"}`,
             threads: filter.rows,
             count: filter.count(filter.rows),
-            dynamic: { glyph: "terminal", tone: "text-slate-400" },
+            dynamic: { glyph: "terminal", tone: tone("muted") },
           },
         ] satisfies Group[],
       };
@@ -716,15 +717,15 @@ export function TriageThreadList({
           placed.add(row.id);
           return [row];
         });
-      result.push({ id: "now", title: "Now", threads: rows(queue.now), limit: NOW_ROWS, dynamic: { glyph: "star", tone: "text-amber-500" } });
-      result.push({ id: "moving", title: "Moving", threads: rows(queue.moving), defaultCollapsed: true, dynamic: { glyph: "hourglass", tone: "text-violet-500" } });
+      result.push({ id: "now", title: "Now", threads: rows(queue.now), limit: NOW_ROWS, dynamic: { glyph: "star", tone: tone("accent") } });
+      result.push({ id: "moving", title: "Moving", threads: rows(queue.moving), defaultCollapsed: true, dynamic: { glyph: "hourglass", tone: tone("muted") } });
     } else {
       result.push({
         id: "needs-me",
         title: "Needs me",
         threads: attention,
         count: attention.reduce((sum, row) => sum + needing(row), 0),
-        dynamic: { glyph: "question", tone: "text-amber-500" },
+        dynamic: { glyph: "question", tone: tone("needs") },
       });
     }
     if (stalled.length > 0) {
@@ -732,7 +733,7 @@ export function TriageThreadList({
         id: "stalled",
         title: "Stalled",
         threads: stalled,
-        dynamic: { glyph: "hourglass", tone: "text-orange-500" },
+        dynamic: { glyph: "hourglass", tone: tone("needs") },
         action: { label: "Nudge all", run: () => stalled.forEach((thread) => void rpc.call("thread_reply", { threadId: thread.id, text: NUDGE })) },
       });
     }
@@ -795,7 +796,7 @@ export function TriageThreadList({
       title: "Done",
       threads: done,
       defaultCollapsed: true,
-      dynamic: { glyph: "check", tone: "text-green-500" },
+      dynamic: { glyph: "check", tone: tone("ready") },
       action: done.length > 0 ? { label: "Archive all", run: () => void rpc.call("archive", { threadIds: done.map((thread) => thread.id) }) } : undefined,
     });
     result.push(snoozedGroup(snoozed.filter((thread) => !nowRows.has(thread.id))));
@@ -943,7 +944,7 @@ export function TriageThreadList({
                       active={smart === id}
                       onClick={() => setSmart((current) => (current === id ? null : id))}
                       glyph="terminal"
-                      tone={host.connected ? "text-slate-400" : "text-slate-400/40"}
+                      tone={host.connected ? tone("muted") : tone("faint")}
                       label={machineLabel(host.name)}
                       count={machineCounts.get(host.id) ?? 0}
                     />

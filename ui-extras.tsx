@@ -24,6 +24,7 @@ import { Icon } from "@/components/ui/icon";
 import { Input } from "@/components/ui/input";
 import { usePortalScopeProps } from "@/lib/portal-scope";
 import { cn } from "@/lib/utils";
+import { tone } from "./tone";
 import { replyQueued } from "./needs-me";
 
 export const STUCK_AFTER_MS = 15 * 60_000;
@@ -36,17 +37,17 @@ export type ThreadPr = Pick<PrStatus, "repo" | "number" | "title" | "url" | "sta
 
 
 export const PR_TONE: Record<string, string> = {
-  blocked: "text-red-500",
-  changes_requested: "text-red-500",
-  checks_failed: "text-red-500",
-  conflicts: "text-red-500",
-  checks_pending: "text-amber-500",
-  review_requested: "text-sky-500",
-  ready_to_merge: "text-green-500",
-  merged: "text-violet-500",
-  draft: "text-muted-foreground",
-  closed: "text-muted-foreground",
-  none: "text-muted-foreground",
+  blocked: tone("failed"),
+  changes_requested: tone("failed"),
+  checks_failed: tone("failed"),
+  conflicts: tone("failed"),
+  checks_pending: tone("running"),
+  review_requested: tone("running"),
+  ready_to_merge: tone("ready"),
+  merged: tone("merged"),
+  draft: tone("muted"),
+  closed: tone("muted"),
+  none: tone("muted"),
 };
 
 export function prGlyph(pr: Pick<ThreadPr, "state">): GlyphName {
@@ -116,31 +117,31 @@ export function rowStatus(
   run: RunInfo | null,
 ): RowStatus {
   if (thread.hasPendingInteraction || thread.indicator === "waiting-for-input") {
-    return { glyph: "question", tone: "text-amber-500", label: thread.indicatorLabel ?? "Needs your input" };
+    return { glyph: "question", tone: tone("needs"), label: thread.indicatorLabel ?? "Needs your input" };
   }
   if (thread.status === "error" || thread.indicator === "unread-error") {
-    return { glyph: "alert", tone: "text-red-500", label: thread.indicatorLabel ?? "Failed" };
+    return { glyph: "alert", tone: tone("failed"), label: thread.indicatorLabel ?? "Failed" };
   }
   if (busy && run?.stuck) {
-    return { glyph: "alert", tone: "text-amber-500", label: `Possibly stuck: no output for ${duration(run.silent)}` };
+    return { glyph: "alert", tone: tone("needs"), label: `Possibly stuck: no output for ${duration(run.silent)}` };
   }
-  if (busy) return { glyph: "spinner", tone: "text-sky-500", label: run && run.elapsed >= 60_000 ? `Working for ${duration(run.elapsed)}` : "Working", spin: true };
-  if (watching?.kind === "ci") return { glyph: "hourglass", tone: "text-sky-500", label: watching.label };
-  if (watching?.kind === "release") return { glyph: "rocket", tone: "text-violet-500", label: watching.label };
-  if (watching?.kind === "continue") return { glyph: "alarm", tone: "text-amber-500", label: watching.label };
+  if (busy) return { glyph: "spinner", tone: tone("running"), label: run && run.elapsed >= 60_000 ? `Working for ${duration(run.elapsed)}` : "Working", spin: true };
+  if (watching?.kind === "ci") return { glyph: "hourglass", tone: tone("running"), label: watching.label };
+  if (watching?.kind === "release") return { glyph: "rocket", tone: tone("merged"), label: watching.label };
+  if (watching?.kind === "continue") return { glyph: "alarm", tone: tone("needs"), label: watching.label };
   const worst = worstPr(prs);
   if (worst) {
     const label = prs.length === 1 ? `PR #${worst.number}: ${attentionLabel(worst.attention)}` : `${prs.length} PRs; worst: #${worst.number} ${attentionLabel(worst.attention)}`;
-    return { glyph: prGlyph(worst), tone: PR_TONE[worst.attention] ?? "text-muted-foreground", label };
+    return { glyph: prGlyph(worst), tone: PR_TONE[worst.attention] ?? tone("muted"), label };
   }
-  if (thread.isUnread) return { glyph: "check", tone: "text-green-500", label: "Finished, unread" };
-  return { glyph: "dot", tone: "text-muted-foreground/40", label: "Idle" };
+  if (thread.isUnread) return { glyph: "check", tone: tone("ready"), label: "Finished, unread" };
+  return { glyph: "dot", tone: tone("faint"), label: "Idle" };
 }
 
 export function StatusIcon({ status }: { status: RowStatus }) {
   return (
     <span title={status.label} aria-label={status.label} className="flex size-4 shrink-0 items-center justify-center">
-      <Glyph name={status.glyph} className={cn("size-3.5", status.tone, status.spin && "animate-spin")} />
+      <Glyph name={status.glyph} className={cn("size-3.5", status.tone, status.spin && "motion-safe:animate-spin")} />
     </span>
   );
 }
@@ -280,7 +281,7 @@ export function ThreadPreviewCard({ title, status, preview, prs, watching, snooz
     <>
       <div className="space-y-1">
         <div className={cn("flex items-center gap-1.5 text-[11px] font-medium", status.tone)}>
-          <Glyph name={status.glyph} className={cn("size-3.5", status.spin && "animate-spin")} />
+          <Glyph name={status.glyph} className={cn("size-3.5", status.spin && "motion-safe:animate-spin")} />
           <span className="truncate">{status.label}</span>
           {snoozeUntil !== undefined ? (
             <span className="ml-auto shrink-0 font-normal text-muted-foreground">snoozed · {formatWhen(snoozeUntil)}</span>
@@ -290,12 +291,12 @@ export function ThreadPreviewCard({ title, status, preview, prs, watching, snooz
       </div>
 
       {preview === null ? (
-        <div className="h-10 animate-pulse rounded-md bg-muted/60" />
+        <div className="h-10 motion-safe:animate-pulse rounded-md bg-muted/60" />
       ) : (
         <div className="space-y-1.5">
           {preview.goal ? <Field label="Goal">{preview.goal}</Field> : null}
           {preview.blocked ? (
-            <Field label="Blocked" tone="text-amber-600">
+            <Field label="Blocked" tone={tone("needs")}>
               {preview.blocked}
             </Field>
           ) : null}
@@ -437,15 +438,15 @@ export function ThreadStatusStrip({
         run.stuck ? (
           <button
             type="button"
-            className={cn(chip, "text-amber-600")}
+            className={cn(chip, tone("needs"))}
             title={`No output for ${duration(run.silent)}. Click to stop the run.`}
             onClick={() => void rpc.call("thread_stop", { threadId })}
           >
             <Glyph name="alert" className="size-3.5" /> stuck {duration(run.silent)}
           </button>
         ) : (
-          <span className={cn(chip, "text-sky-600 hover:bg-transparent")} title="Running">
-            <Glyph name="spinner" className="size-3.5 animate-spin" /> {duration(run.elapsed)}
+          <span className={cn(chip, tone("running"), "hover:bg-transparent")} title="Running">
+            <Glyph name="spinner" className="size-3.5 motion-safe:animate-spin" /> {duration(run.elapsed)}
           </span>
         )
       ) : null}
@@ -685,7 +686,7 @@ export function YourMoveSection({ lead = null }: { lead?: ReactNode } = {}) {
               <span
                 className={cn(
                   "mt-0.5 w-10 shrink-0 text-right text-xs tabular-nums",
-                  age > 3 * 86_400_000 ? "font-medium text-amber-600" : "text-muted-foreground",
+                  age > 3 * 86_400_000 ? cn("font-medium", tone("needs")) : "text-muted-foreground",
                 )}
               >
                 {duration(age)}
@@ -810,7 +811,7 @@ export function UnreleasedSection({ projectId: routeProjectId }: { projectId: st
           ) : null}
         </p>
         <Button size="sm" variant="ghost" disabled={loading} onClick={() => load(true)}>
-          <Icon name="RotateCcw" className={cn("size-3.5", loading && "animate-spin")} /> Refresh
+          <Icon name="RotateCcw" className={cn("size-3.5", loading && "motion-safe:animate-spin")} /> Refresh
         </Button>
       </div>
       {shown.length > 0 ? (

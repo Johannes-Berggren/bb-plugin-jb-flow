@@ -1,0 +1,153 @@
+/* JB Flow design tokens: the one place for scales, color roles, elevation and
+   motion. Every other stylesheet reads these instead of re-deriving values.
+
+   Two layers:
+   - :root holds solid, BB-native values. With "Polish the entire BB
+     interface" off, JB Flow surfaces look like stock BB.
+   - .jb-flow-shell (the polish setting) switches the same tokens to the
+     "glass & glow" look: translucent surfaces, gradient accent, soft glows.
+   Themes may set --jf-theme-* to tune the accent pair and the ambient light;
+   any other theme gets values derived from its --primary. */
+:root {
+  /* Radius */
+  --jf-radius-xs: 4px;
+  --jf-radius-sm: 6px;
+  --jf-radius-md: 8px;
+  --jf-radius-lg: 12px;
+  --jf-radius-xl: 16px;
+  --jf-radius-pill: 999px;
+
+  /* Type */
+  --jf-text-2xs: 10px;
+  --jf-text-xs: 11px;
+  --jf-text-sm: 12px;
+  --jf-text-base: 13px;
+  --jf-text-md: 14px;
+  --jf-text-lg: 16px;
+  --jf-text-xl: 20px;
+  --jf-leading-tight: 1.3;
+  --jf-leading: 1.5;
+  --jf-leading-prose: 1.65;
+  --jf-tracking-tight: -0.011em;
+  --jf-tracking-eyebrow: 0.02em;
+
+  /* Motion */
+  --jf-dur-fast: 120ms;
+  --jf-dur: 180ms;
+  --jf-dur-slow: 280ms;
+  --jf-ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --jf-ease-spring: cubic-bezier(0.34, 1.4, 0.64, 1);
+
+  /* Layers */
+  --jf-z-raised: 1;
+  --jf-z-sticky: 20;
+  --jf-z-bar: 43;
+  --jf-z-overlay: 50;
+  --jf-z-hud: 60;
+  --jf-z-toast: 70;
+
+  /* Color roles */
+  --jf-accent: var(--primary);
+  --jf-accent-2: var(--jf-theme-accent-2, var(--primary));
+  --jf-on-accent: var(--primary-foreground);
+  --jf-gradient: var(--jf-accent);
+  --jf-text: var(--foreground);
+  --jf-text-muted: var(--muted-foreground);
+  --jf-text-subtle: var(--subtle-foreground, var(--muted-foreground));
+  --jf-line: var(--border);
+  --jf-hairline: var(--border-hairline, var(--border));
+  --jf-fill-hover: var(--state-hover, var(--accent));
+  --jf-fill-active: var(--state-active, var(--accent));
+  --jf-fill-muted: color-mix(in oklch, var(--foreground) 7%, transparent);
+  --jf-fill-selected: var(--accent);
+
+  /* Status tones: color only where it carries meaning */
+  --jf-tone-needs: var(--attention, var(--warning-text));
+  --jf-tone-needs-text: var(--warning-text, var(--attention));
+  --jf-tone-running: var(--primary);
+  --jf-tone-failed: var(--destructive-text, var(--destructive));
+  --jf-tone-ready: var(--success);
+  --jf-tone-merged: var(--pr-merged, var(--primary));
+  --jf-tone-muted: var(--muted-foreground);
+
+  /* Elevation: black with alpha, never --foreground (that turns into a glow in dark mode) */
+  --jf-shadow-sm: 0 1px 2px rgb(0 0 0 / 0.06);
+  --jf-shadow-md: 0 4px 14px rgb(0 0 0 / 0.08), 0 1px 3px rgb(0 0 0 / 0.05);
+  --jf-shadow-lg: 0 18px 48px rgb(0 0 0 / 0.14), 0 4px 12px rgb(0 0 0 / 0.07);
+
+  /* Surfaces: solid unless polish is on */
+  --jf-surface: var(--card);
+  --jf-surface-raised: var(--card);
+  --jf-surface-overlay: var(--popover);
+  --jf-surface-bar: var(--sidebar, var(--background));
+  --jf-surface-recessed: var(--surface-recessed-solid, var(--muted));
+  --jf-surface-border: var(--border);
+  --jf-blur: none;
+  --jf-blur-strong: none;
+  --jf-highlight: 0 0 transparent;
+  --jf-glow: 0 0 transparent;
+  --jf-glow-strong: 0 0 transparent;
+  --jf-ring: 0 0 0 2px var(--ring);
+  /* An opaque layer for masks (gradient outlines cut out of a filled box). */
+  --jf-mask-fill: linear-gradient(#000 0 0);
+}
+.dark {
+  --jf-shadow-sm: 0 1px 2px rgb(0 0 0 / 0.3);
+  --jf-shadow-md: 0 6px 18px rgb(0 0 0 / 0.32), 0 1px 3px rgb(0 0 0 / 0.22);
+  --jf-shadow-lg: 0 24px 60px rgb(0 0 0 / 0.45), 0 6px 16px rgb(0 0 0 / 0.25);
+}
+
+/* A second accent hue for gradients. Themes can name one; otherwise rotate
+   the theme's own accent so the pair always belongs to the palette. */
+@supports (color: oklch(from red l c h)) {
+  :root {
+    --jf-accent-2: var(
+      --jf-theme-accent-2,
+      oklch(from var(--primary) calc(l + 0.03) c calc(h - 55))
+    );
+  }
+}
+
+/* Glass & glow: only with the polish setting on. */
+.jb-flow-shell {
+  --jf-gradient: linear-gradient(120deg, var(--jf-accent), var(--jf-accent-2));
+  --jf-ambient: var(--jf-ambient-color, var(--jf-theme-ambient, var(--jf-accent)));
+  --jf-ambient-2: var(--jf-theme-ambient-2, var(--jf-accent-2));
+  --jf-fill-selected: color-mix(in oklch, var(--jf-accent) 13%, transparent);
+  --jf-surface: color-mix(in oklch, var(--card) 80%, transparent);
+  --jf-surface-raised: color-mix(in oklch, var(--card) 72%, transparent);
+  --jf-surface-overlay: color-mix(in oklch, var(--popover) 84%, transparent);
+  --jf-surface-bar: color-mix(in oklch, var(--sidebar, var(--canvas)) 58%, transparent);
+  --jf-surface-recessed: color-mix(in oklch, var(--ink, var(--foreground)) 4%, transparent);
+  --jf-surface-border: color-mix(in oklch, var(--ink, var(--foreground)) 11%, transparent);
+  --jf-blur: blur(18px) saturate(150%);
+  --jf-blur-strong: blur(28px) saturate(170%);
+  --jf-highlight: inset 0 1px 0 rgb(255 255 255 / 0.6);
+  --jf-glow:
+    0 0 0 1px color-mix(in oklch, var(--jf-accent) 30%, transparent),
+    0 0 18px -4px color-mix(in oklch, var(--jf-accent) 45%, transparent);
+  --jf-glow-strong:
+    0 0 0 1px color-mix(in oklch, var(--jf-accent) 45%, transparent),
+    0 0 28px -4px color-mix(in oklch, var(--jf-accent) 60%, transparent);
+  --jf-ring:
+    0 0 0 1px color-mix(in oklch, var(--jf-accent) 70%, transparent),
+    0 0 0 4px color-mix(in oklch, var(--jf-accent) 18%, transparent);
+}
+.dark.jb-flow-shell {
+  --jf-highlight: inset 0 1px 0 rgb(255 255 255 / 0.06);
+  --jf-surface-overlay: color-mix(in oklch, var(--popover) 80%, transparent);
+  --jf-fill-selected: color-mix(in oklch, var(--jf-accent) 17%, transparent);
+}
+
+/* People who ask for less transparency or more contrast get solid surfaces. */
+@media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
+  .jb-flow-shell {
+    --jf-surface: var(--card);
+    --jf-surface-raised: var(--card);
+    --jf-surface-overlay: var(--popover);
+    --jf-surface-bar: var(--sidebar, var(--background));
+    --jf-surface-border: var(--border);
+    --jf-blur: none;
+    --jf-blur-strong: none;
+  }
+}

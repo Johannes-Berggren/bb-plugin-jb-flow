@@ -27,7 +27,8 @@ export function mountShellAppearance({ signal }: { signal: AbortSignal }) {
 /** The public settings hook bridges only the appearance preference to the script. */
 export function ShellAppearancePreference() {
   const { values, isLoading } = useSettings();
-  // Off by default: only an explicit opt-in restyles BB.
+  // On by default (server.ts). The content script adds the class at mount;
+  // this removes it again when the setting is off.
   const enabled = values?.polishShell === true;
   useEffect(() => {
     if (!isLoading)

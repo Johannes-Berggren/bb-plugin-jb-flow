@@ -1,59 +1,68 @@
-/* JB Flow Graphite: quiet surfaces, warm text, and a muted violet accent.
-   Host surfaces derive from the canvas/ink anchors in both modes. */
+/* JB Flow Graphite: warm ivory or deep charcoal sheets in a cooler frame, a
+   violet accent that fades into azure, and soft ambient light.
+   Host surfaces derive from the canvas/ink anchors in both modes. The
+   --jf-theme-* values feed JB Flow's glass & glow look when its polish setting
+   is on; without JB Flow they do nothing. */
 :root,
 .light {
-  --canvas: #f7f6f3;
-  --ink: #29272f;
-  --primary: #6d5bc2;
+  --canvas: #f8f7f4;
+  --ink: #26242c;
+  --primary: #6750d4;
   --primary-foreground: #ffffff;
-  --sidebar: #eeede9;
-  --card: #fcfbf8;
-  --popover: #fcfbf8;
-  --surface-recessed-solid: #efeeeb;
-  --surface-scrim: #f7f6f3ed;
+  --sidebar: #ebeaee;
+  --card: #fcfbf9;
+  --popover: #fdfcfa;
+  --surface-recessed-solid: #f0efec;
+  --surface-scrim: #f8f7f4e0;
   --border: color-mix(in oklch, var(--ink) 12%, var(--canvas));
-  --border-hairline: color-mix(in oklch, var(--ink) 10%, var(--canvas));
-  --border-seam: color-mix(in oklch, var(--ink) 9%, var(--canvas));
+  --border-hairline: color-mix(in oklch, var(--ink) 9%, var(--canvas));
+  --border-seam: color-mix(in oklch, var(--ink) 8%, var(--canvas));
   --sidebar-border: var(--border-seam);
   --sidebar-accent: color-mix(in oklch, var(--ink) 6%, var(--sidebar));
-  --input: color-mix(in oklch, var(--ink) 24%, var(--canvas));
+  --input: color-mix(in oklch, var(--ink) 22%, var(--canvas));
   --timeline-accent: var(--primary);
-  --muted-foreground: color-mix(in oklch, var(--ink) 72%, var(--canvas));
+  --muted-foreground: color-mix(in oklch, var(--ink) 70%, var(--canvas));
   --subtle-foreground: color-mix(in oklch, var(--ink) 62%, var(--canvas));
-  --readback-foreground: color-mix(in oklch, var(--ink) 67%, var(--canvas));
-  --destructive: #b33d4b;
+  --readback-foreground: color-mix(in oklch, var(--ink) 65%, var(--canvas));
+  --destructive: #b8374a;
   --destructive-foreground: #ffffff;
-  --destructive-text: #a63140;
-  --warning: #aa6c16;
-  --warning-text: #895711;
-  --attention: #aa6c16;
-  --success: #28724e;
-  --diff-added: #28724e;
-  --diff-removed: #a63140;
-  --pr-merged: #7454b4;
-  --file-accent: #6d5bc2;
+  --destructive-text: #a42f42;
+  --warning: #b06d12;
+  --warning-text: #87540d;
+  --attention: #c27a12;
+  --success: #23744f;
+  --diff-added: #23744f;
+  --diff-removed: #a42f42;
+  --pr-merged: #7552c4;
+  --file-accent: #6750d4;
   --font-sans: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-  --radius: 0.6rem;
+  --radius: 0.7rem;
+  --jf-theme-accent-2: #2272bd;
+  --jf-theme-ambient: #7d62f0;
+  --jf-theme-ambient-2: #3aa0e8;
 }
 .dark {
-  --canvas: #19191d;
-  --ink: #eeede9;
-  --primary: #b5a5f5;
-  --primary-foreground: #24202f;
-  --sidebar: #151519;
-  --card: #202025;
-  --popover: #242329;
-  --surface-recessed-solid: #141418;
-  --surface-scrim: #19191ded;
-  --destructive: #aa3948;
+  --canvas: #17171b;
+  --ink: #ecebf1;
+  --primary: #b3a1ff;
+  --primary-foreground: #1d1830;
+  --sidebar: #0f0f13;
+  --card: #1d1d22;
+  --popover: #222127;
+  --surface-recessed-solid: #121216;
+  --surface-scrim: #17171bdc;
+  --destructive: #b23a4b;
   --destructive-foreground: #ffffff;
-  --destructive-text: #f294a1;
-  --warning: #c59851;
-  --warning-text: #e5b973;
-  --attention: #e5b973;
-  --success: #8bc5a6;
-  --diff-added: #8bc5a6;
-  --diff-removed: #f294a1;
-  --pr-merged: #bb9ce8;
-  --file-accent: #b5a5f5;
+  --destructive-text: #f394a2;
+  --warning: #c99a4f;
+  --warning-text: #e9bd75;
+  --attention: #f0b860;
+  --success: #86caa5;
+  --diff-added: #86caa5;
+  --diff-removed: #f394a2;
+  --pr-merged: #c0a2f0;
+  --file-accent: #b3a1ff;
+  --jf-theme-accent-2: #7cc4ff;
+  --jf-theme-ambient: #8f74ff;
+  --jf-theme-ambient-2: #4aa8ff;
 }

@@ -10,6 +10,8 @@ import { formatWhen, parseWhen } from "./when";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Icon } from "@/components/ui/icon";
+import { cn } from "@/lib/utils";
+import { tone } from "./tone";
 import { errorText, ProjectChip } from "./flow-state";
 import { ConfirmDialog } from "./dialogs";
 import { EmptyState } from "./triage-list";
@@ -253,7 +255,7 @@ function LeftoversBlock() {
                 .filter(Boolean)
                 .join(" · ")}
             </span>
-            {item.safe ? null : <span className="shrink-0 text-amber-600">keep</span>}
+            {item.safe ? null : <span className={cn("shrink-0", tone("needs"))}>keep</span>}
           </li>
         ))}
       </ul>

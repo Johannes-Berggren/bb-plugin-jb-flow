@@ -1,213 +1,346 @@
-/* App-wide shell treatment. All rules switch off with the content-script class.
-   Host data attributes are version-sensitive; keep selectors narrow and leave
-   native positioning, panel sizes, touch targets and virtual scrolling alone. */
-.jb-flow-shell {
-  --jb-shell-line: color-mix(in oklch, var(--ink) 10%, transparent);
-  --jb-shell-raised: color-mix(in oklch, var(--ink) 3%, var(--canvas));
-  --jb-shell-shadow: 0 12px 36px #00000014, 0 2px 8px #0000000a;
-}
-.dark.jb-flow-shell,
-.dark .jb-flow-shell {
-  --jb-shell-shadow: 0 14px 40px #00000038, 0 2px 8px #00000024;
-}
+/* App-wide "glass & glow" treatment. Every rule switches off with the
+   content-script class (the polish setting). Host data attributes are
+   version-sensitive: keep selectors narrow, and leave native positioning,
+   panel sizes, touch targets and virtual scrolling alone.
+
+   Performance rules: blur only small or static layers (menus, popovers, the
+   dim layer behind dialogs). Large panels that repaint while you type or
+   step (palette, switcher, sidebar) get translucent tints, not their own blur. */
+
+/* --- Ambient light ----------------------------------------------------- */
+/* The active workspace tints the light; All and no workspace use the accent pair. */
+.jb-flow-shell[data-jf-ambient="red"] { --jf-ambient-color: var(--jf-ws-red); }
+.jb-flow-shell[data-jf-ambient="orange"] { --jf-ambient-color: var(--jf-ws-orange); }
+.jb-flow-shell[data-jf-ambient="amber"] { --jf-ambient-color: var(--jf-ws-amber); }
+.jb-flow-shell[data-jf-ambient="green"] { --jf-ambient-color: var(--jf-ws-green); }
+.jb-flow-shell[data-jf-ambient="teal"] { --jf-ambient-color: var(--jf-ws-teal); }
+.jb-flow-shell[data-jf-ambient="blue"] { --jf-ambient-color: var(--jf-ws-blue); }
+.jb-flow-shell[data-jf-ambient="violet"] { --jf-ambient-color: var(--jf-ws-violet); }
+.jb-flow-shell[data-jf-ambient="pink"] { --jf-ambient-color: var(--jf-ws-pink); }
+
 .jb-flow-shell body {
   -webkit-font-smoothing: antialiased;
   text-rendering: optimizeLegibility;
-  font-feature-settings: "cv11", "ss01";
+  font-feature-settings: "cv11", "ss01", "ss03";
+  background-color: var(--sidebar, var(--canvas, var(--background)));
+  background-image:
+    radial-gradient(
+      55% 60% at 0% 0%,
+      color-mix(in oklch, var(--jf-ambient) 24%, transparent),
+      transparent 72%
+    ),
+    radial-gradient(
+      45% 50% at 100% 0%,
+      color-mix(in oklch, var(--jf-ambient-2) 15%, transparent),
+      transparent 70%
+    ),
+    radial-gradient(
+      60% 55% at 15% 100%,
+      color-mix(in oklch, var(--jf-ambient-2) 12%, transparent),
+      transparent 70%
+    );
+  background-attachment: fixed;
+}
+.dark.jb-flow-shell body {
+  background-image:
+    radial-gradient(
+      55% 60% at 0% 0%,
+      color-mix(in oklch, var(--jf-ambient) 20%, transparent),
+      transparent 72%
+    ),
+    radial-gradient(
+      45% 50% at 100% 0%,
+      color-mix(in oklch, var(--jf-ambient-2) 11%, transparent),
+      transparent 70%
+    ),
+    radial-gradient(
+      60% 55% at 15% 100%,
+      color-mix(in oklch, var(--jf-ambient-2) 9%, transparent),
+      transparent 70%
+    );
 }
 
-/* Quiet navigation chrome and a clear, inset selection. */
+/* --- Chrome: sidebar and workspace bar float over the light ------------- */
 .jb-flow-shell [data-sidebar="panel"] {
-  border-color: var(--jb-shell-line);
+  border-color: transparent;
+  background: transparent;
 }
 .jb-flow-shell [data-sidebar="sidebar"] {
-  background: linear-gradient(
-    165deg,
-    color-mix(in oklch, var(--sidebar) 97%, var(--primary)),
-    var(--sidebar) 60%
-  );
+  background: transparent;
+}
+.jb-flow-shell .jf-workspace-topbar {
+  border-bottom-color: transparent;
+  background: transparent;
+}
+/* Sticky headings inside the sidebar list: rows scroll under them, so this
+   small bar gets real blur. */
+.jb-flow-shell .jf-triage-heading-sticky {
+  background: color-mix(in oklch, var(--sidebar, var(--canvas)) 70%, transparent);
+  backdrop-filter: var(--jf-blur);
+  -webkit-backdrop-filter: var(--jf-blur);
 }
 .jb-flow-shell [data-nav-rail-item] :is(button, a) {
-  border-radius: 10px;
+  border-radius: var(--jf-radius-md);
   transition:
-    background-color 160ms ease,
-    color 160ms ease,
-    box-shadow 160ms ease;
+    background-color var(--jf-dur) var(--jf-ease),
+    color var(--jf-dur) var(--jf-ease),
+    box-shadow var(--jf-dur) var(--jf-ease);
 }
 .jb-flow-shell [data-nav-rail-item] :is(button, a):hover {
-  box-shadow: inset 0 0 0 1px var(--jb-shell-line);
-}
-.jb-flow-shell [data-jb-flow-row] {
-  position: relative;
-  border-radius: 8px;
-  font-size: 12px;
-  letter-spacing: -0.01em;
-  transition:
-    background-color 160ms ease,
-    box-shadow 160ms ease;
-}
-.jb-flow-shell [data-jb-flow-row]:hover {
-  background: var(--sidebar-accent);
-}
-.jb-flow-shell .jf-workspace-tabs [role="tab"][aria-selected="true"] {
-  background: linear-gradient(to top,
-    color-mix(in oklch, var(--jf-ws-color, var(--primary)) 11%, transparent),
-    transparent);
-}
-.jb-flow-shell [data-jb-flow-row][aria-current="page"] {
-  --jf-selection: var(--jf-ws-color, var(--primary));
-  background: color-mix(in oklch, var(--jf-selection) 12%, var(--sidebar));
-  box-shadow: inset 3px 0 var(--jf-selection);
-}
-.jb-flow-shell [data-jb-flow-row][aria-current="page"] [data-jb-flow-row-title] {
-  color: var(--foreground);
-}
-.jb-flow-shell [data-jb-flow-row]:focus-visible,
-.jb-flow-shell .jf-workspace-tabs [role="tab"]:focus-visible {
-  outline: 2px solid var(--ring);
-  outline-offset: -2px;
-}
-.jb-flow-shell [data-jb-flow-section-header] {
-  padding-top: 22px;
-  padding-bottom: 8px;
-  font-size: 10px;
-  letter-spacing: 0.035em;
-}
-.jb-flow-shell [data-jb-flow-section-header] > span:last-child {
-  padding: 1px 5px;
-  border-radius: 4px;
-  background: color-mix(in oklch, var(--ink) 5%, transparent);
-  font-size: 9px;
+  box-shadow: inset 0 0 0 1px var(--jf-surface-border);
 }
 
-/* Depth across normal thread, settings and plugin pages. */
+/* --- The content sheet: content sits on a raised sheet beside the sidebar */
+.jb-flow-shell [data-testid="app-layout-root"] > main {
+  /* clip, not hidden: no new scroll container, sticky headers keep working,
+     and fixed-position descendants are not clipped. */
+  overflow: clip;
+  outline: 1px solid var(--jf-surface-border);
+  outline-offset: -1px;
+  box-shadow: var(--jf-shadow-lg);
+}
+.jb-flow-shell [data-testid="app-layout-root"] > main,
+.jb-flow-shell [data-testid="app-layout-root"] > main > [data-app-content-shell] {
+  border-start-start-radius: var(--jf-radius-xl);
+}
 .jb-flow-shell [data-app-content-shell] {
   background:
     radial-gradient(
-      ellipse at 90% 0%,
-      color-mix(in oklch, var(--primary) 3%, transparent),
-      transparent 48%
+      70% 40% at 100% 0%,
+      color-mix(in oklch, var(--jf-ambient-2) 4%, transparent),
+      transparent 70%
     ),
-    var(--canvas);
+    var(--canvas, var(--background));
 }
+/* bb's frosted page header: a little more glass, and a hairline in the
+   workspace or pane color. */
 .jb-flow-shell [data-app-content-shell] .bg-surface-scrim {
-  border-color: var(--jb-shell-line);
-  box-shadow: 0 1px 0 var(--jb-shell-line);
+  border-color: var(--jf-surface-border);
+  box-shadow: 0 1px 0 var(--jf-surface-border);
 }
-/* Style the displayed BB title only. The rename field, mention pills and
-   neighboring header controls keep their native metrics and interactions. */
-.jb-flow-shell [data-testid="app-page-header-content-row"] p > .bb-thread-title > .whitespace-pre {
-  font-size: clamp(0.875rem, 2cqi, 0.9375rem);
-  font-weight: 500;
-  line-height: 1.3;
-}
-/* Paint the padded header itself. Its content row keeps BB's text and button insets. */
-.jb-flow-shell header:has(> [data-testid="app-page-header-content-row"] [data-thread-header-pane-actions]) {
+.jb-flow-shell
+  header:has(> [data-testid="app-page-header-content-row"] [data-thread-header-pane-actions]) {
   --jf-header-tint: color-mix(in oklch, var(--jf-pane-color, transparent) 6%, transparent);
   background-image: linear-gradient(var(--jf-header-tint), var(--jf-header-tint));
 }
 .jb-flow-shell.jb-flow-active-pane header:has([data-pane-header-focus-tab] > p) {
   --jf-header-tint: color-mix(in oklch, var(--jf-pane-color, var(--primary)) 12%, transparent);
 }
-.jb-flow-shell [data-pane-header-focus-tab] {
-  border-radius: 8px;
+/* Style the displayed BB title only. The rename field, mention pills and
+   neighboring header controls keep their native metrics and interactions. */
+.jb-flow-shell
+  [data-testid="app-page-header-content-row"]
+  p
+  > .bb-thread-title
+  > .whitespace-pre {
+  font-size: clamp(0.875rem, 2cqi, 0.9375rem);
+  font-weight: 600;
+  letter-spacing: var(--jf-tracking-tight);
+  line-height: 1.3;
 }
+.jb-flow-shell [data-pane-header-focus-tab],
 .jb-flow-shell [data-thread-header-pane-actions] button {
-  border-radius: 7px;
+  border-radius: var(--jf-radius-md);
 }
 .jb-flow-shell [data-secondary-panel-tab-content] {
-  gap: 5px;
+  gap: 4px;
 }
 .jb-flow-shell [data-secondary-panel-tab-content] > * {
-  border-radius: 8px;
+  border-radius: var(--jf-radius-md);
 }
 .jb-flow-shell [data-secondary-panel-tab-content] [data-focused="true"] {
-  box-shadow: inset 0 0 0 1px
-    color-mix(in oklch, var(--primary) 25%, transparent);
+  background: var(--jf-fill-selected);
+  box-shadow: inset 0 0 0 1px color-mix(in oklch, var(--jf-accent) 30%, transparent);
 }
 .jb-flow-shell [data-tab-pill-close] {
-  border-radius: 5px;
+  border-radius: var(--jf-radius-sm);
 }
 
-/* Conversation text stays in BB's measured layout and native scroll owner. */
+/* --- Sidebar rows (JB Flow's Triage list) -------------------------------- */
+.jb-flow-shell [data-jb-flow-row] {
+  position: relative;
+  border-radius: var(--jf-radius-md);
+  letter-spacing: var(--jf-tracking-tight);
+  transition:
+    background-color var(--jf-dur) var(--jf-ease),
+    box-shadow var(--jf-dur) var(--jf-ease);
+}
+.jb-flow-shell [data-jb-flow-row]:hover {
+  background: var(--jf-fill-hover);
+}
+.jb-flow-shell [data-jb-flow-row][aria-current="page"] {
+  --jf-selection: var(--jf-ws-color, var(--jf-accent));
+  background: color-mix(in oklch, var(--jf-selection) 15%, transparent);
+  box-shadow:
+    inset 0 0 0 1px color-mix(in oklch, var(--jf-selection) 26%, transparent),
+    0 0 22px -8px color-mix(in oklch, var(--jf-selection) 55%, transparent);
+}
+.jb-flow-shell [data-jb-flow-row][aria-current="page"]::before {
+  content: "";
+  position: absolute;
+  inset-block: 8px;
+  inset-inline-start: 0;
+  width: 2px;
+  border-radius: var(--jf-radius-pill);
+  background: var(--jf-ws-color, var(--jf-gradient));
+  box-shadow: 0 0 8px var(--jf-selection);
+}
+.jb-flow-shell [data-jb-flow-row][aria-current="page"] [data-jb-flow-row-title] {
+  color: var(--foreground);
+}
+.jb-flow-shell [data-jb-flow-row]:focus-visible,
+.jb-flow-shell .jf-workspace-tabs [role="tab"]:focus-visible {
+  outline: none;
+  box-shadow: var(--jf-ring);
+}
+.jb-flow-shell .jf-workspace-tabs [role="tab"][aria-selected="true"] {
+  background: color-mix(in oklch, var(--jf-ws-color, var(--jf-accent)) 12%, transparent);
+}
+
+/* --- Conversation ------------------------------------------------------ */
+/* Text stays in BB's measured layout and native scroll owner. */
 .jb-flow-shell [data-thread-window] [class~="group/message"] {
-  letter-spacing: -0.008em;
+  letter-spacing: -0.006em;
 }
 .jb-flow-shell [data-message-metadata] {
-  font-size: 10px;
-  letter-spacing: 0.015em;
-  color: var(--muted-foreground);
+  color: var(--jf-text-muted);
+  font-size: var(--jf-text-2xs);
+  letter-spacing: 0.01em;
 }
 .jb-flow-shell [data-thread-window] pre {
-  border-radius: 10px;
-  border-color: var(--jb-shell-line);
+  border-color: var(--jf-surface-border);
+  border-radius: var(--jf-radius-lg);
 }
 .jb-flow-shell [data-testid="thread-unread-divider"] {
-  color: var(--primary);
+  color: var(--jf-accent);
 }
 
-/* The same writing surface on New thread, normal threads, and embedded chat. */
+/* --- Composer: a glass card that lights up when you write ---------------- */
 .jb-flow-shell form[data-promptbox] {
-  border-color: color-mix(in oklch, var(--ink) 16%, var(--canvas));
-  border-radius: 15px;
-  background: var(--jb-shell-raised);
-  box-shadow: var(--jb-shell-shadow);
+  border-color: var(--jf-surface-border);
+  border-radius: var(--jf-radius-xl);
+  background: var(--jf-surface);
+  box-shadow: var(--jf-highlight), var(--jf-shadow-md);
+  backdrop-filter: var(--jf-blur);
+  -webkit-backdrop-filter: var(--jf-blur);
   transition:
-    border-color 180ms ease,
-    box-shadow 180ms ease;
+    border-color var(--jf-dur) var(--jf-ease),
+    box-shadow var(--jf-dur-slow) var(--jf-ease);
+}
+.jb-flow-shell form[data-promptbox]::after {
+  content: "";
+  position: absolute;
+  inset: -1px;
+  padding: 1px;
+  border-radius: inherit;
+  background: var(--jf-gradient);
+  opacity: 0;
+  pointer-events: none;
+  -webkit-mask:
+    var(--jf-mask-fill) content-box,
+    var(--jf-mask-fill);
+  -webkit-mask-composite: xor;
+  mask:
+    var(--jf-mask-fill) content-box exclude,
+    var(--jf-mask-fill);
+  transition: opacity var(--jf-dur-slow) var(--jf-ease);
 }
 .jb-flow-shell form[data-promptbox]:focus-within {
-  border-color: color-mix(in oklch, var(--primary) 65%, var(--canvas));
+  border-color: transparent;
   box-shadow:
-    var(--jb-shell-shadow),
-    0 0 0 3px color-mix(in oklch, var(--primary) 9%, transparent);
+    var(--jf-highlight),
+    var(--jf-shadow-md),
+    0 0 32px -8px color-mix(in oklch, var(--jf-accent) 55%, transparent);
+}
+.jb-flow-shell form[data-promptbox]:focus-within::after {
+  opacity: 1;
 }
 .jb-flow-shell [data-promptbox-editor-content] {
-  caret-color: var(--primary);
+  caret-color: var(--jf-accent);
 }
 .jb-flow-shell [data-promptbox-submit-action] {
-  border-radius: 9px;
+  border-radius: var(--jf-radius-md);
 }
 .jb-flow-shell [data-palette-input-frame] {
-  border-radius: 10px;
-  background: var(--jb-shell-raised);
+  border-radius: var(--jf-radius-md);
+  background: var(--jf-surface-raised);
 }
 
-/* Portaled UI inherits the same treatment through the root class. */
-.jb-flow-shell :is([role="menu"], [data-slot="popover-content"]) {
-  border-color: var(--jb-shell-line);
-  border-radius: 11px;
-  box-shadow: var(--jb-shell-shadow);
+/* --- Menus, popovers and dialogs (portaled, so they inherit through <html>) */
+.jb-flow-shell
+  :is(
+    [role="menu"],
+    [data-slot="popover-content"],
+    [data-slot="hover-card-content"],
+    [data-slot="select-content"],
+    [data-slot="dropdown-menu-content"],
+    [data-slot="context-menu-content"]
+  ) {
+  border-color: var(--jf-surface-border);
+  border-radius: var(--jf-radius-lg);
+  background: var(--jf-surface-overlay);
+  box-shadow: var(--jf-highlight), var(--jf-shadow-lg);
+  backdrop-filter: var(--jf-blur-strong);
+  -webkit-backdrop-filter: var(--jf-blur-strong);
 }
 .jb-flow-shell [role="menuitem"],
 .jb-flow-shell [role="menuitemcheckbox"],
 .jb-flow-shell [role="menuitemradio"] {
-  border-radius: 6px;
+  border-radius: var(--jf-radius-sm);
+}
+.jb-flow-shell [data-slot="dialog-overlay"],
+.jb-flow-shell [data-slot="drawer-overlay"] {
+  backdrop-filter: blur(3px) saturate(120%);
+  -webkit-backdrop-filter: blur(3px) saturate(120%);
 }
 .jb-flow-shell [data-testid="command-palette"] {
-  border-radius: 16px;
-  border-color: var(--jb-shell-line);
-  box-shadow: var(--jb-shell-shadow);
+  border-color: var(--jf-surface-border);
+  border-radius: var(--jf-radius-xl);
+  box-shadow: var(--jf-highlight), var(--jf-shadow-lg);
 }
 .jb-flow-shell [data-testid="command-palette"] [role="option"] {
-  border-radius: 7px;
+  border-radius: var(--jf-radius-md);
 }
+
+/* --- Scrollbars: thin and quiet until hovered --------------------------- */
+.jb-flow-shell * {
+  scrollbar-width: thin;
+  scrollbar-color: color-mix(in oklch, var(--ink, var(--foreground)) 18%, transparent) transparent;
+}
+
 @media (min-width: 768px) {
   .jb-flow-shell [data-jb-flow-row] {
-    min-height: 35px;
+    min-height: 36px;
   }
   .jb-flow-shell [data-thread-window] [class~="group/message"] {
-    line-height: 1.75;
+    line-height: 1.7;
   }
   .jb-flow-shell [role="dialog"]:not([data-testid="command-palette"]) {
-    border-radius: 14px;
+    border-radius: var(--jf-radius-xl);
+  }
+}
+/* Phones: the sidebar slides over the content, so keep it solid and skip the sheet. */
+@media (max-width: 767px) {
+  .jb-flow-shell [data-sidebar="panel"] {
+    background: var(--sidebar, var(--background));
+  }
+  .jb-flow-shell [data-testid="app-layout-root"] > main,
+  .jb-flow-shell [data-testid="app-layout-root"] > main > [data-app-content-shell] {
+    border-start-start-radius: 0;
+    box-shadow: none;
   }
 }
 @media (prefers-reduced-motion: reduce) {
   .jb-flow-shell [data-jb-flow-row],
   .jb-flow-shell [data-nav-rail-item] :is(button, a),
-  .jb-flow-shell form[data-promptbox] {
+  .jb-flow-shell form[data-promptbox],
+  .jb-flow-shell form[data-promptbox]::after {
     transition: none;
+  }
+}
+@media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
+  .jb-flow-shell body {
+    background-image: none;
   }
 }
 @media (forced-colors: active) {
@@ -216,5 +349,8 @@
   }
   .jb-flow-shell form[data-promptbox]:focus-within {
     outline: 2px solid Highlight;
+  }
+  .jb-flow-shell form[data-promptbox]::after {
+    display: none;
   }
 }
