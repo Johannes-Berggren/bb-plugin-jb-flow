@@ -65,7 +65,8 @@
   border-color: transparent;
   background: transparent;
 }
-.jb-flow-shell [data-sidebar="sidebar"] {
+.jb-flow-shell [data-sidebar="sidebar"],
+.jb-flow-shell [data-sidebar="panel"] .overflow-auto.bg-sidebar {
   background: transparent;
 }
 .jb-flow-shell .jf-workspace-topbar {
@@ -270,6 +271,7 @@
 .jb-flow-shell
   :is(
     [role="menu"],
+    [data-radix-popper-content-wrapper] > .bg-popover,
     [data-slot="popover-content"],
     [data-slot="hover-card-content"],
     [data-slot="select-content"],
