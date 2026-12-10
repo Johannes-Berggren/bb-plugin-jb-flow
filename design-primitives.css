@@ -20,7 +20,8 @@
   white-space: nowrap;
 }
 
-/* Count: muted by default; tones color it, "needs" also glows with polish on */
+/* Count: muted by default; tones color it, "needs" also glows with Glow.
+   Quiet keeps a capsule only for what needs you; other counts are numerals. */
 .jf-count {
   display: inline-flex;
   align-items: center;
@@ -51,10 +52,10 @@
   color: var(--jf-on-accent);
   font-weight: 600;
 }
-.jb-flow-shell .jf-count[data-tone="needs"] {
+.jb-flow-shell.jf-glow .jf-count[data-tone="needs"] {
   box-shadow: 0 0 12px -2px color-mix(in oklch, var(--jf-tone-needs) 70%, transparent);
 }
-.jb-flow-shell .jf-count[data-tone="accent"] {
+.jb-flow-shell.jf-glow .jf-count[data-tone="accent"] {
   box-shadow: 0 0 12px -2px color-mix(in oklch, var(--jf-accent) 70%, transparent);
 }
 .jf-count[data-tone="quiet"] {
@@ -63,6 +64,16 @@
   background: none;
   color: var(--jf-text-subtle);
   font-weight: 400;
+}
+.jb-flow-shell.jf-quiet .jf-count:not(:empty):not([data-tone="needs"], [data-tone="accent"]) {
+  min-width: 0;
+  padding: 0;
+  background: none;
+  font-weight: 400;
+}
+.jb-flow-shell.jf-quiet .jf-count[data-tone="needs"] {
+  background: var(--jf-accent);
+  color: var(--jf-on-accent);
 }
 
 /* Status dot */
@@ -95,7 +106,7 @@
   background: transparent;
   box-shadow: inset 0 0 0 1.5px currentColor;
 }
-.jb-flow-shell .jf-dot:is([data-state="needs"], [data-state="failed"], [data-state="running"]) {
+.jb-flow-shell.jf-glow .jf-dot:is([data-state="needs"], [data-state="failed"], [data-state="running"]) {
   box-shadow: 0 0 10px -1px currentColor;
 }
 .jf-dot[data-state="needs"]::after,
@@ -107,6 +118,13 @@
   border: 1.5px solid currentColor;
   opacity: 0;
   animation: jf-pulse 2s var(--jf-ease) infinite;
+}
+/* Quiet: dots hold still, and only needs-you, running and failed keep a color. */
+.jb-flow-shell.jf-quiet .jf-dot::after {
+  content: none;
+}
+.jb-flow-shell.jf-quiet .jf-dot:is([data-state="ready"], [data-state="merged"]) {
+  color: var(--jf-tone-muted);
 }
 
 /* Eyebrow: the one small label style */
@@ -210,7 +228,7 @@ button.jf-chip:hover {
   box-shadow: var(--jf-ring);
 }
 
-/* Dialogs: a frosted sheet over a softly blurred page (polish only). */
+/* Dialogs: a sheet over the page; with Glow, frosted over a softly blurred page. */
 .jb-flow-shell [data-jf-dialog] {
   border-color: var(--jf-surface-border);
   border-radius: var(--jf-radius-xl);
@@ -218,7 +236,7 @@ button.jf-chip:hover {
   box-shadow: var(--jf-highlight), var(--jf-shadow-lg);
   backdrop-filter: var(--jf-blur-strong);
 }
-.jb-flow-shell [data-jf-dialog-overlay] {
+.jb-flow-shell.jf-glow [data-jf-dialog-overlay] {
   backdrop-filter: blur(3px) saturate(120%);
 }
 
@@ -259,7 +277,8 @@ button.jf-chip:hover {
   opacity: 1;
 }
 
-/* Tabs: an underline in the item's color (--jf-ws-color) or the accent */
+/* Tabs: an underline in the item's color (--jf-ws-color) or the accent.
+   Quiet underlines in the text color. */
 .jf-tabs {
   display: flex;
   align-items: stretch;
@@ -303,6 +322,10 @@ button.jf-chip:hover {
 }
 .jf-tabs > [role="tab"][aria-selected="true"]::after {
   opacity: 1;
+  transform: none;
+}
+.jb-flow-shell.jf-quiet .jf-tabs > [role="tab"]::after {
+  background: var(--jf-text);
   transform: none;
 }
 
@@ -368,6 +391,18 @@ button.jf-chip:hover {
 }
 .jf-notice[data-tone="ready"] {
   --jf-notice-tone: var(--jf-tone-ready);
+}
+/* Small field labels (hover card, palette preview) are set in capitals with
+   Glow and without polish; Quiet keeps them as written. */
+.jb-flow-shell.jf-quiet .jf-field-label {
+  text-transform: none;
+  letter-spacing: 0;
+}
+/* Quiet: a hairline and a thin rule in the tone, on the page background. */
+.jb-flow-shell.jf-quiet .jf-notice {
+  border-color: var(--jf-surface-border);
+  border-inline-start: 2px solid var(--jf-notice-tone);
+  background: none;
 }
 .jf-error {
   color: var(--jf-tone-failed);
@@ -447,7 +482,8 @@ button.jf-chip:hover {
 }
 
 /* The shared shadcn Button (components/ui/button.tsx). Without polish it keeps
-   BB's ink button; with polish the primary action carries the accent gradient. */
+   BB's ink button; with polish the primary action carries the accent (a
+   gradient with Glow, solid with Quiet). */
 .jb-flow-shell [data-jf-button="default"] {
   background: var(--jf-gradient);
   color: var(--jf-on-accent);
@@ -457,6 +493,9 @@ button.jf-chip:hover {
 .jb-flow-shell [data-jf-button="default"]:hover:not(:disabled) {
   background: var(--jf-gradient);
   box-shadow: var(--jf-highlight), var(--jf-glow-strong);
+}
+.jb-flow-shell.jf-quiet [data-jf-button="default"]:hover:not(:disabled) {
+  background: color-mix(in oklch, var(--jf-accent) 88%, var(--jf-text));
 }
 .jb-flow-shell [data-jf-button="outline"] {
   border-color: var(--jf-surface-border);

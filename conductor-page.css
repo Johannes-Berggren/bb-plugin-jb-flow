@@ -379,13 +379,44 @@
   font: inherit;
 }
 
-/* With shell polish: the selected tab gets the accent gradient. */
-.jb-flow-shell .jf-cd-tab[aria-selected="true"]::after {
+/* --- Glow: the selected tab and the empty-state icon carry the accent
+   gradient and a soft glow. --- */
+.jb-flow-shell.jf-glow .jf-cd-tab[aria-selected="true"]::after {
   background: var(--jf-gradient);
   box-shadow: 0 0 8px color-mix(in oklch, var(--jf-accent) 50%, transparent);
 }
-.jb-flow-shell .jf-cd-empty-icon {
+.jb-flow-shell.jf-glow .jf-cd-empty-icon {
   background: var(--jf-gradient);
   box-shadow: 0 0 16px -4px color-mix(in oklch, var(--jf-accent) 60%, transparent);
   color: var(--jf-on-accent);
+}
+
+/* --- Quiet: neutral tiles; color only on dots, icons, text and the needs-you
+   count. The selected tab keeps its text-colored underline, like .jf-tabs. --- */
+.jb-flow-shell.jf-quiet .jf-cd h1,
+.jb-flow-shell.jf-quiet .jf-cd-page h1 {
+  font-size: var(--jf-text-md);
+}
+.jb-flow-shell.jf-quiet .jf-cd-tab {
+  font-size: var(--jf-text-sm);
+}
+.jb-flow-shell.jf-quiet .jf-cd-avatar {
+  color: var(--jf-text-muted);
+  background: var(--jf-fill-muted);
+}
+/* The tab count only ever counts threads that need you. */
+.jb-flow-shell.jf-quiet .jf-cd-count {
+  background: var(--jf-accent);
+  color: var(--jf-on-accent);
+  font-weight: 600;
+}
+/* Dots hold still. */
+.jb-flow-shell.jf-quiet .jf-cd-dot {
+  animation: none;
+}
+.jb-flow-shell.jf-quiet .jf-cd-activity li .jf-cd-activity-icon {
+  background: var(--jf-fill-muted);
+}
+.jb-flow-shell.jf-quiet .jf-cd-activity strong {
+  font-weight: 600;
 }

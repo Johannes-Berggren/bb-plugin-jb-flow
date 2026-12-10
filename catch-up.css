@@ -617,38 +617,16 @@
   }
 }
 
-/* --- with shell polish --- */
+/* --- with shell polish: shared by both skins. Tokens carry the skin (a
+   gradient with Glow, solid accent with Quiet). --- */
 .jb-flow-shell .jf-catchup-progress {
   background: var(--jf-fill-muted);
 }
 .jb-flow-shell .jf-catchup-progress > span {
   border-radius: var(--jf-radius-pill);
   background: var(--jf-gradient);
-  box-shadow: 0 0 10px color-mix(in oklch, var(--jf-accent) 55%, transparent);
 }
 .jb-flow-shell .jf-catchup[data-variant="overlay"] {
-  background: transparent;
-}
-/* In the dialog the card sits on a stack: the edges of the cards still to come. */
-.jb-flow-shell .jf-catchup[data-variant="overlay"] .jf-catchup-stage {
-  padding-bottom: 20px;
-}
-.jb-flow-shell .jf-catchup[data-variant="overlay"] .jf-catchup-card {
-  background: var(--card, var(--background));
-  box-shadow:
-    var(--jf-highlight),
-    0 7px 0 -4px var(--card, var(--background)),
-    0 7px 0 -3px var(--jf-surface-border),
-    0 14px 0 -8px color-mix(in oklch, var(--card, var(--background)) 75%, transparent),
-    0 14px 0 -7px color-mix(in oklch, var(--jf-surface-border) 60%, transparent),
-    var(--jf-shadow-md);
-}
-.jb-flow-shell .jf-catchup kbd {
-  border-bottom-width: 2px;
-  background: var(--jf-surface-raised);
-}
-.jb-flow-shell .jf-catchup-primary kbd,
-.jb-flow-shell .jf-catchup-done kbd {
   background: transparent;
 }
 .jb-flow-shell .jf-catchup-actions {
@@ -675,12 +653,45 @@
 .jb-flow-shell .jf-catchup-strip {
   background: var(--jf-fill-selected);
 }
-/* Home: a hero card with a gradient edge. */
 .jb-flow-shell .jf-catchup-home {
   margin-bottom: 12px;
   padding: 10px 12px;
-  border-color: transparent;
   border-radius: var(--jf-radius-lg);
+}
+.jb-flow-shell .jf-catchup-home[data-needs] .jf-catchup-home-detail {
+  color: var(--jf-tone-needs-text);
+}
+
+/* --- Glow: a glowing progress bar, a stack of cards still to come, raised
+   keycaps and a hero card with a gradient edge on Home. --- */
+.jb-flow-shell.jf-glow .jf-catchup-progress > span {
+  box-shadow: 0 0 10px color-mix(in oklch, var(--jf-accent) 55%, transparent);
+}
+/* In the dialog the card sits on a stack: the edges of the cards still to come. */
+.jb-flow-shell.jf-glow .jf-catchup[data-variant="overlay"] .jf-catchup-stage {
+  padding-bottom: 20px;
+}
+.jb-flow-shell.jf-glow .jf-catchup[data-variant="overlay"] .jf-catchup-card {
+  background: var(--card, var(--background));
+  box-shadow:
+    var(--jf-highlight),
+    0 7px 0 -4px var(--card, var(--background)),
+    0 7px 0 -3px var(--jf-surface-border),
+    0 14px 0 -8px color-mix(in oklch, var(--card, var(--background)) 75%, transparent),
+    0 14px 0 -7px color-mix(in oklch, var(--jf-surface-border) 60%, transparent),
+    var(--jf-shadow-md);
+}
+.jb-flow-shell.jf-glow .jf-catchup kbd {
+  border-bottom-width: 2px;
+  background: var(--jf-surface-raised);
+}
+.jb-flow-shell.jf-glow .jf-catchup-primary kbd,
+.jb-flow-shell.jf-glow .jf-catchup-done kbd {
+  background: transparent;
+}
+/* Home: a hero card with a gradient edge. */
+.jb-flow-shell.jf-glow .jf-catchup-home {
+  border-color: transparent;
   background:
     linear-gradient(
         120deg,
@@ -702,13 +713,13 @@
     transform var(--jf-dur) var(--jf-ease),
     box-shadow var(--jf-dur) var(--jf-ease);
 }
-.jb-flow-shell .jf-catchup-home:hover {
+.jb-flow-shell.jf-glow .jf-catchup-home:hover {
   transform: translateY(-1px);
   box-shadow:
     var(--jf-highlight),
     0 14px 32px -16px color-mix(in oklch, var(--jf-accent) 75%, transparent);
 }
-.jb-flow-shell .jf-catchup-home-icon {
+.jb-flow-shell.jf-glow .jf-catchup-home-icon {
   width: 30px;
   height: 30px;
   border-radius: 50%;
@@ -716,11 +727,62 @@
   box-shadow: 0 0 14px -2px color-mix(in oklch, var(--jf-accent) 60%, transparent);
   color: var(--jf-on-accent);
 }
-.jb-flow-shell .jf-catchup-home[data-needs] .jf-catchup-home-detail {
-  color: var(--jf-tone-needs-text);
-}
-.jb-flow-shell .jf-catchup-home:hover .jf-catchup-home-go {
+.jb-flow-shell.jf-glow .jf-catchup-home:hover .jf-catchup-home-go {
   color: var(--jf-accent);
+}
+
+/* --- Quiet: one flat card with a hairline, no colored edges or tints. The
+   tier shows in the meta line; Home stays a plain row with its count. --- */
+.jb-flow-shell.jf-quiet .jf-catchup-card[data-tier] {
+  border-left: 1px solid var(--jf-surface-border);
+}
+.jb-flow-shell.jf-quiet .jf-catchup[data-variant="page"] .jf-catchup-card[data-tier] {
+  border-left: 0;
+}
+/* Callouts: a hairline and a thin rule in the tone, like .jf-notice. */
+.jb-flow-shell.jf-quiet .jf-catchup-callout {
+  border: 1px solid var(--jf-surface-border);
+  border-inline-start: 2px solid var(--jf-tone-needs-text);
+  background: none;
+}
+.jb-flow-shell.jf-quiet .jf-catchup-callout-error {
+  border-inline-start-color: var(--jf-tone-failed);
+}
+.jb-flow-shell.jf-quiet .jf-catchup-swipe-hint {
+  border: 1px solid var(--jf-surface-border);
+  background: var(--jf-surface-overlay);
+  box-shadow: var(--jf-shadow-md);
+}
+.jb-flow-shell.jf-quiet .jf-catchup-swipe-hint[data-side="done"] {
+  color: var(--jf-tone-ready);
+}
+/* New arrivals are not a needs-you count: a plain tool button, not an accent pill. */
+.jb-flow-shell.jf-quiet .jf-catchup-pill {
+  border: 1px solid var(--jf-surface-border);
+  border-radius: var(--jf-radius-md);
+  background: transparent;
+  color: var(--jf-text);
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+}
+.jb-flow-shell.jf-quiet .jf-catchup-pill:hover {
+  background: var(--jf-fill-hover);
+}
+.jb-flow-shell.jf-quiet .jf-catchup-end-title {
+  font-size: var(--jf-text-md);
+}
+.jb-flow-shell.jf-quiet .jf-catchup-home-text strong {
+  font-weight: 600;
+}
+.jb-flow-shell.jf-quiet .jf-catchup-home:hover .jf-catchup-home-go {
+  color: var(--jf-text);
+}
+/* A short fade instead of the deal-in slide. */
+@media (prefers-reduced-motion: no-preference) {
+  .jb-flow-shell.jf-quiet .jf-catchup-card,
+  .jb-flow-shell.jf-quiet .jf-catchup-strip {
+    animation: jf-catchup-fade var(--jf-dur-fast) var(--jf-ease);
+  }
 }
 
 @keyframes jf-catchup-deal {
@@ -729,8 +791,13 @@
     transform: translateY(4px);
   }
 }
+@keyframes jf-catchup-fade {
+  from {
+    opacity: 0;
+  }
+}
 @media (prefers-reduced-motion: reduce) {
-  .jb-flow-shell .jf-catchup-home:hover {
+  .jb-flow-shell.jf-glow .jf-catchup-home:hover {
     transform: none;
   }
   .jf-catchup-card,

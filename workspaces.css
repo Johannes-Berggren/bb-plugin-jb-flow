@@ -115,11 +115,21 @@
     inset 0 0 0 1px color-mix(in oklch, var(--jf-tab-color) 28%, transparent),
     var(--jf-shadow-sm);
 }
-.jb-flow-shell .jf-workspace-tabs button[aria-selected="true"] {
+/* Glow: a brighter ring and a glow in the workspace color. Not while focused,
+   so the shell's focus ring still wins. */
+.jb-flow-shell.jf-glow .jf-workspace-tabs button[aria-selected="true"]:not(:focus-visible) {
   box-shadow:
     var(--jf-highlight),
     inset 0 0 0 1px color-mix(in oklch, var(--jf-tab-color) 34%, transparent),
     0 0 20px -6px color-mix(in oklch, var(--jf-tab-color) 55%, transparent);
+}
+/* Quiet: a neutral fill; the workspace color stays in the tab's dot. */
+.jb-flow-shell.jf-quiet .jf-workspace-tabs button[aria-selected="true"] {
+  background: var(--jf-fill-selected);
+  color: var(--jf-text);
+}
+.jb-flow-shell.jf-quiet .jf-workspace-tabs button[aria-selected="true"]:not(:focus-visible) {
+  box-shadow: none;
 }
 /* The total is reference; the number that asks for something is the filled pill beside it. */
 .jf-workspace-tabs .jf-workspace-tab-count {
@@ -151,13 +161,24 @@
   background: var(--jf-tone-needs-text);
   flex-shrink: 0;
 }
-.jb-flow-shell .jf-workspace-needs-you {
+.jb-flow-shell.jf-glow .jf-workspace-needs-you {
   box-shadow:
     var(--jf-highlight),
     0 0 12px -2px color-mix(in oklch, var(--jf-needs-color) 65%, transparent);
 }
-.jb-flow-shell .jf-workspace-attention {
+.jb-flow-shell.jf-glow .jf-workspace-attention {
   box-shadow: 0 0 6px color-mix(in oklch, var(--jf-tone-needs) 80%, transparent);
+}
+/* Quiet: the count that asks for you is a solid accent capsule in every
+   workspace; the attention mark is a small flat dot. */
+.jb-flow-shell.jf-quiet .jf-workspace-needs-you {
+  background: var(--jf-accent);
+  color: var(--jf-on-accent);
+}
+.jb-flow-shell.jf-quiet .jf-workspace-attention {
+  width: 6px;
+  height: 6px;
+  background: var(--jf-tone-needs);
 }
 
 .jf-workspace-global-tab {
@@ -232,6 +253,11 @@
   color: var(--muted-foreground);
   letter-spacing: 0.04em;
   text-transform: uppercase;
+}
+.jb-flow-shell.jf-quiet .jf-workspace-list-label {
+  font-size: var(--jf-text-xs);
+  letter-spacing: normal;
+  text-transform: none;
 }
 .jf-workspace-list button {
   display: flex;
@@ -541,6 +567,13 @@
 .jf-workspace-first:hover {
   background: color-mix(in oklab, var(--primary) 10%, transparent);
 }
+.jb-flow-shell.jf-quiet .jf-workspace-first {
+  border-style: solid;
+  border-color: var(--jf-surface-border);
+}
+.jb-flow-shell.jf-quiet .jf-workspace-first:hover {
+  background: var(--jf-fill-hover);
+}
 
 /* Workspace colors. One hue per name, tuned for each mode; an element carrying
    data-jf-color reads its color from --jf-ws-color. */
@@ -582,6 +615,22 @@
 .jf-workspace-monogram[data-jf-color] {
   border-color: color-mix(in oklch, var(--jf-ws-color) 50%, var(--border));
   background: color-mix(in oklch, var(--jf-ws-color) 16%, var(--background));
+}
+/* Quiet: a plain monogram, the color as a small dot in its corner. */
+.jb-flow-shell.jf-quiet .jf-workspace-monogram {
+  position: relative;
+  border-color: var(--jf-surface-border);
+  background: transparent;
+}
+.jb-flow-shell.jf-quiet .jf-workspace-monogram[data-jf-color]::after {
+  content: "";
+  position: absolute;
+  right: 2px;
+  bottom: 2px;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--jf-ws-color);
 }
 .jf-workspace-colors {
   display: flex;

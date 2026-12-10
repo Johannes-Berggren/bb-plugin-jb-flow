@@ -1,11 +1,14 @@
 /* JB Flow design tokens: the one place for scales, color roles, elevation and
    motion. Every other stylesheet reads these instead of re-deriving values.
 
-   Two layers:
+   Layers:
    - :root holds solid, BB-native values. With "Polish the entire BB
      interface" off, JB Flow surfaces look like stock BB.
-   - .jb-flow-shell (the polish setting) switches the same tokens to the
-     "glass & glow" look: translucent surfaces, gradient accent, soft glows.
+   - With polish on, <html> carries .jb-flow-shell plus one skin class that
+     switches the same tokens:
+     - .jf-quiet (the default): flat and minimal. Solid surfaces, hairlines,
+       smaller corners, one solid accent, no blur or glow.
+     - .jf-glow: translucent surfaces, gradient accent, soft glows.
    Themes may set --jf-theme-* to tune the accent pair and the ambient light;
    any other theme gets values derived from its --primary. */
 :root {
@@ -108,8 +111,27 @@
   }
 }
 
-/* Glass & glow: only with the polish setting on. */
-.jb-flow-shell {
+/* Quiet: flat and minimal. Color is a rare signal, not decoration. */
+.jf-quiet {
+  --jf-radius-xs: 3px;
+  --jf-radius-sm: 4px;
+  --jf-radius-md: 6px;
+  --jf-radius-lg: 8px;
+  --jf-radius-xl: 10px;
+  --jf-ease-spring: var(--jf-ease);
+  --jf-surface-border: var(--border-hairline, var(--border));
+  --jf-ring: 0 0 0 2px color-mix(in oklch, var(--jf-accent) 55%, transparent);
+  --jf-shadow-sm: 0 0 transparent;
+  --jf-shadow-md: 0 1px 2px rgb(0 0 0 / 0.04);
+  --jf-shadow-lg: 0 10px 28px rgb(0 0 0 / 0.1), 0 1px 3px rgb(0 0 0 / 0.06);
+}
+.dark.jf-quiet {
+  --jf-shadow-md: 0 1px 2px rgb(0 0 0 / 0.2);
+  --jf-shadow-lg: 0 12px 32px rgb(0 0 0 / 0.38), 0 1px 3px rgb(0 0 0 / 0.24);
+}
+
+/* Glow: glass & glow. */
+.jf-glow {
   --jf-gradient: linear-gradient(120deg, var(--jf-accent), var(--jf-accent-2));
   --jf-ambient: var(--jf-ambient-color, var(--jf-theme-ambient, var(--jf-accent)));
   --jf-ambient-2: var(--jf-theme-ambient-2, var(--jf-accent-2));
@@ -134,14 +156,14 @@
     0 0 0 1px color-mix(in oklch, var(--jf-accent) 70%, transparent),
     0 0 0 4px color-mix(in oklch, var(--jf-accent) 18%, transparent);
 }
-.dark.jb-flow-shell {
+.dark.jf-glow {
   --jf-highlight: inset 0 1px 0 rgb(255 255 255 / 0.06);
   --jf-fill-selected: color-mix(in oklch, var(--jf-accent) 17%, transparent);
 }
 
 /* People who ask for less transparency or more contrast get solid surfaces. */
 @media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
-  .jb-flow-shell {
+  .jf-glow {
     --jf-surface: var(--card);
     --jf-surface-raised: var(--card);
     --jf-surface-overlay: var(--popover);

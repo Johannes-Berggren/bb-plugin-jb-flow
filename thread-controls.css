@@ -302,3 +302,40 @@
     display: none;
   }
 }
+
+/* --- Quiet ---------------------------------------------------------------- */
+/* Reply keycaps lie flat on a neutral fill. The recommended one carries a 1px
+   accent border; a picked one and Go stay solid accent (via --jf-gradient). */
+.jb-flow-shell.jf-quiet .jf-thread-choice-button {
+  border-bottom-width: 1px;
+}
+
+.jb-flow-shell.jf-quiet .jf-thread-choice-button:not([data-selected="true"], .jf-thread-choice-submit) {
+  border-color: transparent;
+  background: var(--jf-fill-muted);
+}
+
+.jb-flow-shell.jf-quiet .jf-thread-choice-button[data-recommended="true"]:not([data-selected="true"], .jf-thread-choice-submit) {
+  border-color: var(--jf-accent);
+}
+
+.jb-flow-shell.jf-quiet .jf-thread-choice-button:not([data-selected="true"], .jf-thread-choice-submit):hover:not(:disabled) {
+  background: var(--jf-fill-hover);
+}
+
+.jb-flow-shell.jf-quiet :is(.jf-thread-choice-submit, .jf-thread-choice-button[data-selected="true"]):hover:not(:disabled) {
+  background: color-mix(in oklch, var(--jf-accent) 88%, var(--jf-text));
+}
+
+/* Panels fade in quickly instead of springing up. */
+@media (prefers-reduced-motion: no-preference) {
+  .jb-flow-shell.jf-quiet .jf-thread-control-panel:not([hidden]) {
+    animation: jf-thread-panel-fade var(--jf-dur-fast) var(--jf-ease);
+  }
+}
+
+@keyframes jf-thread-panel-fade {
+  from {
+    opacity: 0;
+  }
+}

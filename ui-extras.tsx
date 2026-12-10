@@ -165,7 +165,7 @@ export function PrList({ prs, compact = false, action }: {
       {[...byRepo.entries()].map(([repo, list]) => (
         <div key={repo}>
           {byRepo.size > 1 || !compact ? (
-            <div className="mb-0.5 text-[10px] font-medium uppercase tracking-wide text-muted-foreground">
+            <div className="jf-field-label mb-0.5 text-[10px] font-medium uppercase tracking-wide text-muted-foreground">
               {repo.split("/")[1] ?? repo}
             </div>
           ) : null}
@@ -223,7 +223,7 @@ type Preview = { goal: string; done: string; next: string; blocked: string; late
 function Field({ label, children, tone }: { label: string; children: ReactNode; tone?: string }) {
   return (
     <div className="flex gap-2 text-xs leading-snug">
-      <span className="w-12 shrink-0 pt-px text-[10px] font-medium uppercase tracking-wide text-muted-foreground">{label}</span>
+      <span className="jf-field-label w-12 shrink-0 pt-px text-[10px] font-medium uppercase tracking-wide text-muted-foreground">{label}</span>
       <span className={cn("line-clamp-2 min-w-0 flex-1", tone)}>{children}</span>
     </div>
   );

@@ -68,6 +68,10 @@
   background: var(--jf-surface-raised);
   box-shadow: var(--jf-highlight), var(--jf-shadow-sm);
 }
+/* Quiet has no shadow to lift the thumb, so it takes a hairline. */
+.jb-flow-shell.jf-quiet .jf-sidebar-view button[aria-pressed="true"] {
+  box-shadow: 0 0 0 1px var(--jf-surface-border);
+}
 .jf-triage-keyboard {
   flex: none;
   cursor: help;
@@ -122,8 +126,20 @@
   border-color: color-mix(in oklch, var(--jf-tone-needs) 40%, transparent);
   color: var(--jf-text);
 }
-.jb-flow-shell .jf-filter-chip[data-jf-needs] {
+.jb-flow-shell.jf-glow .jf-filter-chip[data-jf-needs] {
   box-shadow: 0 0 14px -4px color-mix(in oklch, var(--jf-tone-needs) 60%, transparent);
+}
+/* Quiet: neutral chips with muted glyphs (failures keep their color); the
+   needs-you count is the one accent capsule. Pressed comes last so it wins. */
+.jb-flow-shell.jf-quiet .jf-filter-chip svg:not(.jf-tone-failed) {
+  color: inherit;
+}
+.jb-flow-shell.jf-quiet .jf-filter-chip[data-jf-needs] {
+  border-color: var(--jf-surface-border);
+}
+.jb-flow-shell.jf-quiet :is(.jf-filter-chip, .jf-tag-chip)[aria-pressed="true"] {
+  border-color: transparent;
+  box-shadow: none;
 }
 .jf-filter-label {
   overflow: hidden;
@@ -137,6 +153,16 @@
 .jf-filter-chip[data-jf-needs] .jf-filter-count {
   color: var(--jf-tone-needs-text);
   font-weight: 600;
+}
+.jb-flow-shell.jf-quiet .jf-filter-chip[data-jf-needs] .jf-filter-count {
+  min-width: 16px;
+  padding: 0 5px;
+  border-radius: var(--jf-radius-pill);
+  background: var(--jf-accent);
+  color: var(--jf-on-accent);
+  font-variant-numeric: tabular-nums;
+  line-height: 16px;
+  text-align: center;
 }
 .jf-machine-filters {
   margin: 8px 0 2px;
@@ -191,6 +217,10 @@
 .jf-triage [data-jb-flow-section-header] button {
   min-width: 0;
 }
+/* Quiet: a filter's group header shows its glyph in the header's own gray. */
+.jb-flow-shell.jf-quiet .jf-triage [data-jb-flow-section-header] svg:not(.jf-tone-failed) {
+  color: inherit;
+}
 .jf-triage .jf-thread-row {
   min-height: 34px;
   height: auto;
@@ -198,8 +228,8 @@
   font-size: var(--jf-text-sm);
   gap: 8px;
 }
-/* Status glyphs: the one that needs you glows, the rest stay quiet. */
-.jb-flow-shell .jf-status-icon[data-jf-status="needs"] svg {
+/* Status glyphs: in Glow the one that needs you glows. */
+.jb-flow-shell.jf-glow .jf-status-icon[data-jf-status="needs"] svg {
   filter: drop-shadow(0 0 4px color-mix(in oklch, var(--jf-tone-needs) 75%, transparent));
 }
 /* Rows in a multi-row selection, and the bar that acts on them. */
@@ -222,6 +252,30 @@
   padding: 0 6px 0 2px;
   font-weight: 600;
   font-variant-numeric: tabular-nums;
+}
+.jb-flow-shell.jf-quiet .jf-triage .jf-thread-row-selected,
+.jb-flow-shell.jf-quiet .jf-triage .jf-thread-row-selected:hover {
+  background: var(--jf-fill-selected);
+  box-shadow: inset 0 0 0 1px var(--jf-surface-border);
+}
+/* Quiet: only needs-you and failed keep their color; a run is a still accent
+   dot instead of a spinner. Forced colors keep the glyph. */
+.jb-flow-shell.jf-quiet
+  :is(.jf-status-icon, .jf-thread-row)
+  :is(.jf-tone-running, .jf-tone-ready, .jf-tone-merged, .jf-tone-accent) {
+  color: var(--jf-tone-muted);
+}
+@media (forced-colors: none) {
+  .jb-flow-shell.jf-quiet .jf-status-icon > svg[class*="animate-spin"] {
+    display: none;
+  }
+  .jb-flow-shell.jf-quiet .jf-status-icon:has(> svg[class*="animate-spin"])::before {
+    content: "";
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--jf-tone-running);
+  }
 }
 .jf-row-copy {
   flex: 1;
@@ -256,6 +310,11 @@
   margin-inline: 7px;
   font-size: 10px;
   letter-spacing: 0.04em;
+}
+.jb-flow-shell.jf-quiet .jf-triage .jf-sections-divider {
+  font-size: var(--jf-text-xs);
+  letter-spacing: normal;
+  text-transform: none;
 }
 .jf-triage section > p {
   padding-left: 25px;
@@ -347,13 +406,16 @@
 .jf-home-dot[data-waiting] {
   box-shadow: 0 0 0 3px color-mix(in oklch, var(--jf-tone-needs) 22%, transparent);
 }
-.jb-flow-shell .jf-home-dot {
+.jb-flow-shell.jf-glow .jf-home-dot {
   box-shadow: 0 0 8px color-mix(in oklch, var(--jf-tone-needs) 55%, transparent);
 }
-.jb-flow-shell .jf-home-dot[data-waiting] {
+.jb-flow-shell.jf-glow .jf-home-dot[data-waiting] {
   box-shadow:
     0 0 0 3px color-mix(in oklch, var(--jf-tone-needs) 22%, transparent),
     0 0 10px color-mix(in oklch, var(--jf-tone-needs) 55%, transparent);
+}
+.jb-flow-shell.jf-quiet .jf-home-dot {
+  box-shadow: none;
 }
 .jf-home-lead {
   flex-shrink: 0;

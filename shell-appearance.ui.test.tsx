@@ -7,12 +7,22 @@ import {
 } from "@get-bb/plugin-sdk/testing/app";
 import { mountShellAppearance } from "./shell-appearance";
 
+const classes = () => {
+  const list = document.documentElement.classList;
+  return {
+    shell: list.contains("jb-flow-shell"),
+    quiet: list.contains("jf-quiet"),
+    glow: list.contains("jf-glow"),
+  };
+};
+
 afterEach(() => {
   cleanup();
-  document.documentElement.classList.remove("jb-flow-shell");
+  document.documentElement.classList.remove("jb-flow-shell", "jf-quiet", "jf-glow");
+  window.localStorage.clear();
 });
 
-it("applies globally, follows the appearance setting, and cleans up on disable/reload", async () => {
+it("applies globally, follows the appearance settings, and cleans up on disable/reload", async () => {
   const app = await loadPluginApp(() => import("./app"));
   const mounted = await mountPluginContentScripts(
     {
@@ -26,58 +36,68 @@ it("applies globally, follows the appearance setting, and cleans up on disable/r
   const preference = app.appOverlays.find(
     (overlay) => overlay.id === "shell-appearance-preference",
   )!;
-  expect(document.documentElement.classList.contains("jb-flow-shell")).toBe(
-    true,
-  );
+  // Quiet is the default skin.
+  expect(classes()).toEqual({ shell: true, quiet: true, glow: false });
 
   const disabled = renderSlot(
     preference,
     {},
-    { settings: { polishShell: false } },
+    { settings: { polishShell: false, skin: "glow" } },
   );
-  expect(document.documentElement.classList.contains("jb-flow-shell")).toBe(
-    false,
-  );
+  expect(classes()).toEqual({ shell: false, quiet: false, glow: false });
   disabled.lifecycle.unmount();
 
-  const enabled = renderSlot(
+  const glow = renderSlot(
     preference,
     {},
-    { settings: { polishShell: true } },
+    { settings: { polishShell: true, skin: "glow" } },
   );
-  expect(document.documentElement.classList.contains("jb-flow-shell")).toBe(
-    true,
+  expect(classes()).toEqual({ shell: true, quiet: false, glow: true });
+  glow.lifecycle.unmount();
+
+  const quiet = renderSlot(
+    preference,
+    {},
+    { settings: { polishShell: true, skin: "quiet" } },
   );
-  enabled.lifecycle.unmount();
+  expect(classes()).toEqual({ shell: true, quiet: true, glow: false });
+  quiet.lifecycle.unmount();
 
   await mounted.lifecycle.dispose();
-  expect(document.documentElement.classList.contains("jb-flow-shell")).toBe(
-    false,
-  );
+  expect(classes()).toEqual({ shell: false, quiet: false, glow: false });
   window.dispatchEvent(
-    new CustomEvent("jb-flow-shell-appearance", { detail: true }),
+    new CustomEvent("jb-flow-shell-appearance", {
+      detail: { enabled: true, skin: "glow" },
+    }),
   );
-  expect(document.documentElement.classList.contains("jb-flow-shell")).toBe(
-    false,
+  expect(classes()).toEqual({ shell: false, quiet: false, glow: false });
+});
+
+it("starts a reload in the last skin", () => {
+  const first = new AbortController();
+  mountShellAppearance({ signal: first.signal });
+  window.dispatchEvent(
+    new CustomEvent("jb-flow-shell-appearance", {
+      detail: { enabled: true, skin: "glow" },
+    }),
   );
+  first.abort();
+  const second = new AbortController();
+  mountShellAppearance({ signal: second.signal });
+  expect(classes()).toEqual({ shell: true, quiet: false, glow: true });
+  second.abort();
 });
 
 it("removes shell styling immediately on abort and ignores malformed preferences", () => {
   const controller = new AbortController();
   const dispose = mountShellAppearance({ signal: controller.signal });
-  window.dispatchEvent(
-    new CustomEvent("jb-flow-shell-appearance", { detail: "false" }),
-  );
-  expect(document.documentElement.classList.contains("jb-flow-shell")).toBe(
-    true,
-  );
+  for (const detail of ["false", false, { enabled: false }, { enabled: true, skin: "neon" }]) {
+    window.dispatchEvent(new CustomEvent("jb-flow-shell-appearance", { detail }));
+  }
+  expect(classes()).toEqual({ shell: true, quiet: true, glow: false });
   controller.abort();
-  expect(document.documentElement.classList.contains("jb-flow-shell")).toBe(
-    false,
-  );
+  expect(classes()).toEqual({ shell: false, quiet: false, glow: false });
   dispose?.();
   mountShellAppearance({ signal: controller.signal });
-  expect(document.documentElement.classList.contains("jb-flow-shell")).toBe(
-    false,
-  );
+  expect(classes()).toEqual({ shell: false, quiet: false, glow: false });
 });
