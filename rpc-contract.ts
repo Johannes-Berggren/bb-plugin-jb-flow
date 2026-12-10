@@ -266,11 +266,15 @@ export const rpcContract = defineRpcContract({
     output: z.object({ queued: z.boolean() }),
   },
   next_needs_me: {
-    input: z.object({ archiveThreadId: z.string().nullable() }),
+    /** `workspaceId`: stay in this workspace tab ("unassigned" is No workspace); null or absent walks every workspace. */
+    input: z.object({ archiveThreadId: z.string().nullable(), workspaceId: z.string().nullable().optional() }),
     output: z.object({ opened: z.string().nullable() }),
   },
   /** The threads that need you, most urgent first: what "next" walks through. */
-  needs_me_queue: { input: z.null(), output: z.object({ threadIds: z.array(z.string()) }) },
+  needs_me_queue: {
+    input: z.object({ workspaceId: z.string().nullable().optional() }).nullable(),
+    output: z.object({ threadIds: z.array(z.string()) }),
+  },
   plan_models: {
     input: z.object({ threadId: z.string(), includeApprovalModel: z.boolean().optional() }),
     output: z.object({

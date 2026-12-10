@@ -279,8 +279,9 @@ JB Flow palette:
 - **Open what needs me side by side** (Alt+Shift+O) opens the threads that need
   you as panes beside the ones already open, most urgent first, until the split
   is full, and ends on the most urgent one. It uses the same order as **Open the
-  next thread that needs me**: Now, or Needs me with Now and Focus off. Threads
-  already open are skipped. Where splits are off it opens the first thread only.
+  next thread that needs me**: Now, or Needs me with Now and Focus off, in the
+  workspace tab you're in. Threads already open are skipped. Where splits are
+  off it opens the first thread only.
 - **Update status in every open pane…** lists the open panes whose status
   report is out of date (none yet, the agent has replied since, or over 6 hours
   old) and asks them all with one click. A thread that is working, stopped on
@@ -551,7 +552,7 @@ Add model IDs to **Highlight high-cost models** in the JB Flow settings, one per
   | Shortcut | Command |
   |---|---|
   | Alt+Shift+S | Snooze this thread |
-  | Alt+Shift+N | Open the next thread that needs me. With **Now and Focus** on, it steps through Now in order from the thread you're on, across every workspace, because threads stay in Now after you read them. A subthread that needs you is opened itself, in the order the list shows it: under its parent's row, after the parent if the parent is in Now too |
+  | Alt+Shift+N | Open the next thread that needs me. With **Now and Focus** on, it steps through Now in order from the thread you're on, because threads stay in Now after you read them. Inside a workspace tab it stays in that workspace, like **Next in Now** under the composer, and says you're all caught up when the tab has nothing left; under **All** it walks every workspace. A subthread that needs you is opened itself, in the order the list shows it: under its parent's row, after the parent if the parent is in Now too |
   | Alt+Shift+O | Open what needs me side by side, as split panes (see Split panes) |
   | Alt+Shift+F | Add this thread to Focus, or remove it |
   | Alt+Shift+E | Archive and open the next one (a pinned thread is left as is) |

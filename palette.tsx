@@ -19,7 +19,8 @@ import {
   useSdk,
   useSettings,
 } from "@get-bb/plugin-sdk/app";
-import { useBranchPr } from "./branch-pr";
+import { useBranchPr, useBranchPrs } from "./branch-pr";
+import type { BranchPr } from "./branch-pr-contract";
 import { DEV_AUTORUN, DEV_SERVERS_TAB, PRS_TAB } from "./panel-tabs";
 import type { PluginSidebarThread, PluginThreadActionEntry, PluginThreadActionTarget } from "@get-bb/plugin-sdk/app";
 import type { FlowState, rpcContract } from "./server";
@@ -58,8 +59,8 @@ import { CATCH_UP_EVENT, buildQueue, needsYou } from "./catch-up-model";
 import { OPEN_QUEUE_EVENT, STATUS_PANES_EVENT } from "./pane-commands-model";
 import { DUE_PRESETS, formatDue, parseDue, SNOOZE_PRESETS, formatWhen, parseWhen } from "./when";
 import { focusLimitOf } from "./now-model";
-import { switchWorkspace, useSelectedWorkspace, useWorkspaces } from "./workspace-client";
-import { readRecentThreads, useRecentThreadsTracker } from "./recents";
+import { openNextNeedsMe, switchWorkspace, useSelectedWorkspace, useWorkspaces } from "./workspace-client";
+import { readRecentThreads, useCurrentThreadId, useRecentThreadsTracker } from "./recents";
 import { inWorkspace, workspaceForThread } from "./workspaces";
 import { PR_TONE, StatusIcon, ThreadPreviewCard, attentionLabel, prGlyph, rowStatus, runInfo, threadPrs, useNow, useThreadPreview } from "./ui-extras";
 import type { RowStatus } from "./ui-extras";
@@ -270,6 +271,8 @@ function target(thread: ThreadInfo | null, sidebar: PluginSidebarThread | undefi
 
 /** `answer` is what picking it sends: the number, or "go 2" for a go-list. */
 type Reply = { n: number; text: string; recommended: boolean; answer: string };
+/** One shared empty list, so a thread without choices doesn't look new on every render. */
+const NO_REPLIES: Reply[] = [];
 
 /** The numbered choices a thread's last reply offers, for one-key answers. */
 function useReplies(threadId: string | null): Reply[] {
@@ -291,7 +294,7 @@ function useReplies(threadId: string | null): Reply[] {
       live = false;
     };
   }, [rpc, threadId]);
-  return replies?.threadId === threadId ? replies.options : [];
+  return replies?.threadId === threadId ? replies.options : NO_REPLIES;
 }
 
 /** bb's full-text search over titles and messages, debounced like bb's own. */
@@ -385,6 +388,8 @@ export function Palette({
   const navigate = useBbNavigate();
   const panel = useAppPanel();
   const context = useBbContext();
+  // With split panes the route keeps the first pane's thread; "this thread" is the one you're working in.
+  const currentThreadId = useCurrentThreadId();
   const pluginId = usePluginId();
   const { threads, projects, sections: threadSections } = useSidebarThreads();
   const settings = useSettings().values;
@@ -455,7 +460,7 @@ export function Palette({
     () => Object.fromEntries(threads.map((thread) => [thread.id, workspaceForThread(thread, workspaceState, threads)])),
     [threads, workspaceState],
   );
-  const workspaces = workspacesOn ? workspaceState.workspaces : [];
+  const workspaces = useMemo(() => (workspacesOn ? workspaceState.workspaces : []), [workspacesOn, workspaceState.workspaces]);
   // Inside a workspace tab the palette searches that workspace, as the sidebar shows it.
   const scopeWorkspace = workspacesOn ? selectedWorkspace : null;
   const scopeName =
@@ -470,7 +475,7 @@ export function Palette({
     [threadsById, scopeWorkspace, workspaceState, threads],
   );
   const lanes = useMemo(() => resolveLanes(threadSections, flow?.laneSections), [threadSections, flow?.laneSections]);
-  const current = context.threadId ? (threadsById.get(context.threadId) ?? null) : null;
+  const current = currentThreadId ? (threadsById.get(currentThreadId) ?? null) : null;
   const parsed = parseQuery(query);
   const placeMode = level?.mode.kind === "place" ? level.mode.place : null;
   const server = useServerSearch(
@@ -534,7 +539,7 @@ export function Palette({
 
   const projectName = (projectId: string) => projectsById.get(projectId)?.name ?? "this project";
   // No project in view: leave the choice to bb's new-thread screen rather than guess.
-  const composeProject = context.projectId ?? current?.projectId ?? null;
+  const composeProject = current?.projectId ?? context.projectId ?? null;
 
   /** Everything you can do to one thread: replies, snooze, moves, PRs, then bb's and other plugins' actions. */
   const threadEntries = (thread: ThreadInfo, replies: readonly Reply[], hostActions: readonly PluginThreadActionEntry[], typed: string): Entry[] => {
@@ -787,7 +792,7 @@ export function Palette({
           keywords: "done triage inbox",
           icon: <Icon name="Archive" />,
           thread: true,
-          run: () => rpc.call("next_needs_me", { archiveThreadId: here.id }),
+          run: () => openNextNeedsMe(rpc, here.id),
         },
       );
       if ((flow?.threadPrs[here.id] ?? []).length > 0) {
@@ -802,7 +807,7 @@ export function Palette({
       );
     }
     entries.push(
-      { id: "next-needs-me", title: "Open the next thread that needs me", keywords: "triage inbox", icon: <Glyph name="question" />, run: () => rpc.call("next_needs_me", { archiveThreadId: null }) },
+      { id: "next-needs-me", title: "Open the next thread that needs me", keywords: "triage inbox", icon: <Glyph name="question" />, run: () => openNextNeedsMe(rpc, null) },
       { id: "open-queue-panes", title: "Open what needs me side by side", keywords: "triage inbox split panes queue now all", icon: <Glyph name="question" />, run: () => window.dispatchEvent(new CustomEvent(OPEN_QUEUE_EVENT)) },
     );
     if (monitorOn)
@@ -863,45 +868,65 @@ export function Palette({
         ? threadEntries(level.mode.thread, modeReplies, modeHostActions, query)
         : level.mode.entries;
   const entriesById = new Map<string, Entry>((levelEntries ?? appEntries).map((entry) => [entry.id, entry]));
-  const everything: PaletteInput = {
-    threads,
-    projects,
-    sections: threadSections,
-    lanes: lanes.map((lane) => ({ sectionId: lane.sectionId, title: lane.title })),
-    workspaces,
-    workspaceOf,
-    selectedWorkspace,
-    flow,
-    nowEnabled: nowOn,
-    currentThreadId: context.threadId,
-    recent,
-    frecency,
-    actions: appEntries.map((entry): PaletteAction => ({ id: entry.id, title: entry.title, keywords: entry.keywords, thread: entry.thread })),
-    server,
-    files,
-    now,
-  };
-  const input = scopeWorkspace === null ? everything : onlyWhere(everything, belongs);
+  const appActions = useMemo(
+    () => appEntries.map((entry): PaletteAction => ({ id: entry.id, title: entry.title, keywords: entry.keywords, thread: entry.thread })),
+    [appEntries],
+  );
+  const laneList = useMemo(() => lanes.map((lane) => ({ sectionId: lane.sectionId, title: lane.title })), [lanes]);
+  // Ranking every thread is the palette's costliest step: redo it only when its inputs change,
+  // not on each arrow key or pointer move.
+  const everything = useMemo(
+    (): PaletteInput => ({
+      threads,
+      projects,
+      sections: threadSections,
+      lanes: laneList,
+      workspaces,
+      workspaceOf,
+      selectedWorkspace,
+      flow,
+      nowEnabled: nowOn,
+      currentThreadId,
+      recent,
+      frecency,
+      actions: appActions,
+      server,
+      files,
+      now,
+    }),
+    [threads, projects, threadSections, laneList, workspaces, workspaceOf, selectedWorkspace, flow, nowOn, currentThreadId, recent, frecency, appActions, server, files, now],
+  );
+  const input = useMemo(() => (scopeWorkspace === null ? everything : onlyWhere(everything, belongs)), [everything, scopeWorkspace, belongs]);
+  const listed = useMemo((): Section[] | null => {
+    if (placeMode !== null) {
+      if (placeMode.kind === "workspace") {
+        // Another workspace than the tab's: start from everything, and ask bb's own workspace test.
+        const inPlace = (threadId: string, projectId: string) =>
+          inWorkspace(threadsById.get(threadId) ?? { id: threadId, projectId, sectionId: null, parentThreadId: null }, placeMode.id, workspaceState, threads);
+        return browse(everything, placeMode, query, inPlace);
+      }
+      return browse(input, placeMode, query, placeBelongs(input, placeMode));
+    }
+    if (level !== null) return null;
+    return query.trim() === "" && scope === "all" ? home(input) : search(input, scope, query);
+  }, [placeMode, everything, input, query, scope, level, threadsById, workspaceState, threads]);
   let sections: Section[];
-  if (placeMode !== null) {
-    if (placeMode.kind === "workspace") {
-      // Another workspace than the tab's: start from everything, and ask bb's own workspace test.
-      const inPlace = (threadId: string, projectId: string) =>
-        inWorkspace(threadsById.get(threadId) ?? { id: threadId, projectId, sectionId: null, parentThreadId: null }, placeMode.id, workspaceState, threads);
-      sections = browse(everything, placeMode, query, inPlace);
-    } else sections = browse(input, placeMode, query, placeBelongs(input, placeMode));
-  } else if (levelEntries !== null) {
-    const pinned = levelEntries.filter((entry) => entry.pinned);
-    const ranked = search({ ...input, actions: levelEntries.filter((entry) => !entry.pinned) }, "actions", query)[0]?.items ?? [];
+  if (listed !== null) {
+    sections = listed;
+  } else {
+    // A thread's or a sub-list's actions: a short list, ranked as you type.
+    const entries = levelEntries ?? [];
+    const pinned = entries.filter((entry) => entry.pinned);
+    const ranked = search({ ...input, actions: entries.filter((entry) => !entry.pinned) }, "actions", query)[0]?.items ?? [];
     const items: PaletteItem[] = [
       ...pinned.map((entry): PaletteItem => ({ kind: "action", id: `action:${entry.id}`, actionId: entry.id, title: entry.title, ranges: {} })),
       ...ranked,
     ];
     sections = items.length ? [{ id: "actions", title: level?.mode.kind === "thread" ? level.mode.thread.title : level?.mode.kind === "list" ? level.mode.title : "", items }] : [];
-  } else {
-    sections = query.trim() === "" && scope === "all" ? home(input) : search(input, scope, query);
   }
   const rows = sections.flatMap((section) => section.items);
+  // Every listed thread's branch PR in one query; a lookup per row made opening slow.
+  const branchPrs = useBranchPrs(rows.map((row) => (row.kind === "thread" ? threadsById.get(row.threadId)?.environment?.id : null)));
   const activeIndex = Math.max(0, rows.findIndex((row) => row.id === activeId));
   const active = rows[activeIndex] ?? null;
   const previewThreadId =
@@ -1012,7 +1037,7 @@ export function Palette({
         done(() => (secondary ? navigate.toThread(item.threadId) : openUrl(item.pr.url)));
         return;
       case "workspace":
-        done(() => switchWorkspace(item.workspaceId, { state: workspaceState, threads, projects, currentThreadId: context.threadId, navigate }));
+        done(() => switchWorkspace(item.workspaceId, { state: workspaceState, threads, projects, currentThreadId, navigate }));
         return;
       case "project":
         done(() => (item.compose ? navigate.toCompose({ projectId: item.projectId, focusPrompt: true }) : navigate.toProject(item.projectId)));
@@ -1360,6 +1385,7 @@ export function Palette({
                         entry={item.kind === "action" ? entriesById.get(item.actionId) : undefined}
                         flow={flow}
                         thread={item.kind === "thread" || item.kind === "pr" ? threadsById.get(item.threadId) : undefined}
+                        branchPr={branchPrOf(item.kind === "thread" ? threadsById.get(item.threadId) : undefined, branchPrs)}
                         project={(projectId) => projectsById.get(projectId)}
                         workspaceName={(threadId) => workspaces.find((workspace) => workspace.id === workspaceOf[threadId])?.name ?? null}
                         currentWorkspace={selectedWorkspace}
@@ -1465,11 +1491,18 @@ function Highlight({ text, ranges }: { text: string; ranges: readonly Range[] | 
   return <>{parts}</>;
 }
 
+const branchPrOf = (thread: PluginSidebarThread | undefined, prs: ReadonlyMap<string, BranchPr>) => {
+  const environmentId = thread?.environment?.id;
+  return environmentId ? (prs.get(environmentId) ?? null) : null;
+};
+
 type RowProps = {
   item: PaletteItem;
   entry: Entry | undefined;
   flow: FlowState | null;
   thread: PluginSidebarThread | undefined;
+  /** The thread's branch PR, from the palette's one batched lookup. */
+  branchPr: BranchPr | null;
   project: (projectId: string) => { name: string; isPersonal: boolean } | undefined;
   workspaceName: (threadId: string) => string | null;
   currentWorkspace: string | null;
@@ -1579,8 +1612,7 @@ function threadStatus(
   return rowStatus(thread, busy, flow?.watching[thread.id], prs, busy ? runInfo(flow?.running[thread.id], now) : null);
 }
 
-function ThreadRow({ item, flow, thread, project, workspaceName, now }: RowProps & { item: Extract<PaletteItem, { kind: "thread" }> }) {
-  const pullRequest = useBranchPr(thread?.environment?.id);
+function ThreadRow({ item, flow, thread, branchPr: pullRequest, project, workspaceName, now }: RowProps & { item: Extract<PaletteItem, { kind: "thread" }> }) {
   const title = thread?.displayTitle ?? item.server?.title ?? "Untitled thread";
   const projectId = thread?.projectId ?? item.server?.projectId ?? "";
   const owner = project(projectId);
@@ -1695,7 +1727,7 @@ function PaletteTips({ mod, alt }: { mod: string; alt: string }) {
         <dt><kbd>#</kbd></dt><dd>Pull requests, or <code>#123</code> for one</dd>
         <dt><kbd>@</kbd></dt><dd>Workspaces and projects</dd>
         <dt><kbd>/</kbd></dt><dd>Files in this thread's checkout</dd>
-        <dt><code>is:needs</code></dt><dd>Also <code>is:running</code>, <code>is:snoozed</code>, <code>is:unread</code>, <code>is:pinned</code>, <code>is:pr</code></dd>
+        <dt><code>is:needs</code></dt><dd>Also <code>is:running</code>, <code>is:snoozed</code>, <code>is:unread</code>, <code>is:pinned</code>, <code>is:pr</code>, <code>is:focus</code>, <code>is:due</code></dd>
         <dt><code>in:</code></dt><dd>A project; <code>ws:</code> a workspace, <code>lane:</code> a lane or section</dd>
         <dt><kbd>⇥</kbd></dt><dd>A thread's actions: reply, snooze <code>tomorrow</code>, <code>tag urgent</code>, move. On a project, workspace or lane: its threads</dd>
         <dt><kbd>{mod}↵</kbd></dt><dd>Open a thread in a split</dd>

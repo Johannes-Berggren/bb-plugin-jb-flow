@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useSyncExternalStore } from "react";
+import { toast } from "sonner";
 import { useRealtime, useRealtimeConnectionState, useRpc } from "@get-bb/plugin-sdk/app";
 import type { BbNavigate, PluginSidebarProject, PluginSidebarThread } from "@get-bb/plugin-sdk/app";
 import type { rpcContract } from "./server";
@@ -109,6 +110,36 @@ export function useSelectedWorkspace() {
     () => (workspacesEnabled ? selection : null),
   );
 }
+/**
+ * The selected workspace tab outside React (commands, window events): null for All,
+ * while the Workspaces setting is off, or when the tab's workspace no longer exists.
+ */
+export function currentWorkspaceTab(): string | null {
+  const selected = workspacesEnabled ? selection : null;
+  if (selected === null || selected === "unassigned" || !snapshot.ready) return selected;
+  return snapshot.state.workspaces.some((workspace) => workspace.id === selected) ? selected : null;
+}
+
+/**
+ * "Open the next thread that needs me", in the workspace tab you're in, as the
+ * composer's Next in Now does. Says so when that tab has nothing left.
+ */
+export async function openNextNeedsMe(
+  rpc: Pick<ReturnType<typeof useRpc<typeof rpcContract>>, "call">,
+  archiveThreadId: string | null,
+): Promise<string | null> {
+  const workspaceId = currentWorkspaceTab();
+  const { opened } = await rpc.call("next_needs_me", { archiveThreadId, workspaceId });
+  if (opened === null) {
+    const name =
+      workspaceId === "unassigned"
+        ? "No workspace"
+        : (snapshot.state.workspaces.find((workspace) => workspace.id === workspaceId)?.name ?? null);
+    toast(name ? `You’re all caught up in ${name}.` : "You’re all caught up.");
+  }
+  return opened;
+}
+
 export function rememberWorkspaceThread(workspaceId: string | null, threadId: string) {
   try {
     sessionStorage.setItem(`jb-flow-workspace-last:${workspaceId ?? "all"}`, threadId);

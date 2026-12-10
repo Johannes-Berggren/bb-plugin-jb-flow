@@ -4,6 +4,7 @@
 import { describe, expect, it } from "vitest";
 import { createFocus } from "./focus";
 import { createNowQueue } from "./now-queue";
+import { EMPTY_WORKSPACES, type WorkspaceState } from "./workspaces";
 
 const HOUR = 3_600_000;
 const SNOOZED = "sec_snoozed";
@@ -33,7 +34,7 @@ function thread(id: string, overrides: Record<string, unknown> = {}) {
 /** Blocked on a prompt since `hoursAgo`. */
 const blocked = (hoursAgo: number) => ({ hasPendingInteraction: true, latestAttentionAt: Date.now() - hoursAgo * HOUR });
 
-function queue(threads: ReturnType<typeof thread>[], { nowQueue = true } = {}) {
+function queue(threads: ReturnType<typeof thread>[], { nowQueue = true, workspaces = EMPTY_WORKSPACES }: { nowQueue?: boolean; workspaces?: WorkspaceState } = {}) {
   const opened: string[] = [];
   const bb = {
     storage: { kv: { get: async () => null, set: async () => undefined } },
@@ -58,6 +59,7 @@ function queue(threads: ReturnType<typeof thread>[], { nowQueue = true } = {}) {
     findSnoozedSection,
     watchingByThread: empty as never,
     listAllActiveThreads: async () => threads as never,
+    workspaces: async () => workspaces,
   });
   return { ...now, opened };
 }
@@ -123,6 +125,33 @@ describe("the server's Now queue with subthreads", () => {
   it("a subthread whose parent is gone is a row of its own", async () => {
     const q = queue([thread("orphan", { parentThreadId: "archived-parent", ...blocked(1) })]);
     expect(await order(q)).toEqual(["orphan"]);
+  });
+
+  it("stays in a workspace tab when given one, and says when it has nothing left", async () => {
+    const workspaces: WorkspaceState = {
+      ...EMPTY_WORKSPACES,
+      workspaces: [{ id: "ws_product", name: "Product", color: "teal", projectIds: ["proj_web"], sectionIds: [], pluginIds: [], sectionOrder: [], groupByProject: false }],
+    };
+    const threads = [
+      thread("web", blocked(1)),
+      thread("web-child", { parentThreadId: "web-root" }),
+      thread("web-root", { ...blocked(3) }),
+      thread("api", { projectId: "proj_api", ...blocked(2) }),
+    ];
+    const q = queue(threads, { workspaces });
+    const scoped = async (workspaceId: string | null) =>
+      ((await q.rpc.needs_me_queue({ workspaceId } as never)) as { threadIds: string[] }).threadIds;
+    // Every workspace: the oldest wait first.
+    expect(await scoped(null)).toEqual(["web-root", "api", "web"]);
+    expect(await scoped("ws_product")).toEqual(["web-root", "web"]);
+    expect(await scoped("unassigned")).toEqual(["api"]);
+    // From a thread in another workspace, next starts at the top of this one.
+    expect(await q.rpc.next_needs_me({ archiveThreadId: null, workspaceId: "ws_product" } as never)).toEqual({ opened: "web-root" });
+    expect(await q.nextThread("web-root", null, { workspaceId: "ws_product" })).toBe("web");
+    // Nothing waiting in the tab: nothing opens, even though another workspace has work.
+    const empty = queue([thread("api", { projectId: "proj_api", ...blocked(2) })], { workspaces });
+    expect(await empty.rpc.next_needs_me({ archiveThreadId: null, workspaceId: "ws_product" } as never)).toEqual({ opened: null });
+    expect(empty.opened).toEqual([]);
   });
 
   it("with Now off, next goes to a subthread that needs you, oldest first", async () => {
