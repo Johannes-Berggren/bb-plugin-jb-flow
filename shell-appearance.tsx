@@ -1,6 +1,7 @@
 import { useEffect } from "react";
 import { useSettings } from "@get-bb/plugin-sdk/app";
 import "./shell-appearance.css";
+import "./quiet-space.css";
 
 const SHELL_CLASS = "jb-flow-shell";
 const APPEARANCE_EVENT = "jb-flow-shell-appearance";
