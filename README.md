@@ -89,16 +89,29 @@ The key BB uses for Search threads (⌘K, or Ctrl+K on Windows and Linux, unless
 rebound it under Settings → Keyboard) opens JB Flow's palette instead. Press the key
 again or Escape to close it.
 
-- **An empty query shows your triage.** Sections: *Now* (with **Now and Focus** on, in the sidebar's order), *Needs you* (oldest first),
-  *Running*, *PRs to act on* (failing checks, changes requested, conflicts, ready to
-  merge), *Recent* (the threads you visited) and *This thread*.
+- **An empty query shows the sidebar's groups,** in its order, for the workspace tab
+  you're in: Pinned, Now (or Needs me with **Now and Focus** off), Stalled, the lanes,
+  your sections, Done and Snoozed.
+  - A group open in the sidebar lists its first rows (Now as many as the sidebar
+    shows), then *Show all N in …*.
+  - A group you folded in the sidebar (Moving, Low, your sections, Done and Snoozed
+    start folded) is one row under *Collapsed groups*, with its count. Enter or Tab
+    opens it as a list, in the sidebar's order; typing searches inside it.
+  - *Recent* (three threads you visited that aren't listed already) follows Now and
+    Stalled, and *This thread*'s actions come last.
+- **Filter chips.** Under the search field, the sidebar's filters that have threads in
+  them (Needs me, Stalled, Your move, Ready to go, Running, PR action, Ready to merge,
+  Autopilot, Done) show with their counts. A chip adds its `is:` word to the query, or
+  removes it.
 - **Inside a workspace tab, the palette searches that workspace.** Its threads, their
   messages (archived ones too) and their PRs; threads in other workspaces stay out, as in
   the sidebar. Workspaces, projects and actions are still listed, so you can switch. On
   *All* it searches everything.
 - **Typing searches everything at once.**
   - Threads match on their title, project, branch, PR numbers and titles, tags,
-    workspace and section. The ones you pick often and the ones waiting on you rank first.
+    workspace and section. Among equal matches, what the sidebar says needs you ranks
+    first: Now in its order, then Stalled, Needs me, Your move and Ready to go, then
+    running threads. Done threads sink. The ones you pick often rank higher too.
   - BB's full-text search adds message matches, with snippets, and archived threads.
   - Pull requests, workspaces, projects and actions are ranked into the same list,
     below the threads: thread title matches first, then message matches.
@@ -113,8 +126,14 @@ again or Escape to close it.
   - A group with more matches than fit ends in *Show all N …*. For threads, messages
     and archived matches, that opens *Threads & messages*: every match, up to 50 per
     group from BB's full-text search.
-  - Filters: `is:needs`, `is:running`, `is:snoozed`, `is:unread`, `is:pinned`, `is:pr`,
-    `is:focus` and `is:due` narrow threads, with or without text.
+  - Filters narrow threads, with or without text. The sidebar's: `is:needs`,
+    `is:stalled`, `is:your-move`, `is:ready` (Ready to go), `is:pr-action`,
+    `is:mergeable` (Ready to merge), `is:autopilot` and `is:done`. Also `is:running`,
+    `is:moving`, `is:snoozed`, `is:unread`, `is:pinned`, `is:pr`, `is:focus` and
+    `is:due`. While you type `is:`, the palette offers them with their counts.
+  - Tags and machines: `#urgent` or `tag:urgent` (after other words too; `#123` still
+    finds a PR) and `on:mac-studio` (the machine a thread runs on). Both complete as you
+    type.
   - Place filters: `in:billing-api` (a project), `ws:ops` (a workspace) and `lane:priority`
     (a lane or section) narrow threads to that place. The start of any word in the name
     is enough (`in:bill`), and while you type one the palette offers the matching names
@@ -151,8 +170,10 @@ again or Escape to close it.
     keyboards) still types it; Tab on the thread gets you the same action.
 
 Rows show the same status icon as the Triage list, plus project, workspace, PR state,
-tags, snooze and branch. On wide windows a pane beside the results previews the
-selected thread: its goal, next step or blocker, PRs and details, as in the Triage
+tags, snooze and branch. On the right, a row gives the sidebar's reason line
+("Waiting for your answer", "Checks failed on #12"), amber when it's urgent; a row
+without one shows its status. On wide windows a pane beside the results previews the
+selected thread: its reason, goal, next step or blocker, PRs and details, as in the Triage
 hover card. When the selection isn't a thread, the pane shows the scopes and keys.
 
 Close the palette without running anything and reopen it within 30 seconds: your

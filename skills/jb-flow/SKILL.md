@@ -52,9 +52,10 @@ When a user asks how to keep track of what matters most, point them here.
 A UI feature, with no CLI. While the **⌘K opens the JB Flow palette** setting is on (it
 is by default), BB's Search threads key opens JB Flow's palette. That key is ⌘K unless
 it was rebound. In the palette:
-- Typing searches threads, messages, PRs, workspaces, projects and actions.
+- An empty query shows the sidebar's groups in its order (Now, Stalled, the lanes, Done …), with chips for its filters. Groups folded in the sidebar are one row each that opens the group.
+- Typing searches threads, messages, PRs, workspaces, projects and actions. What the sidebar says needs the user ranks first.
 - `>` narrows to actions, `#` to PRs, `@` to workspaces, projects, lanes and sections, and `/` to files in the open thread's checkout.
-- `is:needs`, `is:running`, `is:snoozed`, `is:unread`, `is:pinned`, `is:pr`, `is:focus` and `is:due` filter threads; `in:<project>`, `ws:<workspace>` and `lane:<lane or section>` filter by place.
+- `is:needs`, `is:stalled`, `is:your-move`, `is:ready`, `is:pr-action`, `is:mergeable`, `is:autopilot`, `is:done`, `is:running`, `is:moving`, `is:snoozed`, `is:unread`, `is:pinned`, `is:pr`, `is:focus` and `is:due` filter threads; `in:<project>`, `ws:<workspace>`, `lane:<lane or section>`, `#<tag>` (or `tag:`) and `on:<machine>` filter by place, tag or machine.
 - Tab on a project, workspace, lane or section lists all its threads, grouped like the sidebar.
 - Tab on a thread lists its actions, including snooze, reply and move.
 - On a selected thread row, ⌥E archives, ⌥S snoozes, ⌥F toggles Focus, ⌥U toggles read and ⌥1–5 moves it to a lane, and the palette stays open (Alt on Windows and Linux).

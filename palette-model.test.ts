@@ -23,6 +23,7 @@ import {
   type PaletteThread,
   type Section,
 } from "./palette-model.ts";
+import type { PaletteTriage, PaletteTriageGroup, SmartId } from "./triage-model.ts";
 
 const NOW = 1_800_000_000_000;
 const HOUR = 3_600_000;
@@ -79,6 +80,7 @@ const input = (changes: Partial<PaletteInput> = {}): PaletteInput => ({
 const ids = (sections: readonly Section[]) => sections.map((section) => section.id);
 const itemIds = (section: Section | undefined) => section?.items.map((item) => item.id) ?? [];
 const group = (sections: readonly Section[], id: string) => sections.find((section) => section.id === id);
+const nowFlow = (changes: Partial<NonNullable<PaletteInput["flow"]>>) => ({ ...input().flow!, ...changes });
 
 test("parseQuery splits is: filters from words", () => {
   assert.deepEqual(parseQuery("  Fix is:running  billing is:Needs is:bogus "), {
@@ -97,7 +99,7 @@ test("parseQuery reads place words, with aliases, and the one still being typed"
     { key: "in", value: "billing" },
     { key: "lane", value: "prio" },
   ]);
-  assert.deepEqual(query.partial, { key: "ws", value: "" });
+  assert.deepEqual(query.partial, { key: "ws", value: "", prefix: "ws:" });
   assert.equal(parseQuery("project:web ").partial, null);
   assert.deepEqual(parseQuery("project:web").places, [{ key: "in", value: "web" }]);
   // Other words with a colon stay text.
@@ -242,39 +244,131 @@ test("server hits add a snippet to listed threads and append the rest", () => {
   assert.deepEqual(itemIds(group(sections, "archived")), ["thread:z"]);
 });
 
-test("home lists needs-you, running, PRs to act on, recent and this thread, without repeats", () => {
-  const flow = {
-    ...input().flow!,
-    awaiting: { c: NOW - HOUR },
-    running: { r: { since: NOW - HOUR, lastEventAt: NOW } },
-    threadPrs: { p: [pr(7, "checks_failed"), pr(8, "checks_pending"), pr(9, "merged", { state: "merged" })] },
-    snoozes: { s: { until: NOW + HOUR, note: null, fromSectionId: null, snoozedAt: NOW } },
-  };
+const SMART_IDS: SmartId[] = ["needs", "stalled", "yourMove", "readyToGo", "running", "prAction", "readyToMerge", "autopilot", "done"];
+/** The sidebar's model as the palette gets it: groups, and only the sets a test names. */
+const triageOf = (
+  groups: Array<Partial<PaletteTriageGroup> & { id: string; threadIds: string[] }>,
+  { sets = {}, ...extra }: Partial<Omit<PaletteTriage, "sets">> & { sets?: Partial<Record<SmartId, string[]>> } = {},
+): PaletteTriage => ({
+  groups: groups.map((group) => ({ title: group.id, count: group.threadIds.length, collapsed: false, ...group })),
+  sets: Object.fromEntries(SMART_IDS.map((id) => [id, new Set(sets[id] ?? [])])) as unknown as PaletteTriage["sets"],
+  counts: Object.fromEntries(SMART_IDS.map((id) => [id, sets[id]?.length ?? 0])) as PaletteTriage["counts"],
+  nowRank: new Map(),
+  moving: new Set(),
+  hosts: {},
+  ...extra,
+});
+
+test("home follows the sidebar: open groups list their first rows, folded ones are one row, Recent follows Stalled", () => {
+  const nowIds = Array.from({ length: 9 }, (_, index) => `n${index}`);
   const threads = [
-    thread("q", "Question", { hasPendingInteraction: true, latestAttentionAt: NOW - 2 * HOUR }),
-    thread("c", "Asks you", { isUnread: true, latestAttentionAt: NOW - 3 * HOUR }),
-    thread("s", "Snoozed ask", { hasPendingInteraction: true }),
-    thread("r", "Deploying", { status: "active" }),
-    thread("p", "Has PRs"),
+    ...nowIds.map((id) => thread(id, `Now ${id}`)),
+    thread("m", "Moving"),
+    thread("s", "Stalled"),
+    ...["a1", "a2", "a3", "a4", "a5"].map((id) => thread(id, `Active ${id}`)),
+    thread("d1", "Done one"),
+    thread("d2", "Done two"),
+    thread("r", "Recent elsewhere"),
     thread("x", "Archived", { isArchived: true }),
     thread("here", "Current"),
   ];
+  const triage = triageOf([
+    { id: "now", title: "Now", threadIds: nowIds },
+    { id: "moving", title: "Moving", threadIds: ["m"], collapsed: true },
+    { id: "stalled", title: "Stalled", threadIds: ["s"] },
+    { id: "lane:active", title: "Active", threadIds: ["a1", "a2", "a3", "a4", "a5"] },
+    { id: "done", title: "Done", threadIds: ["d1", "d2", "x"], collapsed: true },
+  ]);
   const sections = home(
     input({
       threads,
-      flow,
+      triage,
       currentThreadId: "here",
-      recent: ["here", "q", "x", "p"],
+      recent: ["here", "a1", "x", "a5", "s", "r"],
       actions: [{ id: "snooze", title: "Snooze…", thread: true }, { id: "next", title: "Next" }],
     }),
   );
-  assert.deepEqual(ids(sections), ["needs", "running", "pr-attention", "recent", "this-thread"]);
-  assert.deepEqual(itemIds(group(sections, "needs")), ["thread:c", "thread:q"]);
-  assert.deepEqual(itemIds(group(sections, "running")), ["thread:r"]);
-  assert.deepEqual(itemIds(group(sections, "pr-attention")), ["pr:https://github.com/acme/web-app/pull/7"]);
-  // q is already listed; the current thread and archived threads aren't recent.
-  assert.deepEqual(itemIds(group(sections, "recent")), ["thread:p"]);
+  assert.deepEqual(ids(sections), ["group:now", "group:stalled", "recent", "group:lane:active", "collapsed", "this-thread"]);
+  // Now shows as many rows as the sidebar's, then the rest as one row.
+  assert.deepEqual(itemIds(group(sections, "group:now")), [...nowIds.slice(0, 7).map((id) => `thread:${id}`), "group-more:now"]);
+  assert.deepEqual(itemIds(group(sections, "group:lane:active")), ["thread:a1", "thread:a2", "thread:a3", "thread:a4", "group-more:lane:active"]);
+  // Recent leaves out what's listed, the current thread and archived ones; a5 is past Active's first rows.
+  assert.deepEqual(itemIds(group(sections, "recent")), ["thread:a5", "thread:r"]);
+  const folded = group(sections, "collapsed")!.items;
+  assert.deepEqual(folded.map((item) => item.id), ["group:moving", "group:done"]);
+  // An archived thread doesn't count.
+  assert.deepEqual(folded[1], { kind: "group", id: "group:done", groupId: "done", name: "Done", count: 2, more: false });
   assert.deepEqual(itemIds(group(sections, "this-thread")), ["action:snooze"]);
+});
+
+test("a sidebar group opens as a list in its order, and searches inside it", () => {
+  const threads = [thread("d1", "Ship exports"), thread("d2", "Ship invoices"), thread("o", "Ship other")];
+  const all = input({ threads, triage: triageOf([{ id: "done", title: "Done", threadIds: ["d2", "d1"], collapsed: true }]) });
+  const place = { kind: "group" as const, id: "done", name: "Done" };
+  assert.deepEqual(browse(all, place, "").map((section) => section.items.map((item) => item.id)), [["thread:d2", "thread:d1"]]);
+  assert.deepEqual(itemIds(group(browse(all, place, "ship"), "threads")).sort(), ["thread:d1", "thread:d2"]);
+  assert.equal(placeBelongs(all, place)("o", "p1"), false);
+});
+
+test("the sidebar's filters, tags and machines narrow threads", () => {
+  const threads = ["s", "y", "g", "d", "m", "t", "h", "plain"].map((id) => thread(id, `Task ${id}`));
+  const all = input({
+    threads,
+    flow: nowFlow({ tags: { t: ["urgent"] } }),
+    triage: triageOf([], { sets: { stalled: ["s"], yourMove: ["y"], readyToGo: ["g"], done: ["d"] }, moving: new Set(["m"]), hosts: { h: "Mac Studio" } }),
+  });
+  const found = (query: string) => itemIds(group(search(all, "threads", query), "threads"));
+  assert.deepEqual(found("is:stalled"), ["thread:s"]);
+  assert.deepEqual(found("is:your-move"), ["thread:y"]);
+  assert.deepEqual(found("is:yourmove"), ["thread:y"]);
+  assert.deepEqual(found("is:ready"), ["thread:g"]);
+  assert.deepEqual(found("is:done"), ["thread:d"]);
+  assert.deepEqual(found("is:moving"), ["thread:m"]);
+  assert.deepEqual(found("tag:urg"), ["thread:t"]);
+  assert.deepEqual(found("task #urgent"), ["thread:t"]);
+  assert.deepEqual(found("on:mac"), ["thread:h"]);
+  // Without the sidebar's model they match nothing, rather than everything.
+  assert.deepEqual(itemIds(group(search(input({ threads }), "threads", "is:stalled"), "threads")), []);
+  // A number after # is still text, for a PR.
+  assert.deepEqual(parseQuery("#12 fix").tokens, ["#12", "fix"]);
+});
+
+test("is:, # and on: complete as you type", () => {
+  const all = input({
+    threads: [thread("t", "Tagged"), thread("h", "Elsewhere")],
+    flow: nowFlow({ tags: { t: ["urgent"], gone: ["stale-tag"] } }),
+    triage: triageOf([], { sets: { stalled: ["t"] }, hosts: { h: "Mac Studio" } }),
+  });
+  const completing = (query: string) => itemIds(group(search(all, "all", query), "complete"));
+  assert.deepEqual(completing("is:sta"), ["complete:is:stalled"]);
+  assert.ok(completing("is:").includes("complete:is:your-move"));
+  // Only tags on threads here.
+  assert.deepEqual(completing("fix #"), ["complete:#urgent"]);
+  assert.deepEqual(completing("on:"), ["complete:on:mac-studio"]);
+  const stalled = group(search(all, "all", "is:st"), "complete")!.items[0]!;
+  assert.deepEqual(stalled.kind === "complete" && [stalled.label, stalled.detail], ["Stalled", "1"]);
+});
+
+test("ranking follows the sidebar: Now by its order, then Stalled, Your move, Running; Done sinks", () => {
+  const threads = [
+    thread("plain", "Task plain"),
+    thread("done", "Task done"),
+    thread("run", "Task run", { status: "active" }),
+    thread("move", "Task move"),
+    thread("stuck", "Task stuck"),
+    thread("second", "Task second"),
+    thread("first", "Task first"),
+  ];
+  const triage = triageOf([], { sets: { stalled: ["stuck"], yourMove: ["move"], done: ["done"] }, nowRank: new Map([["first", 0], ["second", 1]]) });
+  assert.deepEqual(itemIds(group(search(input({ threads, triage }), "threads", "task"), "threads")), [
+    "thread:first",
+    "thread:second",
+    "thread:stuck",
+    "thread:move",
+    "thread:run",
+    "thread:plain",
+    "thread:done",
+  ]);
 });
 
 test("home falls back to the latest threads before any visit", () => {
@@ -348,34 +442,6 @@ test("the files scope keeps bb's order and highlights names", () => {
   assert.equal(group(search(input({ files }), "all", "pal"), "files"), undefined);
 });
 
-const nowFlow = (changes: Partial<NonNullable<PaletteInput["flow"]>>) => ({ ...input().flow!, ...changes });
-
-test("with Now on, the empty query leads with it, in its order", () => {
-  const threads = [thread("late", "Late"), thread("focused", "Focused", { latestAttentionAt: NOW - 30 * HOUR }), thread("other", "Other")];
-  const sections = home(
-    input({
-      threads,
-      nowEnabled: true,
-      flow: nowFlow({ awaiting: { focused: NOW - 30 * HOUR, late: NOW - HOUR }, focused: { focused: 1 }, due: { late: { at: NOW + HOUR, reason: null, source: "you", setAt: 0 } } }),
-    }),
-  );
-  assert.equal(ids(sections)[0], "now");
-  assert.deepEqual(itemIds(group(sections, "now")), ["thread:late", "thread:focused"]);
-});
-
-test("a thread shows once: Now keeps it out of Needs you", () => {
-  const threads = [thread("a", "Blocked", { hasPendingInteraction: true })];
-  const sections = home(input({ threads, nowEnabled: true }));
-  assert.deepEqual(itemIds(group(sections, "now")), ["thread:a"]);
-  assert.equal(group(sections, "needs"), undefined);
-});
-
-test("with Now off, the empty query is as before", () => {
-  const threads = [thread("a", "Blocked", { hasPendingInteraction: true })];
-  const sections = home(input({ threads, flow: nowFlow({ focused: { a: 1 } }) }));
-  assert.equal(group(sections, "now"), undefined);
-  assert.deepEqual(itemIds(group(sections, "needs")), ["thread:a"]);
-});
 
 test("is:focus and is:due narrow threads", () => {
   const threads = [thread("a", "Alpha"), thread("b", "Beta"), thread("c", "Gamma")];

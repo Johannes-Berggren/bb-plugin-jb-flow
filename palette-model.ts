@@ -5,9 +5,10 @@
 import type { PluginSidebarThread } from "@get-bb/plugin-sdk/app";
 import type { PrStatus } from "./prs";
 import type { FlowState } from "./server";
+import type { PaletteTriage } from "./triage-model";
 import { needsMe } from "./needs-me.ts";
-import { nowQueue, sidebarNowThread } from "./now-model.ts";
 import { groupByProject } from "./sidebar-groups.ts";
+import { NOW_ROWS } from "./triage-model.ts";
 
 export type Range = [start: number, end: number];
 
@@ -25,7 +26,24 @@ export const SCOPE_LABEL: Record<Exclude<Scope, "all">, string> = {
   files: "Files",
 };
 
-export type Filter = "needs" | "running" | "snoozed" | "unread" | "pinned" | "pr" | "focus" | "due";
+export type Filter =
+  | "needs"
+  | "running"
+  | "snoozed"
+  | "unread"
+  | "pinned"
+  | "pr"
+  | "focus"
+  | "due"
+  // The sidebar's own: what its filters, Now and Done hold.
+  | "stalled"
+  | "yourMove"
+  | "readyToGo"
+  | "prAction"
+  | "readyToMerge"
+  | "autopilot"
+  | "done"
+  | "moving";
 const FILTER_WORDS: Record<string, Filter> = {
   needs: "needs",
   "needs-me": "needs",
@@ -40,35 +58,112 @@ const FILTER_WORDS: Record<string, Filter> = {
   pinned: "pinned",
   pr: "pr",
   prs: "pr",
+  stalled: "stalled",
+  yourmove: "yourMove",
+  "your-move": "yourMove",
+  ready: "readyToGo",
+  "ready-to-go": "readyToGo",
+  praction: "prAction",
+  "pr-action": "prAction",
+  mergeable: "readyToMerge",
+  "ready-to-merge": "readyToMerge",
+  autopilot: "autopilot",
+  done: "done",
+  moving: "moving",
 };
-export const FILTER_HINTS = ["is:needs", "is:running", "is:snoozed", "is:unread", "is:pinned", "is:pr", "is:focus", "is:due", "in:project", "ws:workspace", "lane:section"] as const;
+/** The word the palette writes for each filter, and what it's called. */
+export const FILTERS: Record<Filter, { word: string; label: string }> = {
+  needs: { word: "needs", label: "Needs you" },
+  stalled: { word: "stalled", label: "Stalled" },
+  yourMove: { word: "your-move", label: "Your move" },
+  readyToGo: { word: "ready", label: "Ready to go" },
+  running: { word: "running", label: "Running" },
+  prAction: { word: "pr-action", label: "PR action" },
+  readyToMerge: { word: "mergeable", label: "Ready to merge" },
+  autopilot: { word: "autopilot", label: "Autopilot" },
+  done: { word: "done", label: "Done" },
+  moving: { word: "moving", label: "Moving" },
+  focus: { word: "focus", label: "In Focus" },
+  due: { word: "due", label: "Has a due date" },
+  unread: { word: "unread", label: "Unread" },
+  pinned: { word: "pinned", label: "Pinned" },
+  snoozed: { word: "snoozed", label: "Snoozed" },
+  pr: { word: "pr", label: "Has a PR" },
+};
+export const FILTER_HINTS = [
+  ...Object.values(FILTERS).map((filter) => `is:${filter.word}`),
+  "in:project",
+  "ws:workspace",
+  "lane:section",
+  "tag:name",
+  "on:machine",
+] as const;
 
-/** Where a thread is: `in:` its project, `ws:` its workspace, `lane:` its lane or section. */
-export type PlaceKey = "in" | "ws" | "lane";
-const PLACE_WORDS: Record<string, PlaceKey> = { in: "in", project: "in", ws: "ws", workspace: "ws", lane: "lane", section: "lane" };
+/**
+ * Where a thread is or what it carries: `in:` its project, `ws:` its workspace,
+ * `lane:` its lane or section, `tag:` (or `#`) a tag, `on:` its machine.
+ */
+export type PlaceKey = "in" | "ws" | "lane" | "tag" | "on";
+const PLACE_WORDS: Record<string, PlaceKey> = {
+  in: "in",
+  project: "in",
+  ws: "ws",
+  workspace: "ws",
+  lane: "lane",
+  section: "lane",
+  tag: "tag",
+  on: "on",
+  machine: "on",
+};
 export type PlaceFilter = { key: PlaceKey; value: string };
+/** A filter word still being typed, for completion; `prefix` is how it was written (`in:`, `#`, `is:`). */
+export type PartialFilter = { key: PlaceKey | "is"; value: string; prefix: string };
 
 export type Query = {
   text: string;
   tokens: string[];
   filters: Filter[];
   places: PlaceFilter[];
-  /** The place word still being typed (the last word, no space after it yet), for completion. */
-  partial: PlaceFilter | null;
+  /** The filter word still being typed (the last word, no space after it yet), for completion. */
+  partial: PartialFilter | null;
 };
 
-/** `is:` and place words become filters; everything else is free text, matched word by word. */
+/** The filter an `is:` word turns on, if it's one. */
+export function filterOfWord(word: string): Filter | undefined {
+  const filter = /^is:(.+)$/i.exec(word)?.[1];
+  return filter === undefined ? undefined : FILTER_WORDS[filter.toLowerCase()];
+}
+
+/** `is:`, place words and `#tag` become filters; everything else is free text, matched word by word. */
 export function parseQuery(raw: string): Query {
   const filters: Filter[] = [];
   const places: PlaceFilter[] = [];
   const words: string[] = [];
-  let partial: PlaceFilter | null = null;
+  let partial: PartialFilter | null = null;
   const all = raw.trim().split(/\s+/).filter(Boolean);
+  const typing = (index: number) => index === all.length - 1 && !/\s$/.test(raw);
   all.forEach((word, index) => {
-    const filter = /^is:(.+)$/i.exec(word)?.[1];
-    const known = filter === undefined ? undefined : FILTER_WORDS[filter.toLowerCase()];
-    if (known) {
-      if (!filters.includes(known)) filters.push(known);
+    const filter = /^is:(.*)$/i.exec(word)?.[1];
+    if (filter !== undefined) {
+      const known = FILTER_WORDS[filter.toLowerCase()];
+      if (known) {
+        if (!filters.includes(known)) filters.push(known);
+        return;
+      }
+      if (typing(index)) {
+        partial = { key: "is", value: filter.toLowerCase(), prefix: "is:" };
+        return;
+      }
+    }
+    // `#urgent` is a tag; `#12` stays text, for a PR number.
+    if (word === "#" && typing(index)) {
+      partial = { key: "tag", value: "", prefix: "#" };
+      return;
+    }
+    const hashTag = /^#([^\d#].*)$/.exec(word)?.[1];
+    if (hashTag !== undefined) {
+      places.push({ key: "tag", value: hashTag.toLowerCase() });
+      if (typing(index)) partial = { key: "tag", value: hashTag.toLowerCase(), prefix: "#" };
       return;
     }
     const place = /^([a-z]+):(.*)$/i.exec(word);
@@ -76,7 +171,7 @@ export function parseQuery(raw: string): Query {
     if (key) {
       const value = place![2]!.toLowerCase();
       if (value) places.push({ key, value });
-      if (index === all.length - 1 && !/\s$/.test(raw)) partial = { key, value };
+      if (typing(index)) partial = { key, value, prefix: `${key}:` };
       return;
     }
     words.push(word);
@@ -278,8 +373,13 @@ export type PaletteInput = {
   /** The workspace tab: null is All, "unassigned" is No workspace. */
   selectedWorkspace: string | null;
   flow: PaletteFlow | null;
-  /** The Now and Focus setting: the empty query leads with Now. */
+  /** The Now and Focus setting. */
   nowEnabled?: boolean;
+  /**
+   * The sidebar's model for these threads: its groups lead the empty query,
+   * its filters and Now rank and narrow threads. Null before it's built.
+   */
+  triage?: PaletteTriage | null;
   currentThreadId: string | null;
   recent: readonly string[];
   frecency: Frecency;
@@ -310,16 +410,15 @@ export type PaletteItem =
   | { kind: "file"; id: string; path: string; name: string; ranges: Record<string, Range[]> }
   /** "Show all": the rest of a capped group, in its own scope. */
   | { kind: "more"; id: string; scope: Exclude<Scope, "all">; label: string }
+  /** One of the sidebar's groups, to open as a list: a folded one, or the rest of a long one (`more`). */
+  | { kind: "group"; id: string; groupId: string; name: string; count: number; more: boolean }
   | { kind: "compose"; id: "compose"; prompt: string };
 
 export type GroupId =
   | "complete"
-  | "now"
-  | "needs"
-  | "running"
-  | "pr-attention"
   | "recent"
   | "this-thread"
+  | "collapsed"
   | "threads"
   | "messages"
   | "archived"
@@ -330,12 +429,9 @@ export type GroupId =
   | "compose";
 export const GROUP_TITLE: Record<GroupId, string> = {
   complete: "Filter",
-  now: "Now",
-  needs: "Needs you",
-  running: "Running",
-  "pr-attention": "PRs to act on",
   recent: "Recent",
   "this-thread": "This thread",
+  collapsed: "Collapsed groups",
   threads: "Threads",
   messages: "Messages",
   archived: "Archived",
@@ -345,8 +441,8 @@ export const GROUP_TITLE: Record<GroupId, string> = {
   files: "Files",
   compose: "New thread",
 };
-/** Browsing a place groups its threads; those groups are `place:<key>`. */
-export type Section = { id: GroupId | `place:${string}`; title: string; items: PaletteItem[] };
+/** Browsing a place groups its threads (`place:<key>`); the empty query shows the sidebar's (`group:<id>`). */
+export type Section = { id: GroupId | `place:${string}` | `group:${string}`; title: string; items: PaletteItem[] };
 
 /** Worst first, so what most needs attention leads. */
 export const PR_ATTENTION_RANK: Record<string, number> = {
@@ -362,7 +458,6 @@ export const PR_ATTENTION_RANK: Record<string, number> = {
   merged: 9,
   closed: 10,
 };
-const ACTIONABLE = new Set(["conflicts", "checks_failed", "changes_requested", "ready_to_merge"]);
 
 const DAY_MS = 86_400_000;
 const busy = (thread: PaletteThread) => thread.status === "active" || thread.status === "starting";
@@ -370,7 +465,9 @@ const visible = (thread: PaletteThread) => !thread.isHidden && !thread.isArchive
 const attention = (thread: PaletteThread, flow: PaletteFlow | null) =>
   thread.status === "error" || needsMe(thread, flow?.awaiting);
 
-function passes(thread: PaletteThread, filters: readonly Filter[], flow: PaletteFlow | null): boolean {
+function passes(thread: PaletteThread, filters: readonly Filter[], input: PaletteInput): boolean {
+  const flow = input.flow;
+  const sets = input.triage?.sets;
   return filters.every((filter) => {
     switch (filter) {
       case "needs":
@@ -389,6 +486,10 @@ function passes(thread: PaletteThread, filters: readonly Filter[], flow: Palette
         return thread.isPinned;
       case "pr":
         return (flow?.threadPrs[thread.id]?.length ?? 0) > 0;
+      case "moving":
+        return input.triage?.moving.has(thread.id) ?? false;
+      default:
+        return sets?.[filter].has(thread.id) ?? false;
     }
   });
 }
@@ -405,6 +506,10 @@ function placeNames(thread: PaletteThread, key: PlaceKey, input: PaletteInput, i
     case "lane":
       if (thread.sectionId === null) return [...(input.lanes ?? []).filter((lane) => lane.sectionId === null).map((lane) => lane.title), "No section"];
       return [index.sections.get(thread.sectionId) ?? ""];
+    case "tag":
+      return input.flow?.tags[thread.id] ?? [];
+    case "on":
+      return [input.triage?.hosts[thread.id] ?? ""];
   }
 }
 
@@ -463,13 +568,29 @@ export function onlyWhere(input: PaletteInput, belongs: (threadId: string, proje
 
 export const onlyInWorkspace = onlyWhere;
 
+/**
+ * How much a thread wants you, as the sidebar sees it: Now by its order, then
+ * Stalled, Needs you, Your move and Ready to go, then running work. Done sinks.
+ */
+function urgency(thread: PaletteThread, input: PaletteInput): number {
+  const triage = input.triage;
+  if (!triage) return attention(thread, input.flow) ? 8 : busy(thread) ? 4 : 0;
+  const rank = triage.nowRank.get(thread.id);
+  if (rank !== undefined) return Math.max(6, 16 - 1.5 * rank);
+  if (triage.sets.stalled.has(thread.id)) return 10;
+  if (attention(thread, input.flow)) return 8;
+  if (triage.sets.yourMove.has(thread.id) || triage.sets.readyToGo.has(thread.id)) return 6;
+  if (busy(thread)) return 4;
+  if (triage.sets.done.has(thread.id)) return -4;
+  return 0;
+}
+
 /** Ranking nudges on top of the text match: what you use, where you are, what's waiting. */
 function threadBoost(thread: PaletteThread, input: PaletteInput): number {
   let boost = frecencyBoost(input.frecency[`thread:${thread.id}`], input.now);
   const selected = input.selectedWorkspace;
   if (selected !== null && (input.workspaceOf[thread.id] ?? null) === (selected === "unassigned" ? null : selected)) boost += 12;
-  if (attention(thread, input.flow)) boost += 8;
-  else if (busy(thread)) boost += 4;
+  boost += urgency(thread, input);
   const age = input.now - thread.updatedAt;
   boost += age < DAY_MS ? 6 : age < 7 * DAY_MS ? 3 : 0;
   // You're already there.
@@ -509,60 +630,74 @@ const prItem = (pr: PalettePr, threadId: string, ranges: Record<string, Range[]>
 });
 const prRank = (pr: PalettePr) => PR_ATTENTION_RANK[pr.attention] ?? 9;
 
-// --- the empty query: a triage home ------------------------------------------------
+// --- the empty query: the sidebar's groups ---------------------------------------------
 
-/** What needs you, what's running, PRs to act on, where you've been, and this thread's actions. */
+/** Rows an open group shows before "Show all". Now shows as many as the sidebar's. */
+const GROUP_ROWS = 4;
+const RECENT_ROWS = 3;
+/** The groups Recent follows: what's urgent comes first. */
+const LEADING_GROUPS = new Set(["pinned", "now", "moving", "stalled", "needs-me"]);
+
+const groupItem = (group: { id: string; title: string; count: number }, more: boolean): PaletteItem => ({
+  kind: "group",
+  id: `${more ? "group-more" : "group"}:${group.id}`,
+  groupId: group.id,
+  name: group.title,
+  count: group.count,
+  more,
+});
+
+/**
+ * The sidebar's groups, in its order: a group open in the sidebar shows its first
+ * rows and "Show all"; a folded one is a single row to open. Recent (the threads
+ * not listed already) follows Now and Stalled, and this thread's actions come last.
+ */
 export function home(input: PaletteInput): Section[] {
   const index = indexes(input);
-  const seen = new Set<string>();
-  const live = input.threads.filter(visible);
-  const take = (threads: readonly PaletteThread[], limit: number) =>
-    threads
-      .filter((thread) => !seen.has(thread.id))
-      .slice(0, limit)
-      .map((thread) => {
-        seen.add(thread.id);
-        return threadItem(thread.id);
-      });
   const sections: Section[] = [];
   const add = (id: GroupId, items: PaletteItem[]) => {
     if (items.length > 0) sections.push({ id, title: GROUP_TITLE[id], items });
   };
-  if (input.nowEnabled && input.flow) {
-    const flow = input.flow;
-    const { now } = nowQueue(
-      live.filter((thread) => !thread.isPinned).map((thread) => sidebarNowThread(thread, flow.snoozes[thread.id] !== undefined)),
-      flow,
-      { now: input.now },
-    );
-    const byId = new Map(live.map((thread) => [thread.id, thread]));
-    add("now", take(now.flatMap((entry) => byId.get(entry.thread.id) ?? []), 7));
-  }
-  add(
-    "needs",
-    take(
-      live
-        .filter((thread) => attention(thread, input.flow) && input.flow?.snoozes[thread.id] === undefined)
-        .sort((a, b) => a.latestAttentionAt - b.latestAttentionAt),
-      5,
-    ),
-  );
-  const since = (thread: PaletteThread) => input.flow?.running[thread.id]?.since ?? thread.updatedAt;
-  add("running", take(live.filter(busy).sort((a, b) => since(a) - since(b)), 5));
-  add(
-    "pr-attention",
-    prItems(input, index)
-      .filter(({ pr }) => (pr.state === "open" || pr.state === "draft") && ACTIONABLE.has(pr.attention))
-      .sort((a, b) => prRank(a.pr) - prRank(b.pr))
-      .slice(0, 5)
-      .map(({ pr, threadId }) => prItem(pr, threadId)),
-  );
+  const live = (id: string) => {
+    const thread = index.threads.get(id);
+    return thread !== undefined && visible(thread);
+  };
+  const open = (input.triage?.groups ?? [])
+    .map((group) => ({ group, ids: group.threadIds.filter(live) }))
+    .filter(({ ids }) => ids.length > 0);
+  const limitOf = (id: string) => (id === "now" ? NOW_ROWS : GROUP_ROWS);
+  const listed = new Set(open.flatMap(({ group, ids }) => (group.collapsed ? [] : ids.slice(0, limitOf(group.id)))));
+
   const recent = input.recent
     .map((id) => index.threads.get(id))
     .filter((thread): thread is PaletteThread => thread !== undefined && visible(thread) && thread.id !== input.currentThreadId);
   // Before you've been anywhere, the latest threads stand in.
-  const fallback = [...live].filter((thread) => thread.id !== input.currentThreadId).sort((a, b) => b.updatedAt - a.updatedAt);
-  add("recent", take(recent.length > 0 ? recent : fallback, 6));
+  const fallback = [...input.threads].filter((thread) => visible(thread) && thread.id !== input.currentThreadId).sort((a, b) => b.updatedAt - a.updatedAt);
+  const recentItems = (recent.length > 0 ? recent : fallback)
+    .filter((thread) => !listed.has(thread.id))
+    .slice(0, input.triage ? RECENT_ROWS : 6)
+    .map((thread) => threadItem(thread.id));
+
+  let recentAdded = false;
+  const addRecent = () => {
+    if (recentAdded) return;
+    recentAdded = true;
+    add("recent", recentItems);
+  };
+  const folded: PaletteItem[] = [];
+  for (const { group, ids } of open) {
+    if (!LEADING_GROUPS.has(group.id)) addRecent();
+    if (group.collapsed) {
+      folded.push(groupItem({ ...group, count: ids.length }, false));
+      continue;
+    }
+    const limit = limitOf(group.id);
+    const items = ids.slice(0, limit).map((id) => threadItem(id));
+    if (ids.length > limit) items.push(groupItem({ ...group, count: ids.length }, true));
+    sections.push({ id: `group:${group.id}`, title: group.title, items });
+  }
+  addRecent();
+  add("collapsed", folded);
   if (input.currentThreadId !== null) {
     add(
       "this-thread",
@@ -591,6 +726,57 @@ const MORE: Partial<Record<GroupId, { scope: Exclude<Scope, "all">; noun: string
 /** Thread results lead whatever matches best elsewhere: a thread is usually what you're looking for. */
 const THREADS_FIRST: GroupId[] = ["threads", "messages"];
 
+/** The filter words that finish the one being typed: `in:bi` → `in:billing-api`, `is:st` → `is:stalled`. */
+function completions(partial: PartialFilter, input: PaletteInput): { text: string; label: string; detail: string }[] {
+  let names: { name: string; detail: string; word?: string }[];
+  switch (partial.key) {
+    case "in":
+      names = input.projects.map((project) => ({ name: project.name, detail: "Project" }));
+      break;
+    case "ws":
+      names =
+        input.workspaces.length > 0
+          ? [...input.workspaces.map((workspace) => ({ name: workspace.name, detail: "Workspace" })), { name: "No workspace", detail: "Workspace" }]
+          : [];
+      break;
+    case "lane":
+      names = input.sections.map((section) => ({
+        name: section.name,
+        detail: (input.lanes ?? []).some((lane) => lane.sectionId === section.id) ? "Lane" : "Section",
+      }));
+      break;
+    case "tag": {
+      const loaded = new Set(input.threads.filter(visible).map((thread) => thread.id));
+      const tags = Object.entries(input.flow?.tags ?? {}).flatMap(([threadId, values]) => (loaded.has(threadId) ? values : []));
+      names = [...new Set(tags)].sort().map((tag) => ({ name: tag, detail: "Tag" }));
+      break;
+    }
+    case "on":
+      names = [...new Set(Object.values(input.triage?.hosts ?? {}))].sort().map((host) => ({ name: host, detail: "Machine" }));
+      break;
+    case "is": {
+      const counts = input.triage?.counts as Partial<Record<Filter, number>> | undefined;
+      names = (Object.entries(FILTERS) as [Filter, (typeof FILTERS)[Filter]][])
+        .filter(([filter]) => filter !== "moving" || input.nowEnabled)
+        .map(([filter, { word, label }]) => ({
+          name: label,
+          word,
+          detail: counts?.[filter] !== undefined ? String(counts[filter]) : "Filter",
+        }));
+      break;
+    }
+  }
+  const seen = new Set<string>();
+  return names
+    .filter(({ name, word }) => partial.value === "" || placeNameMatches(partial.value, word ?? name))
+    .flatMap(({ name, detail, word }) => {
+      const text = `${partial.prefix}${word ?? slug(name)}`;
+      if (seen.has(text)) return [];
+      seen.add(text);
+      return [{ text, label: name, detail }];
+    });
+}
+
 /**
  * One ranked list across kinds. Threads (by title, then by message) come first;
  * the other groups follow their best hit; a new thread from the query always
@@ -613,7 +799,7 @@ export function search(input: PaletteInput, scope: Scope, raw: string): Section[
   if (scope === "all" || scope === "threads") {
     const listed = new Map<string, Scored>();
     for (const thread of input.threads) {
-      if (!visible(thread) || !passes(thread, filters, input.flow) || !passesPlaces(thread, placeFilters, input, index)) continue;
+      if (!visible(thread) || !passes(thread, filters, input) || !passesPlaces(thread, placeFilters, input, index)) continue;
       const match = matchFields(tokens, threadFields(thread, input, index));
       if (match === null) continue;
       const scored = { item: threadItem(thread.id, match.ranges), score: match.score + threadBoost(thread, input) };
@@ -628,7 +814,7 @@ export function search(input: PaletteInput, scope: Scope, raw: string): Section[
           if (already.item.kind === "thread" && already.item.snippet === null && hit.snippet) already.item.snippet = hit.snippet;
           return;
         }
-        if (known?.isHidden || (filters.length > 0 && (known === undefined || !passes(known, filters, input.flow)))) return;
+        if (known?.isHidden || (filters.length > 0 && (known === undefined || !passes(known, filters, input)))) return;
         // A thread this window hasn't loaded only knows its project.
         if (placeFilters.length > 0) {
           if (known ? !passesPlaces(known, placeFilters, input, index) : !placeFilters.every((place) => place.key === "in" && placeNameMatches(place.value, index.projects.get(hit.projectId)?.name ?? ""))) return;
@@ -728,36 +914,16 @@ export function search(input: PaletteInput, scope: Scope, raw: string): Section[
 
   const partial = query.partial;
   if (partial !== null && (scope === "all" || scope === "threads")) {
-    const names =
-      partial.key === "in"
-        ? input.projects.map((project) => ({ name: project.name, detail: "Project" }))
-        : partial.key === "ws"
-          ? input.workspaces.length > 0
-            ? [...input.workspaces.map((workspace) => ({ name: workspace.name, detail: "Workspace" })), { name: "No workspace", detail: "Workspace" }]
-            : []
-          : input.sections.map((section) => ({
-              name: section.name,
-              detail: (input.lanes ?? []).some((lane) => lane.sectionId === section.id) ? "Lane" : "Section",
-            }));
-    const seen = new Set<string>();
-    names
-      .filter(({ name }) => partial.value === "" || placeNameMatches(partial.value, name))
-      .forEach(({ name, detail }, order) => {
-        const text = `${partial.key}:${slug(name)}`;
-        if (seen.has(text)) return;
-        seen.add(text);
-        push("complete", { item: { kind: "complete", id: `complete:${text}`, text, label: name, detail }, score: 1000 - order });
-      });
+    for (const [order, choice] of completions(partial, input).entries()) {
+      push("complete", { item: { kind: "complete", id: `complete:${choice.text}`, ...choice }, score: 1000 - order });
+    }
   }
 
   const cap: Record<GroupId, number> = {
     complete: 6,
-    now: 7,
-    needs: 5,
-    running: 5,
-    "pr-attention": 5,
     recent: 6,
     "this-thread": 8,
+    collapsed: 20,
     threads: empty ? 50 : 8,
     messages: 6,
     archived: 4,
@@ -797,7 +963,7 @@ export function search(input: PaletteInput, scope: Scope, raw: string): Section[
  * A project, workspace, lane or section, listed as the sidebar lists it. A
  * workspace id is a workspace, "unassigned" for No workspace, null for all.
  */
-export type Place = { kind: "project" | "workspace" | "section"; id: string | null; name: string };
+export type Place = { kind: "project" | "workspace" | "section" | "group"; id: string | null; name: string };
 
 /**
  * Whether a thread is in the place. A thread this window hasn't loaded only
@@ -805,6 +971,7 @@ export type Place = { kind: "project" | "workspace" | "section"; id: string | nu
  */
 export function placeBelongs(input: PaletteInput, place: Place): (threadId: string, projectId: string) => boolean {
   const loaded = new Map(input.threads.map((thread) => [thread.id, thread]));
+  const members = new Set(place.kind === "group" ? groupThreads(input, place.id) : []);
   return (threadId, projectId) => {
     const thread = loaded.get(threadId);
     switch (place.kind) {
@@ -815,11 +982,16 @@ export function placeBelongs(input: PaletteInput, place: Place): (threadId: stri
       case "workspace":
         if (place.id === null) return true;
         return thread !== undefined && (input.workspaceOf[threadId] ?? null) === (place.id === "unassigned" ? null : place.id);
+      case "group":
+        return members.has(threadId);
     }
   };
 }
 
 const BROWSE_LIMIT = 200;
+
+/** A sidebar group's rows, in its order. */
+const groupThreads = (input: PaletteInput, groupId: string | null) => input.triage?.groups.find((group) => group.id === groupId)?.threadIds ?? [];
 
 /**
  * Every thread in a place. Without a query, grouped like the sidebar: a
@@ -835,6 +1007,14 @@ export function browse(
   const inside = onlyWhere(input, belongs);
   if (raw.trim() !== "") return search(inside, "threads", raw);
   const index = indexes(inside);
+  if (place.kind === "group") {
+    // As the sidebar orders it.
+    const rows = groupThreads(input, place.id).filter((id) => {
+      const thread = index.threads.get(id);
+      return thread !== undefined && visible(thread);
+    });
+    return rows.length ? [{ id: `place:${place.id}`, title: place.name, items: rows.slice(0, BROWSE_LIMIT).map((id) => threadItem(id)) }] : [];
+  }
   const threads = inside.threads
     .filter(visible)
     .map((thread) => ({ thread, score: threadBoost(thread, inside) }))
