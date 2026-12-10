@@ -1,0 +1,163 @@
+/* Quiet: room to breathe. Spacing only; colors and shapes live with each
+   surface. Glow keeps its denser rhythm.
+
+   Every rule starts with .jb-flow-shell.jf-quiet, so it outranks the base
+   rule whatever the load order, and switches off with the polish setting.
+   Only padding and gaps inside surfaces change: bb's panel sizes, fixed bars,
+   touch targets and virtual scrolling keep their own metrics. */
+
+/* --- Sidebar ------------------------------------------------------------ */
+.jb-flow-shell.jf-quiet .jf-workspaces {
+  gap: 8px;
+  padding: 12px 10px 10px;
+}
+.jb-flow-shell.jf-quiet .jf-workspace-tools {
+  gap: 4px 6px;
+}
+.jb-flow-shell.jf-quiet .jf-workspace-tool {
+  gap: 10px;
+  padding: 8px 10px;
+}
+.jb-flow-shell.jf-quiet .jf-triage {
+  padding-inline: 10px;
+}
+.jb-flow-shell.jf-quiet .jf-triage-heading {
+  padding: 12px 5px 6px;
+}
+.jb-flow-shell.jf-quiet .jf-triage [data-jb-flow-section-header] {
+  padding: 26px 8px 8px;
+}
+/* The first group sits right under the filter row. */
+.jb-flow-shell.jf-quiet .jf-triage > section:first-of-type > [data-jb-flow-section-header] {
+  padding-top: 14px;
+}
+.jb-flow-shell.jf-quiet .jf-triage .jf-thread-row {
+  min-height: 40px;
+  gap: 10px;
+  padding-block: 10px;
+}
+.jb-flow-shell.jf-quiet .jf-row-reason {
+  margin-top: 3px;
+}
+.jb-flow-shell.jf-quiet .jf-triage .jf-sections-divider {
+  margin-top: 32px;
+}
+.jb-flow-shell.jf-quiet .jf-triage section > p {
+  padding-block: 6px;
+}
+
+/* --- Workspace bar: tabs stand apart instead of touching ------------------ */
+.jb-flow-shell.jf-quiet .jf-workspace-tabs {
+  gap: 6px;
+  padding-inline: 6px;
+}
+.jb-flow-shell.jf-quiet .jf-workspace-tabs button {
+  padding-inline: 14px;
+}
+
+/* --- Thread: next move, choices and the controls above the composer ------- */
+.jb-flow-shell.jf-quiet .jf-thread-controls {
+  column-gap: 8px;
+  padding-block-end: 6px;
+}
+.jb-flow-shell.jf-quiet .jf-thread-control-panel {
+  margin-block-start: 8px;
+}
+.jb-flow-shell.jf-quiet .jf-choices {
+  padding: 8px 2px 10px;
+}
+.jb-flow-shell.jf-quiet .jf-choices-heading {
+  padding-bottom: 10px;
+}
+.jb-flow-shell.jf-quiet .jf-choice {
+  gap: 12px;
+  padding: 11px 14px;
+}
+.jb-flow-shell.jf-quiet .jf-choices-actions {
+  margin-top: 12px;
+}
+
+/* --- Home: sections spaced like chapters, rows with room around them ------ */
+.jb-flow-shell.jf-quiet [data-testid="plugin-homepage-sections"] {
+  margin-top: 40px;
+}
+.jb-flow-shell.jf-quiet [data-testid="plugin-homepage-sections"] > :not(:last-child) {
+  margin-block-end: 44px;
+}
+.jb-flow-shell.jf-quiet [data-testid="plugin-homepage-sections"] > section > :not(:last-child) {
+  margin-block-end: 16px;
+}
+.jb-flow-shell.jf-quiet .jf-home {
+  gap: 16px;
+}
+.jb-flow-shell.jf-quiet .jf-home > ul:not(.jf-home-list) > li {
+  padding: 16px 18px;
+}
+.jb-flow-shell.jf-quiet .jf-home-row {
+  gap: 12px;
+  padding: 14px 16px;
+}
+.jb-flow-shell.jf-quiet .jf-home-row-link {
+  gap: 12px;
+  margin: -14px -16px;
+  padding: 14px 16px;
+}
+.jb-flow-shell.jf-quiet .jf-home-row-main {
+  gap: 4px;
+}
+.jb-flow-shell.jf-quiet .jf-leftovers {
+  margin-top: 16px;
+  padding-top: 16px;
+}
+
+/* --- ⌘K palette ----------------------------------------------------------- */
+.jb-flow-shell.jf-quiet .jf-palette-input {
+  padding: 12px 16px;
+}
+.jb-flow-shell.jf-quiet .jf-palette-filters {
+  padding: 8px 14px;
+}
+.jb-flow-shell.jf-quiet .jf-palette-list {
+  padding: 6px 8px 10px;
+}
+.jb-flow-shell.jf-quiet .jf-palette-group + .jf-palette-group {
+  margin-top: 10px;
+}
+.jb-flow-shell.jf-quiet .jf-palette-heading {
+  padding: 12px 10px 6px;
+}
+.jb-flow-shell.jf-quiet .jf-palette-row {
+  min-height: 40px;
+  gap: 12px;
+  padding: 7px 10px;
+}
+.jb-flow-shell.jf-quiet .jf-palette-main {
+  gap: 2px;
+}
+
+/* --- Catch up page --------------------------------------------------------- */
+.jb-flow-shell.jf-quiet .jf-catchup-page {
+  padding: 16px 24px 14px;
+}
+.jb-flow-shell.jf-quiet .jf-catchup[data-variant="page"] .jf-catchup-bar {
+  padding-bottom: 12px;
+}
+.jb-flow-shell.jf-quiet .jf-catchup[data-variant="page"] .jf-catchup-stage {
+  padding-block: 12px;
+}
+.jb-flow-shell.jf-quiet .jf-catchup[data-variant="page"] .jf-catchup-summary {
+  padding: 4px 4px 10px 14px;
+}
+.jb-flow-shell.jf-quiet .jf-catchup[data-variant="page"] .jf-catchup-actions {
+  padding-top: 12px;
+}
+
+/* Phones keep their width for content. */
+@media (max-width: 767px) {
+  .jb-flow-shell.jf-quiet .jf-catchup-page {
+    padding-inline: 12px;
+  }
+  .jb-flow-shell.jf-quiet [data-testid="plugin-homepage-sections"] > :not(:last-child) {
+    margin-block-end: 32px;
+  }
+}

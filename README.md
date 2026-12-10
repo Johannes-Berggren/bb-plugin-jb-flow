@@ -319,7 +319,7 @@ BB in one of two skins, chosen under **Skin**:
 - **Quiet** (the default) is flat and minimal: solid surfaces, hairlines and
   small corners. Color appears only where it means something. The accent marks
   the selected row, the primary button and what needs you; workspaces show as
-  small colored dots.
+  small colored dots. Rows, lists and sections get generous spacing.
 - **Glow** is a glass look. A soft backdrop takes the selected workspace's
   color, and the sidebar and bars are translucent over it. The main content sits
   on a raised sheet, and the thread header and composer are frosted. One accent
