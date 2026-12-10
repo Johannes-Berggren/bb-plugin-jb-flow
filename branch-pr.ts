@@ -1,6 +1,7 @@
 // The pull request for a thread's current branch, read from bb's bundled
 // GitHub PR Status plugin (it replaced experimental_useSidebarThreadPullRequest).
 // Keyed by environment id; the plugin batches every key a mounted hook holds.
+import { useMemo } from "react";
 import { experimental_useRpcKeyedQuery as useRpcKeyedQuery } from "@get-bb/plugin-sdk/app";
 import { GITHUB_PR_STATUS, githubPrStatus, type BranchPr } from "./branch-pr-contract";
 
@@ -17,6 +18,30 @@ export function useBranchPr(environmentId: string | null | undefined): BranchPr 
   });
   const row = environmentId ? data?.[environmentId] : undefined;
   return row?.outcome === "available" ? row.pullRequest : null;
+}
+
+/**
+ * The branch PRs for many environments in one query, keyed by environment id.
+ * A list mounts this once instead of one `useBranchPr` per row.
+ */
+export function useBranchPrs(environmentIds: readonly (string | null | undefined)[]): ReadonlyMap<string, BranchPr> {
+  // One stable key list per distinct set of environments, whatever order the rows are in.
+  const joined = [...new Set(environmentIds.filter((id): id is string => Boolean(id)))].sort().join("\n");
+  const keys = useMemo(() => (joined === "" ? [] : joined.split("\n")), [joined]);
+  const { data } = useRpcKeyedQuery({
+    pluginId: GITHUB_PR_STATUS,
+    contract: githubPrStatus,
+    method: "pullRequests",
+    keys,
+  });
+  return useMemo(() => {
+    const prs = new Map<string, BranchPr>();
+    for (const key of keys) {
+      const row = data?.[key];
+      if (row?.outcome === "available") prs.set(key, row.pullRequest);
+    }
+    return prs;
+  }, [data, keys]);
 }
 
 /** Combine the two PR sources without letting an older snapshot undo a merge. */

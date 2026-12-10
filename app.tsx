@@ -9,7 +9,7 @@ import "./flow-ui.css";
 import { mountWorkspaceTopBar } from "./workspace-topbar";
 import { toast } from "sonner";
 import { WorkspaceNavigation, WorkspaceTopBar, WorkspaceRouteBridge, WorkspaceSettings } from "./workspace-ui";
-import { useWorkspaces } from "./workspace-client";
+import { openNextNeedsMe, useWorkspaces } from "./workspace-client";
 import { mountTimelineActivity } from "./timeline-activity";
 import { COPY_CODE_FLAG, mountInlineCodeCopy } from "./inline-code-copy";
 import { mountCallouts } from "./callouts";
@@ -405,7 +405,7 @@ export default definePluginApp((app) => {
     title: "Open the next thread that needs me",
     defaultShortcut: { key: "n", alt: true, shift: true },
     run: async () => {
-      await commandRpc?.call("next_needs_me", { archiveThreadId: null });
+      if (commandRpc) await openNextNeedsMe(commandRpc, null);
     },
   });
   app.commands.register({
@@ -430,7 +430,7 @@ export default definePluginApp((app) => {
     defaultShortcut: { key: "e", alt: true, shift: true },
     isAvailable: inThread,
     run: async ({ threadId }) => {
-      await commandRpc?.call("next_needs_me", { archiveThreadId: threadId });
+      if (commandRpc) await openNextNeedsMe(commandRpc, threadId);
     },
   });
   app.commands.register({

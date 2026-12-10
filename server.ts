@@ -320,7 +320,18 @@ export default async function plugin(bb: BbPluginApi) {
   const staleDigest = createStaleDigest(bb, { settings, changed, getSnoozes, listAllActiveThreads, conductor: conductorWiring.current });
   const { getKept, buildDigest, readDigest, archive } = staleDigest;
   registerDueFromStatus(bb, { settings, nowStore });
-  const nowAndNext = createNowQueue(bb, { settings, awaiting, prTracker, nowStore, focus, findSnoozedSection, watchingByThread, listAllActiveThreads });
+  const workspaces = createWorkspaceStorage(bb, changed);
+  const nowAndNext = createNowQueue(bb, {
+    settings,
+    awaiting,
+    prTracker,
+    nowStore,
+    focus,
+    findSnoozedSection,
+    watchingByThread,
+    listAllActiveThreads,
+    workspaces: () => workspaces.read(),
+  });
   const { currentNow, nextThread, yourMove } = nowAndNext;
 
   const repo = createRepoCommands(bb, changed, localConfig.repoCommands);
@@ -342,7 +353,6 @@ export default async function plugin(bb: BbPluginApi) {
     listAllActiveThreads,
   });
   const { forgetThreads, pruneThreadData } = triage;
-  const workspaces = createWorkspaceStorage(bb, changed);
 
   // --- RPC ------------------------------------------------------------------
 

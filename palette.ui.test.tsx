@@ -102,6 +102,8 @@ type MountOptions = {
   threadOpen?: (args: unknown) => Promise<unknown>;
   /** More of the thread SDK: archive, markRead, update, … */
   threadsSdk?: Record<string, (args: never) => unknown>;
+  /** Split panes: the thread ids in order, and which one has focus. */
+  split?: { threadIds: string[]; focused: number };
 };
 
 async function mount(options: MountOptions = {}) {
@@ -124,6 +126,16 @@ async function mount(options: MountOptions = {}) {
       } as never,
       sidebarThreads: { status: "ready", threads: options.threads ?? threads, projects, sections: (options.sections ?? []) as never },
       context: options.context,
+      sidebarSplitLayout: options.split
+        ? {
+            panes: options.split.threadIds.map((threadId, index) => ({
+              paneId: `pane${index + 1}`,
+              threadId,
+              isFocused: index === options.split!.focused,
+              rect: { x: index / options.split!.threadIds.length, y: 0, width: 1 / options.split!.threadIds.length, height: 1 },
+            })),
+          }
+        : undefined,
       threadActions: options.threadActions,
       openUrl: () => true,
       openFilePreview: options.openFilePreview ?? (() => true),
@@ -544,6 +556,21 @@ describe("palette thread actions", () => {
     fireEvent.change(input, { target: { value: "archive" } });
     fireEvent.keyDown(input, { key: "Enter" });
     await waitFor(() => expect(archive).toHaveBeenCalled());
+  });
+
+  it("acts on the focused split pane, not the route's first pane", async () => {
+    const slot = await mount({
+      // The route keeps the first pane's thread; you're working in the second.
+      context: { threadId: "a", projectId: "p1" },
+      split: { threadIds: ["a", "c"], focused: 1 },
+    });
+    const input = await openPalette(slot);
+    fireEvent.change(input, { target: { value: "archive this thread" } });
+    await waitFor(() => expect(options(slot)[0]).toContain("Archive this thread and open the next"));
+    fireEvent.keyDown(input, { key: "Enter" });
+    await waitFor(() =>
+      expect(slot.inspection.rpcCalls.find((call) => call.method === "next_needs_me")?.input).toEqual({ archiveThreadId: "c", workspaceId: null }),
+    );
   });
 
   it("answers a go-list step with go and its number", async () => {
