@@ -162,7 +162,21 @@ function WorkspaceTopBarInner({
   }, [ambientColor]);
   const choose = (id: string | null) =>
     switchWorkspace(id, { state, threads, projects, currentThreadId: context.threadId, navigate });
-  const summary = (id: string | null) => {
+  // Each tab's counts, worked out once per change to the threads or the plugin state
+  // rather than on every render (a route change re-renders the bar).
+  const summary = useMemo(() => {
+    const cache = new Map<string | null, { total: number; attention: number; needsYou: number }>();
+    return (id: string | null) => {
+      let counts = cache.get(id);
+      if (!counts) {
+        counts = tabSummary(id);
+        cache.set(id, counts);
+      }
+      return counts;
+    };
+    // tabSummary reads exactly these.
+  }, [threads, state, snoozeInfo, flow]);
+  function tabSummary(id: string | null) {
     const scoped = threads.filter(
       (thread) => inWorkspace(thread, id, state, threads) && !thread.isArchived && !thread.isHidden,
     );
@@ -199,7 +213,7 @@ function WorkspaceTopBarInner({
         )
       : 0;
     return { total: visible.length, attention, needsYou };
-  };
+  }
   // Until the first workspace exists, All and No workspace would show the same
   // threads; the bar shows only the way to create one.
   const tabs =

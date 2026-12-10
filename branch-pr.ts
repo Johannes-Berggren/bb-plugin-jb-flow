@@ -22,9 +22,11 @@ export function useBranchPr(environmentId: string | null | undefined): BranchPr 
 
 /**
  * The branch PRs for many environments in one query, keyed by environment id.
- * A list mounts this once instead of one `useBranchPr` per row.
+ * A list mounts this once instead of one `useBranchPr` per row. An environment
+ * maps to null once known to have no PR (or GitHub PR Status can't tell), and is
+ * missing while it loads.
  */
-export function useBranchPrs(environmentIds: readonly (string | null | undefined)[]): ReadonlyMap<string, BranchPr> {
+export function useBranchPrs(environmentIds: readonly (string | null | undefined)[]): ReadonlyMap<string, BranchPr | null> {
   // One stable key list per distinct set of environments, whatever order the rows are in.
   const joined = [...new Set(environmentIds.filter((id): id is string => Boolean(id)))].sort().join("\n");
   const keys = useMemo(() => (joined === "" ? [] : joined.split("\n")), [joined]);
@@ -35,10 +37,10 @@ export function useBranchPrs(environmentIds: readonly (string | null | undefined
     keys,
   });
   return useMemo(() => {
-    const prs = new Map<string, BranchPr>();
+    const prs = new Map<string, BranchPr | null>();
     for (const key of keys) {
       const row = data?.[key];
-      if (row?.outcome === "available") prs.set(key, row.pullRequest);
+      if (row) prs.set(key, row.outcome === "available" ? row.pullRequest : null);
     }
     return prs;
   }, [data, keys]);

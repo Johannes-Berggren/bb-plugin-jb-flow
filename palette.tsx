@@ -1491,7 +1491,7 @@ function Highlight({ text, ranges }: { text: string; ranges: readonly Range[] | 
   return <>{parts}</>;
 }
 
-const branchPrOf = (thread: PluginSidebarThread | undefined, prs: ReadonlyMap<string, BranchPr>) => {
+const branchPrOf = (thread: PluginSidebarThread | undefined, prs: ReadonlyMap<string, BranchPr | null>) => {
   const environmentId = thread?.environment?.id;
   return environmentId ? (prs.get(environmentId) ?? null) : null;
 };
