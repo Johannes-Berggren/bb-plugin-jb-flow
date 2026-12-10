@@ -15,7 +15,7 @@ import { resolveLanes, sectionNames } from "./lanes";
 import { needsMe } from "./needs-me";
 import { focusLimitOf, type NowEntry } from "./now-model";
 import { useConductorBriefs } from "./conductor-client";
-import { SMART, threadHost, triageForest, triageGroups, triageQueue, triageReason, triageSets, type TriageFilter } from "./triage-model";
+import { COLLAPSE_KEY, SMART, otherSectionsOf, sectionKeysOf, threadHost, triageForest, triageGroups, triageQueue, triageReason, triageSets, type TriageFilter } from "./triage-model";
 import { ContextMenuItem, ContextMenuSeparator, ContextMenuSub, ContextMenuSubContent, ContextMenuSubTrigger } from "@/components/ui/context-menu";
 import { Glyph } from "@/components/ui/glyph";
 import type { GlyphName } from "@/components/ui/glyph";
@@ -25,7 +25,7 @@ import { tone } from "./tone";
 import { useFlowState, errorText } from "./flow-state";
 import { SnoozeDialog, TagDialog, RenameDialog, SectionNameDialog, ConfirmDialog, DueDialog, FocusLimitDialog } from "./dialogs";
 import { Group, ThreadRow, GroupHeader, machineLabel } from "./thread-row";
-import { ACTIVE_DROP, DROP_ATTR, DragContext, useThreadDrag, SECTION_ATTR, sectionKey, mergeOrder, useSectionDrag } from "./drag";
+import { ACTIVE_DROP, DROP_ATTR, DragContext, useThreadDrag, SECTION_ATTR, sectionKey, useSectionDrag } from "./drag";
 import { MissingLanesHint } from "./settings-panels";
 /** Sent by "Nudge" on a stalled thread. */
 const NUDGE =
@@ -34,7 +34,6 @@ const NUDGE =
 const NO_ENTRIES: ReadonlyMap<string, NowEntry> = new Map();
 const NO_TAGS: readonly string[] = [];
 
-const COLLAPSE_KEY = "jb-flow:collapsed";
 const VIEW_KEY = "jb-flow:sidebar-view";
 type SidebarView = "triage" | "last-updated";
 
@@ -131,14 +130,10 @@ export function TriageThreadList({
     [projects],
   );
   const lanes = useMemo(() => resolveLanes(sections, state?.laneSections), [sections, sectionNames(sections), state?.laneSections]);
-  const otherSections = useMemo(() => {
-    const laneIds = new Set(lanes.map((lane) => lane.sectionId));
-    return sections.filter(
-      (section) =>
-        !laneIds.has(section.id) && section.id !== state?.snoozedSectionId &&
-        (selectedWorkspace === null || workspace?.sectionIds.includes(section.id) || threads.some((thread) => !thread.isArchived && !thread.isHidden && thread.sectionId === section.id)),
-    );
-  }, [sections, lanes, state?.snoozedSectionId, selectedWorkspace, workspaceState, workspace, threads]);
+  const otherSections = useMemo(
+    () => otherSectionsOf({ sections, lanes, snoozedSectionId: state?.snoozedSectionId, selectedWorkspace, workspaceSectionIds: workspace?.sectionIds, threads }),
+    [sections, lanes, state?.snoozedSectionId, selectedWorkspace, workspace, threads],
+  );
   const tags = useMemo(() => state?.tags ?? {}, [state]);
   const knownTags = useMemo(
     () => [...new Set(Object.entries(tags).filter(([id]) => threads.some((thread) => thread.id === id)).flatMap(([, values]) => values))].sort(),
@@ -201,11 +196,7 @@ export function TriageThreadList({
 
   // Lanes and your own sections share one order, so any section can sit anywhere.
   const sectionKeys = useMemo(
-    () =>
-      mergeOrder(workspace?.sectionOrder.length ? workspace.sectionOrder : state?.sectionOrder ?? [], [
-        ...lanes.map((lane) => sectionKey(lane.sectionId)),
-        ...otherSections.map((section) => section.id),
-      ]),
+    () => sectionKeysOf(lanes, otherSections, workspace?.sectionOrder.length ? workspace.sectionOrder : state?.sectionOrder ?? []),
     [lanes, otherSections, state?.sectionOrder, workspace?.sectionOrder],
   );
 

@@ -50,6 +50,40 @@
   white-space: nowrap;
   text-overflow: ellipsis;
 }
+/* The sidebar's filters under the search field, with their counts. */
+.jf-palette-filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  padding: 6px 12px;
+  border-bottom: 1px solid var(--jf-surface-border);
+}
+.jf-palette-filter {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  height: 22px;
+  padding: 0 7px;
+  border: 1px solid var(--jf-surface-border);
+  border-radius: var(--jf-radius-pill);
+  background: transparent;
+  color: var(--jf-text-muted);
+  font-size: 11.5px;
+  cursor: pointer;
+}
+.jf-palette-filter:hover {
+  color: var(--jf-text);
+  background: var(--jf-fill-hover, var(--jf-fill-selected));
+}
+.jf-palette-filter[aria-pressed="true"] {
+  border-color: transparent;
+  background: var(--jf-fill-selected);
+  color: var(--jf-text);
+}
+.jf-palette-filter-count {
+  font-variant-numeric: tabular-nums;
+  opacity: 0.75;
+}
 .jf-palette-kbd,
 .jf-palette-footer kbd {
   padding: 1px 5px;
@@ -226,6 +260,13 @@
   font-size: 11px;
   white-space: nowrap;
   text-overflow: ellipsis;
+}
+.jf-palette-detail-urgent {
+  color: var(--jf-tone-needs-text);
+}
+.jf-palette-reason {
+  font-size: 12px;
+  color: var(--jf-text-muted);
 }
 .jf-palette-row-hint {
   flex-shrink: 0;

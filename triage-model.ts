@@ -582,3 +582,161 @@ export function triageReason(
       (["yours", "cold", "stalled", "go"].includes(entry.state) && now - entry.since > OVERDUE_WAIT_MS),
   };
 }
+
+// --- section layout --------------------------------------------------------------------
+
+/** Where the sidebar keeps which groups you folded; the palette reads it to match. */
+export const COLLAPSE_KEY = "jb-flow:collapsed";
+
+/** Order key for a section; the unsectioned Active lane has no id. */
+export const ACTIVE_DROP = "__active";
+export const sectionKey = (id: string | null) => id ?? ACTIVE_DROP;
+
+/** Saved order first; sections it doesn't know yet go right after their default predecessor. */
+export function mergeOrder(saved: readonly string[], defaults: readonly string[]): string[] {
+  const result = saved.filter((key, index) => defaults.includes(key) && saved.indexOf(key) === index);
+  defaults.forEach((key, index) => {
+    if (result.includes(key)) return;
+    const previous = defaults.slice(0, index).reverse().find((candidate) => result.includes(candidate));
+    result.splice(previous === undefined ? 0 : result.indexOf(previous) + 1, 0, key);
+  });
+  return result;
+}
+
+/**
+ * Your own sections the list shows besides the lanes: in a workspace tab, the
+ * workspace's sections and any that hold one of its threads.
+ */
+export function otherSectionsOf<Section extends { id: string; name: string }>({
+  sections,
+  lanes,
+  snoozedSectionId,
+  selectedWorkspace,
+  workspaceSectionIds,
+  threads,
+}: {
+  sections: readonly Section[];
+  lanes: readonly Lane[];
+  snoozedSectionId: string | null | undefined;
+  selectedWorkspace: string | null;
+  workspaceSectionIds: readonly string[] | undefined;
+  threads: readonly PluginSidebarThread[];
+}): Section[] {
+  const laneIds = new Set(lanes.map((lane) => lane.sectionId));
+  const holding = new Set(threads.flatMap((thread) => (!thread.isArchived && !thread.isHidden && thread.sectionId !== null ? [thread.sectionId] : [])));
+  return sections.filter(
+    (section) =>
+      !laneIds.has(section.id) &&
+      section.id !== snoozedSectionId &&
+      (selectedWorkspace === null || workspaceSectionIds?.includes(section.id) || holding.has(section.id)),
+  );
+}
+
+/** Lanes and your own sections in one order, the saved one first. */
+export function sectionKeysOf(lanes: readonly Lane[], otherSections: readonly { id: string }[], saved: readonly string[]): string[] {
+  return mergeOrder(saved, [...lanes.map((lane) => sectionKey(lane.sectionId)), ...otherSections.map((section) => section.id)]);
+}
+
+// --- the palette's view ----------------------------------------------------------------
+
+/** One sidebar group as the palette lists it: its rows, and whether the sidebar has it folded. */
+export type PaletteTriageGroup = { id: string; title: string; threadIds: string[]; count: number; collapsed: boolean };
+
+/** What the palette needs from the sidebar's model to list, filter and rank threads its way. */
+export type PaletteTriage = {
+  /** The sidebar's groups, in its order, without the empty ones. */
+  groups: PaletteTriageGroup[];
+  /** Each smart filter's threads, subthreads included. */
+  sets: Record<SmartId, ReadonlySet<string>>;
+  /** What the sidebar's filter chips count. */
+  counts: Record<SmartId, number>;
+  /** Each thread in Now (and the row it brings in) by its place in the queue. */
+  nowRank: ReadonlyMap<string, number>;
+  /** Threads in Moving, and the rows they bring in. */
+  moving: ReadonlySet<string>;
+  /** Each thread's machine, by name, when bb knows it. */
+  hosts: Readonly<Record<string, string>>;
+};
+
+export type PaletteTriageView = PaletteTriage & {
+  /** Now and Moving entries, for reason lines. */
+  entries: ReadonlyMap<string, NowEntry>;
+};
+
+/**
+ * The sidebar's groups, filters and Now for the palette: the same model, run on
+ * the same threads (the workspace tab's), so both agree on what needs you.
+ * `collapsed` is the sidebar's saved fold state; a group it has no entry for
+ * uses its default.
+ */
+export function paletteTriage(input: {
+  threads: readonly PluginSidebarThread[];
+  state: FlowState | null;
+  lanes: readonly Lane[];
+  otherSections: readonly { id: string; name: string }[];
+  sectionKeys: readonly string[];
+  createdOrder: boolean;
+  groupByProject: boolean;
+  projectName: (projectId: string) => string | undefined;
+  nowEnabled: boolean;
+  activeThreadId: string | null;
+  branchPr?: (thread: PluginSidebarThread) => BranchPrState | null | undefined;
+  collapsed: Readonly<Record<string, boolean>>;
+  now: number;
+}): PaletteTriageView {
+  const forest = triageForest(input.threads, input.createdOrder);
+  const queue = triageQueue(forest, input.state, { nowEnabled: input.nowEnabled, activeThreadId: input.activeThreadId, now: input.now });
+  const sets = triageSets({ forest, state: input.state, activeThreadId: input.activeThreadId, branchPr: input.branchPr, now: input.now });
+  const model = triageGroups({
+    forest,
+    queue,
+    sets,
+    state: input.state,
+    lanes: input.lanes,
+    otherSections: input.otherSections,
+    sectionKeys: input.sectionKeys,
+    sectionKey,
+    createdOrder: input.createdOrder,
+    groupByProject: input.groupByProject,
+    projectName: input.projectName,
+    smart: null,
+    tagFilter: null,
+    lastUpdated: false,
+  });
+  const groups = model.groups
+    .filter((group) => group.threads.length > 0)
+    .map((group) => ({
+      id: group.id,
+      title: group.title,
+      threadIds: group.threads.map((thread) => thread.id),
+      count: group.count ?? group.threads.length,
+      collapsed: input.collapsed[group.id] ?? group.defaultCollapsed ?? false,
+    }));
+  const membersOf = (id: SmartId) => new Set(forest.liveThreads.filter(sets.sets[id]).map((thread) => thread.id));
+  const nowRank = new Map<string, number>();
+  const moving = new Set<string>();
+  queue?.now.forEach((entry, position) => {
+    for (const id of [entry.thread.id, forest.rootOf.get(entry.thread.id)]) if (id !== undefined && !nowRank.has(id)) nowRank.set(id, position);
+  });
+  for (const entry of queue?.moving ?? []) {
+    moving.add(entry.thread.id);
+    const row = forest.rootOf.get(entry.thread.id);
+    if (row !== undefined && !nowRank.has(row)) moving.add(row);
+  }
+  const machines = input.state?.machines;
+  const hostNames = new Map((machines?.hosts ?? []).map((host) => [host.id, machineLabel(host.name)]));
+  const hosts: Record<string, string> = {};
+  for (const thread of forest.liveThreads) {
+    const name = hostNames.get(threadHost(thread, machines) ?? "");
+    if (name) hosts[thread.id] = name;
+  }
+  return {
+    groups,
+    sets: Object.fromEntries(SMART.map((entry) => [entry.id, membersOf(entry.id)])) as unknown as Record<SmartId, ReadonlySet<string>>,
+    counts: model.smartCounts,
+    nowRank,
+    moving,
+    hosts,
+    entries: queue?.entries ?? new Map(),
+  };
+}

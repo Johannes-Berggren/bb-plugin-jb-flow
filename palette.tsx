@@ -26,11 +26,13 @@ import type { PluginSidebarThread, PluginThreadActionEntry, PluginThreadActionTa
 import type { FlowState, rpcContract } from "./server";
 import {
   DEFAULT_SEARCH_SHORTCUT,
+  FILTERS,
   FILTER_HINTS,
   SCOPE_LABEL,
   SCOPE_PREFIX,
   ago,
   browse,
+  filterOfWord,
   home,
   matchesShortcut,
   parseQuery,
@@ -41,6 +43,7 @@ import {
   serverHits,
   shortcutLabel,
   triageKey,
+  type Filter,
   type Frecency,
   type PaletteAction,
   type PaletteInput,
@@ -55,6 +58,8 @@ import {
   onlyWhere,
 } from "./palette-model";
 import { resolveLanes } from "./lanes";
+import { COLLAPSE_KEY, SMART, otherSectionsOf, paletteTriage, sectionKeysOf, triageReason, type TriageReason } from "./triage-model";
+import { useConductorBriefs } from "./conductor-client";
 import { CATCH_UP_EVENT, buildQueue, needsYou } from "./catch-up-model";
 import { OPEN_QUEUE_EVENT, STATUS_PANES_EVENT } from "./pane-commands-model";
 import { DUE_PRESETS, formatDue, parseDue, SNOOZE_PRESETS, formatWhen, parseWhen } from "./when";
@@ -476,6 +481,70 @@ export function Palette({
   );
   const lanes = useMemo(() => resolveLanes(threadSections, flow?.laneSections), [threadSections, flow?.laneSections]);
   const current = currentThreadId ? (threadsById.get(currentThreadId) ?? null) : null;
+
+  // --- the sidebar's view of these threads: its groups, filters, Now and reasons ---
+  const scopedThreads = useMemo(
+    () => (scopeWorkspace === null ? threads : threads.filter((thread) => inWorkspace(thread, scopeWorkspace, workspaceState, threads))),
+    [threads, scopeWorkspace, workspaceState],
+  );
+  const scopedWorkspace = workspaceState.workspaces.find((workspace) => workspace.id === scopeWorkspace);
+  const otherSections = useMemo(
+    () =>
+      otherSectionsOf({
+        sections: threadSections,
+        lanes,
+        snoozedSectionId: flow?.snoozedSectionId,
+        selectedWorkspace: scopeWorkspace,
+        workspaceSectionIds: scopedWorkspace?.sectionIds,
+        threads: scopedThreads,
+      }),
+    [threadSections, lanes, flow?.snoozedSectionId, scopeWorkspace, scopedWorkspace, scopedThreads],
+  );
+  const sectionKeys = useMemo(
+    () => sectionKeysOf(lanes, otherSections, scopedWorkspace?.sectionOrder.length ? scopedWorkspace.sectionOrder : flow?.sectionOrder ?? []),
+    [lanes, otherSections, scopedWorkspace?.sectionOrder, flow?.sectionOrder],
+  );
+  // Done checks a thread's branch PR, as the sidebar does: only threads with a branch and no PR of their own.
+  const branchCandidates = useMemo(
+    () => scopedThreads.filter((thread) => !thread.isArchived && !thread.isHidden && thread.environment?.branchName && (flow?.threadPrs[thread.id] ?? []).length === 0),
+    [scopedThreads, flow?.threadPrs],
+  );
+  const candidateIds = useMemo(() => new Set(branchCandidates.map((thread) => thread.id)), [branchCandidates]);
+  const candidatePrs = useBranchPrs(branchCandidates.map((thread) => thread.environment?.id));
+  const branchPrFor = useCallback(
+    (thread: PluginSidebarThread) => {
+      const environmentId = thread.environment?.id;
+      if (!environmentId || !candidateIds.has(thread.id)) return null;
+      return candidatePrs.has(environmentId) ? candidatePrs.get(environmentId) : undefined;
+    },
+    [candidatePrs, candidateIds],
+  );
+  // Which groups you folded in the sidebar, as it was when the palette opened.
+  const [collapsedGroups] = useState(() => readJson<Record<string, boolean>>(COLLAPSE_KEY, {}));
+  const createdOrder = settings?.createdRowOrder === true;
+  const triage = useMemo(
+    () =>
+      paletteTriage({
+        threads: scopedThreads,
+        state: flow,
+        lanes,
+        otherSections,
+        sectionKeys,
+        createdOrder,
+        groupByProject: scopedWorkspace?.groupByProject === true,
+        projectName: (projectId) => projectsById.get(projectId)?.name,
+        nowEnabled: nowOn,
+        activeThreadId: currentThreadId,
+        branchPr: branchPrFor,
+        collapsed: collapsedGroups,
+        now,
+      }),
+    [scopedThreads, flow, lanes, otherSections, sectionKeys, createdOrder, scopedWorkspace?.groupByProject, projectsById, nowOn, currentThreadId, branchPrFor, collapsedGroups, now],
+  );
+  const briefs = useConductorBriefs();
+  /** A thread's reason line, as its sidebar row says it. */
+  const reasonOf = (thread: PluginSidebarThread | undefined): TriageReason | undefined =>
+    thread ? triageReason(thread, triage.entries.get(thread.id), false, { state: flow, nowEnabled: nowOn, now, briefOf: (id) => briefs.get(id) }) : undefined;
   const parsed = parseQuery(query);
   const placeMode = level?.mode.kind === "place" ? level.mode.place : null;
   const server = useServerSearch(
@@ -886,6 +955,7 @@ export function Palette({
       selectedWorkspace,
       flow,
       nowEnabled: nowOn,
+      triage,
       currentThreadId,
       recent,
       frecency,
@@ -894,7 +964,7 @@ export function Palette({
       files,
       now,
     }),
-    [threads, projects, threadSections, laneList, workspaces, workspaceOf, selectedWorkspace, flow, nowOn, currentThreadId, recent, frecency, appActions, server, files, now],
+    [threads, projects, threadSections, laneList, workspaces, workspaceOf, selectedWorkspace, flow, nowOn, triage, currentThreadId, recent, frecency, appActions, server, files, now],
   );
   const input = useMemo(() => (scopeWorkspace === null ? everything : onlyWhere(everything, belongs)), [everything, scopeWorkspace, belongs]);
   const listed = useMemo((): Section[] | null => {
@@ -998,6 +1068,10 @@ export function Palette({
       enter({ kind: "place", place: { kind: "section", id: item.sectionId, name: item.name } });
       return true;
     }
+    if (item.kind === "group") {
+      enter({ kind: "place", place: { kind: "group", id: item.groupId, name: item.name } });
+      return true;
+    }
     if (item.kind === "complete") {
       complete(item.text);
       return true;
@@ -1068,6 +1142,7 @@ export function Palette({
       }
       case "section":
       case "complete":
+      case "group":
         drill(item);
         return;
       case "more":
@@ -1095,6 +1170,21 @@ export function Palette({
     }
   };
 
+  // The sidebar's filters, with their counts, as chips that toggle their `is:` word.
+  const chips =
+    level === null && (scope === "all" || scope === "threads")
+      ? SMART.filter((entry) => triage.counts[entry.id] > 0 || parsed.filters.includes(entry.id))
+      : [];
+  const toggleFilter = (filter: Filter) => {
+    const words = query.trim().split(/\s+/).filter(Boolean);
+    const next = parsed.filters.includes(filter)
+      ? words.filter((word) => filterOfWord(word) !== filter)
+      : [...words, `is:${FILTERS[filter].word}`];
+    setQuery(next.length > 0 ? `${next.join(" ")} ` : "");
+    setActiveId(null);
+    inputRef.current?.focus();
+  };
+
   const onQuery = (value: string) => {
     const prefix = SCOPE_PREFIX[value[0] ?? ""];
     if (level === null && scope === "all" && prefix) {
@@ -1109,7 +1199,7 @@ export function Palette({
   const laneKeys = lanes.map((lane) => lane.key);
 
   /** ⌥E, ⌥S, ⌥F, ⌥U and ⌥1–5 on the selected thread: the Triage list's row keys, and the palette stays open. */
-  const triage = (event: ReactKeyboardEvent<HTMLElement>): boolean => {
+  const rowKey = (event: ReactKeyboardEvent<HTMLElement>): boolean => {
     if (!triageOn || active?.kind !== "thread") return false;
     const key = triageKey(event, laneKeys, nowOn, platform);
     if (key === null) return false;
@@ -1185,7 +1275,7 @@ export function Palette({
     if (event.nativeEvent.isComposing) return;
     const field = inputRef.current;
     if (field === null) return;
-    if (triage(event)) return;
+    if (rowKey(event)) return;
     const inField = event.target === field;
     if (!inField) {
       // Leave buttons and links their own Enter and Space.
@@ -1335,6 +1425,25 @@ export function Palette({
           />
           {shortcut ? <kbd className="jf-palette-kbd" title="Closes the palette">{shortcutLabel(shortcut, platform)}</kbd> : null}
         </div>
+        {chips.length > 0 ? (
+          <div className="jf-palette-filters" role="toolbar" aria-label="Filters">
+            {chips.map((entry) => (
+              <button
+                key={entry.id}
+                type="button"
+                className="jf-palette-filter"
+                aria-pressed={parsed.filters.includes(entry.id)}
+                title={`${entry.hint} (is:${FILTERS[entry.id].word})`}
+                onPointerDown={(event) => event.preventDefault()}
+                onClick={() => toggleFilter(entry.id)}
+              >
+                <Glyph name={entry.glyph} className={cn("size-3.5", entry.tone)} />
+                {entry.label}
+                <span className="jf-palette-filter-count">{triage.counts[entry.id]}</span>
+              </button>
+            ))}
+          </div>
+        ) : null}
         <div className={cn("jf-palette-body", wide && "jf-palette-body-split")}>
         <div id={listId} role="listbox" aria-label="Results" className="jf-palette-list">
           {rows.length === 0 ? (
@@ -1386,6 +1495,7 @@ export function Palette({
                         flow={flow}
                         thread={item.kind === "thread" || item.kind === "pr" ? threadsById.get(item.threadId) : undefined}
                         branchPr={branchPrOf(item.kind === "thread" ? threadsById.get(item.threadId) : undefined, branchPrs)}
+                        reason={item.kind === "thread" ? reasonOf(threadsById.get(item.threadId)) : undefined}
                         project={(projectId) => projectsById.get(projectId)}
                         workspaceName={(threadId) => workspaces.find((workspace) => workspace.id === workspaceOf[threadId])?.name ?? null}
                         currentWorkspace={selectedWorkspace}
@@ -1406,6 +1516,7 @@ export function Palette({
               <PalettePreview
                 key={previewThreadId}
                 threadId={previewThreadId}
+                reason={reasonOf(threadsById.get(previewThreadId))}
                 flow={flow}
                 thread={threadsById.get(previewThreadId)}
                 hit={serverById.get(previewThreadId)}
@@ -1464,6 +1575,7 @@ function rowHint(item: PaletteItem | null, entries: ReadonlyMap<string, Entry>, 
     case "file":
       return `↵ preview  ${mod}↵ editor`;
     case "more":
+    case "group":
       return "↵ show";
     case "action":
       return entries.get(item.actionId)?.open ? "↵ more" : "↵ run";
@@ -1503,6 +1615,8 @@ type RowProps = {
   thread: PluginSidebarThread | undefined;
   /** The thread's branch PR, from the palette's one batched lookup. */
   branchPr: BranchPr | null;
+  /** Why the thread is where the sidebar has it: its reason line. */
+  reason: TriageReason | undefined;
   project: (projectId: string) => { name: string; isPersonal: boolean } | undefined;
   workspaceName: (threadId: string) => string | null;
   currentWorkspace: string | null;
@@ -1569,6 +1683,12 @@ function Row(props: RowProps) {
     }
     case "more":
       return <Simple icon={<Icon name="ArrowRight" />} title={item.label} />;
+    case "group":
+      return item.more ? (
+        <Simple icon={<Icon name="ArrowRight" />} title={`Show all ${item.count} in ${item.name}`} />
+      ) : (
+        <Simple icon={<Icon name="ChevronRight" />} title={item.name} detail={String(item.count)} />
+      );
     case "action": {
       const entry = props.entry;
       return (
@@ -1612,7 +1732,7 @@ function threadStatus(
   return rowStatus(thread, busy, flow?.watching[thread.id], prs, busy ? runInfo(flow?.running[thread.id], now) : null);
 }
 
-function ThreadRow({ item, flow, thread, branchPr: pullRequest, project, workspaceName, now }: RowProps & { item: Extract<PaletteItem, { kind: "thread" }> }) {
+function ThreadRow({ item, flow, thread, branchPr: pullRequest, reason, project, workspaceName, now }: RowProps & { item: Extract<PaletteItem, { kind: "thread" }> }) {
   const title = thread?.displayTitle ?? item.server?.title ?? "Untitled thread";
   const projectId = thread?.projectId ?? item.server?.projectId ?? "";
   const owner = project(projectId);
@@ -1658,8 +1778,14 @@ function ThreadRow({ item, flow, thread, branchPr: pullRequest, project, workspa
           </span>
         ) : null}
       </span>
-      {/* The PR chip already says what a PR status would. */}
-      {thread && status.label !== "Idle" && !PR_GLYPHS.has(status.glyph) ? <span className="jf-palette-detail">{status.label}</span> : null}
+      {/* The sidebar's reason line; else the status, unless the PR chip already says it. */}
+      {reason ? (
+        <span className={cn("jf-palette-detail", reason.urgent && "jf-palette-detail-urgent")} title={reason.detail || undefined}>
+          {reason.text}
+        </span>
+      ) : thread && status.label !== "Idle" && !PR_GLYPHS.has(status.glyph) ? (
+        <span className="jf-palette-detail">{status.label}</span>
+      ) : null}
     </>
   );
 }
@@ -1669,6 +1795,7 @@ function ThreadRow({ item, flow, thread, branchPr: pullRequest, project, workspa
 /** What the selected thread is about, beside the results on wide windows. */
 function PalettePreview({
   threadId,
+  reason,
   flow,
   thread,
   hit,
@@ -1678,6 +1805,7 @@ function PalettePreview({
   now,
 }: {
   threadId: string;
+  reason: TriageReason | undefined;
   flow: FlowState | null;
   thread: PluginSidebarThread | undefined;
   hit: ServerHit | undefined;
@@ -1703,6 +1831,11 @@ function PalettePreview({
   ].filter((detail): detail is string => Boolean(detail));
   return (
     <div className="jf-palette-preview-card space-y-2.5">
+      {reason ? (
+        <p className={cn("jf-palette-reason", reason.urgent && "jf-palette-detail-urgent")} title={reason.detail || undefined}>
+          {reason.text}
+        </p>
+      ) : null}
       <ThreadPreviewCard
         title={thread?.displayTitle ?? hit?.title ?? "Untitled thread"}
         status={threadStatus(thread, hit, flow, prs, now)}
@@ -1727,8 +1860,9 @@ function PaletteTips({ mod, alt }: { mod: string; alt: string }) {
         <dt><kbd>#</kbd></dt><dd>Pull requests, or <code>#123</code> for one</dd>
         <dt><kbd>@</kbd></dt><dd>Workspaces and projects</dd>
         <dt><kbd>/</kbd></dt><dd>Files in this thread's checkout</dd>
-        <dt><code>is:needs</code></dt><dd>Also <code>is:running</code>, <code>is:snoozed</code>, <code>is:unread</code>, <code>is:pinned</code>, <code>is:pr</code>, <code>is:focus</code>, <code>is:due</code></dd>
-        <dt><code>in:</code></dt><dd>A project; <code>ws:</code> a workspace, <code>lane:</code> a lane or section</dd>
+        <dt><code>is:needs</code></dt><dd>The sidebar's filters: <code>is:stalled</code>, <code>is:your-move</code>, <code>is:ready</code>, <code>is:pr-action</code>, <code>is:mergeable</code>, <code>is:autopilot</code>, <code>is:done</code>. Also <code>is:running</code>, <code>is:moving</code>, <code>is:snoozed</code>, <code>is:unread</code>, <code>is:pinned</code>, <code>is:pr</code>, <code>is:focus</code>, <code>is:due</code></dd>
+        <dt><code>in:</code></dt><dd>A project; <code>ws:</code> a workspace, <code>lane:</code> a lane or section, <code>on:</code> a machine</dd>
+        <dt><code>#urgent</code></dt><dd>A tag, also <code>tag:urgent</code></dd>
         <dt><kbd>⇥</kbd></dt><dd>A thread's actions: reply, snooze <code>tomorrow</code>, <code>tag urgent</code>, move. On a project, workspace or lane: its threads</dd>
         <dt><kbd>{mod}↵</kbd></dt><dd>Open a thread in a split</dd>
         <dt><kbd>{alt}E</kbd></dt><dd>On a thread: archive; <kbd>{alt}S</kbd> snooze, <kbd>{alt}F</kbd> Focus, <kbd>{alt}U</kbd> unread, <kbd>{alt}1</kbd>… a lane. The palette stays open</dd>

@@ -233,8 +233,9 @@ describe("palette results", () => {
   it("opens on a triage home; Enter opens and ⌘Enter splits", async () => {
     const slot = await mount();
     await openPalette(slot);
-    expect(slot.getByRole("group", { name: "Needs you" })).toBeTruthy();
-    expect(slot.getByRole("group", { name: "Running" })).toBeTruthy();
+    // The sidebar's groups: Needs me, then the Active lane.
+    await waitFor(() => expect(slot.getByRole("group", { name: "Needs me" })).toBeTruthy());
+    expect(slot.getByRole("group", { name: "Active" })).toBeTruthy();
     expect(options(slot)[0]).toContain("Fix billing export");
     fireEvent.keyDown(slot.getByRole("combobox"), { key: "Enter" });
     await waitFor(() => expect(slot.inspection.navigateCalls.at(-1)).toMatchObject({ method: "toThread", threadId: "a" }));
@@ -281,7 +282,8 @@ describe("palette results", () => {
     const pr = { repo: "acme/web-app", number: 42, title: "Speed up exports", url: "https://github.com/acme/web-app/pull/42", state: "open" as const, attention: "checks_failed" as const, base: "main", head: "feat", stackedOn: null, checkedAt: NOW };
     const slot = await mount({ state: { threadPrs: { a: [pr] } } });
     const input = await openPalette(slot);
-    await waitFor(() => expect(slot.getByRole("group", { name: "PRs to act on" })).toBeTruthy());
+    // State has loaded once the row shows its PR.
+    await waitFor(() => expect(options(slot).join("\n")).toContain("#42"));
     fireEvent.change(input, { target: { value: "#42" } });
     expect(slot.getByRole("button", { name: /Pull requests/ })).toBeTruthy();
     expect((input as HTMLInputElement).value).toBe("42");
@@ -556,6 +558,48 @@ describe("palette thread actions", () => {
     fireEvent.change(input, { target: { value: "archive" } });
     fireEvent.keyDown(input, { key: "Enter" });
     await waitFor(() => expect(archive).toHaveBeenCalled());
+  });
+
+  it("shows the sidebar's filters as chips; a chip toggles its is: word", async () => {
+    const slot = await mount({ state: { promised: { c: NOW - 3 * 3_600_000 } } });
+    const input = (await openPalette(slot)) as HTMLInputElement;
+    const filters = await slot.findByRole("toolbar", { name: "Filters" });
+    const stalled = await within(filters).findByRole("button", { name: /Stalled\s*1/ });
+    // Only filters with something in them.
+    expect(within(filters).queryByRole("button", { name: /Autopilot/ })).toBeNull();
+    fireEvent.click(stalled);
+    expect(input.value).toBe("is:stalled ");
+    expect(stalled.getAttribute("aria-pressed")).toBe("true");
+    expect(options(slot).map((row) => row.split("\n")[0])).toEqual([expect.stringContaining("Mail templates")]);
+    fireEvent.click(within(slot.getByRole("toolbar", { name: "Filters" })).getByRole("button", { name: /Stalled/ }));
+    expect(input.value).toBe("");
+  });
+
+  it("rows give the sidebar's reason", async () => {
+    const slot = await mount();
+    await openPalette(slot);
+    await waitFor(() => expect(options(slot)[0]).toContain("Waiting for your answer"));
+  });
+
+  it("a group folded in the sidebar is one row that opens its threads; an open one lists them", async () => {
+    const quiet = { updatedAt: NOW - 5 * 3_600_000, latestAttentionAt: NOW - 5 * 3_600_000 };
+    const finished = [...threads, thread("old", "Ship the exports", quiet)];
+    const slot = await mount({ threads: finished });
+    await openPalette(slot);
+    const folded = await slot.findByRole("group", { name: "Collapsed groups" });
+    const done = within(folded).getByRole("option", { name: /Done/ });
+    expect(done.textContent).toContain("1");
+    fireEvent.click(done);
+    await waitFor(() => expect(options(slot)).toEqual([expect.stringContaining("Ship the exports")]));
+    expect(slot.getByRole("button", { name: /Done/ })).toBeTruthy();
+    slot.unmount();
+
+    // Open in the sidebar: open here too.
+    localStorage.setItem("jb-flow:collapsed", JSON.stringify({ done: false }));
+    const again = await mount({ threads: finished });
+    await openPalette(again);
+    const group = await again.findByRole("group", { name: "Done" });
+    expect(within(group).getAllByRole("option").map((row) => row.textContent)).toEqual([expect.stringContaining("Ship the exports")]);
   });
 
   it("acts on the focused split pane, not the route's first pane", async () => {

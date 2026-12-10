@@ -2,13 +2,15 @@
 import { createContext, useCallback, useState } from "react";
 import type { PointerEvent as ReactPointerEvent } from "react";
 import type { PluginSidebarThread } from "@get-bb/plugin-sdk/app";
+import { ACTIVE_DROP } from "./triage-model";
 // --- drag threads between sections ---------------------------------------------------
 // Pointer-based (not HTML5 drag) so bb's own drag-to-split keeps working: a
 // drop inside the sidebar moves the thread; leaving the sidebar cancels ours
 // and bb's split gesture takes over.
 
 export const DROP_ATTR = "data-jb-drop-section";
-export const ACTIVE_DROP = "__active";
+// The section order helpers are pure; they live with the triage model the palette shares.
+export { ACTIVE_DROP, mergeOrder, sectionKey } from "./triage-model";
 
 type DragState = { threadId: string; title: string; x: number; y: number; over: string | null };
 export const DragContext = createContext<{
@@ -65,20 +67,6 @@ export function useThreadDrag(onDrop: (threadId: string, sectionId: string | nul
 // --- reorder sections by dragging their header ---------------------------------------
 
 export const SECTION_ATTR = "data-jb-section-key";
-/** Order key for a section; the unsectioned Active lane has no id. */
-export const sectionKey = (id: string | null) => id ?? ACTIVE_DROP;
-
-/** Saved order first; sections it doesn't know yet go right after their default predecessor. */
-export function mergeOrder(saved: readonly string[], defaults: readonly string[]): string[] {
-  const result = saved.filter((key, index) => defaults.includes(key) && saved.indexOf(key) === index);
-  defaults.forEach((key, index) => {
-    if (result.includes(key)) return;
-    const previous = defaults.slice(0, index).reverse().find((candidate) => result.includes(candidate));
-    result.splice(previous === undefined ? 0 : result.indexOf(previous) + 1, 0, key);
-  });
-  return result;
-}
-
 type SectionDragState = { key: string; over: string | null; after: boolean };
 
 export function useSectionDrag(onMove: (key: string, target: string, after: boolean) => void) {
