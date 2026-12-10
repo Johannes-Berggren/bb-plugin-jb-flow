@@ -16,14 +16,17 @@ import { needsMe } from "./needs-me";
 import { focusLimitOf, type NowEntry } from "./now-model";
 import { useConductorBriefs } from "./conductor-client";
 import { COLLAPSE_KEY, SMART, otherSectionsOf, sectionKeysOf, threadHost, triageForest, triageGroups, triageQueue, triageReason, triageSets, type TriageFilter } from "./triage-model";
-import { ContextMenuItem, ContextMenuSeparator, ContextMenuSub, ContextMenuSubContent, ContextMenuSubTrigger } from "@/components/ui/context-menu";
+import { ContextMenuItem, ContextMenuLabel, ContextMenuSeparator, ContextMenuShortcut, ContextMenuSub, ContextMenuSubContent, ContextMenuSubTrigger } from "@/components/ui/context-menu";
+import * as DropdownMenuPrimitive from "@radix-ui/react-dropdown-menu";
+import { usePortalScopeProps } from "@/lib/portal-scope";
 import { Glyph } from "@/components/ui/glyph";
 import type { GlyphName } from "@/components/ui/glyph";
 import { Icon } from "@/components/ui/icon";
 import { cn } from "@/lib/utils";
 import { tone } from "./tone";
 import { useFlowState, errorText } from "./flow-state";
-import { SnoozeDialog, TagDialog, RenameDialog, SectionNameDialog, ConfirmDialog, DueDialog, FocusLimitDialog } from "./dialogs";
+import { BulkTagDialog, SnoozeDialog, TagDialog, RenameDialog, SectionNameDialog, ConfirmDialog, DueDialog, FocusLimitDialog } from "./dialogs";
+import { bulkResult, neighbourId, pruned, rangeIds, toggled } from "./selection";
 import { Group, ThreadRow, GroupHeader, machineLabel } from "./thread-row";
 import { ACTIVE_DROP, DROP_ATTR, DragContext, useThreadDrag, SECTION_ATTR, sectionKey, useSectionDrag } from "./drag";
 import { MissingLanesHint } from "./settings-panels";
@@ -33,6 +36,7 @@ const NUDGE =
 /** One shared empty map while Now is off, so rows don't see a new one each render. */
 const NO_ENTRIES: ReadonlyMap<string, NowEntry> = new Map();
 const NO_TAGS: readonly string[] = [];
+const NO_SELECTION: ReadonlySet<string> = new Set();
 
 const VIEW_KEY = "jb-flow:sidebar-view";
 type SidebarView = "triage" | "last-updated";
@@ -124,6 +128,18 @@ export function TriageThreadList({
   const [snoozeTarget, setSnoozeTarget] = useState<string | null>(null);
   const [tagTarget, setTagTarget] = useState<string | null>(null);
   const [expanded, setExpanded] = useState<Record<string, boolean>>({});
+  // Several rows at once: ⌘/Ctrl-click, Shift-click, x and Shift+J/K, or Select in a row's menu.
+  const [selected, setSelected] = useState<ReadonlySet<string>>(NO_SELECTION);
+  // Touch: after Select in a row's menu, a tap selects instead of opening.
+  const [selecting, setSelecting] = useState(false);
+  const selectionAnchor = useRef<string | null>(null);
+  const [bulkDialog, setBulkDialog] = useState<"snooze" | "tag" | null>(null);
+  const clearSelection = useCallback(() => {
+    setSelected(NO_SELECTION);
+    setSelecting(false);
+    setBulkDialog(null);
+    selectionAnchor.current = null;
+  }, []);
 
   const projectById = useMemo(
     () => new Map(projects.map((project) => [project.id, project])),
@@ -150,7 +166,9 @@ export function TriageThreadList({
   });
   const lastUpdated = view === "last-updated";
   const [smart, setSmart] = useState<TriageFilter | null>(null);
-  useEffect(() => { setTagFilter(null); setSmart(null); setExpanded({}); }, [selectedWorkspace]);
+  useEffect(() => { setTagFilter(null); setSmart(null); setExpanded({}); clearSelection(); }, [selectedWorkspace]);
+  // A filter hides rows: don't act on ones you can't see.
+  useEffect(() => clearSelection(), [smart, tagFilter, clearSelection]);
   const machines = state?.machines;
   const rowMachine = (thread: PluginSidebarThread) => {
     const hostId = threadHost(thread, machines);
@@ -162,6 +180,8 @@ export function TriageThreadList({
   const actions = useSidebarThreadActions();
   const onDrop = useCallback(
     (threadId: string, sectionId: string | null) => {
+      // Dropping one row of a selection moves them all.
+      if (latest.current.selected.has(threadId) && latest.current.selected.size > 1) return void latest.current.bulkMove(sectionId);
       void sdk.threads.update({ threadId, sectionId });
     },
     [sdk],
@@ -175,6 +195,7 @@ export function TriageThreadList({
   const listRef = useRef<HTMLElement>(null);
   const switchView = (next: SidebarView) => {
     if (next === view) return;
+    clearSelection();
     if (listRef.current) listRef.current.scrollTop = 0;
     setView(next);
     try {
@@ -469,10 +490,151 @@ export function TriageThreadList({
     pruneFoldsOf((threadId) => ids.has(threadId));
   }, [status, allThreads, pruneFoldsOf]);
 
+  // --- several rows at once ---
+  const liveById = useMemo(() => new Map(liveThreads.map((thread) => [thread.id, thread])), [liveThreads]);
+  // Rows that leave the list leave the selection.
+  useEffect(() => setSelected((current) => pruned(current, (id) => liveById.has(id))), [liveById]);
+  // Every row the list shows, subthreads included, in its order: a selection keeps this order.
+  const listOrder = useMemo(
+    () => [...new Set(groups.flatMap((group) => group.threads.flatMap((thread) => [thread.id, ...descendants(thread.id, subthreads).map((child) => child.id)])))],
+    [groups, subthreads],
+  );
+  const selectedIds = useMemo(() => {
+    if (selected.size === 0) return NO_TAGS;
+    const ordered = listOrder.filter((id) => selected.has(id));
+    return [...ordered, ...[...selected].filter((id) => !ordered.includes(id))];
+  }, [listOrder, selected]);
+  /** The rows on screen, top to bottom: what Shift-click and Shift+J/K walk. */
+  const rowsOnScreen = () =>
+    Array.from(listRef.current?.querySelectorAll<HTMLElement>("[data-jb-flow-row]") ?? [], (row) => row.dataset.jbFlowRow!);
+  const select = (threadId: string, how: "toggle" | "range" | "down" | "up" | "start") => {
+    if (how === "toggle") {
+      const next = toggled(selected, threadId);
+      setSelected(next);
+      if (next.size === 0) setSelecting(false);
+      selectionAnchor.current = threadId;
+      return;
+    }
+    if (how === "start") setSelecting(true);
+    if (how === "range") {
+      setSelected(new Set([...selected, ...rangeIds(rowsOnScreen(), selectionAnchor.current, threadId)]));
+      selectionAnchor.current ??= threadId;
+      return;
+    }
+    const next = how === "down" || how === "up" ? neighbourId(rowsOnScreen(), threadId, how === "down" ? 1 : -1) : null;
+    setSelected(new Set([...selected, threadId, ...(next ? [next] : [])]));
+    selectionAnchor.current ??= threadId;
+    if (next) listRef.current?.querySelector<HTMLElement>(`[data-jb-flow-row="${CSS.escape(next)}"]`)?.focus();
+  };
+  const titleOf = (id: string) => liveById.get(id)?.displayTitle ?? "Untitled thread";
+  /** Runs one action per thread, then one toast for all of them. */
+  const runBulk = async (
+    words: { done: string; verb: string; after?: string },
+    ids: readonly string[],
+    run: (threadId: string) => Promise<unknown>,
+  ) => {
+    clearSelection();
+    const results = await Promise.allSettled(ids.map(run));
+    const { ok, error } = bulkResult(words, ids, results, titleOf);
+    if (error) toast.error(error);
+    return { ok, done: ids.filter((_, index) => results[index]!.status === "fulfilled") };
+  };
+  const bulkArchive = async () => {
+    // Archiving a thread takes its subthreads along (bb does), so a selected subthread under a selected row is left to it.
+    const ids = selectedIds.filter((id) => {
+      for (let parent = liveById.get(id)?.parentThreadId; parent; parent = liveById.get(parent)?.parentThreadId) if (selected.has(parent)) return false;
+      return true;
+    });
+    // Pinned threads are the ones people keep working in: as with E on one row, a selection leaves them.
+    const pinned = ids.filter((id) => liveById.get(id)?.isPinned);
+    const archiving = ids.filter((id) => !pinned.includes(id));
+    if (archiving.length === 0) {
+      toast("Pinned threads aren't archived from a selection. Unpin them first.");
+      return;
+    }
+    const { ok, done } = await runBulk({ done: "Archived", verb: "archive" }, archiving, (threadId) => sdk.threads.archive({ threadId }));
+    if (!ok) return;
+    toast(`${ok}${pinned.length > 0 ? ` Kept ${pinned.length} pinned.` : ""}`, {
+      action: {
+        label: "Undo",
+        onClick: () =>
+          void Promise.allSettled(done.map((threadId) => sdk.threads.unarchive({ threadId }))).then((results) => {
+            const { error } = bulkResult({ done: "Restored", verb: "restore" }, done, results, titleOf);
+            if (error) toast.error(error);
+          }),
+      },
+    });
+  };
+  const bulkMove = async (sectionId: string | null) => {
+    const { ok } = await runBulk({ done: "Moved", verb: "move" }, selectedIds, (threadId) => sdk.threads.update({ threadId, sectionId }));
+    if (ok) toast(ok);
+  };
+  const anyUnread = selectedIds.some((id) => liveById.get(id)?.isUnread);
+  const bulkRead = async (read: boolean) => {
+    const { ok } = await runBulk({ done: "Marked", verb: "mark", after: read ? " read" : " unread" }, selectedIds, (threadId) => actions.setRead(threadId, read));
+    if (ok) toast(ok);
+  };
+  /** A row key while rows are selected: e, s, t, u and the lane keys act on all of them. */
+  const selectionKey = (key: string) => {
+    const lane = lanes.find((candidate) => candidate.key === key);
+    if (lane) void bulkMove(lane.sectionId);
+    else if (key === "e") void bulkArchive();
+    else if (key === "s") setBulkDialog("snooze");
+    else if (key === "t") setBulkDialog("tag");
+    else if (key === "u") void bulkRead(anyUnread);
+    else return false;
+    return true;
+  };
+  const moveTargets = [
+    ...lanes.map((lane) => ({ key: `lane:${lane.id}`, sectionId: lane.sectionId, name: lane.title, hint: lane.key })),
+    ...otherSections.map((section) => ({ key: section.id, sectionId: section.id as string | null, name: section.name, hint: undefined })),
+  ];
+  /** A selected row's menu, when several are selected. */
+  const selectionMenu = () => (
+    <>
+      <ContextMenuLabel>{selected.size} selected</ContextMenuLabel>
+      <ContextMenuItem onSelect={() => void bulkArchive()}>
+        <Icon name="Archive" className="size-4" /> Archive
+        <ContextMenuShortcut>E</ContextMenuShortcut>
+      </ContextMenuItem>
+      <ContextMenuItem onSelect={() => setBulkDialog("snooze")}>
+        <Glyph name="alarm" className="size-4" /> Snooze…
+        <ContextMenuShortcut>S</ContextMenuShortcut>
+      </ContextMenuItem>
+      <ContextMenuSub>
+        <ContextMenuSubTrigger>
+          <Glyph name="folderMove" className="size-4" /> Move to
+        </ContextMenuSubTrigger>
+        <ContextMenuSubContent className="w-52">
+          {moveTargets.map((target) => (
+            <ContextMenuItem key={target.key} onSelect={() => void bulkMove(target.sectionId)}>
+              {target.name}
+              {target.hint ? <ContextMenuShortcut>{target.hint}</ContextMenuShortcut> : null}
+            </ContextMenuItem>
+          ))}
+        </ContextMenuSubContent>
+      </ContextMenuSub>
+      <ContextMenuItem onSelect={() => setBulkDialog("tag")}>
+        <Glyph name="tag" className="size-4" /> Tags…
+        <ContextMenuShortcut>T</ContextMenuShortcut>
+      </ContextMenuItem>
+      <ContextMenuItem onSelect={() => void bulkRead(anyUnread)}>
+        <Icon name={anyUnread ? "MailOpen" : "Mail"} className="size-4" /> {anyUnread ? "Mark as read" : "Mark as unread"}
+        <ContextMenuShortcut>U</ContextMenuShortcut>
+      </ContextMenuItem>
+      <ContextMenuSeparator />
+      <ContextMenuItem onSelect={clearSelection}>
+        <Icon name="X" className="size-4" /> Clear selection
+        <ContextMenuShortcut>Esc</ContextMenuShortcut>
+      </ContextMenuItem>
+    </>
+  );
+  const portalScope = usePortalScopeProps();
+
   // Rows are memoized and keep the callbacks they were drawn with: these read the
   // list's latest state when called, so a row that didn't redraw never acts on old state.
-  const latest = useRef({ toggleFocus, toggle, onNavigate });
-  latest.current = { toggleFocus, toggle, onNavigate };
+  const latest = useRef({ toggleFocus, toggle, onNavigate, clearSelection, select, selectionKey, selectionMenu, bulkMove, selected });
+  latest.current = { toggleFocus, toggle, onNavigate, clearSelection, select, selectionKey, selectionMenu, bulkMove, selected };
   // Subthreads start unfolded, as in bb's own list; folding is remembered per thread.
   // With a filter on, its matches show whatever is folded, as its sections do.
   const isFolded = (threadId: string) => isCollapsed(foldKey(threadId));
@@ -518,7 +680,18 @@ export function TriageThreadList({
       now={now}
       lanes={lanes}
       otherSections={otherSections}
-      onNavigate={() => latest.current.onNavigate()}
+      onNavigate={() => {
+        // Opening a thread with a plain click ends a selection.
+        latest.current.clearSelection();
+        latest.current.onNavigate();
+      }}
+      selected={selected.has(thread.id)}
+      selectionSize={selected.size}
+      selecting={selecting}
+      onSelect={(how) => latest.current.select(thread.id, how)}
+      onSelectionKey={(key) => latest.current.selectionKey(key)}
+      selectionMenu={() => latest.current.selectionMenu()}
+      dragThreadIds={selected.has(thread.id) && selected.size > 1 ? selectedIds : undefined}
       onSnooze={() => setSnoozeTarget(thread.id)}
       onUnsnooze={() =>
         void rpc.call("unsnooze", { threadId: thread.id })
@@ -550,8 +723,67 @@ export function TriageThreadList({
       data-jf-color={workspacesOn ? workspace?.color : undefined}
       ref={listRef}
       onWheel={swipeOn ? onSwipe : undefined}
+      onKeyDown={(event) => {
+        // Esc in a dialog or menu (portalled, so outside the list) closes that, not the selection.
+        if (event.key === "Escape" && selected.size > 0 && event.currentTarget.contains(event.target as Node)) {
+          event.preventDefault();
+          clearSelection();
+        }
+      }}
       className="jf-triage flex min-h-0 flex-1 flex-col overflow-y-auto px-1 pb-4"
     >
+      {selected.size > 0 ? (
+        <div className="jf-triage-heading jf-bulk-bar" role="toolbar" aria-label="Selected threads">
+          <span className="jf-bulk-count" aria-live="polite">{selected.size} selected</span>
+          <button type="button" aria-label="Archive" title="Archive (E)" onClick={() => void bulkArchive()}>
+            <Icon name="Archive" className="size-3.5" />
+          </button>
+          <button type="button" aria-label="Snooze" title="Snooze (S)" onClick={() => setBulkDialog("snooze")}>
+            <Glyph name="alarm" className="size-3.5" />
+          </button>
+          <DropdownMenuPrimitive.Root>
+            <DropdownMenuPrimitive.Trigger asChild>
+              <button type="button" aria-label="Move to" title="Move to a lane or section (1–5)">
+                <Glyph name="folderMove" className="size-3.5" />
+                <Icon name="ChevronDown" className="size-3" />
+              </button>
+            </DropdownMenuPrimitive.Trigger>
+            <DropdownMenuPrimitive.Portal>
+              <DropdownMenuPrimitive.Content
+                {...portalScope}
+                align="start"
+                sideOffset={4}
+                className="z-50 min-w-44 max-w-72 overflow-hidden rounded-md border bg-popover p-1 text-popover-foreground shadow-md"
+              >
+                {moveTargets.map((target) => (
+                  <DropdownMenuPrimitive.Item
+                    key={target.key}
+                    className="relative flex cursor-default select-none items-center gap-2 rounded-sm px-2 py-1.5 text-xs outline-none data-[highlighted]:bg-state-hover"
+                    onSelect={() => void bulkMove(target.sectionId)}
+                  >
+                    <span className="flex-1 truncate">{target.name}</span>
+                    {target.hint ? <span className="text-muted-foreground">{target.hint}</span> : null}
+                  </DropdownMenuPrimitive.Item>
+                ))}
+              </DropdownMenuPrimitive.Content>
+            </DropdownMenuPrimitive.Portal>
+          </DropdownMenuPrimitive.Root>
+          <button type="button" aria-label="Tag" title="Add tags (T)" onClick={() => setBulkDialog("tag")}>
+            <Glyph name="tag" className="size-3.5" />
+          </button>
+          <button
+            type="button"
+            aria-label={anyUnread ? "Mark as read" : "Mark as unread"}
+            title={`${anyUnread ? "Mark as read" : "Mark as unread"} (U)`}
+            onClick={() => void bulkRead(anyUnread)}
+          >
+            <Icon name={anyUnread ? "MailOpen" : "Mail"} className="size-3.5" />
+          </button>
+          <button type="button" className="ml-auto" aria-label="Clear selection" title="Clear selection (Esc)" onClick={clearSelection}>
+            <Icon name="X" className="size-3.5" />
+          </button>
+        </div>
+      ) : (
       <div className={cn("jf-triage-heading", lastUpdated && "jf-triage-heading-sticky")}>
         <button type="button" className="jf-filter-toggle" aria-expanded={filtersOpen} aria-controls={filterPanelId}
           onClick={() => toggle("filters")}>
@@ -564,8 +796,9 @@ export function TriageThreadList({
           <button type="button" aria-pressed={!lastUpdated} onClick={() => switchView("triage")}>Triage</button>
           <button type="button" aria-pressed={lastUpdated} onClick={() => switchView("last-updated")}>Last updated</button>
         </div>
-        <span className="jf-triage-keyboard" title={`Keys on a focused row: 1–5 move to lane · s snooze · t tag${nowEnabled ? " · f Focus · d due date" : ""} · e archive · u unread${lastUpdated ? "" : " · ←/→ fold subthreads, ← to the parent"} · j/k move`}><Icon name="Info" className="size-3" /></span>
+        <span className="jf-triage-keyboard" title={`Keys on a focused row: 1–5 move to lane · s snooze · t tag${nowEnabled ? " · f Focus · d due date" : ""} · e archive · u unread${lastUpdated ? "" : " · ←/→ fold subthreads, ← to the parent"} · j/k move · x select, Shift+J/K select more (⌘-click or Shift-click with the mouse); then e, s, t, u and 1–5 act on all selected · Esc clears`}><Icon name="Info" className="size-3" /></span>
       </div>
+      )}
       <div id={filterPanelId} hidden={!filtersOpen}>
         <div className="jf-triage-filters">
           {SMART.filter((entry) => entry.id === "needs" || smartCounts[entry.id] > 0 || smart === entry.id).map((entry) => (
@@ -777,6 +1010,24 @@ export function TriageThreadList({
           onClose={() => setRenameTarget(null)}
         />
       )}
+      {bulkDialog === "snooze" && selectedIds.length > 0 ? (
+        <SnoozeDialog
+          threadId={selectedIds[0]!}
+          threadIds={selectedIds}
+          open
+          onOpenChange={(open) => (open ? undefined : setBulkDialog(null))}
+          onDone={clearSelection}
+        />
+      ) : null}
+      {bulkDialog === "tag" && selectedIds.length > 0 ? (
+        <BulkTagDialog
+          threadIds={selectedIds}
+          tagsOf={(threadId) => tags[threadId] ?? NO_TAGS}
+          knownTags={knownTags}
+          onClose={() => setBulkDialog(null)}
+          onDone={clearSelection}
+        />
+      ) : null}
       {tagTarget === null ? null : (
         <TagDialog
           threadId={tagTarget}

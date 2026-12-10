@@ -1,6 +1,7 @@
 // Dialogs opened from the sidebar, rows and commands: snooze, tags, rename,
 // sections, confirmations, deadlines and the Focus limit.
 import { useEffect, useState } from "react";
+import { toast } from "sonner";
 import { ThreadTitle, useRpc } from "@get-bb/plugin-sdk/app";
 import type { PluginSidebarThread } from "@get-bb/plugin-sdk/app";
 import type { rpcContract } from "./server";
@@ -15,15 +16,23 @@ import { useFlowState, errorText } from "./flow-state";
 
 export function SnoozeDialog({
   threadId,
+  threadIds,
   open,
   onOpenChange,
+  onDone,
 }: {
   threadId: string;
+  /** Several threads at once (a sidebar selection); `threadId` is then the first. */
+  threadIds?: readonly string[];
   open: boolean;
   onOpenChange: (open: boolean) => void;
+  /** After every thread is snoozed. */
+  onDone?: () => void;
 }) {
   const { rpc, state } = useFlowState();
-  const current = state?.snoozes[threadId];
+  const ids = threadIds && threadIds.length > 0 ? threadIds : [threadId];
+  const many = ids.length > 1;
+  const current = many ? undefined : state?.snoozes[threadId];
   const [note, setNote] = useState("");
   const [custom, setCustom] = useState("");
   const [error, setError] = useState<string | null>(null);
@@ -50,24 +59,34 @@ export function SnoozeDialog({
     }
   };
   const snooze = (when: string) =>
-    run(() =>
-      rpc.call("snooze", {
-        threadId,
-        when,
-        note: note.trim() === "" ? null : note,
-        until: parseWhen(when),
-      }),
-    );
+    run(async () => {
+      const results = await Promise.allSettled(
+        ids.map((id) =>
+          rpc.call("snooze", {
+            threadId: id,
+            when,
+            note: note.trim() === "" ? null : note,
+            until: parseWhen(when),
+          }),
+        ),
+      );
+      const failed = results.filter((result) => result.status === "rejected");
+      if (failed.length === results.length) throw (failed[0] as PromiseRejectedResult).reason;
+      if (failed.length > 0) toast.error(`Couldn't snooze ${failed.length} of ${results.length} threads.`);
+      onDone?.();
+    });
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="max-w-sm">
         <DialogHeader>
-          <DialogTitle>Snooze thread</DialogTitle>
+          <DialogTitle>{many ? `Snooze ${ids.length} threads` : "Snooze thread"}</DialogTitle>
           <DialogDescription>
             {current
               ? `Snoozed until ${formatWhen(current.until)}.`
-              : "Hide it until later. It comes back unread."}
+              : many
+                ? "Hide them until later. They come back unread."
+                : "Hide it until later. It comes back unread."}
           </DialogDescription>
         </DialogHeader>
         <div className="grid grid-cols-2 gap-2">
@@ -199,6 +218,91 @@ export function TagDialog({
             Save
           </Button>
         </form>
+      </DialogContent>
+    </Dialog>
+  );
+}
+
+/** Adds tags to several threads at once; each keeps the tags it has. */
+export function BulkTagDialog({
+  threadIds,
+  tagsOf,
+  knownTags,
+  onClose,
+  onDone,
+}: {
+  threadIds: readonly string[];
+  tagsOf: (threadId: string) => readonly string[];
+  knownTags: readonly string[];
+  onClose: () => void;
+  onDone?: () => void;
+}) {
+  const rpc = useRpc<typeof rpcContract>();
+  const [chosen, setChosen] = useState<string[]>([]);
+  const [input, setInput] = useState("");
+  const [pending, setPending] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const toggle = (tag: string) => setChosen((current) => (current.includes(tag) ? current.filter((value) => value !== tag) : [...current, tag]));
+  const save = async () => {
+    const adding = [...new Set([...chosen, ...(input.trim() === "" ? [] : [input.trim()])])];
+    if (adding.length === 0) return;
+    setPending(true);
+    setError(null);
+    const results = await Promise.allSettled(
+      threadIds.map((threadId) => rpc.call("tags_set", { threadId, tags: [...new Set([...tagsOf(threadId), ...adding])] })),
+    );
+    setPending(false);
+    const failed = results.filter((result) => result.status === "rejected").length;
+    if (failed === results.length) {
+      setError(errorText((results[0] as PromiseRejectedResult).reason));
+      return;
+    }
+    if (failed > 0) toast.error(`Couldn't tag ${failed} of ${results.length} threads.`);
+    onDone?.();
+    onClose();
+  };
+  return (
+    <Dialog open onOpenChange={(open) => (open ? undefined : onClose())}>
+      <DialogContent className="max-w-sm">
+        <DialogHeader>
+          <DialogTitle>Tag {threadIds.length} threads</DialogTitle>
+          <DialogDescription>Adds the tags you pick to each. Tags they already have stay.</DialogDescription>
+        </DialogHeader>
+        {knownTags.length > 0 ? (
+          <div className="flex flex-wrap gap-1.5">
+            {knownTags.map((tag) => (
+              <button
+                key={tag}
+                type="button"
+                aria-pressed={chosen.includes(tag)}
+                onClick={() => toggle(tag)}
+                className={cn(
+                  "rounded-full border px-2 py-0.5 text-xs",
+                  chosen.includes(tag) ? "border-foreground bg-foreground text-background" : "border-border text-muted-foreground",
+                )}
+              >
+                {tag}
+              </button>
+            ))}
+          </div>
+        ) : null}
+        <form
+          className="flex gap-2"
+          onSubmit={(event) => {
+            event.preventDefault();
+            void save();
+          }}
+        >
+          <Input value={input} onChange={(event) => setInput(event.target.value)} placeholder="New tag" aria-label="New tag" />
+          <Button type="submit" size="sm" disabled={pending || (chosen.length === 0 && input.trim() === "")}>
+            Add
+          </Button>
+        </form>
+        {error === null ? null : (
+          <p role="alert" className="text-sm text-destructive">
+            {error}
+          </p>
+        )}
       </DialogContent>
     </Dialog>
   );

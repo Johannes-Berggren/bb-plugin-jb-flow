@@ -35,6 +35,9 @@ collapsible **Snoozed** section below the list shows threads in wake-up order.
 Choose **Triage** to return to the grouped view and its folds. Both views use the
 active filters, and the sidebar remembers the view after a reload.
 
+In Triage, ⌘-click, Shift-click or `x` on a row selects several threads. A bar
+then archives, snoozes, moves, tags or marks them read together; `Esc` clears it.
+
 ## Now and Focus
 
 A UI feature of the Triage list, on by default (**Now and Focus** in the plugin settings). The **Now** group at the top ranks what to do next: threads blocked on you, unread asks, threads marked as **Focus** that want something from you, and threads with a deadline coming up. Reading a thread doesn't clear it from Now. **Moving** holds Focus threads that don't need you right now. Press `f` on a row to add or remove Focus. A thread keeps its section while it's in Focus.

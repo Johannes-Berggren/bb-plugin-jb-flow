@@ -28,6 +28,7 @@ export default defineConfig({
       "tab-switcher.ui.test.tsx",
       "catch-up.ui.test.tsx",
       "now.ui.test.tsx",
+      "triage-select.ui.test.tsx",
       "subthreads.ui.test.tsx",
       "conductor-page.ui.test.tsx",
       "server-boot.test.ts",
