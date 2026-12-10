@@ -325,9 +325,24 @@
   overflow: hidden;
   text-overflow: ellipsis;
 }
-/* With shell polish: a gradient hairline round the card, a glowing selection
-   bar, keycaps, and a recessed preview and footer. */
-.jb-flow-shell .jf-palette::after {
+/* With shell polish, both skins: a larger query, room for a selection bar,
+   and a recessed preview and footer. */
+.jb-flow-shell .jf-palette-input {
+  border-bottom-color: var(--jf-surface-border);
+}
+.jb-flow-shell .jf-palette-input input {
+  font-size: var(--jf-text-lg);
+}
+.jb-flow-shell .jf-palette-row {
+  position: relative;
+}
+.jb-flow-shell .jf-palette-preview,
+.jb-flow-shell .jf-palette-footer {
+  background: var(--jf-surface-recessed);
+}
+/* Glow: a gradient hairline round the card, a glowing gradient selection
+   bar, an accent icon on the selected row, and keycaps. */
+.jb-flow-shell.jf-glow .jf-palette::after {
   content: "";
   position: absolute;
   inset: 0;
@@ -346,21 +361,12 @@
     var(--jf-mask-fill);
   pointer-events: none;
 }
-.jb-flow-shell .jf-palette-input {
-  border-bottom-color: var(--jf-surface-border);
-}
-.jb-flow-shell .jf-palette-input input {
-  font-size: var(--jf-text-lg);
-}
-.jb-flow-shell .jf-palette-row {
-  position: relative;
-}
-.jb-flow-shell .jf-palette-row[aria-selected="true"] {
+.jb-flow-shell.jf-glow .jf-palette-row[aria-selected="true"] {
   box-shadow:
     inset 0 0 0 1px color-mix(in oklch, var(--jf-accent) 22%, transparent),
     0 0 18px -8px color-mix(in oklch, var(--jf-accent) 60%, transparent);
 }
-.jb-flow-shell .jf-palette-row[aria-selected="true"]::before {
+.jb-flow-shell.jf-glow .jf-palette-row[aria-selected="true"]::before {
   content: "";
   position: absolute;
   inset: 9px auto 9px 0;
@@ -368,18 +374,28 @@
   border-radius: var(--jf-radius-pill);
   background: var(--jf-gradient);
 }
-.jb-flow-shell .jf-palette-row[aria-selected="true"] .jf-palette-icon {
+.jb-flow-shell.jf-glow .jf-palette-row[aria-selected="true"] .jf-palette-icon {
   color: var(--jf-accent);
 }
-.jb-flow-shell .jf-palette-preview,
-.jb-flow-shell .jf-palette-footer {
-  background: var(--jf-surface-recessed);
-}
-.jb-flow-shell .jf-palette-kbd,
-.jb-flow-shell .jf-palette-footer kbd,
-.jb-flow-shell .jf-palette-keys {
+.jb-flow-shell.jf-glow .jf-palette-kbd,
+.jb-flow-shell.jf-glow .jf-palette-footer kbd,
+.jb-flow-shell.jf-glow .jf-palette-keys {
   border-bottom-width: 2px;
   background: var(--jf-surface-raised);
+}
+/* Quiet: the neutral selection fill with a thin solid accent bar, and
+   matches underlined in gray. */
+.jb-flow-shell.jf-quiet .jf-palette-row[aria-selected="true"]::before {
+  content: "";
+  position: absolute;
+  inset: 9px auto 9px 0;
+  width: 2px;
+  border-radius: var(--jf-radius-pill);
+  background: var(--jf-accent);
+}
+.jb-flow-shell.jf-quiet .jf-palette-mark {
+  text-decoration-color: color-mix(in oklch, var(--jf-text) 35%, transparent);
+  text-decoration-thickness: 1px;
 }
 @keyframes jf-palette-fade {
   from {

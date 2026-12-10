@@ -356,3 +356,51 @@
   text-overflow: ellipsis;
   white-space: nowrap;
 }
+
+/* --- Quiet ---------------------------------------------------------------- */
+/* Flat neutral keycaps. A ticked one still fills with the accent (--jf-gradient
+   is solid in Quiet). */
+.jb-flow-shell.jf-quiet .jf-choice-number {
+  border-width: 0;
+  background: var(--jf-fill-muted);
+  font-weight: 500;
+}
+/* The recommended option: a 1px accent border and a plain accent label. No tint,
+   no gradient ring, no pill. */
+.jb-flow-shell.jf-quiet .jf-choice[data-recommended="true"]::after {
+  background: var(--jf-accent);
+  opacity: 1;
+}
+.jb-flow-shell.jf-quiet .jf-choice-meta {
+  padding: 0;
+  background: none;
+  color: var(--jf-accent);
+  font-size: var(--jf-text-xs);
+  font-weight: 500;
+}
+/* These three keep the base rules' specificity (:where adds none), so hover and
+   the ticked or sent states still win over them exactly as without the skin. */
+:where(.jb-flow-shell.jf-quiet) .jf-choice[data-recommended="true"] {
+  background: transparent;
+}
+:where(.jb-flow-shell.jf-quiet) .jf-choice[data-selected="true"] {
+  background: var(--jf-fill-selected);
+}
+:where(.jb-flow-shell.jf-quiet) .jf-choice[data-recommended="true"] .jf-choice-number {
+  color: var(--jf-text-muted);
+}
+.jb-flow-shell.jf-quiet .jf-choices-toggle[aria-pressed="true"] {
+  border-color: var(--jf-text-muted);
+}
+.jb-flow-shell.jf-quiet .jf-choices-submit:hover:not(:disabled) {
+  background: color-mix(in oklch, var(--jf-accent) 88%, var(--jf-text));
+}
+@media (forced-colors: active) {
+  .jb-flow-shell.jf-quiet .jf-choices-toggle[aria-pressed="true"] {
+    border-color: Highlight;
+  }
+  /* A plain label has no pill to outline; the row's Highlight outline marks it. */
+  .jb-flow-shell.jf-quiet .jf-choice-meta {
+    border: 0;
+  }
+}

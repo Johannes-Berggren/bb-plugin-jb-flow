@@ -1,5 +1,7 @@
-/* App-wide "glass & glow" treatment. Every rule switches off with the
-   content-script class (the polish setting). Host data attributes are
+/* App-wide polish. Every rule switches off with the content-script class
+   (the polish setting). Shared rules sit under .jb-flow-shell; the Glow
+   skin's glass, ambient light and glows sit under .jb-flow-shell.jf-glow;
+   Quiet-only rules under .jb-flow-shell.jf-quiet. Host data attributes are
    version-sensitive: keep selectors narrow, and leave native positioning,
    panel sizes, touch targets and virtual scrolling alone.
 
@@ -9,19 +11,21 @@
 
 /* --- Ambient light ----------------------------------------------------- */
 /* The active workspace tints the light; All and no workspace use the accent pair. */
-.jb-flow-shell[data-jf-ambient="red"] { --jf-ambient-color: var(--jf-ws-red); }
-.jb-flow-shell[data-jf-ambient="orange"] { --jf-ambient-color: var(--jf-ws-orange); }
-.jb-flow-shell[data-jf-ambient="amber"] { --jf-ambient-color: var(--jf-ws-amber); }
-.jb-flow-shell[data-jf-ambient="green"] { --jf-ambient-color: var(--jf-ws-green); }
-.jb-flow-shell[data-jf-ambient="teal"] { --jf-ambient-color: var(--jf-ws-teal); }
-.jb-flow-shell[data-jf-ambient="blue"] { --jf-ambient-color: var(--jf-ws-blue); }
-.jb-flow-shell[data-jf-ambient="violet"] { --jf-ambient-color: var(--jf-ws-violet); }
-.jb-flow-shell[data-jf-ambient="pink"] { --jf-ambient-color: var(--jf-ws-pink); }
+.jb-flow-shell.jf-glow[data-jf-ambient="red"] { --jf-ambient-color: var(--jf-ws-red); }
+.jb-flow-shell.jf-glow[data-jf-ambient="orange"] { --jf-ambient-color: var(--jf-ws-orange); }
+.jb-flow-shell.jf-glow[data-jf-ambient="amber"] { --jf-ambient-color: var(--jf-ws-amber); }
+.jb-flow-shell.jf-glow[data-jf-ambient="green"] { --jf-ambient-color: var(--jf-ws-green); }
+.jb-flow-shell.jf-glow[data-jf-ambient="teal"] { --jf-ambient-color: var(--jf-ws-teal); }
+.jb-flow-shell.jf-glow[data-jf-ambient="blue"] { --jf-ambient-color: var(--jf-ws-blue); }
+.jb-flow-shell.jf-glow[data-jf-ambient="violet"] { --jf-ambient-color: var(--jf-ws-violet); }
+.jb-flow-shell.jf-glow[data-jf-ambient="pink"] { --jf-ambient-color: var(--jf-ws-pink); }
 
 .jb-flow-shell body {
   -webkit-font-smoothing: antialiased;
   text-rendering: optimizeLegibility;
   font-feature-settings: "cv11", "ss01", "ss03";
+}
+.jb-flow-shell.jf-glow body {
   background-color: var(--sidebar, var(--canvas, var(--background)));
   background-image:
     radial-gradient(
@@ -41,7 +45,7 @@
     );
   background-attachment: fixed;
 }
-.dark.jb-flow-shell body {
+.dark.jb-flow-shell.jf-glow body {
   background-image:
     radial-gradient(
       55% 60% at 0% 0%,
@@ -60,22 +64,22 @@
     );
 }
 
-/* --- Chrome: sidebar and workspace bar float over the light ------------- */
-.jb-flow-shell [data-sidebar="panel"] {
+/* --- Chrome: with Glow, the sidebar and workspace bar float over the light */
+.jb-flow-shell.jf-glow [data-sidebar="panel"] {
   border-color: transparent;
   background: transparent;
 }
-.jb-flow-shell [data-sidebar="sidebar"],
-.jb-flow-shell [data-sidebar="panel"] .overflow-auto.bg-sidebar {
+.jb-flow-shell.jf-glow [data-sidebar="sidebar"],
+.jb-flow-shell.jf-glow [data-sidebar="panel"] .overflow-auto.bg-sidebar {
   background: transparent;
 }
-.jb-flow-shell .jf-workspace-topbar {
+.jb-flow-shell.jf-glow .jf-workspace-topbar {
   border-bottom-color: transparent;
   background: transparent;
 }
 /* Sticky headings inside the sidebar list: rows scroll under them, so this
    small bar gets real blur. */
-.jb-flow-shell .jf-triage-heading-sticky {
+.jb-flow-shell.jf-glow .jf-triage-heading-sticky {
   background: color-mix(in oklch, var(--sidebar, var(--canvas)) 70%, transparent);
   backdrop-filter: var(--jf-blur);
 }
@@ -86,14 +90,14 @@
     color var(--jf-dur) var(--jf-ease),
     box-shadow var(--jf-dur) var(--jf-ease);
 }
-.jb-flow-shell [data-nav-rail-item] :is(button, a):hover {
+.jb-flow-shell.jf-glow [data-nav-rail-item] :is(button, a):hover {
   box-shadow: inset 0 0 0 1px var(--jf-surface-border);
 }
 
-/* --- The content sheet: on desktop, content sits on a raised sheet beside
-   the sidebar. Phones slide the sidebar over the content, so no sheet there. */
+/* --- The content sheet (Glow): on desktop, content sits on a raised sheet
+   beside the sidebar. Phones slide the sidebar over the content, so no sheet. */
 @media (min-width: 768px) {
-  .jb-flow-shell [data-testid="app-layout-root"] > main {
+  .jb-flow-shell.jf-glow [data-testid="app-layout-root"] > main {
     /* clip, not hidden: no new scroll container, sticky headers keep working,
        and fixed-position descendants are not clipped. */
     overflow: clip;
@@ -101,12 +105,12 @@
     outline-offset: -1px;
     box-shadow: var(--jf-shadow-lg);
   }
-  .jb-flow-shell [data-testid="app-layout-root"] > main,
-  .jb-flow-shell [data-testid="app-layout-root"] > main > [data-app-content-shell] {
+  .jb-flow-shell.jf-glow [data-testid="app-layout-root"] > main,
+  .jb-flow-shell.jf-glow [data-testid="app-layout-root"] > main > [data-app-content-shell] {
     border-start-start-radius: var(--jf-radius-xl);
   }
 }
-.jb-flow-shell [data-app-content-shell] {
+.jb-flow-shell.jf-glow [data-app-content-shell] {
   background:
     radial-gradient(
       70% 40% at 100% 0%,
@@ -121,12 +125,12 @@
   border-color: var(--jf-surface-border);
   box-shadow: 0 1px 0 var(--jf-surface-border);
 }
-.jb-flow-shell
+.jb-flow-shell.jf-glow
   header:has(> [data-testid="app-page-header-content-row"] [data-thread-header-pane-actions]) {
   --jf-header-tint: color-mix(in oklch, var(--jf-pane-color, transparent) 6%, transparent);
   background-image: linear-gradient(var(--jf-header-tint), var(--jf-header-tint));
 }
-.jb-flow-shell.jb-flow-active-pane header:has([data-pane-header-focus-tab] > p) {
+.jb-flow-shell.jf-glow.jb-flow-active-pane header:has([data-pane-header-focus-tab] > p) {
   --jf-header-tint: color-mix(in oklch, var(--jf-pane-color, var(--primary)) 12%, transparent);
 }
 /* Style the displayed BB title only. The rename field, mention pills and
@@ -153,6 +157,8 @@
 }
 .jb-flow-shell [data-secondary-panel-tab-content] [data-focused="true"] {
   background: var(--jf-fill-selected);
+}
+.jb-flow-shell.jf-glow [data-secondary-panel-tab-content] [data-focused="true"] {
   box-shadow: inset 0 0 0 1px color-mix(in oklch, var(--jf-accent) 30%, transparent);
 }
 .jb-flow-shell [data-tab-pill-close] {
@@ -171,14 +177,28 @@
 .jb-flow-shell [data-jb-flow-row]:hover {
   background: var(--jf-fill-hover);
 }
-.jb-flow-shell [data-jb-flow-row][aria-current="page"] {
+/* Quiet: a neutral fill and a thin solid accent bar. */
+.jb-flow-shell.jf-quiet [data-jb-flow-row][aria-current="page"] {
+  background: var(--jf-fill-selected);
+}
+.jb-flow-shell.jf-quiet [data-jb-flow-row][aria-current="page"]::before {
+  content: "";
+  position: absolute;
+  inset-block: 9px;
+  inset-inline-start: 0;
+  width: 2px;
+  border-radius: var(--jf-radius-pill);
+  background: var(--jf-accent);
+}
+/* Glow: a tint and glow in the workspace color, with a gradient bar. */
+.jb-flow-shell.jf-glow [data-jb-flow-row][aria-current="page"] {
   --jf-selection: var(--jf-ws-color, var(--jf-accent));
   background: color-mix(in oklch, var(--jf-selection) 15%, transparent);
   box-shadow:
     inset 0 0 0 1px color-mix(in oklch, var(--jf-selection) 26%, transparent),
     0 0 22px -8px color-mix(in oklch, var(--jf-selection) 55%, transparent);
 }
-.jb-flow-shell [data-jb-flow-row][aria-current="page"]::before {
+.jb-flow-shell.jf-glow [data-jb-flow-row][aria-current="page"]::before {
   content: "";
   position: absolute;
   inset-block: 8px;
@@ -211,11 +231,11 @@
   border-color: var(--jf-surface-border);
   border-radius: var(--jf-radius-lg);
 }
-.jb-flow-shell [data-testid="thread-unread-divider"] {
+.jb-flow-shell.jf-glow [data-testid="thread-unread-divider"] {
   color: var(--jf-accent);
 }
 
-/* --- Composer: a glass card that lights up when you write ---------------- */
+/* --- Composer: a card that lights up when you write (with Glow) ----------- */
 .jb-flow-shell form[data-promptbox] {
   border-color: var(--jf-surface-border);
   border-radius: var(--jf-radius-xl);
@@ -238,7 +258,7 @@
   backdrop-filter: var(--jf-blur);
   pointer-events: none;
 }
-.jb-flow-shell form[data-promptbox]::after {
+.jb-flow-shell.jf-glow form[data-promptbox]::after {
   content: "";
   position: absolute;
   inset: -1px;
@@ -252,14 +272,17 @@
     var(--jf-mask-fill);
   transition: opacity var(--jf-dur-slow) var(--jf-ease);
 }
-.jb-flow-shell form[data-promptbox]:focus-within {
+.jb-flow-shell.jf-quiet form[data-promptbox]:focus-within {
+  border-color: color-mix(in oklch, var(--jf-text) 26%, transparent);
+}
+.jb-flow-shell.jf-glow form[data-promptbox]:focus-within {
   border-color: transparent;
   box-shadow:
     var(--jf-highlight),
     var(--jf-shadow-md),
     0 0 32px -8px color-mix(in oklch, var(--jf-accent) 55%, transparent);
 }
-.jb-flow-shell form[data-promptbox]:focus-within::after {
+.jb-flow-shell.jf-glow form[data-promptbox]:focus-within::after {
   opacity: 1;
 }
 .jb-flow-shell [data-promptbox-editor-content] {
@@ -295,8 +318,8 @@
 .jb-flow-shell [role="menuitemradio"] {
   border-radius: var(--jf-radius-sm);
 }
-.jb-flow-shell [data-slot="dialog-overlay"],
-.jb-flow-shell [data-slot="drawer-overlay"] {
+.jb-flow-shell.jf-glow [data-slot="dialog-overlay"],
+.jb-flow-shell.jf-glow [data-slot="drawer-overlay"] {
   backdrop-filter: blur(3px) saturate(120%);
 }
 .jb-flow-shell [data-testid="command-palette"] {
@@ -328,7 +351,7 @@
 }
 /* Phones: the sidebar slides over the content, so keep it solid. */
 @media (max-width: 767px) {
-  .jb-flow-shell [data-sidebar="panel"] {
+  .jb-flow-shell.jf-glow [data-sidebar="panel"] {
     background: var(--sidebar, var(--background));
   }
 }
@@ -341,7 +364,7 @@
   }
 }
 @media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
-  .jb-flow-shell body {
+  .jb-flow-shell.jf-glow body {
     background-image: none;
   }
 }

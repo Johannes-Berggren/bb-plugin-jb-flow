@@ -137,6 +137,15 @@
 .jf-feed-conductors button:hover {
   background: var(--jf-fill-muted);
 }
+
+/* Quiet: the icon tiles stay neutral; tones color only the icons. */
+.jb-flow-shell.jf-quiet .jf-feed-summary > [data-icon-root] {
+  color: var(--jf-text-muted);
+}
+.jb-flow-shell.jf-quiet .jf-feed-list li .jf-feed-icon {
+  background: var(--jf-fill-muted);
+}
+
 @media (prefers-reduced-motion: reduce) {
   .jf-feed-list li {
     transition: none;

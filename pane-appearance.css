@@ -53,10 +53,23 @@
   box-shadow: var(--jf-pane-corners);
 }
 .jb-flow-shell.jb-flow-active-pane #split-workspace-main-panel [data-split-pane-id][data-focused="true"]::after {
+  box-shadow: var(--jf-pane-corners);
+}
+.jb-flow-shell.jf-glow.jb-flow-active-pane #split-workspace-main-panel [data-split-pane-id][data-focused="true"]::after {
   box-shadow:
     var(--jf-pane-corners),
     inset 0 0 0 1px color-mix(in oklch, var(--jf-pane-color, var(--primary)) 14%, transparent),
     inset 0 0 24px -12px color-mix(in oklch, var(--jf-pane-color, var(--primary)) 60%, transparent);
+}
+/* Quiet: hairline frames, a hairline over a lone thread's header, and a neutral grip. */
+.jb-flow-shell.jf-quiet {
+  --jf-lone-line: 1px;
+}
+.jb-flow-shell.jf-quiet.jb-flow-active-pane #split-workspace-main-panel [data-split-pane-id][data-focused="true"]::after {
+  border-width: 1px;
+}
+.jb-flow-shell.jf-quiet.jb-flow-active-pane #split-workspace-main-panel [data-split-pane-id][data-focused="false"]::after {
+  border-top-width: 1px;
 }
 .jb-flow-shell.jb-flow-active-pane #split-workspace-main-panel [data-split-resize-grid-boundary] {
   background: transparent;
@@ -78,6 +91,9 @@
 .jb-flow-shell.jb-flow-active-pane #split-workspace-main-panel [data-split-resize-grid-boundary][aria-orientation="horizontal"]::before {
   width: 36px;
   height: 4px;
+}
+.jb-flow-shell.jf-quiet.jb-flow-active-pane #split-workspace-main-panel [data-split-resize-grid-boundary]::before {
+  background: var(--jf-text-muted);
 }
 .jb-flow-shell.jb-flow-active-pane #split-workspace-main-panel [data-split-resize-grid-boundary]:hover::before,
 .jb-flow-shell.jb-flow-active-pane #split-workspace-main-panel [data-split-resize-grid-boundary][data-dragging]::before {

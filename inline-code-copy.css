@@ -27,3 +27,9 @@
   stroke-linecap: round;
   stroke-linejoin: round;
 }
+
+/* Quiet: the scale's elevation instead of a foreground-tinted shadow, which glows in dark mode. */
+.jb-flow-shell.jf-quiet .jf-code-copy {
+  border-color: var(--jf-surface-border);
+  box-shadow: var(--jf-shadow-md);
+}

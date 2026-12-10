@@ -371,8 +371,8 @@
   [data-app-composer]
   :is(section, div):has(> div > button[id="thread-prompt-banner-git-toggle"]) {
   border-radius: var(--jf-radius-lg);
-  border-color: var(--jb-shell-line);
-  background: var(--jb-shell-raised);
+  border-color: var(--jf-surface-border);
+  background: var(--jf-surface-raised);
 }
 .jb-flow-shell [id="thread-prompt-banner-git-toggle"] {
   min-height: 42px;
@@ -642,7 +642,7 @@
   display: inline-flex;
   align-items: center;
   gap: 5px;
-  border: 1px solid var(--jb-shell-line, var(--border));
+  border: 1px solid var(--jf-surface-border);
   border-radius: var(--jf-radius-sm);
   padding: 2px 6px;
   color: var(--muted-foreground);
@@ -1161,4 +1161,143 @@
 /* Inside Catch up, an idle monitor with nothing to show only takes room from the thread. */
 .jf-catchup-chat .jf-live-card[data-quiet] {
   display: none;
+}
+
+/* --- Quiet ---------------------------------------------------------------- */
+/* The rules above are the look without polish, and Glow keeps them. Quiet calms
+   them: no tints, no moving light, and color only where it carries a state. */
+
+/* The status orb becomes a small still dot: the accent while the agent works. */
+.jb-flow-shell.jf-quiet .jf-live-card .jf-live-orbit {
+  width: 8px;
+  height: 8px;
+  border: 0;
+  border-radius: 50%;
+  background: var(--jf-tone-running);
+}
+.jb-flow-shell.jf-quiet .jf-live-card[data-connected="false"] .jf-live-orbit {
+  background: var(--jf-tone-muted);
+}
+.jb-flow-shell.jf-quiet .jf-live-orbit > svg,
+.jb-flow-shell.jf-quiet .jf-live-orbit::after {
+  display: none;
+}
+/* "Live" is muted text; while the dot shows, the label needs no pulsing dot of its own. */
+.jb-flow-shell.jf-quiet .jf-live-live {
+  color: var(--jf-text-muted);
+}
+.jb-flow-shell.jf-quiet .jf-live-card[data-connected="false"] .jf-live-live {
+  color: var(--jf-tone-needs-text);
+}
+.jb-flow-shell.jf-quiet .jf-live-card[data-active="true"] .jf-live-live > span {
+  display: none;
+}
+.jb-flow-shell.jf-quiet .jf-live-signal {
+  display: none;
+}
+
+/* Hairlines and neutral fills instead of accent tints. */
+.jb-flow-shell.jf-quiet .jf-live-badges > span:not(.jf-live-goal-usage, .jf-monitor-summary) {
+  border-color: transparent;
+  background: var(--jf-fill-muted);
+}
+.jb-flow-shell.jf-quiet .jf-live-details {
+  border-top-color: var(--jf-surface-border);
+}
+.jb-flow-shell.jf-quiet .jf-live-card[data-active="false"] .jf-live-footer {
+  border-top-color: var(--jf-surface-border);
+}
+.jb-flow-shell.jf-quiet .jf-live-task {
+  border-color: var(--jf-surface-border);
+  background: none;
+}
+.jb-flow-shell.jf-quiet .jf-live-task-kind {
+  color: var(--jf-text);
+}
+.jb-flow-shell.jf-quiet .jf-live-goal > :first-child,
+.jb-flow-shell.jf-quiet .jf-live-plan li[data-state="completed"],
+.jb-flow-shell.jf-quiet .jf-monitor-current {
+  color: var(--jf-text-muted);
+}
+/* Out of date: a hairline and a thin rule in the needs tone, like a quiet notice. */
+.jb-flow-shell.jf-quiet .jf-monitor-outdated {
+  border-color: var(--jf-surface-border);
+  border-inline-start: 2px solid var(--jf-tone-needs-text);
+  background: none;
+}
+
+/* Progress fills are solid and neutral. Goal progress (workflow) keeps the accent,
+   now solid; budget and a nearly full context keep their warning. */
+.jb-flow-shell.jf-quiet
+  .jf-live-meter:not([data-kind="workflow"], [data-kind="budget"], [data-kind="context"][data-high="true"]) {
+  --meter-color: var(--jf-text-muted);
+}
+.jb-flow-shell.jf-quiet .jf-live-task progress {
+  accent-color: var(--jf-text-muted);
+}
+.jb-flow-shell.jf-quiet .jf-live-task progress::-webkit-progress-value {
+  background: var(--jf-text-muted);
+}
+.jb-flow-shell.jf-quiet .jf-live-indeterminate > span {
+  background: var(--jf-text-muted);
+}
+
+/* Type: sentence case, no letter-spaced capitals, weights 400/500/600, sizes on the scale. */
+.jb-flow-shell.jf-quiet .jf-live-eyebrow {
+  display: block;
+  font-size: var(--jf-text-xs);
+  font-weight: 500;
+  letter-spacing: normal;
+  text-transform: lowercase;
+}
+.jb-flow-shell.jf-quiet .jf-live-eyebrow::first-letter {
+  text-transform: uppercase;
+}
+.jb-flow-shell.jf-quiet :is(
+  .jf-live-task-title,
+  .jf-live-agents strong,
+  .jf-monitor-step[data-field="Next"] dd,
+  [id="thread-prompt-banner-git-toggle"] > span
+) {
+  font-weight: 500;
+}
+.jb-flow-shell.jf-quiet .jf-monitor-step dd {
+  font-size: var(--jf-text-sm);
+}
+.jb-flow-shell.jf-quiet :is(
+  .jf-monitor-report > .jf-monitor-caption,
+  .jf-monitor-outdated-copy > span,
+  .jf-live-heading .jf-monitor-update,
+  .jf-live-footer .jf-live-details-toggle,
+  .jf-live-card[data-active="false"] .jf-live-pr,
+  .jf-live-badges > span.jf-monitor-summary,
+  .jf-live-card .jf-autoprompt
+) {
+  font-size: var(--jf-text-xs);
+}
+
+/* BB's Git row in the composer: a hairline, and a sentence-case label. */
+.jb-flow-shell.jf-quiet
+  [data-app-composer]
+  :is(section, div):has(> div > button[id="thread-prompt-banner-git-toggle"]) {
+  border-color: var(--jf-surface-border);
+  background: none;
+}
+@container promptbox-shell (min-width: 35rem) {
+  .jb-flow-shell.jf-quiet [id="thread-prompt-banner-git-toggle"]::before {
+    content: "Workspace changes";
+    font-size: var(--jf-text-2xs);
+    font-weight: 500;
+    letter-spacing: normal;
+  }
+}
+
+@media (forced-colors: active) {
+  .jb-flow-shell.jf-quiet .jf-live-card[data-connected] .jf-live-orbit {
+    forced-color-adjust: none;
+    background: CanvasText;
+  }
+  .jb-flow-shell.jf-quiet .jf-live-task {
+    border-color: CanvasText;
+  }
 }

@@ -258,7 +258,8 @@ around the pane you're working in whenever two or more panes are open, in its
 workspace's color or BB's accent color when it has none. The other panes get a
 thin line in their own workspace's color, so each pane shows where it belongs.
 Nothing is dimmed. With **Polish the entire BB interface** on, the panes are
-rounded cards and the divider between them shows a grip while you hover it.
+rounded cards and the divider between them shows a grip while you hover it;
+Quiet draws the frame and lines as hairlines.
 With a single thread open, a line in its workspace's color
 tops the page header instead. With the setting off, BB's panes look as they do
 without the plugin.
@@ -312,22 +313,31 @@ JB Flow palette:
 
 ### App-wide appearance
 
-**Polish the entire BB interface** (Settings → JB Flow, on by default) gives BB
-a glass look. A soft backdrop takes the selected workspace's color, and the
-sidebar and bars are translucent over it. The main content sits on a raised
-sheet, and the thread header and composer are frosted. Menus, dialogs and the
-command palettes stay nearly opaque, so they are easy to read.
+**Polish the entire BB interface** (Settings → JB Flow, on by default) restyles
+BB in one of two skins, chosen under **Skin**:
 
-One accent gradient marks the primary action, the selection, the recommended
-reply and progress. A soft glow is kept for focus, the selected row and tab, and
-threads that need you. JB Flow's own surfaces use the same colors, radii and
-motion: the ⌘K palette, the Ctrl+Tab switcher, Catch up, the home-page sections,
-reply choices and the thread monitor.
+- **Quiet** (the default) is flat and minimal: solid surfaces, hairlines and
+  small corners. Color appears only where it means something. The accent marks
+  the selected row, the primary button and what needs you; workspaces show as
+  small colored dots.
+- **Glow** is a glass look. A soft backdrop takes the selected workspace's
+  color, and the sidebar and bars are translucent over it. The main content sits
+  on a raised sheet, and the thread header and composer are frosted. One accent
+  gradient marks the primary action, the selection, the recommended reply and
+  progress, and a soft glow is kept for focus, the selected row and tab, and
+  threads that need you.
+
+Menus, dialogs and the command palettes stay solid or nearly so, and easy to
+read, in both skins. JB Flow's own surfaces follow the skin too: the ⌘K
+palette, the Ctrl+Tab switcher, Catch up, the home-page sections, reply choices
+and the thread monitor.
 
 Callouts in chat messages (`> [!TIP]`, `[!NOTE]`, `[!IMPORTANT]`, `[!WARNING]`,
-`[!CAUTION]`), which BB shows as literal text, become tinted cards with a label.
-It works with any palette; Graphite adds a second accent color and coordinated
-sidebar, card, popover and recessed colors in light and dark mode.
+`[!CAUTION]`), which BB shows as literal text, get a label and a rule in their
+color (Quiet) or become tinted cards (Glow).
+Both skins work with any palette. Graphite adds a second accent color, which
+Glow uses for its gradient, and coordinated sidebar, card, popover and recessed
+colors in light and dark mode.
 
 **Graphite**, under **Settings → Appearance**, is an optional app-wide palette:
 warm ivory or deep charcoal sheets in a cooler frame, with a violet-to-azure accent.
@@ -666,6 +676,7 @@ After code changes: `bb plugin build && bb plugin reload jb-flow`.
 Under **Settings → JB Flow**:
 
 - **Polish the entire BB interface**: restyles bb, shows `> [!TIP]` callouts as callouts and folds finished commands behind *Show trace* (on by default).
+- **Skin**: how the polish looks. **Quiet** is flat and minimal (the default); **Glow** is translucent glass with a gradient accent and soft glows.
 - **Frame the active split pane**: a frame on the active pane in a split, each pane's workspace color, and a line in that color over a lone thread's header (on by default).
 - **Scroll split panes sideways**: a split with more panes than fit scrolls sideways instead of squeezing them (on by default).
 - **Minimum pane width**: the width each pane of a scrolling split gets, in pixels (640).

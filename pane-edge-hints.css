@@ -52,7 +52,7 @@
   background: var(--popover, var(--background));
   box-shadow: var(--jf-highlight), var(--jf-shadow-md);
 }
-.jb-flow-shell .jf-edge-hint:hover {
+.jb-flow-shell.jf-glow .jf-edge-hint:hover {
   background: color-mix(in oklch, var(--jf-accent) 14%, var(--popover, var(--background)));
 }
 .jf-edge-hint[data-needs-you] {
@@ -60,8 +60,18 @@
   background: color-mix(in oklch, var(--jf-tone-needs) 26%, var(--background));
   color: var(--jf-text);
 }
-.jb-flow-shell .jf-edge-hint[data-needs-you] {
+.jb-flow-shell.jf-glow .jf-edge-hint[data-needs-you] {
   box-shadow: var(--jf-highlight), 0 0 14px color-mix(in oklch, var(--jf-tone-needs) 45%, transparent);
+}
+/* Quiet: a neutral hover; a marker counting panes that wait on you is a solid
+   accent tab, like every needs-you count. */
+.jb-flow-shell.jf-quiet .jf-edge-hint:hover {
+  background: color-mix(in oklch, var(--jf-text) 8%, var(--popover, var(--background)));
+}
+.jb-flow-shell.jf-quiet .jf-edge-hint[data-needs-you] {
+  border-color: transparent;
+  background: var(--jf-accent);
+  color: var(--jf-on-accent);
 }
 @media (prefers-reduced-motion: reduce) {
   .jf-edge-hint {

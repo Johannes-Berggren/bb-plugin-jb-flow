@@ -122,8 +122,17 @@ export default async function plugin(bb: BbPluginApi) {
     polishShell: {
       type: "boolean",
       label: "Polish the entire BB interface",
-      description: "Refine the sidebar, composer, conversation, panel tabs and menus across BB. Off restores BB's standard styling.",
+      description: "Refine the sidebar, composer, conversation, panel tabs and menus across BB in the skin below. Off restores BB's standard styling.",
       default: true,
+    },
+    skin: {
+      type: "select",
+      label: "Skin",
+      description:
+        "How the polish looks. Quiet: flat and minimal, with color only where it means something. Glow: translucent glass over soft ambient light, with a gradient accent and soft glows.",
+      options: ["quiet", "glow"],
+      experimental_optionLabels: { quiet: "Quiet", glow: "Glow" },
+      default: "quiet",
     },
     highlightActivePane: {
       type: "boolean",

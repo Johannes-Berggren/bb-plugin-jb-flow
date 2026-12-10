@@ -13,3 +13,10 @@
   line-height: 1.25;
   overflow-wrap: anywhere;
 }
+
+/* Quiet: the warning lives in the text color alone, on a neutral hairline pill. */
+.jb-flow-shell.jf-quiet .jf-high-cost-model {
+  border-color: var(--jf-surface-border);
+  background: none;
+  font-weight: 500;
+}

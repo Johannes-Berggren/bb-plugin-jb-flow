@@ -18,7 +18,7 @@
       {
         "id": "graphite",
         "name": "Graphite",
-        "description": "Warm ivory or deep charcoal sheets in a cooler frame, with a violet-to-azure accent. Pairs with JB Flow's glass polish.",
+        "description": "Warm ivory or deep charcoal sheets in a cooler frame, with a violet-to-azure accent. Pairs with either JB Flow skin; Glow uses its accent pair for gradients.",
         "css": "./themes/graphite.css"
       }
     ]
