@@ -72,10 +72,13 @@ function thread(id: string, index: number, overrides: Partial<PluginSidebarThrea
   };
 }
 
-const projects = [{ id: "p1", name: "web-app", isPersonal: false, href: "/projects/p1", settingsHref: "/projects/p1/settings" }];
+const projects = [
+  { id: "p1", name: "web-app", isPersonal: false, href: "/projects/p1", settingsHref: "/projects/p1/settings" },
+  { id: "p2", name: "billing-api", isPersonal: false, href: "/projects/p2", settingsHref: "/projects/p2/settings" },
+];
 const sections = [{ id: "sec-priority", name: "Priority", createdAt: 0, updatedAt: 0 }];
 
-async function mount(threads: PluginSidebarThread[], state: Partial<FlowState> = {}) {
+async function mount(threads: PluginSidebarThread[], state: Partial<FlowState> = {}, settings: Record<string, unknown> = {}) {
   const app = await loadPluginApp(() => import("./app"));
   const list = app.threadLists.find((item) => item.id === "triage")!;
   const flow = { ...baseState, ...state };
@@ -84,7 +87,7 @@ async function mount(threads: PluginSidebarThread[], state: Partial<FlowState> =
     list,
     { activeThreadId: null, onNavigate: () => {} },
     {
-      settings: { nowQueue: false },
+      settings: { nowQueue: false, ...settings },
       rpc: {
         state_get: () => flow,
         workspaces_get: () => ({ workspaces: [], threadWorkspaces: {} }),
@@ -221,5 +224,41 @@ describe("selecting several rows", () => {
     expect(within(menu).getByText("2 selected")).toBeTruthy();
     fireEvent.click(within(menu).getByRole("menuitem", { name: /Archive/ }));
     await waitFor(() => expect(calls(slot, "threads.archive").map((call) => call.threadId).sort()).toEqual(["a", "c"]));
+  });
+});
+
+describe("the detail line setting", () => {
+  const details = (root: HTMLElement, id: string) => row(root, id).querySelector<HTMLElement>("[data-jb-flow-details]");
+  const pr = { repo: "acme/web-app", number: 42, title: "Fix login", url: "https://github.com/acme/web-app/pull/42", state: "open", attention: "checks_failed" };
+
+  it("is off by default: rows stay compact, with the PR number on the right", async () => {
+    const slot = await mount([thread("a", 0)], { tags: { a: ["billing"] }, threadPrs: { a: [pr] } as never });
+    await waitFor(() => expect(row(slot.container, "a")).toBeTruthy());
+    await waitFor(() => expect(within(row(slot.container, "a")).getByText("#42")).toBeTruthy());
+    expect(details(slot.container, "a")).toBeNull();
+    expect(row(slot.container, "a").textContent).not.toContain("#billing");
+  });
+
+  it("adds last activity, the PR with its state and tags; the project only when the list mixes projects", async () => {
+    const slot = await mount([thread("a", 0)], { tags: { a: ["billing"] }, threadPrs: { a: [{ ...pr, attention: "checks_pending" }] } as never }, { rowDetails: true });
+    await waitFor(() => expect(details(slot.container, "a")).toBeTruthy());
+    await waitFor(() => expect(details(slot.container, "a")?.textContent).toBe("1m ago · #42 checks pending · #billing"));
+    cleanup();
+
+    const mixed = await mount([thread("a", 0), thread("b", 1, { projectId: "p2" })], {}, { rowDetails: true });
+    await waitFor(() => expect(details(mixed.container, "b")).toBeTruthy());
+    await waitFor(() => expect(details(mixed.container, "a")?.textContent).toBe("web-app · 1m ago"));
+    await waitFor(() => expect(details(mixed.container, "b")?.textContent).toBe("billing-api · 2m ago"));
+  });
+
+  it("leads with the reason, and doesn't repeat what the reason says about the PR", async () => {
+    const slot = await mount(
+      [thread("a", 0, { isUnread: true, hasPendingInteraction: true }), thread("b", 1, { updatedAt: NOW - 3 * HOUR, latestAttentionAt: NOW - 3 * HOUR })],
+      { threadPrs: { b: [pr] } as never },
+      { rowDetails: true },
+    );
+    await waitFor(() => expect(details(slot.container, "a")).toBeTruthy());
+    await waitFor(() => expect(details(slot.container, "a")?.textContent).toBe("Waiting for your answer · 1m ago"));
+    await waitFor(() => expect(details(slot.container, "b")?.textContent).toBe("Checks failed · 3h ago · #42"));
   });
 });
