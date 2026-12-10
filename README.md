@@ -236,7 +236,9 @@ plugin page can't hide itself yet; JB Flow's workspace navigation hides it.
 around the pane you're working in whenever two or more panes are open, in its
 workspace's color or BB's accent color when it has none. The other panes get a
 thin line in their own workspace's color, so each pane shows where it belongs.
-Nothing is dimmed. With a single thread open, a line in its workspace's color
+Nothing is dimmed. With **Polish the entire BB interface** on, the panes are
+rounded cards and the divider between them shows a grip while you hover it.
+With a single thread open, a line in its workspace's color
 tops the page header instead. With the setting off, BB's panes look as they do
 without the plugin.
 

@@ -323,7 +323,7 @@
   content: "";
   position: absolute;
   inset: 9px auto 9px 0;
-  width: 2px;
+  width: 3px;
   border-radius: var(--jf-radius-pill);
   background: var(--jf-gradient);
 }

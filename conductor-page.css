@@ -173,7 +173,7 @@
   position: absolute;
   inset: auto 6px -1px;
   height: 2px;
-  border-radius: var(--jf-radius-xs);
+  border-radius: var(--jf-radius-pill);
   background: var(--jf-text);
 }
 .jf-cd-count {

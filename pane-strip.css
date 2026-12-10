@@ -61,7 +61,7 @@ button.jf-pane-chip:hover {
   content: "";
   position: absolute;
   inset: 6px auto 6px 3px;
-  width: 2px;
+  width: 3px;
   border-radius: var(--jf-radius-pill);
   background: var(--jf-ws-color);
 }

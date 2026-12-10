@@ -183,7 +183,7 @@
   position: absolute;
   inset-block: 8px;
   inset-inline-start: 0;
-  width: 2px;
+  width: 3px;
   border-radius: var(--jf-radius-pill);
   background: var(--jf-ws-color, var(--jf-gradient));
   box-shadow: 0 0 8px var(--jf-selection);
