@@ -160,6 +160,38 @@ describe("Now and Focus", () => {
     expect(rowsUnder(slot.container, "Done")).not.toContain("fresh");
   });
 
+  it("a finished thread without a PR goes to Done once read, but not while its branch PR is open", async () => {
+    const quiet = { updatedAt: NOW - 3 * HOUR, latestAttentionAt: NOW - 3 * HOUR };
+    const branch = (id: string) => ({ id, branchName: `feature/${id}` }) as unknown as PluginSidebarThread["environment"];
+    const pr = (number: number, state: "open" | "merged") => ({
+      number,
+      title: `PR ${number}`,
+      url: `https://github.com/acme/web-app/pull/${number}`,
+      state,
+      attention: state === "open" ? "awaiting_review" : "merged",
+    });
+    const slot = await mount({
+      threads: [
+        thread("read", quiet),
+        thread("unread", { ...quiet, isUnread: true }),
+        thread("open-branch", { ...quiet, environment: branch("env_open") }),
+        thread("merged-branch", { ...quiet, environment: branch("env_merged") }),
+      ],
+      settings: { nowQueue: false },
+      rpc: {
+        pullRequests: () => ({
+          env_open: { outcome: "available", pullRequest: pr(1, "open") },
+          env_merged: { outcome: "available", pullRequest: pr(2, "merged") },
+        }),
+      },
+    });
+    await waitFor(() => expect(heading(slot.container, "Done")).toBeDefined());
+    fireEvent.click(heading(slot.container, "Done")!);
+    await waitFor(() => expect(rowsUnder(slot.container, "Done")).toEqual(expect.arrayContaining(["read", "merged-branch"])));
+    expect(rowsUnder(slot.container, "Done")).not.toContain("unread");
+    expect(rowsUnder(slot.container, "Done")).not.toContain("open-branch");
+  });
+
   it("with the setting off, Needs me stays, and there's no Now, no star and no f key", async () => {
     const focusSet = vi.fn((input: { focused: boolean }) => ({ focused: input.focused }));
     const slot = await mount({

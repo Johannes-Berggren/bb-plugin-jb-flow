@@ -7,17 +7,15 @@ import { useCallback, useEffect, useId, useLayoutEffect, useMemo, useRef, useSta
 import type { PointerEvent as ReactPointerEvent, ReactNode } from "react";
 import { experimental_useSidebarThreads as useSidebarThreads, useBbNavigate, useSdk, useSettings } from "@get-bb/plugin-sdk/app";
 import type { PluginSidebarThread, PluginThreadListProps } from "@get-bb/plugin-sdk/app";
-import type { FlowState } from "./server";
+import { useBranchPrs } from "./branch-pr";
 import { useSidebarThreadActions } from "./thread-actions";
-import { allSettled, threadPrs, useNow } from "./ui-extras";
-import { groupByProject, groupBySection, quietFor, sortRows } from "./sidebar-groups";
-import { childrenByParent, descendants, foldKey, pruneFolds, rootIds, subthreadRows, topLevel, treesOf, withMatches, withRows } from "./subthreads";
+import { useNow } from "./ui-extras";
+import { descendants, foldKey, pruneFolds, subthreadRows } from "./subthreads";
 import { resolveLanes, sectionNames } from "./lanes";
-import { formatDue } from "./when";
-import { needsMe, replyQueued } from "./needs-me";
-import { DUE_NOW_MS, actionablePr, sidebarPrReason, entryFor, focusLimitOf, nowQueue, reasonLabel, sidebarNowThread, type NowEntry } from "./now-model";
+import { needsMe } from "./needs-me";
+import { focusLimitOf, type NowEntry } from "./now-model";
 import { useConductorBriefs } from "./conductor-client";
-import { headlineOf } from "./conductor-model";
+import { SMART, threadHost, triageForest, triageGroups, triageQueue, triageReason, triageSets, type TriageFilter } from "./triage-model";
 import { ContextMenuItem, ContextMenuSeparator, ContextMenuSub, ContextMenuSubContent, ContextMenuSubTrigger } from "@/components/ui/context-menu";
 import { Glyph } from "@/components/ui/glyph";
 import type { GlyphName } from "@/components/ui/glyph";
@@ -32,35 +30,9 @@ import { MissingLanesHint } from "./settings-panels";
 /** Sent by "Nudge" on a stalled thread. */
 const NUDGE =
   "You said you'd report back, but this thread went idle and nothing is running. Check the current state now, then continue or tell me what's blocking.";
-/** A promise to report back counts as stalled after this long idle (matches awaiting.ts). */
-const STALLED_AFTER_MS = 60 * 60_000;
-
-/** An unfiled thread counts as done only after this long without activity. */
-const DONE_AFTER_MS = 2 * 3_600_000;
-
-// --- smart filters (computed sets, not your sections) --------------------------------
-
-type SmartId = "needs" | "stalled" | "yourMove" | "readyToGo" | "running" | "prAction" | "readyToMerge" | "autopilot" | "done";
-/** A smart filter, or one machine's threads (`machine:<hostId>`). */
-type Filter = SmartId | `machine:${string}`;
-const SMART: Array<{ id: SmartId; label: string; glyph: GlyphName; tone: string; hint: string }> = [
-  { id: "needs", label: "Needs me", glyph: "question", tone: tone("needs"), hint: "Waiting for your input, failed, or finished and unread" },
-  { id: "stalled", label: "Stalled", glyph: "hourglass", tone: tone("needs"), hint: "The agent said it would report back, but has been idle for over an hour. Nudge it" },
-  { id: "yourMove", label: "Your move", glyph: "question", tone: tone("accent"), hint: "You've read it, but the agent's last message asks you to decide, answer or act" },
-  { id: "readyToGo", label: "Ready to go", glyph: "check", tone: "text-muted-foreground", hint: "The agent has next steps lined up and is waiting for your go. Nothing is stuck" },
-  { id: "running", label: "Running", glyph: "spinner", tone: tone("running"), hint: "Agents working right now" },
-  { id: "prAction", label: "PR action", glyph: "pr", tone: tone("failed"), hint: "An open PR has failing checks, requested changes or conflicts" },
-  { id: "readyToMerge", label: "Ready to merge", glyph: "pr", tone: tone("ready"), hint: "An open PR is green and ready" },
-  { id: "autopilot", label: "Autopilot", glyph: "hourglass", tone: tone("merged"), hint: "Waiting on CI, a release or a usage-limit reset; you'll be pinged" },
-  { id: "done", label: "Done", glyph: "check", tone: tone("ready"), hint: "Unfiled threads whose PRs are all merged or closed" },
-];
-
-
-/** The machine a thread runs on: via its environment, else the server's thread map. */
-function threadHost(thread: PluginSidebarThread, machines: FlowState["machines"] | undefined): string | undefined {
-  if (!machines) return undefined;
-  return (thread.environment?.id ? machines.environmentHosts[thread.environment.id] : undefined) ?? machines.threadHosts[thread.id];
-}
+/** One shared empty map while Now is off, so rows don't see a new one each render. */
+const NO_ENTRIES: ReadonlyMap<string, NowEntry> = new Map();
+const NO_TAGS: readonly string[] = [];
 
 const COLLAPSE_KEY = "jb-flow:collapsed";
 const VIEW_KEY = "jb-flow:sidebar-view";
@@ -124,11 +96,6 @@ function FilterChip({ hint, active, onClick, glyph, tone: glyphTone, label, coun
   );
 }
 
-/** How many Now rows show before "Show N more". The list only helps while it's short. */
-const NOW_ROWS = 7;
-/** Waiting this long on you turns the row's chip amber. */
-const OVERDUE_WAIT_MS = 24 * 3_600_000;
-
 export function TriageThreadList({
   activeThreadId,
   onNavigate,
@@ -187,7 +154,7 @@ export function TriageThreadList({
     }
   });
   const lastUpdated = view === "last-updated";
-  const [smart, setSmart] = useState<Filter | null>(null);
+  const [smart, setSmart] = useState<TriageFilter | null>(null);
   useEffect(() => { setTagFilter(null); setSmart(null); setExpanded({}); }, [selectedWorkspace]);
   const machines = state?.machines;
   const rowMachine = (thread: PluginSidebarThread) => {
@@ -405,77 +372,27 @@ export function TriageThreadList({
   const createdOrder = settingValues?.createdRowOrder === true;
   const nowEnabled = settingValues?.nowQueue === true;
   const focusLimit = focusLimitOf(settingValues?.focusLimit);
-  const liveThreads = useMemo(() => threads.filter((thread) => !thread.isHidden && !thread.isArchived), [threads]);
-  // Subthreads ride under their parent's row; only the rest are rows of their own.
-  const liveRows = useMemo(() => topLevel(liveThreads), [liveThreads]);
-  const subthreads = useMemo(() => childrenByParent(sortRows(liveThreads, createdOrder)), [liveThreads, createdOrder]);
   // Each row with everything under it. Now, the filters and their counts look at
   // subthreads too, and a match under a row brings the row along.
-  const trees = useMemo(() => treesOf(liveRows, subthreads), [liveRows, subthreads]);
-  const rootOf = useMemo(() => rootIds(trees), [trees]);
+  const forest = useMemo(() => triageForest(threads, createdOrder), [threads, createdOrder]);
+  const { liveThreads, liveRows, subthreads, trees, rootOf } = forest;
   // Waits and "no next step" depend on the clock, so the queue is rebuilt each minute.
   const nowMinute = Math.floor(now / 60_000);
   const lastNowOrder = useRef<readonly string[]>([]);
   const queue = useMemo(() => {
-    if (!nowEnabled) return null;
-    // Before state arrives: an empty Now, so the list doesn't show Needs me and then swap it.
-    if (!state) return { now: [], moving: [] };
-    // Subthreads are candidates too; each follows its row's pin and snooze. One
-    // that wants you brings its row into Now, and shows under it there.
-    const candidates = withRows(
-      liveRows.filter((row) => !row.isPinned),
-      trees,
-    ).map(({ thread, row }) => sidebarNowThread(thread, state.snoozedSectionId !== null && row.sectionId === state.snoozedSectionId));
-    const result = nowQueue(candidates, state, { now: Date.now(), openThreadId: activeThreadId ?? null, previous: lastNowOrder.current });
-    lastNowOrder.current = result.now.map((entry) => entry.thread.id);
+    const result = triageQueue(forest, state, { nowEnabled, activeThreadId: activeThreadId ?? null, now: Date.now(), previous: lastNowOrder.current });
+    if (result && state) lastNowOrder.current = result.now.map((entry) => entry.thread.id);
     return result;
-  }, [nowEnabled, state, liveRows, trees, activeThreadId, nowMinute]);
-  const nowEntries = useMemo(
-    () => new Map<string, NowEntry>([...(queue?.now ?? []), ...(queue?.moving ?? [])].map((entry) => [entry.thread.id, entry])),
-    [queue],
-  );
-  // The rows Now and Moving hold: each entry's own row, or the row it sits under.
-  const nowRows = useMemo(() => new Set([...nowEntries.keys()].flatMap((id) => rootOf.get(id) ?? [])), [nowEntries, rootOf]);
-  // The first entry, in queue order, that brought each row in: its own or a subthread's.
-  const surfacedBy = useMemo(() => {
-    const first = new Map<string, NowEntry>();
-    for (const entry of [...(queue?.now ?? []), ...(queue?.moving ?? [])]) {
-      const rowId = rootOf.get(entry.thread.id);
-      if (rowId !== undefined && !first.has(rowId)) first.set(rowId, entry);
-    }
-    return first;
-  }, [queue, rootOf]);
+  }, [nowEnabled, state, forest, activeThreadId, nowMinute]);
+  const nowEntries = queue?.entries ?? NO_ENTRIES;
+  const surfacedBy = queue?.surfacedBy ?? NO_ENTRIES;
 
   // A thread the conductor briefed says what's needed instead of who holds it.
   const briefs = useConductorBriefs();
+  const briefOf = useCallback((threadId: string) => briefs.get(threadId), [briefs]);
   // `fromSubthread`: the entry is a folded-away subthread's, shown on the row that holds it.
-  const rowReason = (thread: PluginSidebarThread, queued: NowEntry | undefined, fromSubthread: boolean) => {
-    if (!state) return undefined;
-    const ranked = queued ?? entryFor(sidebarNowThread(thread, false), state, now);
-    const entry = nowEnabled ? ranked : { ...ranked, dueAt: null };
-    let label: string;
-    switch (entry.state) {
-      case "blocked": label = entry.thread.blocked === "input" ? "Waiting for your answer" : "Run failed"; break;
-      case "yours": label = "Waiting for your answer"; break;
-      case "go": label = "Waiting for your go-ahead"; break;
-      case "stalled": label = "Agent hasn’t reported back"; break;
-      case "pr": label = sidebarPrReason(actionablePr(entry.thread, state))!; break;
-      default:
-        if (!queued) return undefined;
-        label = reasonLabel({ ...entry, dueAt: null }, state, now);
-    }
-    if (entry.dueAt !== null) label = `${formatDue(entry.dueAt, new Date(now))} · ${label}`;
-    const brief = briefs.get(entry.thread.id);
-    const detail = [brief && headlineOf(brief.item, 200), brief?.item.recommendation && `→ ${brief.item.recommendation}`,
-      reasonLabel(entry, state, now), fromSubthread && "In a folded subthread"].filter(Boolean).join("\n");
-    return {
-      text: brief ? headlineOf(brief.item, 60) : label,
-      detail,
-      showPr: entry.state === "pr" && !fromSubthread,
-      urgent: entry.state === "blocked" || (entry.dueAt !== null && entry.dueAt - now <= DUE_NOW_MS) ||
-        (["yours", "cold", "stalled", "go"].includes(entry.state) && now - entry.since > OVERDUE_WAIT_MS),
-    };
-  };
+  const rowReason = (thread: PluginSidebarThread, queued: NowEntry | undefined, fromSubthread: boolean) =>
+    triageReason(thread, queued, fromSubthread, { state, nowEnabled, now, briefOf });
 
   const [focusFull, setFocusFull] = useState<string | null>(null);
   const [dueTarget, setDueTarget] = useState<string | null>(null);
@@ -489,316 +406,60 @@ export function TriageThreadList({
     else void setFocus(threadId, true);
   };
 
+  // Done looks at each candidate's branch PR too: bb may have opened one the agent never mentioned.
+  // Only threads with a branch and no PR of their own need the lookup.
+  const branchCandidates = useMemo(
+    () => liveThreads.filter((thread) => thread.environment?.branchName && (state?.threadPrs[thread.id] ?? []).length === 0),
+    [liveThreads, state?.threadPrs],
+  );
+  const branchCandidateIds = useMemo(() => new Set(branchCandidates.map((thread) => thread.id)), [branchCandidates]);
+  const branchPrs = useBranchPrs(branchCandidates.map((thread) => thread.environment?.id));
+  const branchPr = useCallback(
+    (thread: PluginSidebarThread) => {
+      const environmentId = thread.environment?.id;
+      if (!environmentId || !branchCandidateIds.has(thread.id)) return null;
+      return branchPrs.has(environmentId) ? branchPrs.get(environmentId) : undefined;
+    },
+    [branchPrs, branchCandidateIds],
+  );
+
   const { groups, smartCounts, machineCounts, shown } = useMemo(() => {
-    const snoozedSectionId = state?.snoozedSectionId ?? null;
-    const laneSectionIds = new Set(lanes.map((lane) => lane.sectionId));
-    const tagged = (thread: PluginSidebarThread) => tagFilter === null || (tags[thread.id] ?? []).includes(tagFilter);
-    const treeOf = (row: PluginSidebarThread) => trees.get(row.id) ?? [row];
-    const rowById = new Map(liveRows.map((row) => [row.id, row]));
-    // A tag filter keeps the rows with a tagged thread at or under them.
-    const tagShown = tagFilter === null ? null : withMatches(trees, tagged);
-    const visible = sortRows(tagShown ? liveRows.filter((row) => tagShown.has(row.id)) : liveRows, createdOrder);
-    // No Snoozed section until the first snooze: then nothing is snoozed (a null
-    // sectionId is "unsectioned", not "in a missing section").
-    const isSnoozed = (thread: PluginSidebarThread) => snoozedSectionId !== null && thread.sectionId === snoozedSectionId;
-    const snoozed = visible.filter(isSnoozed);
-    const awake = visible.filter((thread) => !isSnoozed(thread));
-    const wakeAt = (threadId: string) => state?.snoozes[threadId]?.until ?? 0;
-    const snoozedGroup = (threads: PluginSidebarThread[], wakeTime = (thread: PluginSidebarThread) => wakeAt(thread.id)): Group => ({
-      id: "snoozed",
-      title: "Snoozed",
-      threads: threads.sort((a, b) => wakeTime(a) - wakeTime(b)),
-      defaultCollapsed: true,
-      dynamic: { glyph: "alarm", tone: "text-muted-foreground" },
+    const sets = triageSets({ forest, state, activeThreadId: activeThreadId ?? null, branchPr, now: Date.now() });
+    const model = triageGroups({
+      forest,
+      queue,
+      sets,
+      state,
+      lanes,
+      otherSections,
+      sectionKeys,
+      sectionKey,
+      createdOrder,
+      groupByProject: workspace?.groupByProject === true,
+      projectName: (projectId) => projectById.get(projectId)?.name,
+      smart,
+      tagFilter,
+      lastUpdated,
     });
-    // What the filter chips count: every awake row and its subthreads, each on its own.
-    const counted = awake.flatMap(treeOf).filter((thread) => tagged(thread) && (!lastUpdated || !isSnoozed(thread)));
-
-    const needs = (thread: PluginSidebarThread) => needsMe(thread, state?.awaiting);
-    const busy = (thread: PluginSidebarThread) => thread.status === "active" || thread.status === "starting";
-    // Promised to report back, but nothing is running and nothing is watching for it.
-    const isStalled = (thread: PluginSidebarThread) =>
-      !busy(thread) &&
-      !replyQueued(thread) &&
-      state?.promised[thread.id] !== undefined &&
-      state?.watching[thread.id] === undefined &&
-      quietFor(thread, Date.now()) > STALLED_AFTER_MS;
-    const openPrs = (thread: PluginSidebarThread) =>
-      threadPrs(state?.threadPrs[thread.id], null).filter((pr) => pr.state === "open" || pr.state === "draft");
-    // Nothing left to do or watch. A thread you just worked in, or are looking at, isn't finished yet.
-    const finished = (thread: PluginSidebarThread) =>
-      thread.id !== activeThreadId &&
-      quietFor(thread, Date.now()) > DONE_AFTER_MS &&
-      !busy(thread) &&
-      !needs(thread) &&
-      state?.watching[thread.id] === undefined &&
-      state?.awaiting[thread.id] === undefined &&
-      state?.readyToGo?.[thread.id] === undefined &&
-      !isStalled(thread) &&
-      threadPrs(state?.threadPrs[thread.id], null).every((pr) => pr.state === "merged" || pr.state === "closed");
-    // Only unfiled rows whose PRs are all merged or closed: anything you put in a
-    // section stays there. Archiving a thread archives its subthreads with it (bb
-    // does), so a row is done only when everything under it is finished too.
-    const doneRows = new Map<string, boolean>();
-    const doneRow = (row: PluginSidebarThread) => {
-      let done = doneRows.get(row.id);
-      if (done === undefined) {
-        done = row.sectionId === null && allSettled(threadPrs(state?.threadPrs[row.id], null)) && treeOf(row).every(finished);
-        doneRows.set(row.id, done);
+    // The model says which header action a group has; here is what it runs.
+    const groups = model.groups.map((group): Group => {
+      const { action, ...rest } = group;
+      const ids = group.threads.map((thread) => thread.id);
+      switch (action) {
+        case "archive-all":
+          return { ...rest, action: { label: "Archive all", run: () => void rpc.call("archive", { threadIds: ids }) } };
+        case "nudge-all":
+          return { ...rest, action: { label: "Nudge all", run: () => ids.forEach((threadId) => void rpc.call("thread_reply", { threadId, text: NUDGE })) } };
+        case "make-workspace":
+          return group.project && canMakeWorkspace(group.project.id)
+            ? { ...rest, action: { label: "Make workspace", run: () => makeWorkspace(group.project!) } }
+            : rest;
+        default:
+          return rest;
       }
-      return done;
-    };
-    const sets: Record<SmartId, (thread: PluginSidebarThread) => boolean> = {
-      needs,
-      stalled: (thread) => isStalled(thread),
-      yourMove: (thread) => !busy(thread) && !replyQueued(thread) && !needs(thread) && state?.awaiting[thread.id] !== undefined,
-      readyToGo: (thread) => !busy(thread) && !replyQueued(thread) && !needs(thread) && state?.readyToGo?.[thread.id] !== undefined,
-      running: busy,
-      prAction: (thread) =>
-        !busy(thread) && openPrs(thread).some((pr) => ["checks_failed", "changes_requested", "conflicts"].includes(pr.attention)),
-      readyToMerge: (thread) => !busy(thread) && openPrs(thread).some((pr) => pr.attention === "ready_to_merge"),
-      autopilot: (thread) => state?.watching[thread.id] !== undefined,
-      // A subthread goes with its row: it's done when the row is.
-      done: (thread) => {
-        const row = rowById.get(rootOf.get(thread.id) ?? "");
-        return row !== undefined && doneRow(row);
-      },
-    };
-    const smartCounts = Object.fromEntries(
-      SMART.map((entry) => [entry.id, counted.filter(sets[entry.id]).length]),
-    ) as Record<SmartId, number>;
-    const machineCounts = new Map<string, number>();
-    for (const thread of counted) {
-      const host = threadHost(thread, machines);
-      if (host) machineCounts.set(host, (machineCounts.get(host) ?? 0) + 1);
-    }
-
-    const machineId = smart?.startsWith("machine:") ? smart.slice("machine:".length) : null;
-    const onMachine = (thread: PluginSidebarThread) => threadHost(thread, machines) === machineId;
-
-    if (lastUpdated) {
-      // Smart and machine filters use the same candidates as their counts.
-      // Tag-only and unfiltered views also include snoozed threads.
-      const matches = smart === null
-        ? liveThreads.filter(tagged)
-        : counted.filter(machineId === null ? sets[smart as SmartId] : onMachine);
-      const updated: PluginSidebarThread[] = [];
-      const sleeping: PluginSidebarThread[] = [];
-      const snoozedRootIds = new Set(snoozed.map((thread) => thread.id));
-      for (const thread of sortRows(matches, false)) {
-        // A snoozed top-level row parks its subthreads, even in the flat view.
-        if (isSnoozed(thread) || snoozedRootIds.has(rootOf.get(thread.id) ?? "")) sleeping.push(thread);
-        else updated.push(thread);
-      }
-      return {
-        smartCounts,
-        machineCounts,
-        shown: null,
-        groups: [
-          ...(updated.length > 0 || sleeping.length === 0 ? [{ id: "last-updated", title: "Last updated", threads: updated }] : []),
-          snoozedGroup(sleeping, (thread) => wakeAt(isSnoozed(thread) ? thread.id : rootOf.get(thread.id) ?? thread.id)),
-        ] satisfies Group[],
-      };
-    }
-
-    // A filter shows the rows with a match at or under them, and under each row
-    // only the subthreads that match or lead to one. Its groups count the matches.
-    const filterOf = (matches: (thread: PluginSidebarThread) => boolean) => {
-      const match = (thread: PluginSidebarThread) => tagged(thread) && matches(thread);
-      const shown = withMatches(trees, match);
-      return { shown, rows: awake.filter((row) => shown.has(row.id)), count: (rows: readonly PluginSidebarThread[]) => rows.flatMap(treeOf).filter(match).length };
-    };
-
-    // One machine's threads, across every section.
-    if (smart?.startsWith("machine:")) {
-      const host = machines?.hosts.find((candidate) => candidate.id === machineId);
-      const filter = filterOf(onMachine);
-      return {
-        smartCounts,
-        machineCounts,
-        shown: filter.shown,
-        groups: [
-          {
-            id: smart,
-            title: `On ${host ? machineLabel(host.name) : "machine"}`,
-            threads: filter.rows,
-            count: filter.count(filter.rows),
-            dynamic: { glyph: "terminal", tone: tone("muted") },
-          },
-        ] satisfies Group[],
-      };
-    }
-
-    // A smart filter narrows the list to that computed set, keeping your sections.
-    // Done stays one flat list, so Archive all has one place to act on.
-    if (smart !== null && smart !== "done") {
-      const entry = SMART.find((candidate) => candidate.id === smart)!;
-      const filter = filterOf(sets[smart as SmartId]);
-      const { sections: bySection, loose } = groupBySection(filter.rows, sectionKeys, (thread) =>
-        sectionKey(thread.sectionId),
-      );
-      const filtered: Group[] = loose.length > 0
-        ? [{ id: `smart:${smart}`, title: entry.label, threads: loose, count: filter.count(loose), dynamic: { glyph: entry.glyph, tone: entry.tone } }]
-        : [];
-      for (const { key, threads: matches } of bySection) {
-        const lane = lanes.find((candidate) => sectionKey(candidate.sectionId) === key);
-        const section = lane ? null : otherSections.find((candidate) => candidate.id === key);
-        const count = filter.count(matches);
-        // "smart:" ids stay expanded: a filter's matches can't hide in a collapsed section.
-        if (lane) {
-          filtered.push({ id: `smart:${smart}:${key}`, title: lane.title, threads: matches, count, section: { id: lane.sectionId, name: lane.title, isLane: true } });
-        } else if (section) {
-          filtered.push({ id: `smart:${smart}:${key}`, title: section.name, threads: matches, count, section: { id: section.id, name: section.name, isLane: false } });
-        } else {
-          filtered.push({ id: `smart:${smart}:${key}`, title: entry.label, threads: matches, count, dynamic: { glyph: entry.glyph, tone: entry.tone } });
-        }
-      }
-      return { smartCounts, machineCounts, shown: filter.shown, groups: filtered };
-    }
-    if (smart !== null) {
-      const entry = SMART.find((candidate) => candidate.id === smart)!;
-      const filter = filterOf(sets[smart as SmartId]);
-      // Archiving a row takes its subthreads with it, so only the rows are sent.
-      const members = filter.rows;
-      return {
-        smartCounts,
-        machineCounts,
-        shown: filter.shown,
-        groups: [
-          {
-            id: `smart:${smart}`,
-            title: entry.label,
-            threads: members,
-            count: filter.count(members),
-            dynamic: { glyph: entry.glyph, tone: entry.tone },
-            action:
-              smart === "done" && members.length > 0
-                ? { label: "Archive all", run: () => void rpc.call("archive", { threadIds: members.map((thread) => thread.id) }) }
-                : undefined,
-          },
-        ] satisfies Group[],
-      };
-    }
-
-    // Waiting on someone else: the agent said so, or every open PR waits on a reviewer.
-    // Only unfiled threads move automatically; your own sections stay as you set them.
-    const waitsOnOthers = (thread: PluginSidebarThread) => {
-      if (thread.sectionId !== null || busy(thread) || needs(thread) || isStalled(thread)) return false;
-      if (state?.awaiting[thread.id] !== undefined) return false;
-      if (state?.waitingOthers[thread.id] !== undefined) return true;
-      const open = openPrs(thread);
-      return open.length > 0 && open.every((pr) => pr.attention === "review_requested");
-    };
-    const waitingLane = lanes.find((lane) => lane.id === "waiting");
-    const inActive = (thread: PluginSidebarThread) => thread.sectionId === null && !(waitingLane && waitsOnOthers(thread));
-    // A row and the subthreads under it that show (with a tag filter, only those leading to a tag).
-    const shownTree = (row: PluginSidebarThread) => (tagShown ? treeOf(row).filter((thread) => tagShown.has(thread.id)) : treeOf(row));
-    // A row needs you when it or a subthread under it does.
-    const needing = (row: PluginSidebarThread) => shownTree(row).filter(needs).length;
-    // With Now on, its groups claim their rows; with it off, Needs me does.
-    const claimed = (thread: PluginSidebarThread) => (queue ? nowRows.has(thread.id) : needing(thread) > 0);
-    const stalled = awake.filter((thread) => !thread.isPinned && !claimed(thread) && isStalled(thread));
-    const pinned = awake.filter((thread) => thread.isPinned);
-    const attention = awake.filter((thread) => !thread.isPinned && needing(thread) > 0);
-    const rest = awake.filter((thread) => !thread.isPinned && !claimed(thread) && !isStalled(thread) && !doneRow(thread));
-
-    const result: Group[] = [];
-    if (pinned.length > 0) result.push({ id: "pinned", title: "Pinned", threads: pinned });
-    if (queue) {
-      // Each entry's row, in queue order: a subthread's entry stands for the row it sits under, once.
-      const placed = new Set<string>();
-      const rows = (entries: readonly NowEntry[]) =>
-        entries.flatMap((entry) => {
-          const row = rowById.get(rootOf.get(entry.thread.id) ?? "");
-          if (!row || placed.has(row.id) || !visible.includes(row)) return [];
-          placed.add(row.id);
-          return [row];
-        });
-      result.push({ id: "now", title: "Now", threads: rows(queue.now), limit: NOW_ROWS, dynamic: { glyph: "star", tone: tone("accent") } });
-      result.push({ id: "moving", title: "Moving", threads: rows(queue.moving), defaultCollapsed: true, dynamic: { glyph: "hourglass", tone: tone("muted") } });
-    } else {
-      result.push({
-        id: "needs-me",
-        title: "Needs me",
-        threads: attention,
-        count: attention.reduce((sum, row) => sum + needing(row), 0),
-        dynamic: { glyph: "question", tone: tone("needs") },
-      });
-    }
-    if (stalled.length > 0) {
-      result.push({
-        id: "stalled",
-        title: "Stalled",
-        threads: stalled,
-        dynamic: { glyph: "hourglass", tone: tone("needs") },
-        action: { label: "Nudge all", run: () => stalled.forEach((thread) => void rpc.call("thread_reply", { threadId: thread.id, text: NUDGE })) },
-      });
-    }
-    for (const key of sectionKeys) {
-      const lane = lanes.find((candidate) => sectionKey(candidate.sectionId) === key);
-      // A workspace grouped by project shows its unfiled threads one project at a time.
-      // With none, the plain Active lane stays, so there's still somewhere to drop.
-      const unfiled = lane?.id === "active" && workspace?.groupByProject ? rest.filter(inActive) : [];
-      if (unfiled.length > 0) {
-        for (const { projectId, threads: members } of groupByProject(unfiled)) {
-          const project = { id: projectId, name: projectById.get(projectId)?.name ?? "Other" };
-          result.push({
-            id: `project:${projectId}`,
-            title: project.name,
-            threads: members,
-            limit: 15,
-            project,
-            action: canMakeWorkspace(projectId)
-              ? { label: "Make workspace", run: () => makeWorkspace(project) }
-              : undefined,
-          });
-        }
-        continue;
-      }
-      if (lane) {
-        result.push({
-          id: `lane:${lane.id}`,
-          title: lane.title,
-          hint: lane.key,
-          threads: rest.filter((thread) =>
-            lane.id === "waiting"
-              ? thread.sectionId === lane.sectionId || waitsOnOthers(thread)
-              : lane.id === "active"
-                ? inActive(thread)
-                : thread.sectionId === lane.sectionId,
-          ),
-          ...(lane.id === "waiting" ? { auto: true } : {}),
-          defaultCollapsed: lane.id === "low" || lane.id === "later",
-          limit: lane.id === "active" ? 25 : 15,
-          section: { id: lane.sectionId, name: lane.title, isLane: true },
-        });
-        continue;
-      }
-      const section = otherSections.find((candidate) => candidate.id === key);
-      if (!section) continue;
-      result.push({
-        id: `section:${section.id}`,
-        title: section.name,
-        threads: rest.filter((thread) => thread.sectionId === section.id),
-        defaultCollapsed: true,
-        section: { id: section.id, name: section.name, isLane: false },
-      });
-    }
-    const firstUser = result.find((group) => group.section !== undefined);
-    if (firstUser) firstUser.firstUserGroup = true;
-    // Archive all sends only the rows: bb archives their subthreads with them.
-    const done = awake.filter((thread) => !thread.isPinned && !claimed(thread) && doneRow(thread));
-    result.push({
-      id: "done",
-      title: "Done",
-      threads: done,
-      defaultCollapsed: true,
-      dynamic: { glyph: "check", tone: tone("ready") },
-      action: done.length > 0 ? { label: "Archive all", run: () => void rpc.call("archive", { threadIds: done.map((thread) => thread.id) }) } : undefined,
     });
-    result.push(snoozedGroup(snoozed.filter((thread) => !nowRows.has(thread.id))));
-    return { groups: result, smartCounts, machineCounts, shown: tagShown };
-  }, [threads, liveThreads, liveRows, trees, rootOf, queue, nowRows, sections, lanes, otherSections, state, tags, tagFilter, smart, lastUpdated, rpc, sectionKeys, activeThreadId, machines, createdOrder, workspace, projectById, workspaceState, allThreads, projects, navigate]);
+    return { ...model, groups };
+  }, [forest, queue, state, lanes, otherSections, sectionKeys, createdOrder, workspace, projectById, smart, tagFilter, lastUpdated, rpc, activeThreadId, branchPr, workspaceState, allThreads, projects, navigate]);
 
   const defaults = useMemo(
     () => ({ ...Object.fromEntries(groups.map((group) => [group.id, group.defaultCollapsed ?? false])), filters: true }),
@@ -817,6 +478,10 @@ export function TriageThreadList({
     pruneFoldsOf((threadId) => ids.has(threadId));
   }, [status, allThreads, pruneFoldsOf]);
 
+  // Rows are memoized and keep the callbacks they were drawn with: these read the
+  // list's latest state when called, so a row that didn't redraw never acts on old state.
+  const latest = useRef({ toggleFocus, toggle, onNavigate });
+  latest.current = { toggleFocus, toggle, onNavigate };
   // Subthreads start unfolded, as in bb's own list; folding is remembered per thread.
   // With a filter on, its matches show whatever is folded, as its sections do.
   const isFolded = (threadId: string) => isCollapsed(foldKey(threadId));
@@ -833,7 +498,7 @@ export function TriageThreadList({
         : under.some((child) => child.status === "active" || child.status === "starting")
           ? ("running" as const)
           : null,
-      onToggle: () => toggle(foldKey(thread.id)),
+      onToggle: () => latest.current.toggle(foldKey(thread.id)),
     };
   };
   // On the All tab rows of every workspace sit together: a colored one says which it is.
@@ -854,7 +519,7 @@ export function TriageThreadList({
       onWorkspace={(workspaceId, automatic) => void workspaceRpc.call("workspace_assign", { threadId: thread.id, workspaceId, automatic }).then(refreshWorkspaces).catch((cause) => toast.error(errorText(cause)))}
       project={projectById.get(thread.projectId)}
       active={thread.id === activeThreadId}
-      tags={tags[thread.id] ?? []}
+      tags={tags[thread.id] ?? NO_TAGS}
       snoozeUntil={state?.snoozes[thread.id]?.until}
       watching={state?.watching[thread.id]}
       createdPrs={state?.threadPrs[thread.id]}
@@ -862,7 +527,7 @@ export function TriageThreadList({
       now={now}
       lanes={lanes}
       otherSections={otherSections}
-      onNavigate={onNavigate}
+      onNavigate={() => latest.current.onNavigate()}
       onSnooze={() => setSnoozeTarget(thread.id)}
       onUnsnooze={() =>
         void rpc.call("unsnooze", { threadId: thread.id })
@@ -872,7 +537,7 @@ export function TriageThreadList({
       onNewSection={() => setSectionDialog({ mode: "create", name: "", threadId: thread.id })}
       machine={rowMachine(thread)}
       focused={nowEnabled && state?.focused[thread.id] !== undefined}
-      onToggleFocus={nowEnabled ? () => toggleFocus(thread.id) : undefined}
+      onToggleFocus={nowEnabled ? () => latest.current.toggleFocus(thread.id) : undefined}
       due={nowEnabled ? state?.due[thread.id] : undefined}
       onSetDue={nowEnabled ? () => setDueTarget(thread.id) : undefined}
       reason={group.id === "snoozed" ? undefined : rowReason(thread, group.id === "now" || group.id === "moving" ? (nowEntries.get(thread.id) ?? borrowed) : undefined, borrowed !== undefined && !nowEntries.has(thread.id))}

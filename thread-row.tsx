@@ -1,11 +1,12 @@
 // One row of the Triage thread list, and the group headers between rows.
 import type { WorkspaceColor, WorkspaceState } from "./workspaces";
-import { useContext } from "react";
+import { memo, useContext } from "react";
 import { toast } from "sonner";
 import type { KeyboardEvent, PointerEvent as ReactPointerEvent, ReactNode } from "react";
 import { ThreadTitle, useRpc, useSdk, experimental_useSidebarThreadSplit as useSidebarThreadSplit, useSidebarThreadShortcut } from "@get-bb/plugin-sdk/app";
 import type { PluginSidebarProject, PluginSidebarSection, PluginSidebarThread } from "@get-bb/plugin-sdk/app";
 import { useBranchPr } from "./branch-pr";
+import { machineLabel } from "./triage-model";
 import type { FlowState, rpcContract } from "./server";
 import { useSidebarThreadActions } from "./thread-actions";
 import { PR_TONE, StatusIcon, ThreadHoverPreview, attentionLabel, duration, rowStatus, runInfo, threadPrs, worstPr } from "./ui-extras";
@@ -22,8 +23,8 @@ import { DragContext } from "./drag";
 import { replyQueued } from "./needs-me";
 import { arrowAction } from "./subthreads";
 
-/** "Alex’s Mac Studio" → "Mac Studio". */
-export const machineLabel = (name: string) => name.replace(/^[^’']+[’']s\s+/, "");
+// The machine name without its owner, shared with the Triage model.
+export { machineLabel };
 /** The row after this one (or before, at the end), to keep focus on after this row moves away. */
 function neighbourRowId(row: HTMLElement): string | null {
   const rows = Array.from(document.querySelectorAll<HTMLElement>("[data-jb-flow-row]"));
@@ -70,7 +71,41 @@ export type Group = {
   project?: { id: string; name: string };
 };
 
-export function ThreadRow({
+/**
+ * Rows are memoized, so the list's clock tick and plugin state refreshes redraw
+ * only the rows whose data changed. Props compare by value: the state arrives
+ * as fresh objects on every refresh. Callbacks don't compare; the list passes
+ * ones that read its latest state when called.
+ */
+export const ThreadRow = memo(ThreadRowView, sameRowProps);
+
+function sameData(a: unknown, b: unknown, depth = 0): boolean {
+  if (Object.is(a, b)) return true;
+  if (typeof a === "function" && typeof b === "function") return true;
+  if (typeof a !== "object" || typeof b !== "object" || a === null || b === null || depth > 4) return false;
+  if (Array.isArray(a) !== Array.isArray(b)) return false;
+  const left = a as Record<string, unknown>;
+  const right = b as Record<string, unknown>;
+  const keys = Object.keys(left);
+  return keys.length === Object.keys(right).length && keys.every((key) => sameData(left[key], right[key], depth + 1));
+}
+
+function sameRowProps(before: ThreadRowProps, after: ThreadRowProps): boolean {
+  const keys = Object.keys(after) as (keyof ThreadRowProps)[];
+  if (keys.length !== Object.keys(before).length) return false;
+  return keys.every((key) => {
+    if (key === "now") {
+      // Only a run timer and a due date read the clock.
+      const timed = after.thread.status === "active" || after.thread.status === "starting" || after.due !== undefined;
+      return !timed || before.now === after.now;
+    }
+    return sameData(before[key], after[key]);
+  });
+}
+
+type ThreadRowProps = Parameters<typeof ThreadRowView>[0];
+
+function ThreadRowView({
   thread,
   project,
   active,

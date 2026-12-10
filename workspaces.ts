@@ -41,6 +41,20 @@ export type WorkspaceThread = {
   parentThreadId: string | null;
 };
 
+/**
+ * Threads by id, built once per thread list. Callers ask about every thread of the
+ * same list in turn, and a search of the list for each parent made that quadratic.
+ */
+const byIdCache = new WeakMap<readonly WorkspaceThread[], Map<string, WorkspaceThread>>();
+function threadsById(threads: readonly WorkspaceThread[]): Map<string, WorkspaceThread> {
+  let byId = byIdCache.get(threads);
+  if (!byId) {
+    byId = new Map(threads.map((thread) => [thread.id, thread]));
+    byIdCache.set(threads, byId);
+  }
+  return byId;
+}
+
 export function workspaceForThread(
   thread: WorkspaceThread,
   state: WorkspaceState,
@@ -54,9 +68,7 @@ export function workspaceForThread(
       const id = state.threadWorkspaces[current.id];
       return state.workspaces.some((workspace) => workspace.id === id) ? id! : null;
     }
-    const parent =
-      current.parentThreadId &&
-      threads.find((candidate) => candidate.id === current.parentThreadId);
+    const parent = current.parentThreadId && threadsById(threads).get(current.parentThreadId);
     if (!parent) break;
     current = parent;
   }
