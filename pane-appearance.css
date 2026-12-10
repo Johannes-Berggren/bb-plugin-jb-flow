@@ -30,24 +30,31 @@
   background: color-mix(in oklch, var(--jf-pane-color, var(--primary)) 18%, transparent);
   box-shadow: inset 0 0 0 1px color-mix(in oklch, var(--jf-pane-color, var(--primary)) 34%, transparent);
 }
-/* With shell polish, split panes are rounded cards. BB's pane already clips
-   its content, so the corners clip with it. The frame follows the corner,
-   other panes get a rounded cap instead of a square line, and BB's
-   full-height divider becomes a grip that shows on hover. */
-.jb-flow-shell.jb-flow-active-pane #split-workspace-main-panel [data-split-pane-id]:not([data-maximized="true"]) {
-  border-radius: var(--jf-radius-lg);
+/* With shell polish, split panes are rounded cards. The pane itself is not
+   rounded: a rounded clip around scrolling content makes the browser render
+   the pane offscreen every frame, which flickers on some GPUs and in Safari.
+   Instead the frame is rounded and its shadow paints the page background
+   over the four corners outside it; the pane's own square clip keeps that
+   shadow inside the pane. Other panes get a rounded cap instead of a square
+   line, and BB's full-height divider becomes a grip that shows on hover. */
+.jb-flow-shell.jb-flow-active-pane #split-workspace-main-panel [data-split-pane-id] {
+  overflow: hidden;
 }
 .jb-flow-shell.jb-flow-active-pane #split-workspace-main-panel [data-split-pane-id]::after {
-  border-radius: inherit;
+  --jf-pane-corners: 0 0 0 var(--jf-radius-lg) var(--canvas, var(--background));
+  border-radius: var(--jf-radius-lg);
 }
 .jb-flow-shell.jb-flow-active-pane #split-workspace-main-panel [data-split-pane-id][data-focused="false"]::after {
   inset: 0;
   height: auto;
-  border-top: 2px solid var(--jf-pane-color, transparent);
+  border-top: 2px solid color-mix(in oklch, var(--jf-pane-color, transparent) 75%, transparent);
   background: none;
+  opacity: 1;
+  box-shadow: var(--jf-pane-corners);
 }
 .jb-flow-shell.jb-flow-active-pane #split-workspace-main-panel [data-split-pane-id][data-focused="true"]::after {
   box-shadow:
+    var(--jf-pane-corners),
     inset 0 0 0 1px color-mix(in oklch, var(--jf-pane-color, var(--primary)) 14%, transparent),
     inset 0 0 24px -12px color-mix(in oklch, var(--jf-pane-color, var(--primary)) 60%, transparent);
 }
