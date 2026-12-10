@@ -382,6 +382,7 @@ export function TriageThreadList({
 
   const settingValues = useSettings().values;
   const createdOrder = settingValues?.createdRowOrder === true;
+  const rowDetails = settingValues?.rowDetails === true;
   const nowEnabled = settingValues?.nowQueue === true;
   const focusLimit = focusLimitOf(settingValues?.focusLimit);
   // Each row with everything under it. Now, the filters and their counts look at
@@ -661,6 +662,8 @@ export function TriageThreadList({
     const owner = id === null ? undefined : workspaceState.workspaces.find((item) => item.id === id);
     return owner?.color ? { name: owner.name, color: owner.color } : undefined;
   };
+  // The detail line names the project only when the list mixes projects.
+  const rowDetailsOf = useMemo(() => ({ project: new Set(liveThreads.map((thread) => thread.projectId)).size > 1 }), [liveThreads]);
   const renderRow = (thread: PluginSidebarThread, group: Group, depth: number, borrowed?: NowEntry) => (
     <ThreadRow
       key={thread.id}
@@ -671,6 +674,7 @@ export function TriageThreadList({
       workspaceTag={workspaceTagOf(thread)}
       onWorkspace={(workspaceId, automatic) => void workspaceRpc.call("workspace_assign", { threadId: thread.id, workspaceId, automatic }).then(refreshWorkspaces).catch((cause) => toast.error(errorText(cause)))}
       project={projectById.get(thread.projectId)}
+      details={rowDetails ? rowDetailsOf : undefined}
       active={thread.id === activeThreadId}
       tags={tags[thread.id] ?? NO_TAGS}
       snoozeUntil={state?.snoozes[thread.id]?.until}

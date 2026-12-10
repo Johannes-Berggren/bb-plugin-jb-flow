@@ -106,6 +106,13 @@ export default async function plugin(bb: BbPluginApi) {
       description: "Triage list rows stay put, newest thread first, instead of moving to the top on new activity.",
       default: false,
     },
+    rowDetails: {
+      type: "boolean",
+      label: "Show details under each thread",
+      description:
+        "Each Triage list row gets a second line: why it's there, its project (when the list mixes projects), when it last changed, its pull request and its tags. Off keeps rows compact.",
+      default: false,
+    },
     nowQueue: {
       type: "boolean",
       label: "Now and Focus",

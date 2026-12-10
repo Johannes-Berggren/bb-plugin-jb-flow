@@ -2,7 +2,7 @@
 import type { WorkspaceColor, WorkspaceState } from "./workspaces";
 import { memo, useContext } from "react";
 import { toast } from "sonner";
-import type { KeyboardEvent, PointerEvent as ReactPointerEvent, ReactNode } from "react";
+import type { KeyboardEvent, MouseEvent as ReactMouseEvent, PointerEvent as ReactPointerEvent, ReactNode } from "react";
 import { ThreadTitle, useRpc, useSdk, experimental_useSidebarThreadSplit as useSidebarThreadSplit, useSidebarThreadShortcut } from "@get-bb/plugin-sdk/app";
 import type { PluginSidebarProject, PluginSidebarSection, PluginSidebarThread } from "@get-bb/plugin-sdk/app";
 import { useBranchPr } from "./branch-pr";
@@ -21,6 +21,7 @@ import { cn } from "@/lib/utils";
 import { tone } from "./tone";
 import { DragContext } from "./drag";
 import { replyQueued } from "./needs-me";
+import { ago } from "./palette-model";
 import { arrowAction } from "./subthreads";
 
 // The machine name without its owner, shared with the Triage model.
@@ -95,8 +96,8 @@ function sameRowProps(before: ThreadRowProps, after: ThreadRowProps): boolean {
   if (keys.length !== Object.keys(before).length) return false;
   return keys.every((key) => {
     if (key === "now") {
-      // Only a run timer and a due date read the clock.
-      const timed = after.thread.status === "active" || after.thread.status === "starting" || after.due !== undefined;
+      // Only a run timer, a due date and the detail line's last activity read the clock.
+      const timed = after.thread.status === "active" || after.thread.status === "starting" || after.due !== undefined || after.details !== undefined;
       return !timed || before.now === after.now;
     }
     return sameData(before[key], after[key]);
@@ -108,6 +109,7 @@ type ThreadRowProps = Parameters<typeof ThreadRowView>[0];
 function ThreadRowView({
   thread,
   project,
+  details,
   active,
   tags,
   snoozeUntil,
@@ -177,6 +179,11 @@ function ThreadRowView({
   workspaceTag?: { name: string; color: WorkspaceColor } | undefined;
   onWorkspace: (workspaceId: string | null, automatic: boolean) => void;
   project: PluginSidebarProject | undefined;
+  /**
+   * The rowDetails setting: a second line with the reason, the project (when the
+   * list mixes projects), last activity, the PR and tags. Undefined keeps the compact row.
+   */
+  details?: { project: boolean };
   machine: string | null;
   active: boolean;
   tags: readonly string[];
@@ -220,6 +227,40 @@ function ThreadRowView({
     !replyQueued(thread) && snoozeUntil === undefined ? sidebarPrReason(pullRequest.attention) : undefined;
   const reasonChip = run && !blocked ? undefined : reason ??
     (branchReason ? { text: branchReason, urgent: false, detail: pullRequest?.title } : undefined);
+  // With the detail line on, the PR moves into it with its state, unless the reason already says it.
+  const prReason = worst ? sidebarPrReason(worst.attention) : undefined;
+  const prDetail = worst
+    ? `#${worst.number}${prReason && reasonChip?.text.includes(prReason) ? "" : ` ${attentionLabel(worst.attention)}`}${prs.length > 1 ? ` +${prs.length - 1}` : ""}`
+    : null;
+  const openWorst = (event: ReactMouseEvent) => {
+    event.preventDefault();
+    event.stopPropagation();
+    if (worst) window.open(worst.url, "_blank", "noopener");
+  };
+  // reason · project · last activity · PR · tags, each part only when there is one.
+  const detailParts: { key: string; node: ReactNode }[] = details
+    ? [
+        ...(reasonChip
+          ? [{ key: "reason", node: (
+              <span data-jb-flow-reason="" title={reasonChip.detail ?? reasonChip.text} className={cn(reasonChip.urgent && "jf-row-reason-urgent")}>
+                {reasonChip.text}
+              </span>
+            ) }]
+          : []),
+        ...(details.project && project ? [{ key: "project", node: project.name }] : []),
+        { key: "ago", node: ago(thread.updatedAt, now) },
+        ...(prDetail && worst
+          ? [{ key: "pr", node: (
+              <button type="button" tabIndex={-1} onClick={openWorst}
+                title={prs.map((pr) => `${pr.repo}#${pr.number} · ${attentionLabel(pr.attention)} · ${pr.title}`).join("\n")}
+                className={cn("hover:underline", PR_TONE[worst.attention])}>
+                {prDetail}
+              </button>
+            ) }]
+          : []),
+        ...tags.map((tag) => ({ key: `tag:${tag}`, node: `#${tag}` })),
+      ]
+    : [];
 
   const onKeyDown = (event: KeyboardEvent<HTMLAnchorElement>) => {
     if (event.metaKey || event.ctrlKey || event.altKey) return;
@@ -372,7 +413,16 @@ function ThreadRowView({
             <span data-jb-flow-row-title="" className={cn("block truncate", thread.isUnread && "font-semibold")}>
               <ThreadTitle threadId={thread.id} />
             </span>
-            {reasonChip && (
+            {details ? (
+              <span data-jb-flow-details="" className="jf-row-reason block truncate">
+                {detailParts.map((part, index) => (
+                  <span key={part.key}>
+                    {index > 0 ? " · " : null}
+                    {part.node}
+                  </span>
+                ))}
+              </span>
+            ) : reasonChip && (
               <span data-jb-flow-reason="" title={reasonChip.detail ?? reasonChip.text}
                 className={cn("jf-row-reason block truncate", reasonChip.urgent && "jf-row-reason-urgent")}>
                 {reasonChip.text}
@@ -402,7 +452,7 @@ function ThreadRowView({
               {formatDue(due.at, new Date(now))}
             </span>
           ) : null}
-          {worst && (!reason || reason.showPr) ? (
+          {worst && !details && (!reason || reason.showPr) ? (
             <button
               type="button"
               tabIndex={-1}

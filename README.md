@@ -489,7 +489,7 @@ A replacement thread list. **Installing JB Flow switches your sidebar to it**: b
   - Snoozed threads, collapsed.
 - **Filters** opens a compact toolbar above the list. Its choices (Needs me, Your move, Running and so on) narrow the list while keeping your sections, each expanded. Done stays one list, with Archive all. The collapsed toolbar names the active filters and offers **Clear**. It remembers whether you left it open. Filters, tags and their counts include subthreads: a matching subthread shows under its parent, which stays for context, and subthreads that don't match (and have no match under them) are left out. A match shows even under a folded parent.
 - **Machines**: once threads run on more than one machine, each machine gets a filter chip with its thread count (e.g. *Mac Studio 48*, *MacBook Air 2*); click one to see that machine's threads across all sections. The row preview names the machine.
-- **Rows** give the title its own line. Hover a row or open its context menu and choose **Thread details** for its project, machine, branch, tags and pull requests.
+- **Rows** give the title its own line. Hover a row or open its context menu and choose **Thread details** for its project, machine, branch, tags and pull requests. Turn on **Show details under each thread** in the settings to see the reason, project, last activity, pull request and tags on a second line of every row.
 - **Subthreads** (threads an agent spawned under another, and forks) sit under their parent's row, indented, at any depth. They start unfolded, as in bb's own list. The chevron beside a parent, or `←`/`→` on its row, folds them into a count. The count turns amber when a folded subthread needs you, and blue while one runs. `←` on a subthread with nothing to fold moves to its parent. A subthread whose parent is archived gets a row of its own. Folds of threads that are gone are forgotten.
 - **Keyboard**, on a focused row:
   - `1`–`5` move it to a lane
@@ -681,6 +681,7 @@ Under **Settings → JB Flow**:
 - **Now and Focus**: the ranked Now group, the Focus mark and due dates, including the `set_thread_due` agent tool (on by default). Off restores Needs me.
 - **Focus limit**: how many threads can be in Focus before marking another one asks you to drop one (default 7).
 - **Keep threads in creation order**: Triage list rows stay put, newest thread first, instead of moving to the top on new activity (off by default).
+- **Show details under each thread**: each Triage row gets a second line with why it's there, its project (when the list mixes projects), when it last changed, its pull request and state (e.g. *#42 checks failed*) and its tags (off by default).
 - **Status report prompt**: what *Update status* sends; empty uses the built-in report described under Persistent thread monitor.
 - **Status report at hand-back**: agents end replies that hand the thread back with the status report and end questions with numbered options, so the monitor and reply buttons stay current (on by default).
 - **Stale after (days)**: when an unsectioned thread shows up in the digest (default 7).
