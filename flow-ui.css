@@ -202,6 +202,27 @@
 .jb-flow-shell .jf-status-icon[data-jf-status="needs"] svg {
   filter: drop-shadow(0 0 4px color-mix(in oklch, var(--jf-tone-needs) 75%, transparent));
 }
+/* Rows in a multi-row selection, and the bar that acts on them. */
+.jf-triage .jf-thread-row-selected,
+.jf-triage .jf-thread-row-selected:hover {
+  background: color-mix(in oklch, var(--jf-accent) 16%, transparent);
+  box-shadow: inset 0 0 0 1px color-mix(in oklch, var(--jf-accent) 35%, transparent);
+}
+.jf-bulk-bar {
+  gap: 2px;
+  color: var(--jf-text);
+}
+.jf-bulk-bar button {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+}
+.jf-bulk-count {
+  flex: none;
+  padding: 0 6px 0 2px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
 .jf-row-copy {
   flex: 1;
   min-width: 0;

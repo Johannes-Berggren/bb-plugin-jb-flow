@@ -132,8 +132,32 @@ function ThreadRowView({
   onSetDue,
   depth = 0,
   subthreads,
+  selected = false,
+  selectionSize = 0,
+  selecting = false,
+  onSelect,
+  onSelectionKey,
+  selectionMenu,
+  dragThreadIds,
 }: {
   thread: PluginSidebarThread;
+  /** Part of the list's multi-row selection. */
+  selected?: boolean;
+  /** How many rows are selected. With any, the row keys and a selected row's menu act on all of them. */
+  selectionSize?: number;
+  /** Touch selection mode: a tap selects instead of opening. */
+  selecting?: boolean;
+  /**
+   * ⌘ or Ctrl-click and x toggle the row, Shift-click selects up to it, Shift+J/K
+   * extend the selection down or up, and the menu's Select starts selecting.
+   */
+  onSelect?: (how: "toggle" | "range" | "down" | "up" | "start") => void;
+  /** A row key while rows are selected: true when the selection took it. */
+  onSelectionKey?: (key: string) => boolean;
+  /** The bulk actions, for the menu of a row in a selection of several. */
+  selectionMenu?: () => ReactNode;
+  /** On a selected row: every selected thread, in list order, for a drag onto a composer. */
+  dragThreadIds?: readonly string[];
   /** How far under a top-level row this subthread sits (0 for a row of its own). */
   depth?: number;
   /** When it has subthreads: how many (at any depth), whether they're folded away, and whether one needs you or runs. */
@@ -173,7 +197,7 @@ function ThreadRowView({
 }) {
   const actions = useSidebarThreadActions();
   const sdk = useSdk();
-  const split = useSidebarThreadSplit(thread.id);
+  const split = useSidebarThreadSplit(thread.id, dragThreadIds && dragThreadIds.length > 1 ? { dragThreadIds } : undefined);
   const drag = useContext(DragContext);
   const moveTo = (sectionId: string | null) => {
     void sdk.threads.update({ threadId: thread.id, sectionId });
@@ -199,6 +223,15 @@ function ThreadRowView({
 
   const onKeyDown = (event: KeyboardEvent<HTMLAnchorElement>) => {
     if (event.metaKey || event.ctrlKey || event.altKey) return;
+    if (onSelect && (event.key === "x" || (event.shiftKey && (event.key === "J" || event.key === "K")))) {
+      event.preventDefault();
+      onSelect(event.key === "x" ? "toggle" : event.key === "J" ? "down" : "up");
+      return;
+    }
+    if (selectionSize > 0 && onSelectionKey?.(event.key)) {
+      event.preventDefault();
+      return;
+    }
     const lane = lanes.find((candidate) => candidate.key === event.key);
     if (lane) {
       event.preventDefault();
@@ -277,22 +310,29 @@ function ThreadRowView({
           aria-current={active ? "page" : undefined}
           aria-keyshortcuts={shortcut?.ariaKeyshortcuts}
           onClick={(event) => {
-            if (
-              event.metaKey ||
-              event.ctrlKey ||
-              event.shiftKey ||
-              event.button !== 0
-            )
+            if (event.button !== 0) return;
+            if (onSelect && (event.metaKey || event.ctrlKey || event.shiftKey)) {
+              event.preventDefault();
+              onSelect(event.shiftKey ? "range" : "toggle");
               return;
+            }
+            if (event.metaKey || event.ctrlKey || event.shiftKey) return;
             event.preventDefault();
+            if (selecting && onSelect) {
+              onSelect("toggle");
+              return;
+            }
             actions.open(thread.id);
             onNavigate();
           }}
           onKeyDown={onKeyDown}
+          data-jf-selected={selected ? "true" : undefined}
+          aria-description={selected ? "Selected" : undefined}
           className={cn(
             "jf-thread-row group relative flex h-8 items-center gap-2 rounded-md pl-6 pr-2 text-sm outline-none",
             "hover:bg-accent focus-visible:bg-accent focus-visible:ring-1 focus-visible:ring-ring",
             active && "bg-accent",
+            selected && "jf-thread-row-selected",
           )}
           style={{
             opacity: drag.dragging?.threadId === thread.id ? 0.4 : 1,
@@ -390,154 +430,166 @@ function ThreadRowView({
         </ThreadHoverPreview>
       </ContextMenuTrigger>
       <ContextMenuContent className="w-56">
-        <ContextMenuItem
-          onSelect={() => {
-            actions.open(thread.id);
-            onNavigate();
-          }}
-        >
-          <Icon name="MessageSquare" className="size-4" /> Open
-        </ContextMenuItem>
-        <ContextMenuItem
-          disabled={!split.isAvailable}
-          onSelect={() => {
-            actions.open(thread.id, { split: true });
-            onNavigate();
-          }}
-        >
-          <Icon name="Columns2" className="size-4" /> Open in split view
-        </ContextMenuItem>
-        <ContextMenuSub>
-          <ContextMenuSubTrigger><Icon name="Info" className="size-4" /> Thread details</ContextMenuSubTrigger>
-          <ContextMenuSubContent className="max-w-72">
-            <ContextMenuLabel>{reasonChip?.detail ?? status.label}</ContextMenuLabel>
-            {project && <ContextMenuLabel>{project.name}</ContextMenuLabel>}
-            {machine && <ContextMenuLabel>{machineLabel(machine)}</ContextMenuLabel>}
-            {thread.environment?.branchName && <ContextMenuLabel>{thread.environment.branchName}</ContextMenuLabel>}
-            {tags.length > 0 && <ContextMenuLabel>{tags.map((tag) => `#${tag}`).join(" · ")}</ContextMenuLabel>}
-            {prs.map((pr) => <ContextMenuItem key={pr.url} onSelect={() => window.open(pr.url, "_blank", "noopener")}>
-              #{pr.number} · {pr.title}
-            </ContextMenuItem>)}
-          </ContextMenuSubContent>
-        </ContextMenuSub>
-        {busy ? (
-          <ContextMenuItem onSelect={() => void rpc.call("thread_stop", { threadId: thread.id })}>
-            <Icon name="Square" className="size-4" /> Stop run{run?.stuck ? ` (silent ${duration(run.silent)})` : ""}
-          </ContextMenuItem>
-        ) : null}
-        {openPrs.length > 0 ? (
-          <ContextMenuItem onSelect={() => void rpc.call("thread_watch_ci", { threadId: thread.id })}>
-            <Glyph name="hourglass" className="size-4" /> Watch CI ({openPrs.length} open PR{openPrs.length === 1 ? "" : "s"})
-          </ContextMenuItem>
-        ) : null}
-        <ContextMenuSeparator />
-        {onToggleFocus ? (
-          <ContextMenuItem onSelect={onToggleFocus}>
-            <Glyph name="star" className="size-4" />
-            {focused ? "Remove from Focus" : "Add to Focus"}
-          </ContextMenuItem>
-        ) : null}
-        {onSetDue ? (
-          <ContextMenuItem onSelect={onSetDue}>
-            <Glyph name="alarm" className="size-4" />
-            {due ? "Change due date…" : "Set due date…"}
-          </ContextMenuItem>
-        ) : null}
-        <ContextMenuItem
-          onSelect={() => void actions.setPinned(thread.id, !thread.isPinned)}
-        >
-          <Icon name={thread.isPinned ? "PinOff" : "Pin"} className="size-4" />
-          {thread.isPinned ? "Unpin" : "Pin"}
-        </ContextMenuItem>
-        <ContextMenuItem
-          onSelect={() => void actions.setRead(thread.id, thread.isUnread)}
-        >
-          <Icon
-            name={thread.isUnread ? "MailOpen" : "Mail"}
-            className="size-4"
-          />
-          {thread.isUnread ? "Mark as read" : "Mark as unread"}
-          <ContextMenuShortcut>U</ContextMenuShortcut>
-        </ContextMenuItem>
-        <ContextMenuItem onSelect={onRename}>
-          <Glyph name="pencil" className="size-4" /> Rename…
-        </ContextMenuItem>
-        <ContextMenuSeparator />
-        <ContextMenuSub>
-          <ContextMenuSubTrigger><Icon name="Folder" className="size-4" /> Move to workspace</ContextMenuSubTrigger>
-          <ContextMenuSubContent className="w-52">
-            <ContextMenuItem onSelect={() => onWorkspace(null, true)}>Automatic</ContextMenuItem>
-            {workspaceState.workspaces.map((workspace) => <ContextMenuItem key={workspace.id} onSelect={() => onWorkspace(workspace.id, false)}>{workspace.name}</ContextMenuItem>)}
-            <ContextMenuItem onSelect={() => onWorkspace(null, false)}>No workspace</ContextMenuItem>
-          </ContextMenuSubContent>
-        </ContextMenuSub>
-        <ContextMenuSub>
-          <ContextMenuSubTrigger>
-            <Glyph name="folderMove" className="size-4" /> Move to
-          </ContextMenuSubTrigger>
-          <ContextMenuSubContent className="w-52">
-            {lanes.map((lane) => (
-              <ContextMenuItem
-                key={lane.id}
-                disabled={thread.sectionId === lane.sectionId}
-                onSelect={() => moveTo(lane.sectionId)}
-              >
-                {lane.title}
-                <ContextMenuShortcut>{lane.key}</ContextMenuShortcut>
-              </ContextMenuItem>
-            ))}
-            {otherSections.length > 0 ? <ContextMenuSeparator /> : null}
-            {otherSections.map((section) => (
-              <ContextMenuItem
-                key={section.id}
-                disabled={thread.sectionId === section.id}
-                onSelect={() => moveTo(section.id)}
-              >
-                {section.name}
-              </ContextMenuItem>
-            ))}
-            <ContextMenuSeparator />
-            <ContextMenuItem onSelect={onNewSection}>
-              <Icon name="Plus" className="size-4" /> New section…
+        {selected && selectionSize > 1 && selectionMenu ? (
+          selectionMenu()
+        ) : (
+          <>
+            <ContextMenuItem
+              onSelect={() => {
+                actions.open(thread.id);
+                onNavigate();
+              }}
+            >
+              <Icon name="MessageSquare" className="size-4" /> Open
             </ContextMenuItem>
-          </ContextMenuSubContent>
-        </ContextMenuSub>
-        {snoozeUntil !== undefined ? (
-          <ContextMenuItem onSelect={onUnsnooze}>
-            <Glyph name="alarm" className="size-4" /> Wake now
-          </ContextMenuItem>
-        ) : null}
-        <ContextMenuItem onSelect={onSnooze}>
-          <Glyph name="alarm" className="size-4" />{" "}
-          {snoozeUntil !== undefined ? "Change snooze…" : "Snooze…"}
-          <ContextMenuShortcut>S</ContextMenuShortcut>
-        </ContextMenuItem>
-        <ContextMenuItem onSelect={onTag}>
-          <Glyph name="tag" className="size-4" /> Tags…
-          <ContextMenuShortcut>T</ContextMenuShortcut>
-        </ContextMenuItem>
-        <ContextMenuSeparator />
-        <ContextMenuItem
-          onSelect={() =>
-            copy(new URL(thread.href, window.location.origin).toString())
-          }
-        >
-          <Icon name="Link" className="size-4" /> Copy link
-        </ContextMenuItem>
-        <ContextMenuItem onSelect={() => copy(thread.id)}>
-          <Icon name="Copy" className="size-4" /> Copy thread ID
-        </ContextMenuItem>
-        <ContextMenuSeparator />
-        <ContextMenuItem onSelect={() => actions.archive(thread.id)}>
-          <Icon name="Archive" className="size-4" /> Archive
-          <ContextMenuShortcut>E</ContextMenuShortcut>
-        </ContextMenuItem>
-        <ContextMenuItem
-          className="text-destructive focus:text-destructive"
-          onSelect={() => actions.requestDelete(thread.id)}
-        >
-          <Icon name="Trash2" className="size-4" /> Delete…
-        </ContextMenuItem>
+            <ContextMenuItem
+              disabled={!split.isAvailable}
+              onSelect={() => {
+                actions.open(thread.id, { split: true });
+                onNavigate();
+              }}
+            >
+              <Icon name="Columns2" className="size-4" /> Open in split view
+            </ContextMenuItem>
+            {onSelect ? (
+              <ContextMenuItem onSelect={() => onSelect(selected ? "toggle" : "start")}>
+                <Icon name={selected ? "X" : "Check"} className="size-4" /> {selected ? "Deselect" : "Select"}
+                <ContextMenuShortcut>X</ContextMenuShortcut>
+              </ContextMenuItem>
+            ) : null}
+            <ContextMenuSub>
+              <ContextMenuSubTrigger><Icon name="Info" className="size-4" /> Thread details</ContextMenuSubTrigger>
+              <ContextMenuSubContent className="max-w-72">
+                <ContextMenuLabel>{reasonChip?.detail ?? status.label}</ContextMenuLabel>
+                {project && <ContextMenuLabel>{project.name}</ContextMenuLabel>}
+                {machine && <ContextMenuLabel>{machineLabel(machine)}</ContextMenuLabel>}
+                {thread.environment?.branchName && <ContextMenuLabel>{thread.environment.branchName}</ContextMenuLabel>}
+                {tags.length > 0 && <ContextMenuLabel>{tags.map((tag) => `#${tag}`).join(" · ")}</ContextMenuLabel>}
+                {prs.map((pr) => <ContextMenuItem key={pr.url} onSelect={() => window.open(pr.url, "_blank", "noopener")}>
+                  #{pr.number} · {pr.title}
+                </ContextMenuItem>)}
+              </ContextMenuSubContent>
+            </ContextMenuSub>
+            {busy ? (
+              <ContextMenuItem onSelect={() => void rpc.call("thread_stop", { threadId: thread.id })}>
+                <Icon name="Square" className="size-4" /> Stop run{run?.stuck ? ` (silent ${duration(run.silent)})` : ""}
+              </ContextMenuItem>
+            ) : null}
+            {openPrs.length > 0 ? (
+              <ContextMenuItem onSelect={() => void rpc.call("thread_watch_ci", { threadId: thread.id })}>
+                <Glyph name="hourglass" className="size-4" /> Watch CI ({openPrs.length} open PR{openPrs.length === 1 ? "" : "s"})
+              </ContextMenuItem>
+            ) : null}
+            <ContextMenuSeparator />
+            {onToggleFocus ? (
+              <ContextMenuItem onSelect={onToggleFocus}>
+                <Glyph name="star" className="size-4" />
+                {focused ? "Remove from Focus" : "Add to Focus"}
+              </ContextMenuItem>
+            ) : null}
+            {onSetDue ? (
+              <ContextMenuItem onSelect={onSetDue}>
+                <Glyph name="alarm" className="size-4" />
+                {due ? "Change due date…" : "Set due date…"}
+              </ContextMenuItem>
+            ) : null}
+            <ContextMenuItem
+              onSelect={() => void actions.setPinned(thread.id, !thread.isPinned)}
+            >
+              <Icon name={thread.isPinned ? "PinOff" : "Pin"} className="size-4" />
+              {thread.isPinned ? "Unpin" : "Pin"}
+            </ContextMenuItem>
+            <ContextMenuItem
+              onSelect={() => void actions.setRead(thread.id, thread.isUnread)}
+            >
+              <Icon
+                name={thread.isUnread ? "MailOpen" : "Mail"}
+                className="size-4"
+              />
+              {thread.isUnread ? "Mark as read" : "Mark as unread"}
+              <ContextMenuShortcut>U</ContextMenuShortcut>
+            </ContextMenuItem>
+            <ContextMenuItem onSelect={onRename}>
+              <Glyph name="pencil" className="size-4" /> Rename…
+            </ContextMenuItem>
+            <ContextMenuSeparator />
+            <ContextMenuSub>
+              <ContextMenuSubTrigger><Icon name="Folder" className="size-4" /> Move to workspace</ContextMenuSubTrigger>
+              <ContextMenuSubContent className="w-52">
+                <ContextMenuItem onSelect={() => onWorkspace(null, true)}>Automatic</ContextMenuItem>
+                {workspaceState.workspaces.map((workspace) => <ContextMenuItem key={workspace.id} onSelect={() => onWorkspace(workspace.id, false)}>{workspace.name}</ContextMenuItem>)}
+                <ContextMenuItem onSelect={() => onWorkspace(null, false)}>No workspace</ContextMenuItem>
+              </ContextMenuSubContent>
+            </ContextMenuSub>
+            <ContextMenuSub>
+              <ContextMenuSubTrigger>
+                <Glyph name="folderMove" className="size-4" /> Move to
+              </ContextMenuSubTrigger>
+              <ContextMenuSubContent className="w-52">
+                {lanes.map((lane) => (
+                  <ContextMenuItem
+                    key={lane.id}
+                    disabled={thread.sectionId === lane.sectionId}
+                    onSelect={() => moveTo(lane.sectionId)}
+                  >
+                    {lane.title}
+                    <ContextMenuShortcut>{lane.key}</ContextMenuShortcut>
+                  </ContextMenuItem>
+                ))}
+                {otherSections.length > 0 ? <ContextMenuSeparator /> : null}
+                {otherSections.map((section) => (
+                  <ContextMenuItem
+                    key={section.id}
+                    disabled={thread.sectionId === section.id}
+                    onSelect={() => moveTo(section.id)}
+                  >
+                    {section.name}
+                  </ContextMenuItem>
+                ))}
+                <ContextMenuSeparator />
+                <ContextMenuItem onSelect={onNewSection}>
+                  <Icon name="Plus" className="size-4" /> New section…
+                </ContextMenuItem>
+              </ContextMenuSubContent>
+            </ContextMenuSub>
+            {snoozeUntil !== undefined ? (
+              <ContextMenuItem onSelect={onUnsnooze}>
+                <Glyph name="alarm" className="size-4" /> Wake now
+              </ContextMenuItem>
+            ) : null}
+            <ContextMenuItem onSelect={onSnooze}>
+              <Glyph name="alarm" className="size-4" />{" "}
+              {snoozeUntil !== undefined ? "Change snooze…" : "Snooze…"}
+              <ContextMenuShortcut>S</ContextMenuShortcut>
+            </ContextMenuItem>
+            <ContextMenuItem onSelect={onTag}>
+              <Glyph name="tag" className="size-4" /> Tags…
+              <ContextMenuShortcut>T</ContextMenuShortcut>
+            </ContextMenuItem>
+            <ContextMenuSeparator />
+            <ContextMenuItem
+              onSelect={() =>
+                copy(new URL(thread.href, window.location.origin).toString())
+              }
+            >
+              <Icon name="Link" className="size-4" /> Copy link
+            </ContextMenuItem>
+            <ContextMenuItem onSelect={() => copy(thread.id)}>
+              <Icon name="Copy" className="size-4" /> Copy thread ID
+            </ContextMenuItem>
+            <ContextMenuSeparator />
+            <ContextMenuItem onSelect={() => actions.archive(thread.id)}>
+              <Icon name="Archive" className="size-4" /> Archive
+              <ContextMenuShortcut>E</ContextMenuShortcut>
+            </ContextMenuItem>
+            <ContextMenuItem
+              className="text-destructive focus:text-destructive"
+              onSelect={() => actions.requestDelete(thread.id)}
+            >
+              <Icon name="Trash2" className="size-4" /> Delete…
+            </ContextMenuItem>
+          </>
+        )}
       </ContextMenuContent>
     </ContextMenu>
   );
