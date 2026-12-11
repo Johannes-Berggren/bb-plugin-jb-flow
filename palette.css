@@ -5,6 +5,10 @@
   color: var(--jf-text);
   background: var(--popover, var(--background));
 }
+/* Inside bb's bottom sheet (below 768px) the sheet has the corners. */
+.jf-palette:not([data-jf-dialog]) {
+  border-radius: 0;
+}
 .jf-palette-input {
   display: flex;
   align-items: center;
@@ -396,6 +400,36 @@
 .jb-flow-shell.jf-quiet .jf-palette-mark {
   text-decoration-color: color-mix(in oklch, var(--jf-text) 35%, transparent);
   text-decoration-thickness: 1px;
+}
+/* Quiet: the shortcut hints read as a soft caption, not two rows of keycaps.
+   Keys lose their boxes and sit a shade above their labels, pairs get room
+   between them, and space replaces the rule above. */
+.jb-flow-shell.jf-quiet .jf-palette-footer {
+  gap: 24px;
+  padding: 10px 18px;
+  border-top-color: transparent;
+  color: var(--jf-text-subtle);
+  font-size: var(--jf-text-2xs);
+  letter-spacing: 0.01em;
+}
+.jb-flow-shell.jf-quiet .jf-palette-footer-keys {
+  padding-bottom: 0;
+}
+.jb-flow-shell.jf-quiet .jf-palette-footer-keys + .jf-palette-footer {
+  padding-top: 4px;
+}
+.jb-flow-shell.jf-quiet :is(.jf-palette-footer kbd, .jf-palette-keys, .jf-palette-kbd) {
+  padding: 0;
+  border-color: transparent;
+  background: transparent;
+  color: var(--jf-text-muted);
+  font-weight: 500;
+}
+.jb-flow-shell.jf-quiet .jf-palette-footer kbd {
+  margin: 0 4px 0 14px;
+}
+.jb-flow-shell.jf-quiet .jf-palette-footer kbd:first-child {
+  margin-left: 0;
 }
 @keyframes jf-palette-fade {
   from {

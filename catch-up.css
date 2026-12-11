@@ -658,8 +658,18 @@
   padding: 10px 12px;
   border-radius: var(--jf-radius-lg);
 }
-.jb-flow-shell .jf-catchup-home[data-needs] .jf-catchup-home-detail {
+.jb-flow-shell.jf-glow .jf-catchup-home[data-needs] .jf-catchup-home-detail {
   color: var(--jf-tone-needs-text);
+}
+/* Quiet: the unread count stays muted; only what needs you takes the accent. */
+.jb-flow-shell.jf-quiet .jf-catchup-home-needs {
+  color: var(--jf-accent);
+  font-weight: 500;
+}
+/* Below 768px bb shows dialogs as a bottom sheet that has its own corners,
+   so the content inside it stays square (sm:rounded-xl starts at 640px). */
+.jf-catchup-dialog:not([data-jf-dialog]) {
+  border-radius: 0;
 }
 
 /* --- Glow: a glowing progress bar, a stack of cards still to come, raised
