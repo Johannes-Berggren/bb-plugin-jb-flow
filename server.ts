@@ -136,7 +136,7 @@ export default async function plugin(bb: BbPluginApi) {
       type: "select",
       label: "Skin",
       description:
-        "How the polish looks. Quiet: flat, minimal and spacious, with color only where it means something. Glow: translucent glass over soft ambient light, with a gradient accent and soft glows.",
+        "How the polish looks. Quiet: calm and spacious, with larger, lighter type and color only where it means something. Glow: translucent glass over soft ambient light, with a gradient accent and soft glows.",
       options: ["quiet", "glow"],
       experimental_optionLabels: { quiet: "Quiet", glow: "Glow" },
       default: "quiet",

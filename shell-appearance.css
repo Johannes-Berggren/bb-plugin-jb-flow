@@ -184,7 +184,7 @@
 .jb-flow-shell.jf-quiet [data-jb-flow-row][aria-current="page"]::before {
   content: "";
   position: absolute;
-  inset-block: 9px;
+  inset-block: 12px;
   inset-inline-start: 0;
   width: 2px;
   border-radius: var(--jf-radius-pill);

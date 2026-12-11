@@ -6,8 +6,9 @@
      interface" off, JB Flow surfaces look like stock BB.
    - With polish on, <html> carries .jb-flow-shell plus one skin class that
      switches the same tokens:
-     - .jf-quiet (the default): flat and minimal. Solid surfaces, hairlines,
-       smaller corners, one solid accent, no blur or glow.
+     - .jf-quiet (the default): flat, minimal and unhurried. Solid surfaces,
+       faint hairlines, a larger type scale, slow motion, one solid accent,
+       no blur or glow.
      - .jf-glow: translucent surfaces, gradient accent, soft glows.
    Themes may set --jf-theme-* to tune the accent pair and the ambient light;
    any other theme gets values derived from its --primary. */
@@ -111,23 +112,43 @@
   }
 }
 
-/* Quiet: flat and minimal. Color is a rare signal, not decoration. */
+/* Quiet: flat, minimal and unhurried. Color is a rare signal, not
+   decoration; space and type do the work lines and boxes would. */
 .jf-quiet {
-  --jf-radius-xs: 3px;
-  --jf-radius-sm: 4px;
-  --jf-radius-md: 6px;
-  --jf-radius-lg: 8px;
-  --jf-radius-xl: 10px;
+  --jf-radius-xs: 4px;
+  --jf-radius-sm: 6px;
+  --jf-radius-md: 8px;
+  --jf-radius-lg: 10px;
+  --jf-radius-xl: 14px;
+
+  /* A step larger, with more leading: text you read, not scan. */
+  --jf-text-2xs: 11px;
+  --jf-text-xs: 12px;
+  --jf-text-sm: 13px;
+  --jf-text-base: 14px;
+  --jf-text-md: 15px;
+  --jf-text-lg: 17px;
+  --jf-text-xl: 22px;
+  --jf-leading: 1.55;
+  --jf-leading-prose: 1.75;
+
+  /* Unhurried motion with a long, soft settle. */
+  --jf-dur-fast: 160ms;
+  --jf-dur: 240ms;
+  --jf-dur-slow: 380ms;
+  --jf-ease: cubic-bezier(0.25, 1, 0.5, 1);
   --jf-ease-spring: var(--jf-ease);
-  --jf-surface-border: var(--border-hairline, var(--border));
-  --jf-ring: 0 0 0 2px color-mix(in oklch, var(--jf-accent) 55%, transparent);
+
+  --jf-surface-border: color-mix(in oklch, var(--border-hairline, var(--border)) 80%, transparent);
+  --jf-hairline: color-mix(in oklch, var(--border-hairline, var(--border)) 60%, transparent);
+  --jf-ring: 0 0 0 2px color-mix(in oklch, var(--jf-accent) 50%, transparent);
   --jf-shadow-sm: 0 0 transparent;
-  --jf-shadow-md: 0 1px 2px rgb(0 0 0 / 0.04);
-  --jf-shadow-lg: 0 10px 28px rgb(0 0 0 / 0.1), 0 1px 3px rgb(0 0 0 / 0.06);
+  --jf-shadow-md: 0 1px 2px rgb(0 0 0 / 0.03), 0 4px 16px -8px rgb(0 0 0 / 0.06);
+  --jf-shadow-lg: 0 28px 72px -20px rgb(0 0 0 / 0.18), 0 2px 6px rgb(0 0 0 / 0.04);
 }
 .dark.jf-quiet {
-  --jf-shadow-md: 0 1px 2px rgb(0 0 0 / 0.2);
-  --jf-shadow-lg: 0 12px 32px rgb(0 0 0 / 0.38), 0 1px 3px rgb(0 0 0 / 0.24);
+  --jf-shadow-md: 0 1px 2px rgb(0 0 0 / 0.18), 0 6px 20px -8px rgb(0 0 0 / 0.3);
+  --jf-shadow-lg: 0 32px 80px -16px rgb(0 0 0 / 0.55), 0 2px 8px rgb(0 0 0 / 0.25);
 }
 
 /* Glow: glass & glow. */
