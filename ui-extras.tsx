@@ -285,7 +285,7 @@ export function ThreadPreviewCard({ title, status, preview, prs, watching, snooz
   return (
     <>
       <div className="space-y-1">
-        <div className={cn("flex items-center gap-1.5 text-[11px] font-medium", status.tone)}>
+        <div className={cn("jf-preview-status flex items-center gap-1.5 text-[11px] font-medium", status.tone)}>
           <Glyph name={status.glyph} className={cn("size-3.5", status.spin && "motion-safe:animate-spin")} />
           <span className="truncate">{status.label}</span>
           {snoozeUntil !== undefined ? (
@@ -438,7 +438,7 @@ export function ThreadStatusStrip({
   const chip = "flex h-6 items-center gap-1 rounded-md px-1.5 text-xs hover:bg-accent";
 
   return (
-    <div className="flex items-center gap-0.5">
+    <div className="jf-status-strip flex items-center gap-0.5">
       {run ? (
         run.stuck ? (
           <button

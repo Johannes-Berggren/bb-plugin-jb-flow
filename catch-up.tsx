@@ -233,7 +233,13 @@ export function CatchUpHomeEntry({ flow }: { flow: FlowState | null }) {
       <span className="jf-catchup-home-text">
         <strong>Catch up</strong>
         <span className="jf-catchup-home-detail">
-          {queue.length} unread{need > 0 ? ` · ${need} need${need === 1 ? "s" : ""} you` : ""}
+          {queue.length} unread
+          {need > 0 ? (
+            <>
+              {" · "}
+              <span className="jf-catchup-home-needs">{`${need} need${need === 1 ? "s" : ""} you`}</span>
+            </>
+          ) : null}
         </span>
       </span>
       <Icon name="ArrowRight" className="jf-catchup-home-go size-3.5" />

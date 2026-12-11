@@ -259,22 +259,35 @@
   box-shadow: inset 0 0 0 1px var(--jf-surface-border);
 }
 /* Quiet: only needs-you and failed keep their color; a run is a still accent
-   dot instead of a spinner. Forced colors keep the glyph. */
+   dot instead of a spinner. That holds in the rows, the hover preview (and
+   the palette's preview of it) and the status strip under a thread's title.
+   Forced colors keep the glyph. */
 .jb-flow-shell.jf-quiet
-  :is(.jf-status-icon, .jf-thread-row)
-  :is(.jf-tone-running, .jf-tone-ready, .jf-tone-merged, .jf-tone-accent) {
+  :is(.jf-status-icon, .jf-thread-row, .jf-status-strip, .jf-palette-preview, [data-slot="hover-card-content"])
+  :is(.jf-tone-running, .jf-tone-ready, .jf-tone-merged, .jf-tone-accent),
+.jb-flow-shell.jf-quiet
+  .jf-preview-status:is(.jf-tone-running, .jf-tone-ready, .jf-tone-merged, .jf-tone-accent) {
   color: var(--jf-tone-muted);
 }
 @media (forced-colors: none) {
-  .jb-flow-shell.jf-quiet .jf-status-icon > svg[class*="animate-spin"] {
+  .jb-flow-shell.jf-quiet
+    :is(.jf-status-icon, .jf-preview-status, .jf-status-strip > *)
+    > svg[class*="animate-spin"] {
     display: none;
   }
-  .jb-flow-shell.jf-quiet .jf-status-icon:has(> svg[class*="animate-spin"])::before {
+  .jb-flow-shell.jf-quiet
+    :is(.jf-status-icon, .jf-preview-status, .jf-status-strip > *):has(> svg[class*="animate-spin"])::before {
     content: "";
+    flex: none;
     width: 6px;
     height: 6px;
     border-radius: 50%;
     background: var(--jf-tone-running);
+  }
+  /* Outside the fixed-size status icon, keep the glyph's 14px slot. */
+  .jb-flow-shell.jf-quiet
+    :is(.jf-preview-status, .jf-status-strip > *):has(> svg[class*="animate-spin"])::before {
+    margin-inline: 4px;
   }
 }
 .jf-row-copy {
