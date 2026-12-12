@@ -24,11 +24,9 @@ If a feature needs data like this, add a setting or a JSON config key and leave 
 - Anything that restyles bb, replaces a native bb surface (navigation, sidebar, composer, timeline), sends
   messages to threads, or runs on a schedule against external services sits **behind a setting** that turns it
   off. With it off, bb must look and behave exactly as without the plugin.
-- Which of those are on by default is the maintainer's product decision. Today: restyle (in the Quiet skin; Glow is opt-in), the active split pane frame, the scrolling split, the pane strip, thread monitor,
-  workspaces, the ⌘K palette, the Ctrl+Tab switcher, Catch up, Now and Focus, status report at hand-back (changes every thread's
-  replies), expanded plan reviews, model choice on plan approval and hiding options the reply buttons repeat are on; auto-continue (spends usage
-  quota), the conductor (spends quota, messages threads) and copy buttons on code are off. Don't flip a default
-  without asking. Anything that spends money or quota, or messages a thread unprompted, starts off.
+- Which of those are on by default is the maintainer's product decision; the current defaults are the
+  `default:` values in `server.ts`. Don't flip a default without asking. Anything that spends money or quota,
+  or messages a thread unprompted, starts off.
 - Credential handling, native helpers and anything macOS-only belong in a separate plugin, not here.
 - When a change needs a newer bb or plugin SDK, raise `engines` in `package.json` in the same PR.
 
