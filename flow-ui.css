@@ -126,11 +126,8 @@
   border-color: color-mix(in oklch, var(--jf-tone-needs) 40%, transparent);
   color: var(--jf-text);
 }
-.jb-flow-shell.jf-glow .jf-filter-chip[data-jf-needs] {
-  box-shadow: 0 0 14px -4px color-mix(in oklch, var(--jf-tone-needs) 60%, transparent);
-}
 /* Quiet: neutral chips with muted glyphs (failures keep their color); the
-   needs-you count is the one accent capsule. Pressed comes last so it wins. */
+   needs-you count is the one capsule. Pressed comes last so it wins. */
 .jb-flow-shell.jf-quiet .jf-filter-chip svg:not(.jf-tone-failed) {
   color: inherit;
 }
@@ -153,16 +150,6 @@
 .jf-filter-chip[data-jf-needs] .jf-filter-count {
   color: var(--jf-tone-needs-text);
   font-weight: var(--jf-weight-strong);
-}
-.jb-flow-shell.jf-quiet .jf-filter-chip[data-jf-needs] .jf-filter-count {
-  min-width: 16px;
-  padding: 0 5px;
-  border-radius: var(--jf-radius-pill);
-  background: var(--jf-accent);
-  color: var(--jf-on-accent);
-  font-variant-numeric: tabular-nums;
-  line-height: 16px;
-  text-align: center;
 }
 .jf-machine-filters {
   margin: 8px 0 2px;

@@ -135,6 +135,12 @@
   /* A lighter hand: size and space set the hierarchy, not weight. */
   --jf-weight-strong: 500;
 
+  /* The needs-you count: a soft accent capsule. Its text stays ink, because
+     accent text on an accent tint is too faint to read. */
+  --jf-needs-fill: color-mix(in oklch, var(--jf-accent) 16%, transparent);
+  --jf-needs-ink: var(--jf-text);
+  --jf-needs-glow: 0 0 transparent;
+
   /* Unhurried motion with a long, soft settle. */
   --jf-dur-fast: 160ms;
   --jf-dur: 240ms;
@@ -150,6 +156,7 @@
   --jf-shadow-lg: 0 28px 72px -20px rgb(0 0 0 / 0.18), 0 2px 6px rgb(0 0 0 / 0.04);
 }
 .dark.jf-quiet {
+  --jf-needs-fill: color-mix(in oklch, var(--jf-accent) 30%, transparent);
   --jf-shadow-md: 0 1px 2px rgb(0 0 0 / 0.18), 0 6px 20px -8px rgb(0 0 0 / 0.3);
   --jf-shadow-lg: 0 32px 80px -16px rgb(0 0 0 / 0.55), 0 2px 8px rgb(0 0 0 / 0.25);
 }
@@ -178,9 +185,15 @@
   --jf-ring:
     0 0 0 1px color-mix(in oklch, var(--jf-accent) 70%, transparent),
     0 0 0 4px color-mix(in oklch, var(--jf-accent) 18%, transparent);
+  /* The needs-you count: one amber everywhere, with a small glow. Dark text
+     reads on amber in both modes (white on light-theme amber is about 3.5:1). */
+  --jf-needs-fill: var(--jf-tone-needs);
+  --jf-needs-ink: var(--foreground);
+  --jf-needs-glow: 0 0 10px -2px color-mix(in oklch, var(--jf-tone-needs) 65%, transparent);
 }
 .dark.jf-glow {
   --jf-highlight: inset 0 1px 0 rgb(255 255 255 / 0.06);
+  --jf-needs-ink: var(--background);
   --jf-fill-selected: color-mix(in oklch, var(--jf-accent) 17%, transparent);
 }
 

@@ -21,6 +21,33 @@
   white-space: nowrap;
 }
 
+/* The needs-you count, one look wherever it appears: workspace tabs, the
+   filter chip, Conductor tabs and pane edge markers. Without polish each keeps
+   its own style; the skins set the fill, the ink and the glow. */
+.jb-flow-shell :is(
+  .jf-workspace-needs-you,
+  .jf-filter-chip[data-jf-needs] .jf-filter-count,
+  .jf-cd-count
+) {
+  min-width: 16px;
+  padding: 0 5px;
+  border-radius: var(--jf-radius-pill);
+  background: var(--jf-needs-fill);
+  color: var(--jf-needs-ink);
+  box-shadow: var(--jf-needs-glow);
+  font-weight: var(--jf-weight-strong);
+  font-variant-numeric: tabular-nums;
+  line-height: 16px;
+  text-align: center;
+}
+/* A marker floats over the page, so its fill sits on a solid one. */
+.jb-flow-shell .jf-edge-hint[data-needs-you] {
+  border-color: transparent;
+  background: linear-gradient(var(--jf-needs-fill) 0 0), var(--popover, var(--background));
+  color: var(--jf-needs-ink);
+  box-shadow: var(--jf-highlight), var(--jf-shadow-md), var(--jf-needs-glow);
+}
+
 /* Dialogs: a sheet over the page; with Glow, frosted over a softly blurred page. */
 .jb-flow-shell [data-jf-dialog] {
   border-color: var(--jf-surface-border);

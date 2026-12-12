@@ -397,12 +397,6 @@
   color: var(--jf-text-muted);
   background: var(--jf-fill-muted);
 }
-/* The tab count only ever counts threads that need you. */
-.jb-flow-shell.jf-quiet .jf-cd-count {
-  background: var(--jf-accent);
-  color: var(--jf-on-accent);
-  font-weight: var(--jf-weight-strong);
-}
 /* Dots hold still. */
 .jb-flow-shell.jf-quiet .jf-cd-dot {
   animation: none;

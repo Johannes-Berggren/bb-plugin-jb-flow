@@ -161,20 +161,10 @@
   background: var(--jf-tone-needs-text);
   flex-shrink: 0;
 }
-.jb-flow-shell.jf-glow .jf-workspace-needs-you {
-  box-shadow:
-    var(--jf-highlight),
-    0 0 12px -2px color-mix(in oklch, var(--jf-needs-color) 65%, transparent);
-}
 .jb-flow-shell.jf-glow .jf-workspace-attention {
   box-shadow: 0 0 6px color-mix(in oklch, var(--jf-tone-needs) 80%, transparent);
 }
-/* Quiet: the count that asks for you is a solid accent capsule in every
-   workspace; the attention mark is a small flat dot. */
-.jb-flow-shell.jf-quiet .jf-workspace-needs-you {
-  background: var(--jf-accent);
-  color: var(--jf-on-accent);
-}
+/* Quiet: the attention mark is a small flat dot. */
 .jb-flow-shell.jf-quiet .jf-workspace-attention {
   width: 6px;
   height: 6px;
@@ -605,11 +595,14 @@
 [data-jf-color="blue"] { --jf-ws-color: var(--jf-ws-blue); }
 [data-jf-color="violet"] { --jf-ws-color: var(--jf-ws-violet); }
 [data-jf-color="pink"] { --jf-ws-color: var(--jf-ws-pink); }
-.jf-workspace-color-dot {
+.jf-workspace-color-dot,
+.jf-workspace-dot-slot {
   flex-shrink: 0;
   width: 7px;
   height: 7px;
   border-radius: 50%;
+}
+.jf-workspace-color-dot {
   background: var(--jf-ws-color);
 }
 .jf-workspace-monogram[data-jf-color] {

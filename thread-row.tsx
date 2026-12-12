@@ -175,8 +175,9 @@ function ThreadRowView({
   /** Missing when Now and Focus is turned off. */
   onSetDue: (() => void) | undefined;
   workspaceState: WorkspaceState;
-  /** Its workspace's name and color, where rows of several workspaces are listed together (the All tab). */
-  workspaceTag?: { name: string; color: WorkspaceColor } | undefined;
+  /** Its workspace's name and color, where rows of several workspaces are listed together (the All tab).
+   *  null keeps the dot's room in such a list for a row without a colored workspace. */
+  workspaceTag?: { name: string; color: WorkspaceColor } | null | undefined;
   onWorkspace: (workspaceId: string | null, automatic: boolean) => void;
   project: PluginSidebarProject | undefined;
   /**
@@ -403,11 +404,8 @@ function ThreadRowView({
           <StatusIcon status={status} />
           {workspaceTag ? (
             <i role="img" className="jf-workspace-color-dot" aria-label={`Workspace: ${workspaceTag.name}`} title={workspaceTag.name} />
-          ) : null}
-          {focused ? (
-            <span role="img" aria-label="In Focus" title="In Focus" className="shrink-0">
-              <Glyph name="star" className={cn("size-3", tone("accent"))} />
-            </span>
+          ) : workspaceTag === null ? (
+            <i className="jf-workspace-dot-slot" aria-hidden="true" />
           ) : null}
           <span className="jf-row-copy">
             <span data-jb-flow-row-title="" className={cn("block truncate", thread.isUnread && "font-semibold")}>
@@ -474,6 +472,12 @@ function ThreadRowView({
           ) : shortcut ? (
             <span className="shrink-0 text-[length:var(--jf-text-2xs)] text-muted-foreground">
               {shortcut.label}
+            </span>
+          ) : null}
+          {/* Last, so every title starts on the same edge. */}
+          {focused ? (
+            <span role="img" aria-label="In Focus" title="In Focus" className="shrink-0">
+              <Glyph name="star" className={cn("size-3", tone("accent"))} />
             </span>
           ) : null}
         </a>
