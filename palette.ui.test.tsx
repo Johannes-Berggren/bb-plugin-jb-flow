@@ -762,6 +762,11 @@ describe("palette preview", () => {
     expect(within(pane).getByText(/3 prompts/)).toBeTruthy();
     fireEvent.keyDown(input, { key: "ArrowDown" });
     expect(await within(pane).findByText("Roll out the worker")).toBeTruthy();
+    // The pane shows the branch, so rows leave it out unless the query matched it.
+    const worktreeRow = () => options(slot).find((row) => row.includes("Worktree thread")) ?? "";
+    expect(worktreeRow()).not.toContain("feat/worktree");
+    fireEvent.change(input, { target: { value: "feat" } });
+    await waitFor(() => expect(worktreeRow()).toContain("feat/worktree"));
     // Not a thread: tips instead.
     fireEvent.change(input, { target: { value: ">" } });
     expect(await within(pane).findByText("Tips")).toBeTruthy();

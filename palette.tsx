@@ -1501,6 +1501,7 @@ export function Palette({
                         currentWorkspace={selectedWorkspace}
                         composeProject={composeProject ? projectName(composeProject) : null}
                         now={now}
+                        previewOpen={wide}
                       />
                       {at === activeIndex && hint ? <span className="jf-palette-row-hint">{hint}</span> : null}
                     </div>
@@ -1622,6 +1623,8 @@ type RowProps = {
   currentWorkspace: string | null;
   composeProject: string | null;
   now: number;
+  /** The preview pane is open beside the results; it shows the selected thread's branch. */
+  previewOpen: boolean;
 };
 
 function Row(props: RowProps) {
@@ -1732,7 +1735,7 @@ function threadStatus(
   return rowStatus(thread, busy, flow?.watching[thread.id], prs, busy ? runInfo(flow?.running[thread.id], now) : null);
 }
 
-function ThreadRow({ item, flow, thread, branchPr: pullRequest, reason, project, workspaceName, now }: RowProps & { item: Extract<PaletteItem, { kind: "thread" }> }) {
+function ThreadRow({ item, flow, thread, branchPr: pullRequest, reason, project, workspaceName, now, previewOpen }: RowProps & { item: Extract<PaletteItem, { kind: "thread" }> }) {
   const title = thread?.displayTitle ?? item.server?.title ?? "Untitled thread";
   const projectId = thread?.projectId ?? item.server?.projectId ?? "";
   const owner = project(projectId);
@@ -1741,7 +1744,9 @@ function ThreadRow({ item, flow, thread, branchPr: pullRequest, reason, project,
   const snooze = flow?.snoozes[item.threadId];
   const tags = flow?.tags[item.threadId] ?? [];
   const workspace = workspaceName(item.threadId);
-  const branch = thread?.environment?.branchName ?? null;
+  // The preview pane shows the branch; a row keeps it only when the query matched it.
+  const branchMatched = (item.ranges.branch?.length ?? 0) > 0;
+  const branch = !previewOpen || branchMatched ? (thread?.environment?.branchName ?? null) : null;
   const pr = prs[0];
   return (
     <>

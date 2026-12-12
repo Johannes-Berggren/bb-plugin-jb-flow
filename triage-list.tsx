@@ -656,11 +656,13 @@ export function TriageThreadList({
     };
   };
   // On the All tab rows of every workspace sit together: a colored one says which it is.
+  // Rows without a color keep the dot's room, so every title starts on the same edge.
+  const showsWorkspaceDots = workspacesOn && selectedWorkspace === null && workspaceState.workspaces.some((item) => item.color);
   const workspaceTagOf = (thread: PluginSidebarThread) => {
-    if (!workspacesOn || selectedWorkspace !== null) return undefined;
+    if (!showsWorkspaceDots) return undefined;
     const id = workspaceForThread(thread, workspaceState, allThreads);
     const owner = id === null ? undefined : workspaceState.workspaces.find((item) => item.id === id);
-    return owner?.color ? { name: owner.name, color: owner.color } : undefined;
+    return owner?.color ? { name: owner.name, color: owner.color } : null;
   };
   // The detail line names the project only when the list mixes projects.
   const rowDetailsOf = useMemo(() => ({ project: new Set(liveThreads.map((thread) => thread.projectId)).size > 1 }), [liveThreads]);

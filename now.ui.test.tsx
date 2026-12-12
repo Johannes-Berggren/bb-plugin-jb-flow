@@ -226,7 +226,11 @@ describe("Now and Focus", () => {
     });
     await waitFor(() => expect(rowsUnder(slot.container, "Now")).toEqual(["asked", "needs-input"]));
     const text = (id: string) => slot.container.querySelector(`[data-jb-flow-row="${id}"]`)?.textContent ?? "";
-    expect(slot.container.querySelector('[data-jb-flow-row="asked"] [aria-label="In Focus"]')).not.toBeNull();
+    const star = slot.container.querySelector('[data-jb-flow-row="asked"] [aria-label="In Focus"]');
+    expect(star).not.toBeNull();
+    // The star sits at the end of the row, so every title starts on the same edge.
+    const copy = slot.container.querySelector('[data-jb-flow-row="asked"] .jf-row-copy')!;
+    expect(copy.compareDocumentPosition(star!) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
     expect(slot.container.querySelector('[data-jb-flow-row="needs-input"] [aria-label="In Focus"]')).toBeNull();
     expect(text("asked")).toContain("Waiting for your answer");
     expect(text("needs-input")).toContain("Waiting for your answer");
@@ -557,10 +561,15 @@ describe("Workspace color on rows", () => {
     const mark = dot(slot.container, "in-acme")!;
     expect(mark.closest("[data-jb-flow-row]")?.getAttribute("data-jf-color")).toBe("teal");
     expect(mark.getAttribute("aria-label")).toBe("Workspace: Acme");
-    // A workspace without a color, and a thread in no workspace, have no dot.
+    // A workspace without a color, and a thread in no workspace, have no dot,
+    // but keep its room so the titles line up.
+    const slotOf = (id: string) => slot.container.querySelector(`[data-jb-flow-row="${id}"] .jf-workspace-dot-slot`);
     expect(listed(slot.container, "in-globex")).toBe(true);
     expect(dot(slot.container, "in-globex")).toBeNull();
     expect(dot(slot.container, "loose")).toBeNull();
+    expect(slotOf("in-globex")?.getAttribute("aria-hidden")).toBe("true");
+    expect(slotOf("loose")).not.toBeNull();
+    expect(slotOf("in-acme")).toBeNull();
 
     // Every row there is Acme's: the dot would say nothing.
     selectWorkspace("acme");
@@ -568,6 +577,7 @@ describe("Workspace color on rows", () => {
     expect(slot.getByRole("navigation", { name: "Triage" }).getAttribute("data-jf-color")).toBe("teal");
     expect(listed(slot.container, "in-acme")).toBe(true);
     expect(dot(slot.container, "in-acme")).toBeNull();
+    expect(slotOf("in-acme")).toBeNull();
   });
 
   it("with Workspaces off, rows carry no workspace color", async () => {
