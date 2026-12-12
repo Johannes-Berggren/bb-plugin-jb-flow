@@ -325,8 +325,10 @@ BB in one of two skins, chosen under **Skin**:
   color, and the sidebar and bars are translucent over it. The main content sits
   on a raised sheet, and the thread header and composer are frosted. One accent
   gradient marks the primary action, the selection, the recommended reply and
-  progress, and a soft glow is kept for focus, the selected row and tab, and
-  threads that need you.
+  progress. Amber marks what needs you, and a soft glow is kept for a state:
+  focus, the selected row and tab, and threads that need you. With reduced
+  transparency or more contrast turned on in the system, surfaces turn solid
+  and the glows go.
 
 Menus, dialogs and the command palettes stay solid or nearly so, and easy to
 read, in both skins. JB Flow's own surfaces follow the skin too: the ⌘K
@@ -334,8 +336,9 @@ palette, the Ctrl+Tab switcher, Catch up, the home-page sections, reply choices
 and the thread monitor.
 
 Callouts in chat messages (`> [!TIP]`, `[!NOTE]`, `[!IMPORTANT]`, `[!WARNING]`,
-`[!CAUTION]`), which BB shows as literal text, get a label and a rule in their
-color (Quiet) or become tinted cards (Glow).
+`[!CAUTION]`), which BB shows as literal text, get a label and a rule (Quiet)
+or become tinted cards (Glow). Tips and notes stay neutral; important notes,
+warnings and cautions carry their color.
 Both skins work with any palette. Graphite adds a second accent color, which
 Glow uses for its gradient, and coordinated sidebar, card, popover and recessed
 colors in light and dark mode.
