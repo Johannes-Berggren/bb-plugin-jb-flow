@@ -434,7 +434,7 @@ function ThreadRowView({
               data-jb-flow-subthread-count=""
               title={`${subthreads.count} subthread${subthreads.count === 1 ? "" : "s"}${subthreads.tone === "needs" ? ", one needs you" : subthreads.tone === "running" ? ", running" : ""}`}
               className={cn(
-                "flex shrink-0 items-center gap-0.5 text-[10px] tabular-nums",
+                "flex shrink-0 items-center gap-0.5 text-[length:var(--jf-text-2xs)] tabular-nums",
                 subthreads.tone === "needs" ? cn("font-medium", tone("needs")) : subthreads.tone === "running" ? tone("running") : "text-muted-foreground",
               )}
             >
@@ -443,12 +443,12 @@ function ThreadRowView({
             </span>
           ) : null}
           {run && !reasonChip ? (
-            <span className={cn("shrink-0 text-[10px] tabular-nums", run.stuck ? cn("font-medium", tone("needs")) : tone("running"))}>
+            <span className={cn("shrink-0 text-[length:var(--jf-text-2xs)] tabular-nums", run.stuck ? cn("font-medium", tone("needs")) : tone("running"))}>
               {run.stuck ? `stuck ${duration(run.silent)}` : duration(run.elapsed)}
             </span>
           ) : null}
           {due && !reasonChip ? (
-            <span className={cn("shrink-0 text-[10px] tabular-nums", due.at - now <= DUE_NOW_MS ? cn("font-medium", tone("needs")) : "text-muted-foreground")}>
+            <span className={cn("shrink-0 text-[length:var(--jf-text-2xs)] tabular-nums", due.at - now <= DUE_NOW_MS ? cn("font-medium", tone("needs")) : "text-muted-foreground")}>
               {formatDue(due.at, new Date(now))}
             </span>
           ) : null}
@@ -462,17 +462,17 @@ function ThreadRowView({
                 window.open(worst.url, "_blank", "noopener");
               }}
               title={prs.map((pr) => `${pr.repo}#${pr.number} · ${attentionLabel(pr.attention)} · ${pr.title}`).join("\n")}
-              className={cn("shrink-0 text-[10px] tabular-nums hover:underline", PR_TONE[worst.attention])}
+              className={cn("shrink-0 text-[length:var(--jf-text-2xs)] tabular-nums hover:underline", PR_TONE[worst.attention])}
             >
               {prs.length === 1 ? `#${worst.number}` : `${prs.length} PRs`}
             </button>
           ) : null}
           {snoozeUntil !== undefined ? (
-            <span className="shrink-0 text-[10px] text-muted-foreground">
+            <span className="shrink-0 text-[length:var(--jf-text-2xs)] text-muted-foreground">
               {formatWhen(snoozeUntil)}
             </span>
           ) : shortcut ? (
-            <span className="shrink-0 text-[10px] text-muted-foreground">
+            <span className="shrink-0 text-[length:var(--jf-text-2xs)] text-muted-foreground">
               {shortcut.label}
             </span>
           ) : null}
@@ -694,7 +694,7 @@ export function GroupHeader({
         ) : null}
       </button>
       {action ? (
-        <button type="button" onClick={action.run} className="jf-group-action rounded px-1 text-[11px] text-foreground/70 opacity-0 hover:bg-accent hover:text-foreground group-hover/header:opacity-100">
+        <button type="button" onClick={action.run} className="jf-group-action rounded px-1 text-[length:var(--jf-text-xs)] text-foreground/70 opacity-0 hover:bg-accent hover:text-foreground group-hover/header:opacity-100">
           {action.label}
         </button>
       ) : null}

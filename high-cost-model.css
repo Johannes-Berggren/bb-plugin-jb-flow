@@ -9,7 +9,7 @@
   background: color-mix(in oklch, var(--jf-tone-needs) 12%, transparent);
   color: var(--jf-tone-needs-text);
   font-size: var(--jf-text-xs);
-  font-weight: 600;
+  font-weight: var(--jf-weight-strong);
   line-height: 1.25;
   overflow-wrap: anywhere;
 }
@@ -18,5 +18,4 @@
 .jb-flow-shell.jf-quiet .jf-high-cost-model {
   border-color: var(--jf-surface-border);
   background: none;
-  font-weight: 500;
 }

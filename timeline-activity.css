@@ -19,7 +19,7 @@
   padding: 5px 9px;
   border-radius: var(--jf-radius-md);
   color: var(--muted-foreground);
-  font-size: 11px;
+  font-size: var(--jf-text-xs);
   font-weight: 500;
   letter-spacing: .02em;
   cursor: pointer;

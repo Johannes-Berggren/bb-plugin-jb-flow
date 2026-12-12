@@ -1,7 +1,7 @@
 :where(.jf-workspaces, .jf-workspace-settings, .jf-workspace-topbar) {
   font-family: inherit;
   color: var(--foreground);
-  font-size: 13px;
+  font-size: var(--jf-text-base);
 }
 .jf-workspaces {
   padding: 6px 8px 4px;
@@ -10,7 +10,7 @@
   gap: 4px;
   max-height: 40vh;
   overflow: auto;
-  border-bottom: 1px solid var(--border);
+  border-bottom: 1px solid var(--jf-surface-border);
 }
 .jf-workspace-tools {
   display: grid;
@@ -46,7 +46,7 @@
 }
 .jf-workspace-badge {
   color: var(--attention, var(--brand));
-  font-size: 10.5px;
+  font-size: var(--jf-text-2xs);
   font-variant-numeric: tabular-nums;
 }
 .jf-workspace-badge[data-tone="neutral"] {
@@ -60,7 +60,7 @@
   align-items: center;
   justify-content: space-between;
   color: var(--muted-foreground);
-  font-size: 11px;
+  font-size: var(--jf-text-xs);
 }
 .jf-workspace-footer button {
   padding: 5px 8px;
@@ -149,7 +149,7 @@
   background: var(--jf-needs-color);
   color: var(--background);
   font-size: var(--jf-text-2xs);
-  font-weight: 600;
+  font-weight: var(--jf-weight-strong);
   font-variant-numeric: tabular-nums;
   line-height: 14px;
   text-align: center;
@@ -227,7 +227,7 @@
 }
 .jf-workspace-dialog-heading {
   padding: 24px 26px 20px;
-  border-bottom: 1px solid var(--border);
+  border-bottom: 1px solid var(--jf-surface-border);
 }
 .jf-workspace-dialog-heading h2 {
   margin-bottom: 8px;
@@ -243,12 +243,12 @@
   flex-direction: column;
   gap: 4px;
   padding: 20px 12px;
-  border-inline-end: 1px solid var(--border);
+  border-inline-end: 1px solid var(--jf-surface-border);
   background: var(--sidebar, var(--background));
 }
 .jf-workspace-list-label {
   margin: 0 10px 10px;
-  font-size: 10px;
+  font-size: var(--jf-text-2xs);
   font-weight: 500;
   color: var(--muted-foreground);
   letter-spacing: 0.04em;
@@ -285,14 +285,14 @@
   flex-shrink: 0;
   width: 24px;
   height: 24px;
-  font-size: 11px;
-  border: 1px solid var(--border);
+  font-size: var(--jf-text-xs);
+  border: 1px solid var(--jf-surface-border);
   border-radius: var(--jf-radius-sm);
   background: var(--background);
 }
 .jf-workspace-list .jf-workspace-create {
   margin-top: 8px;
-  font-size: 12px;
+  font-size: var(--jf-text-sm);
 }
 .jf-workspace-editor {
   display: flex;
@@ -305,18 +305,18 @@
   padding: 22px 24px 20px;
 }
 .jf-workspace-editor-heading label {
-  font-size: 12px;
+  font-size: var(--jf-text-sm);
   font-weight: 500;
 }
 .jf-workspace-editor-heading input {
   height: 34px;
-  font-size: 13px;
+  font-size: var(--jf-text-base);
 }
 .jf-membership-tabs {
   display: flex;
   padding-inline: 24px;
   gap: 22px;
-  border-bottom: 1px solid var(--border);
+  border-bottom: 1px solid var(--jf-surface-border);
 }
 .jf-membership-tabs button {
   display: flex;
@@ -326,14 +326,14 @@
   color: var(--muted-foreground);
   border-bottom: 2px solid transparent;
   cursor: pointer;
-  font-size: 12px;
+  font-size: var(--jf-text-sm);
 }
 .jf-membership-tabs button[aria-pressed="true"] {
   color: var(--foreground);
   border-color: var(--foreground);
 }
 .jf-membership-tabs button span {
-  font-size: 10px;
+  font-size: var(--jf-text-2xs);
   color: var(--muted-foreground);
 }
 .jf-membership-body {
@@ -342,7 +342,7 @@
   min-height: 0;
 }
 .jf-membership-hint {
-  font-size: 11px;
+  font-size: var(--jf-text-xs);
   line-height: 1.6;
   color: var(--muted-foreground);
   min-height: 36px;
@@ -354,7 +354,7 @@
   gap: 8px;
   padding-inline: 10px;
   height: 32px;
-  border: 1px solid var(--border);
+  border: 1px solid var(--jf-surface-border);
   border-radius: var(--jf-radius-sm);
   color: var(--muted-foreground);
   margin-bottom: 8px;
@@ -364,7 +364,7 @@
   height: 28px;
   border: none;
   box-shadow: none;
-  font-size: 12px;
+  font-size: var(--jf-text-sm);
 }
 .jf-membership-search:focus-within {
   outline: 1px solid var(--ring);
@@ -398,7 +398,7 @@
 }
 .jf-membership-row small {
   margin-inline-start: auto;
-  font-size: 10px;
+  font-size: var(--jf-text-2xs);
   color: var(--muted-foreground);
   flex-shrink: 0;
 }
@@ -406,7 +406,7 @@
 .jf-workspace-empty {
   color: var(--muted-foreground);
   padding: 24px 8px;
-  font-size: 12px;
+  font-size: var(--jf-text-sm);
 }
 .jf-workspace-empty {
   display: grid;
@@ -419,7 +419,7 @@
   justify-content: space-between;
   gap: 8px;
   padding: 16px 24px;
-  border-top: 1px solid var(--border);
+  border-top: 1px solid var(--jf-surface-border);
 }
 .jf-workspace-save-actions {
   display: flex;
@@ -430,11 +430,11 @@
   padding-inline: 0;
   font-weight: 400;
   color: var(--muted-foreground);
-  font-size: 11px;
+  font-size: var(--jf-text-xs);
 }
 .jf-workspace-remove-confirm {
   margin: 0 24px 16px;
-  font-size: 12px;
+  font-size: var(--jf-text-sm);
   display: grid;
   gap: 10px;
   justify-items: start;
@@ -442,7 +442,7 @@
 .jf-workspace-error {
   padding: 8px 24px;
   color: var(--destructive-text, var(--foreground));
-  font-size: 12px;
+  font-size: var(--jf-text-sm);
 }
 :where(.jf-workspaces, .jf-workspace-settings, .jf-workspace-topbar)
   button:focus-visible {
@@ -462,7 +462,7 @@
     flex-direction: row;
     overflow-x: auto;
     border-inline-end: 0;
-    border-bottom: 1px solid var(--border);
+    border-bottom: 1px solid var(--jf-surface-border);
     padding: 10px 16px;
   }
   .jf-workspace-list button {
@@ -538,7 +538,7 @@
   padding-inline: 8px max(12px, env(safe-area-inset-right));
   color: var(--foreground);
   background: var(--sidebar, var(--background));
-  border-bottom: 1px solid var(--border);
+  border-bottom: 1px solid var(--jf-surface-border);
   -webkit-app-region: drag;
 }
 
@@ -559,7 +559,7 @@
   border: 1px dashed color-mix(in oklab, var(--primary) 55%, var(--border));
   border-radius: var(--jf-radius-md);
   color: var(--foreground);
-  font-size: 12px;
+  font-size: var(--jf-text-sm);
   font-weight: 500;
   cursor: pointer;
   -webkit-app-region: no-drag;
@@ -632,6 +632,10 @@
   border-radius: 50%;
   background: var(--jf-ws-color);
 }
+/* Quiet: the sidebar tools sit with the thread rows, so they share their size. */
+.jb-flow-shell.jf-quiet .jf-workspaces {
+  font-size: var(--jf-text-sm);
+}
 .jf-workspace-colors {
   display: flex;
   align-items: center;
@@ -640,7 +644,7 @@
 }
 .jf-workspace-colors-label {
   margin-right: 4px;
-  font-size: 12px;
+  font-size: var(--jf-text-sm);
   font-weight: 500;
 }
 .jf-workspace-swatch {

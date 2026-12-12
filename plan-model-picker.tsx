@@ -222,7 +222,7 @@ export function PlanModelMenu({ threadId, modelChoice = true, highCostModels, ap
               sideOffset={6}
               className="z-50 min-w-48 max-w-80 overflow-hidden rounded-md border bg-popover p-1 text-popover-foreground shadow-md"
             >
-              <DropdownMenuPrimitive.Label className="px-2 pb-1 pt-1.5 text-[11px] text-muted-foreground">
+              <DropdownMenuPrimitive.Label className="px-2 pb-1 pt-1.5 text-[length:var(--jf-text-xs)] text-muted-foreground">
                 Approve and implement with
               </DropdownMenuPrimitive.Label>
               {data.models.map((option) => (

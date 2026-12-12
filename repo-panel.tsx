@@ -64,7 +64,7 @@ function CommandRow({
       />
       <div className="min-w-0 flex-1">
         <div className="truncate text-sm">{row.label}</div>
-        <div className="truncate font-mono text-[11px] text-muted-foreground">
+        <div className="truncate font-mono text-[length:var(--jf-text-xs)] text-muted-foreground">
           {live && run ? `${STATUS_LABEL[run.status]}${run.url ? ` · ${run.url}` : ""}` : row.detail}
         </div>
       </div>
@@ -184,7 +184,7 @@ export function RepoCommandsPanel({
   }));
   const runFor = (id: string) => status.runs.find((candidate) => candidate.commandId === id);
   const renderRows = (rows: Row[]) => (
-    <ul className="divide-y divide-border overflow-hidden rounded-lg border border-border bg-card">
+    <ul className="jf-panel-card divide-y divide-border overflow-hidden rounded-lg border border-border bg-card">
       {rows.filter(matches).map((row) => (
         <CommandRow
           key={row.id}
@@ -231,7 +231,7 @@ export function RepoCommandsPanel({
           {error}
         </p>
       )}
-      <p className="text-[11px] text-muted-foreground">
+      <p className="text-[length:var(--jf-text-xs)] text-muted-foreground">
         Runs in a terminal tab here. Scripts with a <code>--port</code> open in a browser tab once the
         port is up.
       </p>

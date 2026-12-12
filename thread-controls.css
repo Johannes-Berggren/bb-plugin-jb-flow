@@ -76,7 +76,7 @@
 
 .jf-thread-control-toggle[data-preview] > .jf-thread-control-label {
   flex: none;
-  font-weight: 600;
+  font-weight: var(--jf-weight-strong);
 }
 
 .jf-thread-control-preview {
@@ -94,7 +94,7 @@
   border-radius: var(--jf-radius-xs);
   background: var(--jf-fill-muted);
   color: var(--muted-foreground);
-  font-size: 10px;
+  font-size: var(--jf-text-2xs);
   white-space: nowrap;
 }
 
@@ -116,7 +116,7 @@
   min-block-size: 28px;
   padding-inline: 6px;
   border-radius: var(--jf-radius-sm);
-  font-size: 12px;
+  font-size: var(--jf-text-sm);
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
 }
@@ -126,7 +126,7 @@
   border-bottom-width: 2px;
   background: var(--jf-surface-raised);
   box-shadow: var(--jf-highlight);
-  font-weight: 600;
+  font-weight: var(--jf-weight-strong);
   cursor: pointer;
   transition:
     background-color var(--jf-dur) var(--jf-ease),
@@ -181,11 +181,11 @@
   min-inline-size: 26px;
   block-size: 28px;
   padding-inline: 5px;
-  border: 1px solid var(--border);
+  border: 1px solid var(--jf-surface-border);
   border-radius: var(--jf-radius-md);
   background: var(--jf-surface-raised);
   color: var(--foreground);
-  font-size: 12px;
+  font-size: var(--jf-text-sm);
   cursor: pointer;
 }
 

@@ -48,7 +48,7 @@
   min-width: 0;
 }
 .jf-catchup-name {
-  font-weight: 600;
+  font-weight: var(--jf-weight-strong);
 }
 .jf-catchup-count,
 .jf-catchup-resumed {
@@ -139,13 +139,13 @@
   border-radius: var(--jf-radius-pill);
   background: var(--jf-accent);
   color: var(--jf-on-accent);
-  font-weight: 600;
+  font-weight: var(--jf-weight-strong);
 }
 .jf-catchup-primary {
   border: 1px solid var(--jf-accent);
   background: var(--jf-accent);
   color: var(--jf-on-accent);
-  font-weight: 600;
+  font-weight: var(--jf-weight-strong);
 }
 .jf-catchup-primary kbd {
   border-color: color-mix(in oklch, currentColor 35%, transparent);
@@ -226,7 +226,7 @@
   padding: 2px 8px;
   border-radius: var(--jf-radius-pill);
   font-size: var(--jf-text-xs);
-  font-weight: 600;
+  font-weight: var(--jf-weight-strong);
 }
 .jf-catchup-swipe-hint[data-side="done"] {
   left: 12px;
@@ -269,7 +269,7 @@
   font-size: var(--jf-text-xs);
 }
 .jf-catchup-tier {
-  font-weight: 600;
+  font-weight: var(--jf-weight-strong);
 }
 .jf-catchup-tier-needs {
   color: var(--jf-tone-needs-text);
@@ -277,7 +277,7 @@
 .jf-catchup-title {
   margin: 1px 0 0;
   font-size: var(--jf-text-md);
-  font-weight: 600;
+  font-weight: var(--jf-weight-strong);
   line-height: 1.35;
   overflow-wrap: anywhere;
 }
@@ -430,7 +430,7 @@
   border-color: var(--jf-accent);
   background: var(--jf-accent);
   color: var(--jf-on-accent);
-  font-weight: 600;
+  font-weight: var(--jf-weight-strong);
 }
 .jf-catchup-done:hover {
   background: var(--jf-accent);
@@ -462,7 +462,7 @@
   flex-shrink: 0;
   align-items: center;
   gap: 6px;
-  font-weight: 600;
+  font-weight: var(--jf-weight-strong);
   cursor: pointer;
 }
 .jf-catchup-strip-error {
@@ -491,8 +491,8 @@
 }
 .jf-catchup-end-title {
   margin: 4px 0 0;
-  font-size: 15px;
-  font-weight: 600;
+  font-size: var(--jf-text-md);
+  font-weight: var(--jf-weight-strong);
 }
 .jf-catchup-end-detail {
   margin: 0;
@@ -749,7 +749,7 @@
 .jb-flow-shell.jf-quiet .jf-catchup[data-variant="page"] .jf-catchup-card[data-tier] {
   border-left: 0;
 }
-/* Callouts: a hairline and a thin rule in the tone, like .jf-notice. */
+/* Callouts: a hairline and a thin rule in the tone. */
 .jb-flow-shell.jf-quiet .jf-catchup-callout {
   border: 1px solid var(--jf-surface-border);
   border-inline-start: 2px solid var(--jf-tone-needs-text);
@@ -772,17 +772,13 @@
   border-radius: var(--jf-radius-md);
   background: transparent;
   color: var(--jf-text);
-  font-weight: 500;
   font-variant-numeric: tabular-nums;
 }
 .jb-flow-shell.jf-quiet .jf-catchup-pill:hover {
   background: var(--jf-fill-hover);
 }
-.jb-flow-shell.jf-quiet .jf-catchup-end-title {
-  font-size: var(--jf-text-md);
-}
 .jb-flow-shell.jf-quiet .jf-catchup-home-text strong {
-  font-weight: 600;
+  font-weight: var(--jf-weight-strong);
 }
 .jb-flow-shell.jf-quiet .jf-catchup-home:hover .jf-catchup-home-go {
   color: var(--jf-text);

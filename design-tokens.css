@@ -34,6 +34,8 @@
   --jf-leading-prose: 1.65;
   --jf-tracking-tight: -0.011em;
   --jf-tracking-eyebrow: 0.02em;
+  /* The one heavier weight, for titles, counts and primary actions. */
+  --jf-weight-strong: 600;
 
   /* Motion */
   --jf-dur-fast: 120ms;
@@ -83,7 +85,6 @@
   --jf-surface: var(--card);
   --jf-surface-raised: var(--card);
   --jf-surface-overlay: var(--popover);
-  --jf-surface-bar: var(--sidebar, var(--background));
   --jf-surface-recessed: var(--surface-recessed-solid, var(--muted));
   --jf-surface-border: var(--border);
   --jf-blur: none;
@@ -131,6 +132,8 @@
   --jf-text-xl: 22px;
   --jf-leading: 1.55;
   --jf-leading-prose: 1.75;
+  /* A lighter hand: size and space set the hierarchy, not weight. */
+  --jf-weight-strong: 500;
 
   /* Unhurried motion with a long, soft settle. */
   --jf-dur-fast: 160ms;
@@ -161,7 +164,6 @@
   --jf-surface-raised: color-mix(in oklch, var(--card) 72%, transparent);
   /* Menus stay nearly opaque: text must read over anything behind them. */
   --jf-surface-overlay: color-mix(in oklch, var(--popover) 92%, transparent);
-  --jf-surface-bar: color-mix(in oklch, var(--sidebar, var(--canvas)) 58%, transparent);
   --jf-surface-recessed: color-mix(in oklch, var(--ink, var(--foreground)) 4%, transparent);
   --jf-surface-border: color-mix(in oklch, var(--ink, var(--foreground)) 11%, transparent);
   --jf-blur: blur(18px) saturate(150%);
@@ -188,7 +190,6 @@
     --jf-surface: var(--card);
     --jf-surface-raised: var(--card);
     --jf-surface-overlay: var(--popover);
-    --jf-surface-bar: var(--sidebar, var(--background));
     --jf-surface-border: var(--border);
     --jf-blur: none;
     --jf-blur-strong: none;

@@ -189,9 +189,10 @@ export function TagDialog({
             <button
               key={tag}
               type="button"
+              aria-pressed={draft.includes(tag)}
               onClick={() => toggle(tag)}
               className={cn(
-                "rounded-full border px-2 py-0.5 text-xs",
+                "jf-tag-option rounded-full border px-2 py-0.5 text-xs",
                 draft.includes(tag)
                   ? "border-foreground bg-foreground text-background"
                   : "border-border text-muted-foreground",
@@ -277,7 +278,7 @@ export function BulkTagDialog({
                 aria-pressed={chosen.includes(tag)}
                 onClick={() => toggle(tag)}
                 className={cn(
-                  "rounded-full border px-2 py-0.5 text-xs",
+                  "jf-tag-option rounded-full border px-2 py-0.5 text-xs",
                   chosen.includes(tag) ? "border-foreground bg-foreground text-background" : "border-border text-muted-foreground",
                 )}
               >

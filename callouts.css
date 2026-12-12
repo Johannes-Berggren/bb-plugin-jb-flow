@@ -9,7 +9,7 @@ html.jb-flow-shell blockquote[data-jf-callout]::before {
   margin-bottom: 4px;
   color: var(--jf-callout);
   font-size: var(--jf-text-xs);
-  font-weight: 600;
+  font-weight: var(--jf-weight-strong);
   line-height: 1.4;
 }
 /* A marker on a line of its own leaves an empty paragraph behind. */

@@ -61,3 +61,40 @@ test("blur and masks are written unprefixed", () => {
   );
   assert.deepEqual(offenders, [], "Write backdrop-filter and mask unprefixed.");
 });
+
+test("font sizes come from the type scale", () => {
+  // Literal sizes bypass the skins' scales (Quiet sets type a step larger).
+  // clamp() is allowed for fluid titles.
+  const allowed = /^(?:var\(--jf-text-(?:2xs|xs|sm|base|md|lg|xl)\)|clamp\(.+\)|inherit)$/;
+  const offenders = css
+    .filter((name) => name !== "design-tokens.css")
+    .flatMap((name) =>
+      [...withoutComments(readFileSync(name, "utf8")).matchAll(/font-size:\s*([^;]+);/g)]
+        .map((match) => match[1].trim())
+        .filter((value) => !allowed.test(value))
+        .map((value) => `${name}: ${value}`),
+    );
+  assert.deepEqual(offenders, [], "Use --jf-text-2xs/xs/sm/base/md/lg/xl from design-tokens.css.");
+  const tailwind = /\btext-\[\d+(?:\.\d+)?(?:px|rem|em)\]/;
+  const tsxOffenders = source.flatMap((name) =>
+    readFileSync(name, "utf8")
+      .split("\n")
+      .map((line, index) => ({ name, line: index + 1, text: line }))
+      .filter(({ text }) => tailwind.test(text))
+      .map(({ name, line, text }) => `${name}:${line} ${text.trim()}`),
+  );
+  assert.deepEqual(tsxOffenders, [], "Use text-[length:var(--jf-text-2xs)] or text-[length:var(--jf-text-xs)].");
+});
+
+test("heavy weights use --jf-weight-strong", () => {
+  // One token, so Quiet can carry hierarchy with size and space instead.
+  const offenders = css
+    .filter((name) => name !== "design-tokens.css")
+    .flatMap((name) =>
+      [...withoutComments(readFileSync(name, "utf8")).matchAll(/font(?:-weight)?:\s*([^;]+);/g)]
+        .map((match) => match[1].trim())
+        .filter((value) => /(?:^|\s)(?:bold|bolder|(?:5[5-9]|[6-9]\d)\d)(?:\s|$)/.test(value))
+        .map((value) => `${name}: ${value}`),
+    );
+  assert.deepEqual(offenders, [], "Use var(--jf-weight-strong) for weights of 550 and above.");
+});

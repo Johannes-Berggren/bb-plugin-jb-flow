@@ -894,7 +894,7 @@ export function TriageThreadList({
               />
             ) : null}
             {group.firstUserGroup ? (
-              <div className="jf-sections-divider group/divider mx-2 mt-6 flex items-center gap-2 text-[10px] font-medium uppercase tracking-wider text-muted-foreground/70">
+              <div className="jf-sections-divider group/divider mx-2 mt-6 flex items-center gap-2 text-[length:var(--jf-text-2xs)] font-medium uppercase tracking-wider text-muted-foreground/70">
                 Your sections
                 <span className="h-px flex-1 bg-border" />
                 <button

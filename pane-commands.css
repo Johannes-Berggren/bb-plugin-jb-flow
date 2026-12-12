@@ -16,17 +16,17 @@
 }
 .jf-status-panes-title {
   overflow: hidden;
-  font-size: 13px;
+  font-size: var(--jf-text-base);
   font-weight: 500;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 .jf-status-panes-reason {
-  font-size: 11px;
+  font-size: var(--jf-text-xs);
   color: var(--muted-foreground);
 }
 .jf-status-panes-error {
   margin: 0;
-  font-size: 12px;
+  font-size: var(--jf-text-sm);
   color: var(--destructive-text, var(--destructive));
 }

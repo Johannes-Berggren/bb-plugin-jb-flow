@@ -17,7 +17,7 @@ export function MissingLanesHint({ sections, pinned }: { sections: readonly Plug
   const missing = (Object.keys(LANE_NAMES) as LaneId[]).filter((lane) => !matched[lane]);
   if (hidden || missing.length === 0) return null;
   return (
-    <div className="mx-2 mt-2 rounded-md border border-dashed px-2 py-1.5 text-xs text-muted-foreground">
+    <div className="jf-lanes-hint mx-2 mt-2 rounded-md border border-dashed px-2 py-1.5 text-xs text-muted-foreground">
       {missing.length === 4 ? "No lane sections yet" : `Missing lanes: ${missing.map((lane) => LANE_NAMES[lane]).join(", ")}`}. Number keys
       move a thread into a lane.
       <div className="mt-1 flex gap-2">

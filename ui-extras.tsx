@@ -165,7 +165,7 @@ export function PrList({ prs, compact = false, action }: {
       {[...byRepo.entries()].map(([repo, list]) => (
         <div key={repo}>
           {byRepo.size > 1 || !compact ? (
-            <div className="jf-field-label mb-0.5 text-[10px] font-medium uppercase tracking-wide text-muted-foreground">
+            <div className="jf-field-label mb-0.5 text-[length:var(--jf-text-2xs)] font-medium uppercase tracking-wide text-muted-foreground">
               {repo.split("/")[1] ?? repo}
             </div>
           ) : null}
@@ -184,7 +184,7 @@ export function PrList({ prs, compact = false, action }: {
                   #{pr.number}
                 </a>
                 <span className="min-w-0 flex-1 truncate">{pr.title}</span>
-                <span className={cn("shrink-0 text-[10px]", PR_TONE[pr.attention])}>{attentionLabel(pr.attention)}</span>
+                <span className={cn("shrink-0 text-[length:var(--jf-text-2xs)]", PR_TONE[pr.attention])}>{attentionLabel(pr.attention)}</span>
                 {action?.(pr)}
               </li>
             ))}
@@ -223,7 +223,7 @@ type Preview = { goal: string; done: string; next: string; blocked: string; late
 function Field({ label, children, tone }: { label: string; children: ReactNode; tone?: string }) {
   return (
     <div className="flex gap-2 text-xs leading-snug">
-      <span className="jf-field-label w-12 shrink-0 pt-px text-[10px] font-medium uppercase tracking-wide text-muted-foreground">{label}</span>
+      <span className="jf-field-label w-12 shrink-0 pt-px text-[length:var(--jf-text-2xs)] font-medium uppercase tracking-wide text-muted-foreground">{label}</span>
       <span className={cn("line-clamp-2 min-w-0 flex-1", tone)}>{children}</span>
     </div>
   );
@@ -285,7 +285,7 @@ export function ThreadPreviewCard({ title, status, preview, prs, watching, snooz
   return (
     <>
       <div className="space-y-1">
-        <div className={cn("jf-preview-status flex items-center gap-1.5 text-[11px] font-medium", status.tone)}>
+        <div className={cn("jf-preview-status flex items-center gap-1.5 text-[length:var(--jf-text-xs)] font-medium", status.tone)}>
           <Glyph name={status.glyph} className={cn("size-3.5", status.spin && "motion-safe:animate-spin")} />
           <span className="truncate">{status.label}</span>
           {snoozeUntil !== undefined ? (
@@ -315,7 +315,7 @@ export function ThreadPreviewCard({ title, status, preview, prs, watching, snooz
       )}
 
       {watching && !status.label.startsWith(watching.label) ? (
-        <div className="text-[11px] text-muted-foreground">{watching.label}</div>
+        <div className="text-[length:var(--jf-text-xs)] text-muted-foreground">{watching.label}</div>
       ) : null}
 
       {shownPrs.length > 0 ? (
@@ -328,16 +328,16 @@ export function ThreadPreviewCard({ title, status, preview, prs, watching, snooz
                 {pr.number}
               </span>
               <span className="min-w-0 flex-1 truncate">{pr.title}</span>
-              <span className={cn("shrink-0 text-[10px]", PR_TONE[pr.attention])}>{attentionLabel(pr.attention)}</span>
+              <span className={cn("shrink-0 text-[length:var(--jf-text-2xs)]", PR_TONE[pr.attention])}>{attentionLabel(pr.attention)}</span>
             </div>
           ))}
           {prs.length > shownPrs.length ? (
-            <div className="text-[11px] text-muted-foreground">+{prs.length - shownPrs.length} more</div>
+            <div className="text-[length:var(--jf-text-xs)] text-muted-foreground">+{prs.length - shownPrs.length} more</div>
           ) : null}
         </div>
       ) : null}
 
-      <div className="truncate border-t border-border pt-2 text-[10px] text-muted-foreground">{details.join(" · ")}</div>
+      <div className="truncate border-t border-border pt-2 text-[length:var(--jf-text-2xs)] text-muted-foreground">{details.join(" · ")}</div>
     </>
   );
 }
@@ -395,7 +395,7 @@ export const ThreadHoverPreview = forwardRef<HTMLAnchorElement, HoverPreviewProp
           align="start"
           sideOffset={10}
           collisionPadding={12}
-          className="z-50 w-[26rem] max-w-[calc(100vw-2rem)] space-y-2.5 rounded-xl border border-border bg-popover p-3.5 text-popover-foreground shadow-lg"
+          className="jf-hover-preview z-50 w-[26rem] max-w-[calc(100vw-2rem)] space-y-2.5 rounded-xl border border-border bg-popover p-3.5 text-popover-foreground shadow-lg"
         >
           <ThreadPreviewCard
             title={thread.displayTitle}
@@ -595,7 +595,7 @@ export function PullRequestsPanel({
         </div>
       </div>
       {prs.length > 0 ? (
-        <div className="rounded-lg border border-border bg-card p-3">
+        <div className="jf-panel-card rounded-lg border border-border bg-card p-3">
           <PrList
             prs={prs}
             action={showReview ? (pr) => canReviewMerge(pr) ? <ReviewMergeAction threadId={threadId} prs={[pr]} /> : null : undefined}

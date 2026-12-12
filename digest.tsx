@@ -150,7 +150,7 @@ export function DigestSection() {
       {digest === null ? <SkeletonRows label="Loading stale threads" /> : items.length === 0 ? (
         <EmptyState>No stale threads.</EmptyState>
       ) : (
-        <ul className="divide-y divide-border overflow-hidden rounded-lg border border-border bg-card">
+        <ul className="jf-digest-list divide-y divide-border overflow-hidden rounded-lg border border-border bg-card">
           <li className="flex items-center gap-3 px-3 py-2 text-xs text-muted-foreground">
             <Checkbox
               checked={allSelected}
@@ -245,7 +245,7 @@ function LeftoversBlock() {
           </Button>
         ) : null}
       </div>
-      <ul className="divide-y divide-border rounded-md border border-border text-xs">
+      <ul className="jf-digest-list divide-y divide-border rounded-md border border-border text-xs">
         {report.items.map((item) => (
           <li key={item.path} className="flex items-center gap-2 px-3 py-1.5" title={item.path}>
             <span className="font-medium">{item.repo}</span>
