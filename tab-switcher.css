@@ -78,7 +78,7 @@
   color: var(--jf-text);
 }
 .jb-flow-shell.jf-glow .jf-switcher-workspace[aria-selected="true"] {
-  box-shadow: 0 0 14px -4px color-mix(in oklch, var(--jf-tab-color) 60%, transparent);
+  box-shadow: var(--jf-glow-chip) color-mix(in oklch, var(--jf-tab-color) var(--jf-glow-alpha), transparent);
 }
 /* Quiet: tabs like the workspace bar's, a neutral fill for the selected one;
    the workspace color stays in its dot. */
@@ -129,10 +129,8 @@
 /* The skin rules for the selected thread must stay above the :not([data-active])
    rules below: they tie on specificity, and those win on source order. */
 .jb-flow-shell.jf-glow .jf-switcher-thread[aria-selected="true"] {
-  background: color-mix(in oklch, var(--jf-switch-color) 15%, transparent);
-  box-shadow:
-    inset 0 0 0 1px color-mix(in oklch, var(--jf-switch-color) 30%, transparent),
-    0 0 18px -6px color-mix(in oklch, var(--jf-switch-color) 55%, transparent);
+  background: color-mix(in oklch, var(--jf-switch-color) var(--jf-select-tint), transparent);
+  box-shadow: var(--jf-glow-row) color-mix(in oklch, var(--jf-switch-color) var(--jf-glow-alpha), transparent);
   color: var(--jf-text);
 }
 .jb-flow-shell.jf-glow .jf-switcher-thread[aria-selected="true"]::before {
@@ -187,7 +185,6 @@
 }
 .jb-flow-shell.jf-glow .jf-switcher-dot {
   background: var(--jf-gradient);
-  box-shadow: 0 0 8px color-mix(in oklch, var(--jf-accent) 55%, transparent);
 }
 /* Quiet: unread is a plain gray dot; accent is kept for what needs you. */
 .jb-flow-shell.jf-quiet .jf-switcher-dot {

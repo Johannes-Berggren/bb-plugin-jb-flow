@@ -44,7 +44,11 @@ html.jb-flow-shell blockquote[data-jf-callout="caution"]::before {
   content: "Caution";
 }
 
-/* Glow: a glass card tinted with the kind's color. */
+/* Glow: a glass card tinted with the kind's color. Tips and notes are
+   neutral, so color is left for what needs care. */
+html.jb-flow-shell.jf-glow blockquote[data-jf-callout]:is([data-jf-callout="tip"], [data-jf-callout="note"]) {
+  --jf-callout: var(--jf-text-muted);
+}
 html.jb-flow-shell.jf-glow blockquote[data-jf-callout] {
   padding: 9px 14px 10px;
   border: 1px solid color-mix(in oklch, var(--jf-callout) 22%, var(--jf-surface-border));

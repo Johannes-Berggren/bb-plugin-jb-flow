@@ -52,7 +52,7 @@
 .jb-flow-shell [data-jf-dialog] {
   border-color: var(--jf-surface-border);
   border-radius: var(--jf-radius-xl);
-  background: var(--jf-surface-overlay);
+  background: var(--jf-surface-dialog);
   box-shadow: var(--jf-highlight), var(--jf-shadow-lg);
   backdrop-filter: var(--jf-blur-strong);
 }

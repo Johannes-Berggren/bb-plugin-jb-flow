@@ -120,7 +120,6 @@
   border-color: color-mix(in oklch, var(--jf-accent) 45%, transparent);
   background: var(--jf-fill-selected);
   color: var(--jf-text);
-  box-shadow: var(--jf-glow);
 }
 .jf-filter-chip[data-jf-needs] {
   border-color: color-mix(in oklch, var(--jf-tone-needs) 40%, transparent);
@@ -217,7 +216,7 @@
 }
 /* Status glyphs: in Glow the one that needs you glows. */
 .jb-flow-shell.jf-glow .jf-status-icon[data-jf-status="needs"] svg {
-  filter: drop-shadow(0 0 4px color-mix(in oklch, var(--jf-tone-needs) 75%, transparent));
+  filter: drop-shadow(0 0 4px color-mix(in oklch, var(--jf-tone-needs) var(--jf-glow-alpha), transparent));
 }
 /* Rows in a multi-row selection, and the bar that acts on them. */
 .jf-triage .jf-thread-row-selected,
@@ -407,12 +406,12 @@
   box-shadow: 0 0 0 3px color-mix(in oklch, var(--jf-tone-needs) 22%, transparent);
 }
 .jb-flow-shell.jf-glow .jf-home-dot {
-  box-shadow: 0 0 8px color-mix(in oklch, var(--jf-tone-needs) 55%, transparent);
+  box-shadow: var(--jf-glow-dot) color-mix(in oklch, var(--jf-tone-needs) var(--jf-glow-alpha), transparent);
 }
 .jb-flow-shell.jf-glow .jf-home-dot[data-waiting] {
   box-shadow:
     0 0 0 3px color-mix(in oklch, var(--jf-tone-needs) 22%, transparent),
-    0 0 10px color-mix(in oklch, var(--jf-tone-needs) 55%, transparent);
+    var(--jf-glow-dot) color-mix(in oklch, var(--jf-tone-needs) var(--jf-glow-alpha), transparent);
 }
 .jb-flow-shell.jf-quiet .jf-home-dot {
   box-shadow: none;

@@ -366,14 +366,12 @@
   pointer-events: none;
 }
 .jb-flow-shell.jf-glow .jf-palette-row[aria-selected="true"] {
-  box-shadow:
-    inset 0 0 0 1px color-mix(in oklch, var(--jf-accent) 22%, transparent),
-    0 0 18px -8px color-mix(in oklch, var(--jf-accent) 60%, transparent);
+  box-shadow: var(--jf-glow);
 }
 .jb-flow-shell.jf-glow .jf-palette-row[aria-selected="true"]::before {
   content: "";
   position: absolute;
-  inset: 9px auto 9px 0;
+  inset: 8px auto 8px 0;
   width: 3px;
   border-radius: var(--jf-radius-pill);
   background: var(--jf-gradient);
@@ -456,6 +454,13 @@
   .jf-palette-row[aria-selected="true"] {
     outline: 2px solid Highlight;
     outline-offset: -2px;
+  }
+  /* The gradient edge is a background, which forced colors drop. */
+  .jb-flow-shell.jf-glow .jf-palette::after {
+    display: none;
+  }
+  .jb-flow-shell.jf-glow .jf-palette {
+    border: 1px solid CanvasText;
   }
   .jf-palette-mark {
     color: Highlight;

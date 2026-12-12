@@ -55,7 +55,8 @@
   opacity: 0.5;
   cursor: default;
 }
-/* The list is a glass card; one row per option. */
+/* The list is a card; one row per option. It scrolls inside the chat, so it
+   has no backdrop blur to repaint on every frame. */
 .jf-choices-list {
   display: flex;
   flex-direction: column;
@@ -66,7 +67,6 @@
   border-radius: var(--jf-radius-lg);
   background: var(--jf-surface);
   box-shadow: var(--jf-highlight), var(--jf-shadow-sm);
-  backdrop-filter: var(--jf-blur);
 }
 .jf-choice {
   position: relative;
@@ -401,4 +401,11 @@
   .jb-flow-shell.jf-quiet .jf-choice-meta {
     border: 0;
   }
+}
+
+/* Glow: "Recommended" (and the sending state) is a tinted pill in the
+   accent, not a filled one. */
+.jb-flow-shell.jf-glow .jf-choice-meta {
+  background: color-mix(in oklch, var(--jf-accent) var(--jf-select-tint), transparent);
+  color: var(--jf-accent);
 }

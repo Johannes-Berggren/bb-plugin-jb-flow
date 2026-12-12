@@ -142,7 +142,6 @@
 .jf-thread-choice-button[data-recommended="true"] {
   border-color: color-mix(in oklch, var(--jf-accent) 55%, var(--jf-surface-border));
   color: var(--jf-accent);
-  box-shadow: var(--jf-highlight), var(--jf-glow);
 }
 
 .jf-thread-choice-button[data-selected="true"],
