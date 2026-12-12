@@ -75,3 +75,8 @@
     border: 1px solid ButtonText;
   }
 }
+
+/* Quiet: markers sit flat, without a shadow. */
+.jb-flow-shell.jf-quiet :is(.jf-edge-hint, .jf-edge-hint[data-needs-you]) {
+  box-shadow: none;
+}

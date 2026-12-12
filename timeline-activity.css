@@ -48,8 +48,11 @@
   background: color-mix(in oklch, var(--jf-accent) 6%, transparent);
 }
 
-/* Quiet: a flat hairline card; the live step sits on a neutral fill. */
+/* Quiet: no card, the steps sit on the page like the chat around them; the
+   live step sits on a neutral fill. */
 .jb-flow-shell.jf-quiet [data-jb-flow-trace] {
+  padding-inline: 0;
+  border-color: transparent;
   background: none;
 }
 .jb-flow-shell.jf-quiet [data-jb-flow-trace] [data-timeline-row-id]:has(.animate-shine) {

@@ -379,3 +379,10 @@
     display: none;
   }
 }
+
+/* Quiet: the page behind the chrome takes the sidebar's tone, so the corner,
+   the workspace bar and the sidebar read as one frame round the content
+   (which paints its own background). */
+.jb-flow-shell.jf-quiet body {
+  background-color: var(--sidebar, var(--canvas, var(--background)));
+}
