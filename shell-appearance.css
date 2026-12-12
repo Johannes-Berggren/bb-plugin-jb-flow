@@ -141,7 +141,7 @@
   > .bb-thread-title
   > .whitespace-pre {
   font-size: clamp(0.875rem, 2cqi, 0.9375rem);
-  font-weight: 600;
+  font-weight: var(--jf-weight-strong);
   letter-spacing: var(--jf-tracking-tight);
   line-height: 1.3;
 }

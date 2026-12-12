@@ -57,14 +57,14 @@
 .jf-live-eyebrow {
   font-size: var(--jf-text-2xs);
   letter-spacing: var(--jf-tracking-eyebrow);
-  font-weight: 600;
+  font-weight: var(--jf-weight-strong);
   color: var(--jf-text-muted);
 }
 .jf-live-live {
   display: inline-flex;
   align-items: center;
   gap: 5px;
-  font-size: 10px;
+  font-size: var(--jf-text-2xs);
   color: var(--success);
 }
 .jf-live-live > span {
@@ -81,7 +81,7 @@
 }
 .jf-live-elapsed {
   font-family: var(--font-mono);
-  font-size: 11px;
+  font-size: var(--jf-text-xs);
   font-variant-numeric: tabular-nums;
   color: var(--foreground);
   white-space: nowrap;
@@ -92,7 +92,7 @@
   gap: 4px;
   flex-shrink: 0;
   color: var(--muted-foreground);
-  font-size: 10px;
+  font-size: var(--jf-text-2xs);
   padding: 5px 7px;
   border: 1px solid color-mix(in oklch, var(--ink) 12%, transparent);
   border-radius: var(--jf-radius-sm);
@@ -109,8 +109,8 @@
 }
 .jf-live-title {
   margin-top: 13px;
-  font-size: 15px;
-  font-weight: 560;
+  font-size: var(--jf-text-md);
+  font-weight: var(--jf-weight-strong);
   line-height: 1.5;
   letter-spacing: -0.025em;
   overflow-wrap: anywhere;
@@ -118,7 +118,7 @@
 .jf-live-action {
   margin-top: 5px;
   color: var(--muted-foreground);
-  font-size: 11px;
+  font-size: var(--jf-text-xs);
   font-family: var(--font-mono);
   white-space: pre-wrap;
   overflow-wrap: anywhere;
@@ -127,7 +127,7 @@
 }
 .jf-live-summary {
   margin: 6px 0 0;
-  font-size: 12px;
+  font-size: var(--jf-text-sm);
   line-height: 1.6;
   color: var(--muted-foreground);
 }
@@ -150,7 +150,7 @@
   gap: 6px;
 }
 .jf-live-badges > span {
-  font-size: 10px;
+  font-size: var(--jf-text-2xs);
   padding: 3px 7px;
   border-radius: var(--jf-radius-sm);
   background: color-mix(in oklch, var(--live-accent) 6%, transparent);
@@ -158,7 +158,7 @@
   color: var(--muted-foreground);
 }
 .jf-live-freshness {
-  font-size: 9px;
+  font-size: var(--jf-text-2xs);
   color: var(--muted-foreground);
 }
 .jf-live-signal {
@@ -207,7 +207,7 @@
   align-items: center;
   gap: 8px;
   color: var(--muted-foreground);
-  font-size: 10px;
+  font-size: var(--jf-text-2xs);
 }
 .jf-live-task-kind {
   display: inline-flex;
@@ -224,14 +224,14 @@
   font-variant-numeric: tabular-nums;
 }
 .jf-live-task-title {
-  font-size: 12px;
-  font-weight: 550;
+  font-size: var(--jf-text-sm);
+  font-weight: var(--jf-weight-strong);
   line-height: 1.6;
   margin-top: 8px;
   overflow-wrap: anywhere;
 }
 .jf-live-task-update {
-  font-size: 11px;
+  font-size: var(--jf-text-xs);
   color: var(--muted-foreground);
   line-height: 1.6;
   margin: 6px 0 0;
@@ -244,11 +244,11 @@
   gap: 5px 12px;
   margin-top: 8px;
   color: var(--muted-foreground);
-  font-size: 10px;
+  font-size: var(--jf-text-2xs);
 }
 .jf-live-task-error {
   color: var(--destructive-text);
-  font-size: 11px;
+  font-size: var(--jf-text-xs);
   margin-top: 8px;
   overflow-wrap: anywhere;
 }
@@ -257,7 +257,7 @@
   justify-content: space-between;
   margin-top: 13px;
   color: var(--muted-foreground);
-  font-size: 10px;
+  font-size: var(--jf-text-2xs);
 }
 .jf-live-task progress {
   display: block;
@@ -286,7 +286,7 @@
   align-items: flex-start;
   gap: 7px;
   padding: 6px 0;
-  font-size: 10px;
+  font-size: var(--jf-text-2xs);
 }
 .jf-live-step-dot {
   width: 5px;
@@ -311,14 +311,14 @@
 }
 .jf-live-agents strong {
   display: block;
-  font-weight: 550;
+  font-weight: var(--jf-weight-strong);
 }
 .jf-live-agents li span:not(.jf-live-step-dot) {
   color: var(--muted-foreground);
   overflow-wrap: anywhere;
 }
 .jf-live-empty {
-  font-size: 11px;
+  font-size: var(--jf-text-xs);
   color: var(--muted-foreground);
   margin: 0;
   line-height: 1.7;
@@ -335,7 +335,7 @@
   display: flex;
   gap: 7px;
   align-items: baseline;
-  font-size: 11px;
+  font-size: var(--jf-text-xs);
   color: var(--muted-foreground);
   margin-top: 6px;
 }
@@ -376,11 +376,11 @@
 }
 .jb-flow-shell [id="thread-prompt-banner-git-toggle"] {
   min-height: 42px;
-  font-size: 12px;
+  font-size: var(--jf-text-sm);
   gap: 9px;
 }
 .jb-flow-shell [id="thread-prompt-banner-git-toggle"] > span {
-  font-weight: 550;
+  font-weight: var(--jf-weight-strong);
   color: var(--foreground);
 }
 @container promptbox-shell (min-width: 35rem) {
@@ -395,8 +395,8 @@
     position: absolute;
     top: 8px;
     left: 36px;
-    font-size: 9px;
-    font-weight: 600;
+    font-size: var(--jf-text-2xs);
+    font-weight: var(--jf-weight-strong);
     letter-spacing: 0.1em;
     color: var(--muted-foreground);
     white-space: nowrap;
@@ -411,10 +411,10 @@
     gap: 9px;
   }
   .jf-live-eyebrow {
-    font-size: 9px;
+    font-size: var(--jf-text-2xs);
   }
   .jf-live-title {
-    font-size: 14px;
+    font-size: var(--jf-text-md);
   }
   .jf-live-signal {
     margin-inline: -13px;
@@ -424,11 +424,6 @@
   }
   .jf-live-toggle {
     min-height: 32px;
-  }
-}
-@keyframes jf-live-orbit {
-  to {
-    transform: rotate(360deg);
   }
 }
 @keyframes jf-live-pulse {
@@ -486,7 +481,7 @@
   min-width: 0;
 }
 .jf-live-heading-copy > .jf-live-eyebrow {
-  font-size: 10px;
+  font-size: var(--jf-text-2xs);
   letter-spacing: 0.05em;
 }
 .jf-live-now {
@@ -495,17 +490,17 @@
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-  font-size: 13px;
+  font-size: var(--jf-text-base);
   font-weight: 500;
   letter-spacing: -0.015em;
   line-height: 1.4;
 }
 .jf-live-heading > .jf-live-live {
   flex-shrink: 0;
-  font-size: 10px;
+  font-size: var(--jf-text-2xs);
 }
 .jf-live-heading > .jf-live-elapsed {
-  font-size: 10px;
+  font-size: var(--jf-text-2xs);
 }
 .jf-live-goal {
   display: flex;
@@ -525,7 +520,7 @@
   -webkit-line-clamp: 2;
   overflow: hidden;
   margin: 0;
-  font-size: 12px;
+  font-size: var(--jf-text-sm);
   line-height: 1.6;
 }
 .jf-live-action {
@@ -534,7 +529,7 @@
   white-space: nowrap;
   text-overflow: ellipsis;
   margin-top: 9px;
-  font-size: 10px;
+  font-size: var(--jf-text-2xs);
 }
 .jf-live-meters {
   display: grid;
@@ -564,7 +559,7 @@
   align-items: center;
   justify-content: space-between;
   gap: 8px;
-  font-size: 10px;
+  font-size: var(--jf-text-2xs);
   color: var(--muted-foreground);
 }
 .jf-live-meter strong {
@@ -625,7 +620,7 @@
   align-items: center;
 }
 .jf-live-badges > span {
-  font-size: 10px;
+  font-size: var(--jf-text-2xs);
   padding: 2px 6px;
 }
 .jf-live-badges > .jf-live-goal-usage {
@@ -635,7 +630,7 @@
   font-variant-numeric: tabular-nums;
 }
 .jf-live-freshness {
-  font-size: 10px;
+  font-size: var(--jf-text-2xs);
   white-space: nowrap;
 }
 .jf-live-pr {
@@ -646,7 +641,7 @@
   border-radius: var(--jf-radius-sm);
   padding: 2px 6px;
   color: var(--muted-foreground);
-  font-size: 10px;
+  font-size: var(--jf-text-2xs);
   text-decoration: none;
 }
 .jf-live-pr:hover {
@@ -674,7 +669,7 @@
 }
 .jf-live-pr-more {
   color: var(--primary);
-  font-size: 10px;
+  font-size: var(--jf-text-2xs);
   cursor: pointer;
   background: none;
   border: 0;
@@ -691,7 +686,7 @@
 }
 .jf-live-goal-details p {
   margin: 8px 0 0;
-  font-size: 12px;
+  font-size: var(--jf-text-sm);
   line-height: 1.7;
   white-space: pre-wrap;
   overflow-wrap: anywhere;
@@ -704,7 +699,7 @@
   overflow-wrap: anywhere;
   max-height: 200px;
   overflow: auto;
-  font-size: 10px;
+  font-size: var(--jf-text-2xs);
   color: var(--muted-foreground);
   margin-top: 7px;
 }
@@ -776,7 +771,7 @@
   gap: 8px;
   flex-wrap: wrap;
   margin: 8px 0;
-  font-size: 10px;
+  font-size: var(--jf-text-2xs);
   color: var(--muted-foreground);
 }
 .jf-monitor-caption time {
@@ -797,19 +792,19 @@
 }
 .jf-monitor-step dt {
   padding-top: 2px;
-  font-size: 11px;
+  font-size: var(--jf-text-xs);
   color: var(--muted-foreground);
 }
 .jf-monitor-step dd {
   margin: 0;
-  font-size: 12.5px;
+  font-size: var(--jf-text-sm);
   line-height: 1.55;
   color: var(--muted-foreground);
   overflow-wrap: anywhere;
 }
 .jf-monitor-step[data-field="Next"] dd {
   color: var(--foreground);
-  font-weight: 550;
+  font-weight: var(--jf-weight-strong);
 }
 .jf-monitor-step[data-field="Blocked"] dt,
 .jf-monitor-step[data-field="Blocked"] dd {
@@ -824,7 +819,7 @@
 .jf-monitor-latest,
 .jf-monitor-empty {
   margin: 0;
-  font-size: 12px;
+  font-size: var(--jf-text-sm);
   line-height: 1.6;
   color: var(--muted-foreground);
 }
@@ -847,9 +842,9 @@
 }
 .jf-monitor-controls button {
   padding: 5px 9px;
-  border: 1px solid var(--border);
+  border: 1px solid var(--jf-surface-border);
   border-radius: var(--jf-radius-md);
-  font-size: 11px;
+  font-size: var(--jf-text-xs);
   cursor: pointer;
 }
 .jf-monitor-controls button:hover {
@@ -864,14 +859,14 @@
   cursor: wait;
 }
 .jf-monitor-controls > span {
-  font-size: 10px;
+  font-size: var(--jf-text-2xs);
   color: var(--muted-foreground);
 }
 .jf-monitor-controls [role="alert"] {
   width: 100%;
   margin: 0;
   color: var(--destructive-text);
-  font-size: 11px;
+  font-size: var(--jf-text-xs);
 }
 .jf-live-card[data-expanded="false"] .jf-monitor-report dd {
   display: -webkit-box;
@@ -903,7 +898,7 @@
   display: none;
 }
 .jf-live-card[data-collapsed="true"] .jf-live-now {
-  font-size: 12px;
+  font-size: var(--jf-text-sm);
 }
 .jf-live-card[data-collapsed="true"] .jf-live-orbit {
   width: 24px;
@@ -928,8 +923,8 @@
   border-radius: var(--jf-radius-md);
   background: var(--primary);
   color: var(--primary-foreground);
-  font-size: 12px;
-  font-weight: 600;
+  font-size: var(--jf-text-sm);
+  font-weight: var(--jf-weight-strong);
   cursor: pointer;
   white-space: nowrap;
 }
@@ -947,7 +942,7 @@
 }
 .jf-monitor-update-pill {
   padding: 3px 9px;
-  font-size: 11px;
+  font-size: var(--jf-text-xs);
 }
 
 /* Out of date: one call-out at the top of the report, with the big Update button. */
@@ -973,12 +968,12 @@
   flex: 1;
 }
 .jf-monitor-outdated-copy > strong {
-  font-size: 13px;
-  font-weight: 600;
+  font-size: var(--jf-text-base);
+  font-weight: var(--jf-weight-strong);
   color: var(--foreground);
 }
 .jf-monitor-outdated-copy > span {
-  font-size: 11.5px;
+  font-size: var(--jf-text-xs);
   color: var(--muted-foreground);
 }
 .jf-monitor-update.jf-monitor-update-hero {
@@ -989,8 +984,8 @@
   flex-shrink: 0;
   min-height: 32px;
   padding: 6px 14px;
-  font-size: 13px;
-  font-weight: 600;
+  font-size: var(--jf-text-base);
+  font-weight: var(--jf-weight-strong);
 }
 @media (max-width: 640px) {
   .jf-monitor-outdated {
@@ -1078,17 +1073,17 @@
 .jf-live-heading .jf-monitor-update {
   flex-shrink: 0;
   padding: 3px 10px;
-  font-size: 11.5px;
+  font-size: var(--jf-text-xs);
 }
 .jf-monitor-report {
   margin-top: 10px;
 }
 .jf-monitor-report > .jf-monitor-caption {
   margin-bottom: 8px;
-  font-size: 10.5px;
+  font-size: var(--jf-text-xs);
 }
 .jf-monitor-controls > .jf-monitor-summary {
-  font-size: 11px;
+  font-size: var(--jf-text-xs);
   color: var(--muted-foreground);
 }
 .jf-monitor-controls {
@@ -1099,7 +1094,7 @@
 .jf-live-card[data-active="false"] .jf-live-footer {
   padding: 10px 0 11px;
   margin-top: 10px;
-  border-top: 1px solid var(--border);
+  border-top: 1px solid var(--jf-surface-border);
   gap: 5px 9px;
 }
 /* Idle: PRs, summary, Details and Auto-prompt share one wrapping line. */
@@ -1109,7 +1104,7 @@
 .jf-live-footer .jf-live-details-toggle {
   border-color: transparent;
   padding: 2px 6px;
-  font-size: 10.5px;
+  font-size: var(--jf-text-xs);
 }
 @media (max-width: 640px) {
   .jf-live-footer .jf-live-details-toggle {
@@ -1119,18 +1114,18 @@
 .jf-live-card[data-active="false"] .jf-live-pr {
   border-color: transparent;
   padding: 1px 2px;
-  font-size: 10.5px;
+  font-size: var(--jf-text-xs);
 }
 .jf-live-badges > span.jf-monitor-summary {
   padding: 0;
   border: 0;
   background: none;
-  font-size: 10.5px;
+  font-size: var(--jf-text-xs);
   color: var(--muted-foreground);
 }
 .jf-monitor-error {
   color: var(--destructive-text);
-  font-size: 11px;
+  font-size: var(--jf-text-xs);
 }
 
 /* Auto-prompt: one quiet control; the details are in its menu. */
@@ -1142,7 +1137,7 @@
   margin-left: auto;
   padding: 2px 6px;
   border-radius: var(--jf-radius-sm);
-  font-size: 10.5px;
+  font-size: var(--jf-text-xs);
   color: var(--muted-foreground);
   cursor: pointer;
 }
@@ -1242,38 +1237,15 @@
   background: var(--jf-text-muted);
 }
 
-/* Type: sentence case, no letter-spaced capitals, weights 400/500/600, sizes on the scale. */
+/* Type: sentence case, no letter-spaced capitals. */
 .jb-flow-shell.jf-quiet .jf-live-eyebrow {
   display: block;
   font-size: var(--jf-text-xs);
-  font-weight: 500;
   letter-spacing: normal;
   text-transform: lowercase;
 }
 .jb-flow-shell.jf-quiet .jf-live-eyebrow::first-letter {
   text-transform: uppercase;
-}
-.jb-flow-shell.jf-quiet :is(
-  .jf-live-task-title,
-  .jf-live-agents strong,
-  .jf-monitor-step[data-field="Next"] dd,
-  [id="thread-prompt-banner-git-toggle"] > span
-) {
-  font-weight: 500;
-}
-.jb-flow-shell.jf-quiet .jf-monitor-step dd {
-  font-size: var(--jf-text-sm);
-}
-.jb-flow-shell.jf-quiet :is(
-  .jf-monitor-report > .jf-monitor-caption,
-  .jf-monitor-outdated-copy > span,
-  .jf-live-heading .jf-monitor-update,
-  .jf-live-footer .jf-live-details-toggle,
-  .jf-live-card[data-active="false"] .jf-live-pr,
-  .jf-live-badges > span.jf-monitor-summary,
-  .jf-live-card .jf-autoprompt
-) {
-  font-size: var(--jf-text-xs);
 }
 
 /* BB's Git row in the composer: a hairline, and a sentence-case label. */
@@ -1286,8 +1258,6 @@
 @container promptbox-shell (min-width: 35rem) {
   .jb-flow-shell.jf-quiet [id="thread-prompt-banner-git-toggle"]::before {
     content: "Workspace changes";
-    font-size: var(--jf-text-2xs);
-    font-weight: 500;
     letter-spacing: normal;
   }
 }

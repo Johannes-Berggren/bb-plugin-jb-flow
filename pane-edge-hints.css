@@ -23,7 +23,7 @@
   box-shadow: var(--jf-shadow-md);
   color: var(--jf-text);
   font-size: var(--jf-text-xs);
-  font-weight: 600;
+  font-weight: var(--jf-weight-strong);
   line-height: 1;
   font-variant-numeric: tabular-nums;
   cursor: pointer;

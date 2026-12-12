@@ -152,7 +152,7 @@
 }
 .jf-filter-chip[data-jf-needs] .jf-filter-count {
   color: var(--jf-tone-needs-text);
-  font-weight: 600;
+  font-weight: var(--jf-weight-strong);
 }
 .jb-flow-shell.jf-quiet .jf-filter-chip[data-jf-needs] .jf-filter-count {
   min-width: 16px;
@@ -166,7 +166,7 @@
 }
 .jf-machine-filters {
   margin: 8px 0 2px;
-  border-top: 1px solid var(--border);
+  border-top: 1px solid var(--jf-surface-border);
 }
 .jf-machine-filters summary {
   display: flex;
@@ -175,7 +175,7 @@
   padding: 9px 7px;
   color: var(--muted-foreground);
   cursor: pointer;
-  font-size: 11px;
+  font-size: var(--jf-text-xs);
   list-style: none;
 }
 .jf-machine-filters summary::-webkit-details-marker,
@@ -194,7 +194,7 @@
   padding: 16px 8px 6px;
   color: var(--jf-text-muted);
   font-size: var(--jf-text-sm);
-  font-weight: 600;
+  font-weight: var(--jf-weight-strong);
   letter-spacing: var(--jf-tracking-tight);
 }
 .jf-triage [data-jb-flow-section-header] > span:last-child {
@@ -250,7 +250,7 @@
 .jf-bulk-count {
   flex: none;
   padding: 0 6px 0 2px;
-  font-weight: 600;
+  font-weight: var(--jf-weight-strong);
   font-variant-numeric: tabular-nums;
 }
 .jb-flow-shell.jf-quiet .jf-triage .jf-thread-row-selected,
@@ -321,7 +321,7 @@
 .jf-triage .jf-sections-divider {
   margin-top: 18px;
   margin-inline: 7px;
-  font-size: 10px;
+  font-size: var(--jf-text-2xs);
   letter-spacing: 0.04em;
 }
 .jb-flow-shell.jf-quiet .jf-triage .jf-sections-divider {
@@ -331,7 +331,7 @@
 }
 .jf-triage section > p {
   padding-left: 25px;
-  font-size: 11px;
+  font-size: var(--jf-text-xs);
 }
 .jf-group-action:focus-visible {
   opacity: 1;
@@ -342,7 +342,7 @@
 }
 .jf-home > p,
 .jf-home > div > p {
-  font-size: 12px;
+  font-size: var(--jf-text-sm);
   line-height: 1.6;
 }
 .jf-home > ul,
@@ -356,10 +356,10 @@
 .jf-home .jf-home-summary {
   margin-top: 4px;
   line-height: 1.6;
-  font-size: 11px;
+  font-size: var(--jf-text-xs);
 }
 .jf-home-row-actions {
-  transition: opacity 120ms ease;
+  transition: opacity var(--jf-dur-fast) ease;
 }
 .jf-home-row-actions:focus-within,
 .jf-home li:focus-within .jf-home-row-actions {
@@ -368,7 +368,7 @@
 .jf-home .jf-home-row-actions button {
   height: 28px;
   padding-inline: 7px;
-  font-size: 10px;
+  font-size: var(--jf-text-2xs);
 }
 /* --- Home rows: one anatomy for Your move and Unreleased (marker, title,
    two-line preview, age on the right), with the row actions over the age. --- */
@@ -498,7 +498,7 @@
 }
 .jf-leftovers {
   margin-top: 8px;
-  border-top: 1px solid var(--border);
+  border-top: 1px solid var(--jf-surface-border);
   padding-top: 12px;
   min-width: 0;
 }
@@ -509,15 +509,15 @@
   color: var(--muted-foreground);
   cursor: pointer;
   list-style: none;
-  font-size: 11px;
+  font-size: var(--jf-text-xs);
 }
 .jf-leftovers > summary > span:nth-child(3) {
   margin-left: auto;
-  font-size: 10px;
+  font-size: var(--jf-text-2xs);
 }
 .jf-leftovers > div {
   flex-wrap: wrap;
-  font-size: 11px;
+  font-size: var(--jf-text-xs);
   padding-top: 8px;
 }
 .jf-leftovers li {
@@ -530,14 +530,14 @@
 }
 .jf-side-panel p {
   line-height: 1.6;
-  font-size: 12px;
+  font-size: var(--jf-text-sm);
 }
 .jf-side-panel input {
   min-height: 34px;
-  font-size: 12px;
+  font-size: var(--jf-text-sm);
 }
 .jf-side-panel button {
-  font-size: 11px;
+  font-size: var(--jf-text-xs);
 }
 .jf-pr-panel > div:nth-child(2) {
   padding: 14px;
@@ -561,7 +561,7 @@
   align-items: flex-start;
   gap: 10px;
   padding-bottom: 14px;
-  border-bottom: 1px solid var(--border);
+  border-bottom: 1px solid var(--jf-surface-border);
 }
 .jf-panel-heading > svg {
   margin-top: 3px;
@@ -569,16 +569,16 @@
   flex-shrink: 0;
 }
 .jf-panel-heading h3 {
-  font-size: 13px;
+  font-size: var(--jf-text-base);
   font-weight: 500;
 }
 .jf-panel-heading p {
   margin-top: 3px;
   color: var(--muted-foreground);
-  font-size: 11px;
+  font-size: var(--jf-text-xs);
 }
 .jf-scripts section > h3 {
-  font-size: 10px;
+  font-size: var(--jf-text-2xs);
   font-weight: 500;
   letter-spacing: 0.03em;
   padding-block: 4px;
@@ -588,12 +588,12 @@
   gap: 9px;
 }
 .jf-command-row > div > div:first-child {
-  font-size: 12px;
+  font-size: var(--jf-text-sm);
   font-weight: 500;
 }
 .jf-command-row > div > div:last-child {
   margin-top: 4px;
-  font-size: 10px;
+  font-size: var(--jf-text-2xs);
 }
 .jf-command-row:focus-within button {
   opacity: 1;
@@ -603,17 +603,17 @@
 }
 .jf-settings p {
   line-height: 1.7;
-  font-size: 12px;
+  font-size: var(--jf-text-sm);
 }
 .jf-settings .jf-field-label {
   display: block;
-  font-size: 12px;
+  font-size: var(--jf-text-sm);
   font-weight: 500;
   margin-bottom: -4px;
 }
 .jf-settings input {
   min-height: 34px;
-  font-size: 12px;
+  font-size: var(--jf-text-sm);
 }
 .jf-settings textarea {
   background: var(--card);
@@ -697,7 +697,7 @@
   display: flex;
   flex-direction: column;
   overflow: hidden;
-  border: 1px solid var(--border);
+  border: 1px solid var(--jf-surface-border);
   border-radius: var(--jf-radius-lg);
   background: var(--card);
 }
@@ -709,7 +709,7 @@
   padding: 0 12px;
 }
 .jf-skeleton-row + .jf-skeleton-row {
-  border-top: 1px solid var(--border);
+  border-top: 1px solid var(--jf-surface-border);
 }
 .jf-skeleton-bar {
   height: 10px;
@@ -749,7 +749,7 @@ section:has(> [data-bb-plugin-root] > [data-jf-hidden-section]) {
 .jf-next-in-now {
   padding: 2px 6px;
   color: var(--muted-foreground);
-  font-size: 12px;
+  font-size: var(--jf-text-sm);
 }
 .jf-next-result {
   min-width: 0;

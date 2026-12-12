@@ -466,7 +466,7 @@ function AutoPromptMenu({
           sideOffset={6}
           className="z-50 min-w-64 max-w-80 overflow-hidden rounded-md border bg-popover p-1 text-popover-foreground shadow-md"
         >
-          <DropdownMenuPrimitive.Label className="px-2 pb-1 pt-1.5 text-[11px] text-muted-foreground">
+          <DropdownMenuPrimitive.Label className="px-2 pb-1 pt-1.5 text-[length:var(--jf-text-xs)] text-muted-foreground">
             Prompt this thread automatically
           </DropdownMenuPrimitive.Label>
           <DropdownMenuPrimitive.CheckboxItem
@@ -501,7 +501,7 @@ function AutoPromptMenu({
             </DropdownMenuPrimitive.CheckboxItem>
           ))}
           {watches.length === 0 && (
-            <p className="px-2 pb-1.5 pt-1 text-[11px] text-muted-foreground">No CI or release watches for this thread.</p>
+            <p className="px-2 pb-1.5 pt-1 text-[length:var(--jf-text-xs)] text-muted-foreground">No CI or release watches for this thread.</p>
           )}
         </DropdownMenuPrimitive.Content>
       </DropdownMenuPrimitive.Portal>

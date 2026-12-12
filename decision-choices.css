@@ -12,7 +12,7 @@
 }
 .jf-choices-title {
   color: var(--jf-text);
-  font-weight: 600;
+  font-weight: var(--jf-weight-strong);
   letter-spacing: var(--jf-tracking-tight);
 }
 .jf-choices-hint {
@@ -101,7 +101,7 @@
   background: var(--jf-surface-raised);
   color: var(--jf-text-muted);
   font-size: var(--jf-text-xs);
-  font-weight: 600;
+  font-weight: var(--jf-weight-strong);
   font-variant-numeric: tabular-nums;
   transition:
     background-color var(--jf-dur) var(--jf-ease),
@@ -128,7 +128,7 @@
   background: var(--jf-gradient);
   color: var(--jf-on-accent);
   font-size: var(--jf-text-2xs);
-  font-weight: 600;
+  font-weight: var(--jf-weight-strong);
   line-height: 14px;
   white-space: nowrap;
 }
@@ -196,7 +196,7 @@
   color: var(--jf-on-accent);
   box-shadow: var(--jf-highlight), var(--jf-shadow-sm);
   font-size: var(--jf-text-sm);
-  font-weight: 600;
+  font-weight: var(--jf-weight-strong);
   white-space: nowrap;
   cursor: pointer;
   transition: box-shadow var(--jf-dur) var(--jf-ease);
@@ -329,7 +329,7 @@
   flex: 1;
   overflow-wrap: anywhere;
   color: var(--jf-text);
-  font-weight: 600;
+  font-weight: var(--jf-weight-strong);
 }
 .jf-choices-group-hint {
   flex-shrink: 0;
@@ -363,7 +363,6 @@
 .jb-flow-shell.jf-quiet .jf-choice-number {
   border-width: 0;
   background: var(--jf-fill-muted);
-  font-weight: 500;
 }
 /* The recommended option: a 1px accent border and a plain accent label. No tint,
    no gradient ring, no pill. */
@@ -376,7 +375,6 @@
   background: none;
   color: var(--jf-accent);
   font-size: var(--jf-text-xs);
-  font-weight: 500;
 }
 /* These three keep the base rules' specificity (:where adds none), so hover and
    the ticked or sent states still win over them exactly as without the skin. */

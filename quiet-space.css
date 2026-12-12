@@ -30,7 +30,6 @@
 }
 .jb-flow-shell.jf-quiet .jf-triage [data-jb-flow-section-header] {
   padding: 32px 8px 10px;
-  font-weight: 500;
 }
 /* The first group sits right under the filter row. */
 .jb-flow-shell.jf-quiet .jf-triage > section:first-of-type > [data-jb-flow-section-header] {
@@ -147,7 +146,7 @@
   background: var(--jf-surface-recessed);
 }
 /* Empty states are a quiet line of text, not a dashed box. */
-.jb-flow-shell.jf-quiet :is(.jf-empty, .jf-empty-state) {
+.jb-flow-shell.jf-quiet .jf-empty-state {
   justify-items: start;
   padding: 4px 0;
   border-color: transparent;
@@ -223,13 +222,13 @@
 @media (min-width: 768px) {
   /* Reading text one step up, with the measured layout bb already uses. */
   .jb-flow-shell.jf-quiet [data-thread-window] [class~="group/message"] :is(p, li) {
-    font-size: 14px;
+    font-size: var(--jf-text-base);
   }
   .jb-flow-shell.jf-quiet [data-thread-window] [class~="group/message"] {
     line-height: 1.75;
   }
   .jb-flow-shell.jf-quiet [data-promptbox-editor-content] {
-    font-size: 14px;
+    font-size: var(--jf-text-base);
   }
 }
 
