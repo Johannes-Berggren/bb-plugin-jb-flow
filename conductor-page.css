@@ -406,3 +406,21 @@
 .jb-flow-shell.jf-quiet .jf-cd-activity strong {
   font-weight: var(--jf-weight-strong);
 }
+/* Dots are muted gray; only "needs you" (the accent, a PR waiting on you
+   included) and a blocked or stalled thread keep a color. */
+.jb-flow-shell.jf-quiet .jf-cd-dot:not([data-state="yours"], [data-state="go"], [data-state="pr"], [data-state="blocked"], [data-state="stalled"]) {
+  background: color-mix(in oklch, var(--jf-tone-muted) 55%, transparent);
+}
+.jb-flow-shell.jf-quiet .jf-cd-dot[data-state="pr"] {
+  background: var(--cd-decision);
+}
+/* Space between rows instead of rules. */
+.jb-flow-shell.jf-quiet :is(.jf-cd-fleet li, .jf-cd-overview li, .jf-cd-settings > li) {
+  border-bottom-color: transparent;
+}
+.jb-flow-shell.jf-quiet .jf-cd-fleet li {
+  padding-block: 9px;
+}
+.jb-flow-shell.jf-quiet :is(.jf-cd-overview li, .jf-cd-settings > li) {
+  padding-block: 12px;
+}

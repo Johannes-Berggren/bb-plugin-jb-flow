@@ -67,9 +67,10 @@ html.jb-flow-shell.jf-quiet blockquote[data-jf-callout] {
   background: none;
   box-shadow: none;
 }
-/* Quiet has one accent hue; a note takes it instead of the gradient's second one. */
-html.jb-flow-shell.jf-quiet blockquote[data-jf-callout="note"] {
-  --jf-callout: var(--jf-accent);
+/* Tips and notes are neutral: in Quiet the accent means "needs you", and
+   color is left for what needs care. */
+html.jb-flow-shell.jf-quiet blockquote[data-jf-callout]:is([data-jf-callout="tip"], [data-jf-callout="note"]) {
+  --jf-callout: var(--jf-text-muted);
 }
 
 @media (forced-colors: active) {

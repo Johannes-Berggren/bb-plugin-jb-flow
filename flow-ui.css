@@ -246,10 +246,10 @@
 }
 /* Quiet: only needs-you and failed keep their color; a run is a still accent
    dot instead of a spinner. That holds in the rows, the hover preview (and
-   the palette's preview of it) and the status strip under a thread's title.
-   Forced colors keep the glyph. */
+   the palette's preview of it), the PR panel and the status strip under a
+   thread's title. Forced colors keep the glyph. */
 .jb-flow-shell.jf-quiet
-  :is(.jf-status-icon, .jf-thread-row, .jf-status-strip, .jf-palette-preview, [data-slot="hover-card-content"])
+  :is(.jf-status-icon, .jf-thread-row, .jf-status-strip, .jf-palette-preview, .jf-hover-preview, .jf-panel-card)
   :is(.jf-tone-running, .jf-tone-ready, .jf-tone-merged, .jf-tone-accent),
 .jb-flow-shell.jf-quiet
   .jf-preview-status:is(.jf-tone-running, .jf-tone-ready, .jf-tone-merged, .jf-tone-accent) {
@@ -415,6 +415,15 @@
 }
 .jb-flow-shell.jf-quiet .jf-home-dot {
   box-shadow: none;
+}
+/* In Quiet the accent means "needs you": the Home dot, and a row's question
+   mark. A thread waiting three days or more, a stuck run and a late one stay
+   amber. */
+.jb-flow-shell.jf-quiet .jf-home-dot:not([data-waiting]) {
+  background: var(--jf-accent);
+}
+.jb-flow-shell.jf-quiet .jf-status-icon[data-jf-status="needs"][data-jf-glyph="question"] svg {
+  color: var(--jf-accent);
 }
 .jf-home-lead {
   flex-shrink: 0;
@@ -770,11 +779,41 @@ section:has(> [data-bb-plugin-root] > [data-jf-hidden-section]) {
   outline: 2px solid var(--ring);
 }
 
+/* --- Quiet: panels and dialogs ------------------------------------------ */
+/* The scripts, PR and digest lists are plain lists: hairlines between rows,
+   no card round them. */
+.jb-flow-shell.jf-quiet :is(.jf-panel-card, .jf-digest-list) {
+  border-color: transparent;
+  border-radius: 0;
+  background: none;
+}
+.jb-flow-shell.jf-quiet div.jf-panel-card {
+  padding: 0;
+}
+.jb-flow-shell.jf-quiet :is(.jf-panel-card, .jf-digest-list) > * {
+  border-color: var(--jf-hairline);
+}
+/* A chosen tag is a soft fill, not an inverted pill. */
+.jb-flow-shell.jf-quiet .jf-tag-option {
+  border-color: var(--jf-hairline);
+}
+.jb-flow-shell.jf-quiet .jf-tag-option[aria-pressed="true"] {
+  border-color: transparent;
+  background: var(--jf-fill-muted);
+  color: var(--jf-text);
+}
+/* The missing-lanes hint is a line of text, not a dashed box. */
+.jb-flow-shell.jf-quiet .jf-lanes-hint {
+  border: 0;
+  padding-inline: 0;
+}
+
 /* Forced colors: selected pills and view buttons keep a visible outline. */
 @media (forced-colors: active) {
   .jf-sidebar-view button[aria-pressed="true"],
   .jf-filter-chip[aria-pressed="true"],
-  .jf-tag-chip[aria-pressed="true"] {
+  .jf-tag-chip[aria-pressed="true"],
+  .jb-flow-shell.jf-quiet .jf-tag-option[aria-pressed="true"] {
     outline: 2px solid Highlight;
     outline-offset: -2px;
   }

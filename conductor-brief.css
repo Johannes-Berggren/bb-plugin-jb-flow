@@ -145,6 +145,19 @@
 .jb-flow-shell.jf-quiet .jf-feed-list li .jf-feed-icon {
   background: var(--jf-fill-muted);
 }
+/* The feed is a plain list on the page: no card, hairlines between entries. */
+.jb-flow-shell.jf-quiet .jf-feed-list {
+  border-color: transparent;
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+}
+.jb-flow-shell.jf-quiet .jf-feed-list li {
+  padding-inline: 0;
+}
+.jb-flow-shell.jf-quiet .jf-feed-list li:hover {
+  background: none;
+}
 
 @media (prefers-reduced-motion: reduce) {
   .jf-feed-list li {

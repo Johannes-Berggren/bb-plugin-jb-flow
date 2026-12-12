@@ -429,6 +429,14 @@
 .jb-flow-shell.jf-quiet .jf-palette-footer kbd:first-child {
   margin-left: 0;
 }
+/* Quiet: plain filter chips, muted glyphs and no outline (failures keep
+   their color); the chosen one gets the neutral fill. */
+.jb-flow-shell.jf-quiet .jf-palette-filter {
+  border-color: transparent;
+}
+.jb-flow-shell.jf-quiet .jf-palette-filter svg:not(.jf-tone-failed) {
+  color: inherit;
+}
 @keyframes jf-palette-fade {
   from {
     opacity: 0;

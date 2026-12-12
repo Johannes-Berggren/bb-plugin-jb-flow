@@ -326,6 +326,17 @@
   background: color-mix(in oklch, var(--jf-accent) 88%, var(--jf-text));
 }
 
+/* The open toggle is a fill, not a raised card; counts are plain numerals. */
+.jb-flow-shell.jf-quiet .jf-thread-control-toggle[aria-expanded="true"] {
+  border-color: transparent;
+  background: var(--jf-fill-muted);
+  box-shadow: none;
+}
+.jb-flow-shell.jf-quiet .jf-thread-control-count {
+  padding: 0;
+  background: none;
+}
+
 /* Panels fade in quickly instead of springing up. */
 @media (prefers-reduced-motion: no-preference) {
   .jb-flow-shell.jf-quiet .jf-thread-control-panel:not([hidden]) {

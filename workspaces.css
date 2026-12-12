@@ -687,3 +687,9 @@
 .jb-flow-shell.jf-glow .jf-workspace-swatch[aria-checked="true"] {
   border-color: transparent;
 }
+
+/* Quiet: a tool's count that asks for attention takes the accent, the one
+   color for "needs you"; failures stay red. */
+.jb-flow-shell.jf-quiet .jf-workspace-badge:not([data-tone="neutral"], [data-tone="critical"]) {
+  color: var(--jf-accent);
+}

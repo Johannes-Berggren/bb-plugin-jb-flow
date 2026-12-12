@@ -821,3 +821,12 @@
     border: 1px solid CanvasText;
   }
 }
+
+/* Quiet: "needs you" is the accent here too, on the tier label and on the
+   rule of a "waiting for your answer" callout; a failure stays red. */
+.jb-flow-shell.jf-quiet .jf-catchup-tier-needs {
+  color: var(--jf-accent);
+}
+.jb-flow-shell.jf-quiet .jf-catchup-callout:not(.jf-catchup-callout-error) {
+  border-inline-start-color: var(--jf-accent);
+}

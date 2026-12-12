@@ -144,6 +144,7 @@ export function StatusIcon({ status }: { status: RowStatus }) {
       title={status.label}
       aria-label={status.label}
       data-jf-status={status.tone === tone("needs") ? "needs" : undefined}
+      data-jf-glyph={status.glyph}
       className="jf-status-icon flex size-4 shrink-0 items-center justify-center"
     >
       <Glyph name={status.glyph} className={cn("size-3.5", status.tone, status.spin && "motion-safe:animate-spin")} />

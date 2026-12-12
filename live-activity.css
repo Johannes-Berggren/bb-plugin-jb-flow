@@ -1233,8 +1233,12 @@
 .jb-flow-shell.jf-quiet .jf-live-task progress::-webkit-progress-value {
   background: var(--jf-text-muted);
 }
+/* Work of unknown length: a still, faint bar instead of a moving light. */
 .jb-flow-shell.jf-quiet .jf-live-indeterminate > span {
+  width: 100%;
   background: var(--jf-text-muted);
+  opacity: 0.35;
+  animation: none;
 }
 
 /* Type: sentence case, no letter-spaced capitals. */
@@ -1248,6 +1252,18 @@
   text-transform: uppercase;
 }
 
+/* Plain tracking, and states in muted text: only a PR that needs fixing keeps
+   its color. The current step is ink, not the accent. */
+.jb-flow-shell.jf-quiet :is(.jf-live-title, .jf-live-now) {
+  letter-spacing: normal;
+}
+.jb-flow-shell.jf-quiet .jf-live-plan li[data-state="in_progress"] {
+  color: var(--jf-text);
+}
+.jb-flow-shell.jf-quiet
+  .jf-live-pr:not([data-attention="checks_failed"], [data-attention="changes_requested"], [data-attention="conflicts"]) {
+  color: var(--jf-text-muted);
+}
 /* BB's Git row in the composer: a hairline, and a sentence-case label. */
 .jb-flow-shell.jf-quiet
   [data-app-composer]
