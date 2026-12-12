@@ -648,6 +648,10 @@
   border-color: transparent;
   background: var(--jf-gradient);
   color: var(--jf-on-accent);
+  box-shadow: var(--jf-highlight);
+}
+/* With Glow a primary action lights up when you point at it, not before. */
+.jb-flow-shell :is(.jf-catchup-primary, .jf-catchup-done, .jf-catchup-pill):hover {
   box-shadow: var(--jf-highlight), var(--jf-glow);
 }
 .jb-flow-shell .jf-catchup-strip {
@@ -672,11 +676,8 @@
   border-radius: 0;
 }
 
-/* --- Glow: a glowing progress bar, a stack of cards still to come, raised
-   keycaps and a hero card with a gradient edge on Home. --- */
-.jb-flow-shell.jf-glow .jf-catchup-progress > span {
-  box-shadow: 0 0 10px color-mix(in oklch, var(--jf-accent) 55%, transparent);
-}
+/* --- Glow: a stack of cards still to come, raised keycaps and a hero card
+   with a gradient edge on Home that glows when you point at it. --- */
 /* In the dialog the card sits on a stack: the edges of the cards still to come. */
 .jb-flow-shell.jf-glow .jf-catchup[data-variant="overlay"] .jf-catchup-stage {
   padding-bottom: 20px;
@@ -716,25 +717,20 @@
         var(--jf-surface-border)
       )
       border-box;
-  box-shadow:
-    var(--jf-highlight),
-    0 10px 28px -16px color-mix(in oklch, var(--jf-accent) 60%, transparent);
+  box-shadow: var(--jf-highlight), var(--jf-shadow-sm);
   transition:
     transform var(--jf-dur) var(--jf-ease),
     box-shadow var(--jf-dur) var(--jf-ease);
 }
 .jb-flow-shell.jf-glow .jf-catchup-home:hover {
   transform: translateY(-1px);
-  box-shadow:
-    var(--jf-highlight),
-    0 14px 32px -16px color-mix(in oklch, var(--jf-accent) 75%, transparent);
+  box-shadow: var(--jf-highlight), var(--jf-glow);
 }
 .jb-flow-shell.jf-glow .jf-catchup-home-icon {
   width: 30px;
   height: 30px;
   border-radius: 50%;
   background: var(--jf-gradient);
-  box-shadow: 0 0 14px -2px color-mix(in oklch, var(--jf-accent) 60%, transparent);
   color: var(--jf-on-accent);
 }
 .jb-flow-shell.jf-glow .jf-catchup-home:hover .jf-catchup-home-go {
@@ -812,5 +808,16 @@
   .jf-catchup-progress > span {
     animation: none;
     transition: none;
+  }
+}
+
+/* Glow: the dialog's glass shows through; the card keeps its own fill. */
+.jb-flow-shell.jf-glow .jf-catchup-dialog[data-jf-dialog] .jf-catchup[data-variant="overlay"] {
+  background: transparent;
+}
+@media (forced-colors: active) {
+  /* The Home card's gradient edge is a background, which forced colors drop. */
+  .jb-flow-shell.jf-glow .jf-catchup-home {
+    border: 1px solid CanvasText;
   }
 }

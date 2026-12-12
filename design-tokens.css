@@ -85,6 +85,7 @@
   --jf-surface: var(--card);
   --jf-surface-raised: var(--card);
   --jf-surface-overlay: var(--popover);
+  --jf-surface-dialog: var(--popover);
   --jf-surface-recessed: var(--surface-recessed-solid, var(--muted));
   --jf-surface-border: var(--border);
   --jf-blur: none;
@@ -166,22 +167,33 @@
   --jf-gradient: linear-gradient(120deg, var(--jf-accent), var(--jf-accent-2));
   --jf-ambient: var(--jf-ambient-color, var(--jf-theme-ambient, var(--jf-accent)));
   --jf-ambient-2: var(--jf-theme-ambient-2, var(--jf-accent-2));
-  --jf-fill-selected: color-mix(in oklch, var(--jf-accent) 13%, transparent);
+
+  /* One light source. A glow marks a state (needs you, selected, focused,
+     hovered), sized by what glows, at one strength per color mode. Write it
+     as box-shadow: var(--jf-glow-chip) color-mix(in oklch, <color>
+     var(--jf-glow-alpha), transparent). */
+  --jf-glow-alpha: 50%;
+  --jf-glow-dot: 0 0 6px 0;
+  --jf-glow-chip: 0 0 12px -3px;
+  --jf-glow-row: 0 0 20px -8px;
+  --jf-glow-field: 0 0 32px -10px;
+  /* One tint for anything selected, in the accent or the item's own color. */
+  --jf-select-tint: 13%;
+  --jf-fill-selected: color-mix(in oklch, var(--jf-accent) var(--jf-select-tint), transparent);
+
   --jf-surface: color-mix(in oklch, var(--card) 80%, transparent);
   --jf-surface-raised: color-mix(in oklch, var(--card) 72%, transparent);
   /* Menus stay nearly opaque: text must read over anything behind them. */
   --jf-surface-overlay: color-mix(in oklch, var(--popover) 92%, transparent);
+  /* Dialogs sit over a dimmed page, so a little more of it shows through. */
+  --jf-surface-dialog: color-mix(in oklch, var(--popover) 86%, transparent);
   --jf-surface-recessed: color-mix(in oklch, var(--ink, var(--foreground)) 4%, transparent);
   --jf-surface-border: color-mix(in oklch, var(--ink, var(--foreground)) 11%, transparent);
   --jf-blur: blur(18px) saturate(150%);
   --jf-blur-strong: blur(28px) saturate(170%);
   --jf-highlight: inset 0 1px 0 rgb(255 255 255 / 0.6);
-  --jf-glow:
-    0 0 0 1px color-mix(in oklch, var(--jf-accent) 30%, transparent),
-    0 0 18px -4px color-mix(in oklch, var(--jf-accent) 45%, transparent);
-  --jf-glow-strong:
-    0 0 0 1px color-mix(in oklch, var(--jf-accent) 45%, transparent),
-    0 0 28px -4px color-mix(in oklch, var(--jf-accent) 60%, transparent);
+  --jf-glow: var(--jf-glow-row) color-mix(in oklch, var(--jf-accent) var(--jf-glow-alpha), transparent);
+  --jf-glow-strong: var(--jf-glow-field) color-mix(in oklch, var(--jf-accent) var(--jf-glow-alpha), transparent);
   --jf-ring:
     0 0 0 1px color-mix(in oklch, var(--jf-accent) 70%, transparent),
     0 0 0 4px color-mix(in oklch, var(--jf-accent) 18%, transparent);
@@ -189,22 +201,33 @@
      reads on amber in both modes (white on light-theme amber is about 3.5:1). */
   --jf-needs-fill: var(--jf-tone-needs);
   --jf-needs-ink: var(--foreground);
-  --jf-needs-glow: 0 0 10px -2px color-mix(in oklch, var(--jf-tone-needs) 65%, transparent);
+  --jf-needs-glow: var(--jf-glow-chip) color-mix(in oklch, var(--jf-tone-needs) var(--jf-glow-alpha), transparent);
 }
 .dark.jf-glow {
   --jf-highlight: inset 0 1px 0 rgb(255 255 255 / 0.06);
   --jf-needs-ink: var(--background);
-  --jf-fill-selected: color-mix(in oklch, var(--jf-accent) 17%, transparent);
+  --jf-glow-alpha: 60%;
+  --jf-select-tint: 17%;
 }
 
-/* People who ask for less transparency or more contrast get solid surfaces. */
+/* People who ask for less transparency or more contrast get solid surfaces
+   and no glows; a selection keeps its tint, which carries meaning. */
 @media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
-  .jf-glow {
+  /* Both selectors, so dark mode's own values don't win. */
+  .jf-glow,
+  .dark.jf-glow {
     --jf-surface: var(--card);
     --jf-surface-raised: var(--card);
     --jf-surface-overlay: var(--popover);
+    --jf-surface-dialog: var(--popover);
+    --jf-surface-recessed: var(--surface-recessed-solid, var(--muted));
     --jf-surface-border: var(--border);
     --jf-blur: none;
     --jf-blur-strong: none;
+    --jf-glow-alpha: 0%;
+    --jf-glow: 0 0 transparent;
+    --jf-glow-strong: 0 0 transparent;
+    --jf-needs-glow: 0 0 transparent;
+    --jf-highlight: 0 0 transparent;
   }
 }

@@ -115,13 +115,13 @@
     inset 0 0 0 1px color-mix(in oklch, var(--jf-tab-color) 28%, transparent),
     var(--jf-shadow-sm);
 }
-/* Glow: a brighter ring and a glow in the workspace color. Not while focused,
+/* Glow: a tint and a glow in the workspace color, no ring. Not while focused,
    so the shell's focus ring still wins. */
+.jb-flow-shell.jf-glow .jf-workspace-tabs button[aria-selected="true"] {
+  background: color-mix(in oklch, var(--jf-tab-color) var(--jf-select-tint), var(--jf-surface-raised));
+}
 .jb-flow-shell.jf-glow .jf-workspace-tabs button[aria-selected="true"]:not(:focus-visible) {
-  box-shadow:
-    var(--jf-highlight),
-    inset 0 0 0 1px color-mix(in oklch, var(--jf-tab-color) 34%, transparent),
-    0 0 20px -6px color-mix(in oklch, var(--jf-tab-color) 55%, transparent);
+  box-shadow: var(--jf-highlight), var(--jf-glow-chip) color-mix(in oklch, var(--jf-tab-color) var(--jf-glow-alpha), transparent);
 }
 /* Quiet: a neutral fill; the workspace color stays in the tab's dot. */
 .jb-flow-shell.jf-quiet .jf-workspace-tabs button[aria-selected="true"] {
@@ -162,7 +162,7 @@
   flex-shrink: 0;
 }
 .jb-flow-shell.jf-glow .jf-workspace-attention {
-  box-shadow: 0 0 6px color-mix(in oklch, var(--jf-tone-needs) 80%, transparent);
+  box-shadow: var(--jf-glow-dot) color-mix(in oklch, var(--jf-tone-needs) var(--jf-glow-alpha), transparent);
 }
 /* Quiet: the attention mark is a small flat dot. */
 .jb-flow-shell.jf-quiet .jf-workspace-attention {
@@ -681,4 +681,9 @@
   .jf-workspace-attention {
     border: 1px solid CanvasText;
   }
+}
+
+/* Glow: the chosen color is one ring, without the swatch's own edge inside it. */
+.jb-flow-shell.jf-glow .jf-workspace-swatch[aria-checked="true"] {
+  border-color: transparent;
 }

@@ -383,11 +383,10 @@
    gradient and a soft glow. --- */
 .jb-flow-shell.jf-glow .jf-cd-tab[aria-selected="true"]::after {
   background: var(--jf-gradient);
-  box-shadow: 0 0 8px color-mix(in oklch, var(--jf-accent) 50%, transparent);
+  box-shadow: var(--jf-glow-dot) color-mix(in oklch, var(--jf-accent) var(--jf-glow-alpha), transparent);
 }
 .jb-flow-shell.jf-glow .jf-cd-empty-icon {
   background: var(--jf-gradient);
-  box-shadow: 0 0 16px -4px color-mix(in oklch, var(--jf-accent) 60%, transparent);
   color: var(--jf-on-accent);
 }
 

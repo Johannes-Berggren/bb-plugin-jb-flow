@@ -95,7 +95,7 @@ button.jf-pane-chip:hover {
 .jb-flow-shell.jf-glow .jf-pane-chip-state[data-state="needs-you"] {
   box-shadow:
     0 0 0 2px color-mix(in oklch, var(--jf-tone-needs) 28%, transparent),
-    0 0 8px color-mix(in oklch, var(--jf-tone-needs) 70%, transparent);
+    var(--jf-glow-dot) color-mix(in oklch, var(--jf-tone-needs) var(--jf-glow-alpha), transparent);
 }
 .jf-pane-chip-state[data-state="error"] {
   border-color: transparent;
