@@ -2,8 +2,10 @@
 // for threads in a workspace with a conductor. Pure, so the rules are tested
 // apart from gh and bb; conductor.ts carries them out.
 //
-// - CI green on a PR the worker said it would merge: merge it (the repo's own
-//   method, never bypassing protection, only the commit that went green).
+// - CI green on a PR the worker said it would merge, when merging is its last
+//   step: merge it (the repo's own method, never bypassing protection, only
+//   the commit that went green). With more steps after the merge (in its words
+//   or its Progress), wake the worker instead: it merges and carries on.
 // - A merged PR that was the thread's last open one, which the worker meant
 //   to merge: the work is done, so archive the thread.
 // - Green the worker didn't ask about: note it; nobody needs waking.
@@ -19,7 +21,10 @@ export type AutopilotInput = {
   afterGreen?: AfterGreen;
   /** The worker's own words say it merges once checks pass. */
   mergeIntent: boolean;
-  /** Its words name more steps after the merge (deploy, rerun, open the next PR): it has to be woken anyway. */
+  /**
+   * Its words or its Progress name more steps after the merge (deploy, rerun,
+   * open the next PR, check tonight's run): it has to be woken anyway.
+   */
   followUps: boolean;
   /** Its last status report says nothing is left, and its reply asks the user nothing. */
   nothingLeft: boolean;
@@ -95,6 +100,25 @@ export function followUpsAfterMerge(...texts: Array<string | null | undefined>):
     if (after && !NOTHING_LEFT.test(after) && FOLLOW_UP.test(after.replace(CONDITION, ""))) return true;
   }
   return false;
+}
+
+// A Progress line for the merge itself: "CI + merge", "Merge #12", "PR merged".
+const MERGE_MILESTONE = /\bmerg(?:e|es|ed|ing)\b/i;
+
+/**
+ * Whether the report's Progress has an unfinished step after a merge it hasn't
+ * reached yet: "[██████░░░░] CI + merge" followed by "[░░░░░░░░░░] Tonight's
+ * run green". The Next line often names only the merge, so this is where the
+ * rest of the plan shows. Once the worker marks the merge done it already
+ * knows, so nothing is inferred then.
+ */
+export function milestonesAfterMerge(milestones: ReadonlyArray<{ label: string; percent: number }> | null | undefined): boolean {
+  if (!milestones) return false;
+  let at = -1;
+  milestones.forEach((milestone, index) => {
+    if (MERGE_MILESTONE.test(milestone.label)) at = index;
+  });
+  return at >= 0 && milestones[at]!.percent < 100 && milestones.slice(at + 1).some((milestone) => milestone.percent < 100);
 }
 
 const NOTHING_LEFT = /\b(?:nothing (?:pending|left|else|more|to do)|no (?:next step|further steps?|follow-?ups?)|all done)\b/i;

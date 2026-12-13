@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { decide, followUpsAfterMerge, mergeIntent, nothingLeft, waitsForReview, type AutopilotInput } from "./autopilot.ts";
+import { decide, followUpsAfterMerge, mergeIntent, milestonesAfterMerge, nothingLeft, waitsForReview, type AutopilotInput } from "./autopilot.ts";
+import { parseStatusReport } from "./thread-status.ts";
 
 const input = (fields: Partial<AutopilotInput>): AutopilotInput => ({
   kind: "green",
@@ -71,6 +72,49 @@ test("follow-up steps are read from the worker's own words", () => {
   assert.equal(followUpsAfterMerge("#2801 merges itself once CI is green."), false);
   assert.equal(followUpsAfterMerge("Merge once CI is green; nothing pending after that."), false);
   assert.equal(followUpsAfterMerge(null, undefined), false);
+});
+
+test("a step after the merge in the report's Progress counts as a follow-up", () => {
+  // A real report: Next named only the merge, Progress had tonight's run after it.
+  const report = parseStatusReport(
+    [
+      "**Goal:** Fix the failures in last night's browser test run.",
+      "",
+      "**Done:** Fixed all three failures; PR open.",
+      "",
+      "**Next:** Merge #48 once CI is green.",
+      "",
+      "### Progress",
+      "```",
+      "[██████████] Diagnose 3 failures       done",
+      "[██████████] Fix + every-PR checks     done",
+      "[██████░░░░] CI + merge                running  ← here",
+      "[░░░░░░░░░░] Tonight's run green",
+      "```",
+    ].join("\n"),
+    0,
+  );
+  assert.equal(followUpsAfterMerge(report?.next), false);
+  assert.equal(milestonesAfterMerge(report?.milestones), true);
+  // So green wakes the worker to merge and carry on, and a merge someone else made is passed on.
+  assert.equal(decide(input({ afterGreen: "merge", followUps: true })).action, "forward");
+  assert.equal(decide(input({ kind: "merged", afterGreen: "merge", followUps: true })).action, "forward");
+});
+
+test("Progress only adds follow-ups while the merge is still ahead", () => {
+  const steps = (...lines: Array<[string, number]>) => lines.map(([label, percent]) => ({ label, percent }));
+  // The merge is the last step: autopilot merges as before.
+  assert.equal(milestonesAfterMerge(steps(["Fix", 100], ["CI + merge", 60])), false);
+  // Everything after the merge is already done.
+  assert.equal(milestonesAfterMerge(steps(["CI + merge", 60], ["Docs", 100])), false);
+  // The worker already reported the merge, so it knows: a later merged event wakes no one.
+  assert.equal(milestonesAfterMerge(steps(["PR merged", 100], ["Tonight's run green", 0])), false);
+  // The last merge in a stack decides.
+  assert.equal(milestonesAfterMerge(steps(["Merge #1", 100], ["Merge #2", 40], ["Deploy to staging", 0])), true);
+  // No merge line, no Progress: nothing is inferred.
+  assert.equal(milestonesAfterMerge(steps(["Fix", 100], ["Verify", 0])), false);
+  assert.equal(milestonesAfterMerge([]), false);
+  assert.equal(milestonesAfterMerge(null), false);
 });
 
 test("a worker now waiting for a review gets green back, whatever it said when the watch began", () => {
