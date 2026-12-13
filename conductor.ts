@@ -10,7 +10,7 @@
 //   respawned at the next wake-up, with its standing preferences.
 import type { BbPluginApi } from "@get-bb/plugin-sdk";
 import { z } from "zod";
-import { decide, followUpsAfterMerge, mergeIntent, nothingLeft, waitsForReview } from "./autopilot.ts";
+import { decide, followUpsAfterMerge, mergeIntent, milestonesAfterMerge, nothingLeft, waitsForReview } from "./autopilot.ts";
 import { nextMove } from "./decisions.ts";
 import { isGoneError } from "./ci-watch.ts";
 import { gh as runGh } from "./gh.ts";
@@ -275,7 +275,9 @@ export async function createConductor(bb: BbPluginApi, deps: ConductorDeps) {
       kind: event.kind,
       afterGreen: meta.afterGreen,
       mergeIntent: mergeIntent(status?.report?.next, status?.report?.doingNow, status?.latest),
-      followUps: followUpsAfterMerge(status?.report?.next, status?.report?.doingNow, status?.latest),
+      followUps:
+        followUpsAfterMerge(status?.report?.next, status?.report?.doingNow, status?.latest) ||
+        milestonesAfterMerge(status?.report?.milestones),
       // The archive guard verifies the full reply again before taking action.
       nothingLeft: nothingLeft(status?.report?.next ?? /\bNext:\**\s*(.+)/i.exec(status?.latest ?? "")?.[1]),
       hold: waitsForReview(status?.report?.next, status?.report?.blocked, status?.latest),
