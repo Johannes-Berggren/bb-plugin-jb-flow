@@ -42,6 +42,7 @@ import {
 } from "./components/ui/dialog";
 import { WORKSPACE_AMBIENT_EVENT, WORKSPACE_BAR_EVENT } from "./workspace-topbar";
 import { PaneStrip } from "./pane-strip";
+import { PALETTE_EVENT } from "./palette";
 import { createSwipeTracker, swipeTarget, workspaceTabOrder, type SwipeTab } from "./workspace-swipe";
 import "./workspaces.css";
 
@@ -105,18 +106,21 @@ export function WorkspaceTopBar({ flow = null }: { flow?: (NowFlow & SnoozeInfo)
   useEffect(() => {
     if (!isLoading) setWorkspacesEnabled(enabled);
   }, [enabled, isLoading]);
-  return enabled ? <WorkspaceTopBarInner flow={values?.nowQueue === true ? flow : null} snoozeInfo={values?.countSnoozedInTabs === true ? null : flow} showTotals={values?.tabBadgeTotals !== false} /> : null;
+  return enabled ? <WorkspaceTopBarInner flow={values?.nowQueue === true ? flow : null} snoozeInfo={values?.countSnoozedInTabs === true ? null : flow} showTotals={values?.tabBadgeTotals !== false} search={values?.palette === true} /> : null;
 }
 
 function WorkspaceTopBarInner({
   flow,
   snoozeInfo,
   showTotals,
+  search,
 }: {
   flow: (NowFlow & SnoozeInfo) | null;
   snoozeInfo: SnoozeInfo | null;
   /** The thread count beside each tab's name; the waiting-on-you count shows either way. */
   showTotals: boolean;
+  /** A button that opens the JB Flow palette: the way in where there's no keyboard. */
+  search: boolean;
 }) {
   const { state, ready, error, refresh } = useWorkspaces();
   const selected = useSelectedWorkspace();
@@ -301,6 +305,17 @@ function WorkspaceTopBarInner({
           );
         })}
       </div>
+      {search ? (
+        <button
+          type="button"
+          className="jf-workspace-manage"
+          aria-label="Search"
+          title="Search threads, messages, PRs and places"
+          onClick={() => window.dispatchEvent(new CustomEvent(PALETTE_EVENT))}
+        >
+          <Icon name="Search" className="size-4" />
+        </button>
+      ) : null}
       {ready && state.workspaces.length === 0 ? (
         <WorkspaceManager mode="first" />
       ) : (

@@ -83,7 +83,7 @@ export default async function plugin(bb: BbPluginApi) {
       type: "boolean",
       label: "⌘K opens the JB Flow palette",
       description:
-        "BB's Search threads key (⌘K unless you changed it) opens a palette that also finds messages, PRs, workspaces and projects, shows what needs you, and acts on any thread with Tab. BB's own search stays under Open quick palette → Search threads. Off gives the key back to BB.",
+        "BB's Search threads key (⌘K unless you changed it) opens a palette that also finds messages, PRs, workspaces and projects, shows what needs you, and acts on any thread with Tab. With Workspaces on, a Search button in the workspace bar opens it too, for touch screens. BB's own search stays under Open quick palette → Search threads. Off gives the key back to BB and hides the button.",
       default: true,
     },
     tabSwitcher: {
