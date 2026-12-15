@@ -316,6 +316,34 @@ it("opens management outside the sidebar, searches memberships, and preserves ch
   slot.lifecycle.unmount();
 });
 
+it("opens the JB Flow palette from the bar's Search button, shown only with the palette on", async () => {
+  const app = await loadPluginApp(() => import("./app"));
+  const context = {
+    rpc: { workspaces_get: () => state },
+    sidebarThreads: { status: "ready" as const, projects, threads: [hThread], sections: [] },
+  };
+  const off = renderSlot(
+    app.appOverlays.find((overlay) => overlay.id === "workspace-topbar")!,
+    {},
+    { ...context, settings: { workspaces: true, palette: false } },
+  );
+  await off.findByRole("tab", { name: /Acme/ });
+  expect(off.queryByRole("button", { name: "Search" })).toBeNull();
+  off.lifecycle.unmount();
+
+  const opened = vi.fn();
+  window.addEventListener("jb-flow:palette", opened);
+  const on = renderSlot(
+    app.appOverlays.find((overlay) => overlay.id === "workspace-topbar")!,
+    {},
+    { ...context, settings: { workspaces: true, palette: true } },
+  );
+  fireEvent.click(await on.findByRole("button", { name: "Search" }));
+  expect(opened).toHaveBeenCalledTimes(1);
+  window.removeEventListener("jb-flow:palette", opened);
+  on.lifecycle.unmount();
+});
+
 it("shows no workspace bar and filters nothing while the Workspaces setting is off", async () => {
   const app = await loadPluginApp(() => import("./app"));
   const topbar = renderSlot(

@@ -87,7 +87,13 @@ ID to edit it; names must be unique. These commands return JSON.
 On by default (turn off under Settings → JB Flow → **⌘K opens the JB Flow palette**).
 The key BB uses for Search threads (⌘K, or Ctrl+K on Windows and Linux, unless you
 rebound it under Settings → Keyboard) opens JB Flow's palette instead. Press the key
-again or Escape to close it.
+again or Escape to close it. With Workspaces on, the **Search** button in the workspace
+bar opens it too, so it works on a phone or tablet without a keyboard.
+
+Typing matches whole words, word starts and initials (`fb` finds "Fix billing"). Loose
+letters count only when they sit close together in a title, so a name like `alex`
+finds "Alex's review notes" but not "Fix analytics export", which only has those letters
+spread out in order.
 
 - **An empty query shows the sidebar's groups,** in its order, for the workspace tab
   you're in: Pinned, Now (or Needs me with **Now and Focus** off), Stalled, the lanes,

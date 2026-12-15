@@ -126,6 +126,14 @@ test("matchToken prefers word starts and keeps ranges on the original text", () 
   assert.equal(matchToken("fg", "xfooooooooooooog"), null);
 });
 
+test("a name doesn't match letters spread across a title's words", () => {
+  assert.equal(matchToken("stian", "Configure stage lighting and lasers"), null);
+  assert.equal(matchToken("stian", "Ask optimization"), null);
+  assert.equal(matchToken("stian", "Enhance loading state animations"), null);
+  assert.deepEqual(matchToken("stian", "Sync with Stian")?.ranges, [[10, 15]]);
+  assert.ok(matchToken("stian", "Christiansen notes") !== null);
+});
+
 test("loose letter matches only count in titles", () => {
   const flow = { ...input().flow!, threadPrs: { b: [pr(1, "merged", { title: "Pay all endpoints, then test everything" })] } };
   const threads = [thread("a", "Command palette"), thread("b", "Exports")];
