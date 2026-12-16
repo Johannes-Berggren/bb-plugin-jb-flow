@@ -62,6 +62,58 @@ test("blur and masks are written unprefixed", () => {
   assert.deepEqual(offenders, [], "Write backdrop-filter and mask unprefixed.");
 });
 
+/** Every innermost `selector { declarations }` rule, with each selector of a list on its own. */
+function rules(name: string): { selectors: string[]; body: string }[] {
+  const text = withoutComments(readFileSync(name, "utf8"));
+  return [...text.matchAll(/([^{};]+)\{([^{}]*)\}/g)].map((match) => {
+    const selectors: string[] = [];
+    let depth = 0;
+    let current = "";
+    for (const char of match[1]) {
+      if (char === "(") depth++;
+      if (char === ")") depth--;
+      if (char === "," && depth === 0) {
+        selectors.push(current.trim());
+        current = "";
+      } else current += char;
+    }
+    selectors.push(current.trim());
+    return { selectors, body: match[2] };
+  });
+}
+
+test("only menus, popovers and dialogs get a backdrop blur", () => {
+  // A blur makes the GPU draw what's behind it offscreen on every frame.
+  // Something under the timeline, the sidebar or a pane always moves while a
+  // thread works, and on some GPUs the area flickers. Menus, popovers and
+  // dialogs are short-lived and sit over a page that holds still.
+  const transient =
+    /\[role="menu"\]|data-radix-popper-content-wrapper|data-slot="(?:popover|hover-card|select|dropdown-menu|context-menu)-content"|data-slot="(?:dialog|drawer)-overlay"|\[data-jf-dialog(?:-overlay)?\]/;
+  const offenders = css.flatMap((name) =>
+    rules(name)
+      .filter(({ body }) => /backdrop-filter:\s*(?!none\b)/.test(body))
+      .flatMap(({ selectors }) => selectors.filter((selector) => !transient.test(selector)))
+      .map((selector) => `${name}: ${selector}`),
+  );
+  assert.deepEqual(offenders, [], "Use a solid or translucent fill instead of a blur here.");
+});
+
+test("the content sheet doesn't clip its content", () => {
+  // A rounded clip round the timeline costs four offscreen passes per frame
+  // while a thread works (measured), which flickers on some GPUs. The sheet
+  // rounds its own background and covers its corner with a cap instead.
+  const sheet = /app-layout-root"\]\s*>\s*main(?:\s*>\s*\[data-app-content-shell\])?$|\[data-app-content-shell\]$/;
+  const offenders = css.flatMap((name) =>
+    rules(name)
+      .filter(({ selectors, body }) =>
+        selectors.some((selector) => sheet.test(selector)) &&
+        /(?:^|;)\s*(?:overflow(?:-[xy])?:\s*(?:clip|hidden)|clip-path:|contain:[^;]*\bpaint\b|mask(?:-image)?:)/.test(body),
+      )
+      .map(({ selectors }) => `${name}: ${selectors.join(", ")}`),
+  );
+  assert.deepEqual(offenders, [], "Paint a corner cap over the sheet's corner instead of clipping it.");
+});
+
 test("font sizes come from the type scale", () => {
   // Literal sizes bypass the skins' scales (Quiet sets type a step larger).
   // clamp() is allowed for fluid titles.

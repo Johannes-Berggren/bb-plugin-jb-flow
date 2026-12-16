@@ -94,8 +94,10 @@
   --jf-glow: 0 0 transparent;
   --jf-glow-strong: 0 0 transparent;
   --jf-ring: 0 0 0 2px var(--ring);
-  /* An opaque layer for masks (gradient outlines cut out of a filled box). */
+  /* An opaque layer for masks (gradient outlines cut out of a filled box),
+     and the opaque stop for mask gradients. */
   --jf-mask-fill: linear-gradient(#000 0 0);
+  --jf-mask-ink: #000;
 }
 .dark {
   --jf-shadow-sm: 0 1px 2px rgb(0 0 0 / 0.3);
