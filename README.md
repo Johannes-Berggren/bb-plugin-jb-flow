@@ -448,7 +448,8 @@ controls return if the live timeline is unavailable.
 With **Polish the entire BB interface** on, active native command bundles keep running work prominent in a bordered activity
 card with an indeterminate sweep. Earlier completed commands and thinking steps
 fold behind **Show trace**, with a live step count. Errors and explicitly opened
-output stay visible. Native approvals and questions remain outside these bundles.
+output stay visible. The card holds through the pauses between two steps, so the
+timeline doesn't jump. Native approvals and questions remain outside these bundles.
 The enhancement preserves native nodes, controls and output; it restores the
 original view when work finishes, the shell setting is disabled, or the plugin
 unloads. Unrecognized markup stays native. Reduced motion disables the sweep.
