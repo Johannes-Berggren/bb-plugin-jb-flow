@@ -41,7 +41,11 @@ export function createWorkspaceStorage(bb: BbPluginApi, changed: () => void) {
       const all = await list();
       if (input.id !== null && !all.some((workspace) => workspace.id === input.id))
         throw new Error("Workspace no longer exists. Reload and try again.");
+      // Older clients and CLI edits can omit the MCP field. Only an explicit
+      // empty list removes the existing selection.
+      const previous = all.find((workspace) => workspace.id === input.id);
       const next = workspaceSchema.parse({
+        ...(previous?.mcpConnectionIds && { mcpConnectionIds: previous.mcpConnectionIds }),
         ...input,
         id: input.id ?? `ws_${randomUUID().slice(0, 12)}`,
       });

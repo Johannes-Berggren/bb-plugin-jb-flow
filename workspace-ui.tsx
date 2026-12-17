@@ -568,7 +568,7 @@ function WorkspaceManager({ mode }: { mode: "first" | "new" | "manage" }) {
   );
 }
 
-type MembershipField = "projectIds" | "sectionIds" | "pluginIds";
+type MembershipField = "projectIds" | "sectionIds" | "pluginIds" | "mcpConnectionIds";
 /** A new workspace starts with a color of its own, which the form lets you change or clear. */
 const emptyWorkspace = (existing: readonly Workspace[]): Workspace => ({
   id: "",
@@ -615,7 +615,28 @@ export function WorkspaceSettings({ startNew = false }: { startNew?: boolean } =
   useEffect(() => {
     if (ready && state.workspaces.length === 0 && editing === null) setEditing(emptyWorkspace(state.workspaces));
   }, [ready, state.workspaces.length, editing]);
-  const [field, setField] = useState<MembershipField>("projectIds");
+  const { values } = useSettings();
+  const showMcp = values?.workspaces === true && values.workspaceMcp === true;
+  const [tab, setField] = useState<MembershipField>("projectIds");
+  const field = tab === "mcpConnectionIds" && !showMcp ? "projectIds" : tab;
+  const [mcp, setMcp] = useState<{
+    error: string | null;
+    connections: Array<{ id: string; name: string; slug: string; unavailable: string | null }>;
+  } | null>(null);
+  const [retry, setRetry] = useState(0);
+  const lastRetry = useRef(0);
+  useEffect(() => {
+    if (field !== "mcpConnectionIds") return;
+    let mounted = true;
+    setMcp(null);
+    const reconcile = retry !== lastRetry.current;
+    lastRetry.current = retry;
+    void rpc.call("workspace_mcp", { retry: reconcile }).then(
+      (result) => { if (mounted) setMcp(result); },
+      () => { if (mounted) setMcp({ error: "Couldn’t load MCP connections.", connections: [] }); },
+    );
+    return () => { mounted = false; };
+  }, [field, rpc, retry]);
   const [query, setQuery] = useState("");
   const [message, setMessage] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
@@ -635,6 +656,8 @@ export function WorkspaceSettings({ startNew = false }: { startNew?: boolean } =
       ...catalog.map((plugin) => [plugin.id, plugin] as const),
     ]).values(),
   ];
+  const connections = mcp?.connections ?? [];
+  const missing = (active?.mcpConnectionIds ?? []).filter(id => !connections.some(c => c.id === id));
   const groups = [
     {
       field: "projectIds",
@@ -654,10 +677,18 @@ export function WorkspaceSettings({ startNew = false }: { startNew?: boolean } =
       entries: plugins,
       hint: "Tools can belong to several workspaces. Tools in no workspace are shared everywhere.",
     },
+    ...(showMcp ? [{
+      field: "mcpConnectionIds",
+      title: "MCP",
+      entries: [...connections, ...missing.map(id => ({ id, name: id, slug: "", unavailable: "Unavailable" }))],
+      hint: "Choose connections for this workspace’s threads. In BB’s MCP settings, use a global connection that’s off by default and has no project overrides.",
+    } as const] : []),
   ] as const;
+  const selectedIds = active?.[field] ?? [];
   const group = groups.find((group) => group.field === field)!;
   const entries = group.entries.filter((entry) =>
-    entry.name.toLowerCase().includes(query.toLowerCase()),
+    entry.name.toLowerCase().includes(query.toLowerCase()) ||
+      ("slug" in entry && entry.slug.toLowerCase().includes(query.toLowerCase())),
   );
   function edit(workspace: Workspace) {
     setViewedId(workspace.id);
@@ -720,6 +751,10 @@ export function WorkspaceSettings({ startNew = false }: { startNew?: boolean } =
                 id: active.id || null,
               });
               setViewedId(saved.id);
+              if (field === "mcpConnectionIds") {
+                const result = await rpc.call("workspace_mcp", { retry: false });
+                setMcp(result);
+              }
             });
           }}
         >
@@ -780,12 +815,22 @@ export function WorkspaceSettings({ startNew = false }: { startNew?: boolean } =
                 }}
               >
                 {group.title}
-                <span>{active[group.field].length}</span>
+                <span>{active[group.field]?.length ?? 0}</span>
               </button>
             ))}
           </div>
           <div className="jf-membership-body">
             <p className="jf-membership-hint">{group.hint}</p>
+            {field === "mcpConnectionIds" && (
+              <div className="jf-mcp-status">
+                {!mcp ? <span role="status">Loading MCP connections…</span> :
+                  mcp.error ? <span role="alert">{mcp.error}</span> :
+                  <span>Manual thread overrides take priority. Check provider connections separately.</span>}
+                <Button size="sm" type="button" variant="ghost" disabled={!mcp || busy} onClick={() => setRetry(n => n + 1)}>
+                  {mcp?.error ? "Retry" : "Refresh"}
+                </Button>
+              </div>
+            )}
             <div className="jf-membership-search">
               <Icon name="Search" className="size-4" />
               <Input
@@ -802,28 +847,32 @@ export function WorkspaceSettings({ startNew = false }: { startNew?: boolean } =
             >
               {entries.map((entry) => {
                 const owner =
-                  field !== "pluginIds"
+                  field !== "pluginIds" && field !== "mcpConnectionIds"
                     ? state.workspaces.find(
                         (workspace) =>
                           workspace.id !== active.id &&
                           workspace[field].includes(entry.id),
                       )
                     : undefined;
+                const connection = field === "mcpConnectionIds" ? connections.find(c => c.id === entry.id) : null;
+                const selected = selectedIds.includes(entry.id);
+                const reason = field === "mcpConnectionIds" ? (connection ? connection.unavailable : "Unavailable") : null;
                 return (
                   <label className="jf-membership-row" key={entry.id}>
                     <Checkbox
-                      checked={active[field].includes(entry.id)}
-                      disabled={busy}
+                      checked={selected}
+                      disabled={busy || (!!reason && !selected) || (field === "mcpConnectionIds" && !mcp)}
                       onCheckedChange={() =>
                         setEditing({
                           ...active,
-                          [field]: active[field].includes(entry.id)
-                            ? active[field].filter((id) => id !== entry.id)
-                            : [...active[field], entry.id],
+                          [field]: selected
+                            ? selectedIds.filter((id) => id !== entry.id)
+                            : [...selectedIds, entry.id],
                         })
                       }
                     />
-                    <span>{entry.name}</span>
+                    <span>{entry.name}{connection && connection.slug !== entry.name ? ` · ${connection.slug}` : ""}</span>
+                    {reason && <small>{reason}</small>}
                     {owner && (
                       <small
                         title={`Selecting this moves it from ${owner.name}`}
@@ -834,10 +883,11 @@ export function WorkspaceSettings({ startNew = false }: { startNew?: boolean } =
                   </label>
                 );
               })}
-              {entries.length === 0 && (
+              {entries.length === 0 && (field !== "mcpConnectionIds" || (mcp && !mcp.error)) && (
                 <p className="jf-membership-empty">
                   {query
                     ? "No matches found."
+                    : field === "mcpConnectionIds" ? "Add a connection in BB → Settings → MCP connections, then refresh."
                     : `No ${group.title.toLowerCase()} yet.`}
                 </p>
               )}

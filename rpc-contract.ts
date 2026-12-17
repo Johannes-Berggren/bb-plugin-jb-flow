@@ -155,6 +155,13 @@ export const rpcContract = defineRpcContract({
   conductor_stop: { input: z.object({ workspaceId: z.string().min(1).max(80) }), output: z.object({ ok: z.boolean() }) },
   conductor_wake: { input: z.object({ workspaceId: z.string().min(1).max(80) }), output: z.object({ result: z.string() }) },
   workspaces_get: { input: z.null(), output: workspaceStateSchema },
+  workspace_mcp: {
+    input: z.object({ retry: z.boolean() }),
+    output: z.object({
+      error: z.string().nullable(),
+      connections: z.array(z.object({ id: z.string(), name: z.string(), slug: z.string(), unavailable: z.string().nullable() })),
+    }),
+  },
   workspace_save: { input: workspaceSchema.extend({ id: z.string().nullable() }), output: workspaceSchema },
   workspace_remove: { input: z.object({ id: z.string() }), output: z.object({ ok: z.boolean() }) },
   workspace_assign: { input: z.object({ threadId: z.string(), workspaceId: z.string().nullable(), automatic: z.boolean() }), output: z.object({ ok: z.boolean() }) },

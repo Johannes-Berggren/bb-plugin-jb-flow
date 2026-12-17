@@ -21,6 +21,8 @@ export const workspaceSchema = z.object({
   projectIds: ids,
   sectionIds: ids,
   pluginIds: ids,
+  /** IDs only. The gateway owns credentials and connection details. */
+  mcpConnectionIds: ids.optional(),
   sectionOrder: ids,
   /** Split the unsectioned Active lane into one group per project. */
   groupByProject: z.boolean().optional(),

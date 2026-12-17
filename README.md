@@ -17,7 +17,7 @@ Start in **All** to see decisions across projects. If you've selected another si
 
 ## Requirements
 
-- BB 0.49 or later with Plugin SDK 0.6.132 or later.
+- BB 0.52 or later with Plugin SDK 0.6.132 or later.
 - The [GitHub CLI](https://cli.github.com) (`gh`), logged in with `gh auth login`, for everything PR-related: PR tracking, `wait_for_ci`, `pr_status`, the release watcher and the Unreleased section. Repos must be on github.com. Snooze, the digest and the Triage list work without it.
 - Auto-continue after usage limits recognises Claude Code's limit message only. Everything else works with any provider.
 
@@ -81,6 +81,20 @@ bb jb-flow workspaces remove <workspace-id>
 
 `save` returns the saved workspace, including its generated ID. Pass an existing
 ID to edit it; names must be unique. These commands return JSON.
+
+### Workspace MCP connections
+
+Off by default. Give threads in different workspaces different accounts for the same service.
+
+1. Enable **MCP connections** in BB’s experiments. In **Settings → MCP connections**, add a dedicated connection for each account and sign in. Choose a global connection with its default **off** and no project overrides. Keep shared connections separate.
+2. In **Settings → JB Flow**, turn on **Workspaces** and **Workspace MCP connections**.
+3. Edit a workspace, open **MCP**, check the connections and save. Select a connection in multiple workspaces to share it between them. Selecting **All** in the sidebar never grants access.
+
+JB Flow uses each thread’s workspace, including the project default, section, inherited parent and manual moves. It writes individual thread grants through BB’s gateway, including for hidden threads. It checks access before normal message dispatch and removes its grants on moves, archive, workspace removal or when you turn the setting off. Use **Refresh** or **Retry** on the MCP tab after a connection changes. If BB cannot verify a required change, a normal send to that thread fails with a warning.
+
+BB owns sign-in and credentials. JB Flow stores connection IDs and tracks the grants it made. Manual thread switches, shared gateway access and integrations configured directly in your agent remain independent. Check those separately for account overlap. A workspace move keeps the conversation history. BB’s **Send now** bypasses dispatch checks, and an existing provider session may need a restart to discover new tools.
+
+Before disabling or uninstalling JB Flow, turn off **Workspace MCP connections** while the gateway is available so BB can remove the grants. If the gateway was unavailable, restore it and reload JB Flow to retry cleanup.
 
 ### Command palette (⌘K)
 
