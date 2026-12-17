@@ -7,7 +7,12 @@
 
    Performance rules: blur only small or static layers (menus, popovers, the
    dim layer behind dialogs). Large panels that repaint while you type or
-   step (palette, switcher, sidebar) get translucent tints, not their own blur. */
+   step (palette, switcher, sidebar) get translucent tints, not their own blur.
+   Nothing that floats over content that scrolls or animates gets a blur
+   either, and no rounded clip (overflow, clip-path, mask) goes round such
+   content. Each one makes the GPU draw the area offscreen on every frame
+   while a thread works, which flickers on some GPUs; round corners with a
+   cap painted over them instead. */
 
 /* --- Ambient light ----------------------------------------------------- */
 /* The active workspace tints the light; All and no workspace use the accent pair. */
@@ -25,9 +30,11 @@
   text-rendering: optimizeLegibility;
   font-feature-settings: "cv11", "ss01", "ss03";
 }
-.jb-flow-shell.jf-glow body {
-  background-color: var(--sidebar, var(--canvas, var(--background)));
-  background-image:
+/* The lit page, as one value: the content sheet's corner cap and the
+   sidebar's sticky heading paint it too. */
+.jb-flow-shell.jf-glow {
+  --jf-page-color: var(--sidebar, var(--canvas, var(--background)));
+  --jf-page-light:
     radial-gradient(
       55% 60% at 0% 0%,
       color-mix(in oklch, var(--jf-ambient) 24%, transparent),
@@ -43,10 +50,9 @@
       color-mix(in oklch, var(--jf-ambient-2) 12%, transparent),
       transparent 70%
     );
-  background-attachment: fixed;
 }
-.dark.jb-flow-shell.jf-glow body {
-  background-image:
+.dark.jb-flow-shell.jf-glow {
+  --jf-page-light:
     radial-gradient(
       55% 60% at 0% 0%,
       color-mix(in oklch, var(--jf-ambient) 20%, transparent),
@@ -63,6 +69,11 @@
       transparent 70%
     );
 }
+.jb-flow-shell.jf-glow body {
+  background-color: var(--jf-page-color);
+  background-image: var(--jf-page-light);
+  background-attachment: fixed;
+}
 
 /* --- Chrome: with Glow, the sidebar and workspace bar float over the light */
 .jb-flow-shell.jf-glow [data-sidebar="panel"] {
@@ -77,11 +88,14 @@
   border-bottom-color: transparent;
   background: transparent;
 }
-/* Sticky headings inside the sidebar list: rows scroll under them, so this
-   small bar gets real blur. */
+/* Sticky headings inside the sidebar list: rows scroll under them, and the
+   rows of working threads animate, so no blur. The bar paints the lit page
+   itself, fixed to the window like the page's light, so it looks like the
+   sidebar around it and hides the rows that pass under it. */
 .jb-flow-shell.jf-glow .jf-triage-heading-sticky {
-  background: color-mix(in oklch, var(--sidebar, var(--canvas)) 70%, transparent);
-  backdrop-filter: var(--jf-blur);
+  background-color: var(--jf-page-color);
+  background-image: var(--jf-page-light);
+  background-attachment: fixed;
 }
 .jb-flow-shell [data-nav-rail-item] :is(button, a) {
   border-radius: var(--jf-radius-md);
@@ -95,12 +109,14 @@
 }
 
 /* --- The content sheet (Glow): on desktop, content sits on a raised sheet
-   beside the sidebar. Phones slide the sidebar over the content, so no sheet. */
+   beside the sidebar. Phones slide the sidebar over the content, so no sheet.
+   The sheet does not clip its content to its rounded corner: a rounded clip
+   round the timeline costs four offscreen passes on every frame while a
+   thread works. Its own background, outline and shadow follow the corner,
+   and a cap paints the lit page over whatever the content draws outside it.
+   The cap's light is fixed to the window, like the page's, so the two line up. */
 @media (min-width: 768px) {
   .jb-flow-shell.jf-glow [data-testid="app-layout-root"] > main {
-    /* clip, not hidden: no new scroll container, sticky headers keep working,
-       and fixed-position descendants are not clipped. */
-    overflow: clip;
     outline: 1px solid var(--jf-surface-border);
     outline-offset: -1px;
     box-shadow: var(--jf-shadow-lg);
@@ -108,6 +124,30 @@
   .jb-flow-shell.jf-glow [data-testid="app-layout-root"] > main,
   .jb-flow-shell.jf-glow [data-testid="app-layout-root"] > main > [data-app-content-shell] {
     border-start-start-radius: var(--jf-radius-xl);
+  }
+  .jb-flow-shell.jf-glow [data-testid="app-layout-root"] > main::before {
+    --jf-corner-at: 100% 100%;
+    content: "";
+    position: absolute;
+    /* Over the page header and split-pane frames (22); under bb's sidebar
+       resize handle (30), which overlaps this edge, and anything portaled. */
+    z-index: 29;
+    inset-block-start: 0;
+    inset-inline-start: 0;
+    inline-size: var(--jf-radius-xl);
+    block-size: var(--jf-radius-xl);
+    background-color: var(--jf-page-color);
+    background-image: var(--jf-page-light);
+    background-attachment: fixed;
+    mask: radial-gradient(
+      circle at var(--jf-corner-at),
+      transparent calc(var(--jf-radius-xl) - 0.25px),
+      var(--jf-mask-ink) calc(var(--jf-radius-xl) + 0.25px)
+    );
+    pointer-events: none;
+  }
+  .jb-flow-shell.jf-glow [data-testid="app-layout-root"] > main:dir(rtl)::before {
+    --jf-corner-at: 0% 100%;
   }
 }
 .jb-flow-shell.jf-glow [data-app-content-shell] {
@@ -233,27 +273,16 @@
 }
 
 /* --- Composer: a card that lights up when you write (with Glow) ----------- */
+/* The composer floats over the timeline, which scrolls and streams under it,
+   so it is a solid card: glass here would re-blur on every frame. */
 .jb-flow-shell form[data-promptbox] {
   border-color: var(--jf-surface-border);
   border-radius: var(--jf-radius-xl);
   box-shadow: var(--jf-highlight), var(--jf-shadow-md);
-  /* The glass sits on ::before: a blur on the form itself would become the
-     containing block for any fixed-position menu inside it. */
-  isolation: isolate;
-  background: transparent;
+  background: var(--card);
   transition:
     border-color var(--jf-dur) var(--jf-ease),
     box-shadow var(--jf-dur-slow) var(--jf-ease);
-}
-.jb-flow-shell form[data-promptbox]::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  z-index: -1;
-  border-radius: inherit;
-  background: var(--jf-surface);
-  backdrop-filter: var(--jf-blur);
-  pointer-events: none;
 }
 .jb-flow-shell.jf-glow form[data-promptbox]::after {
   content: "";
@@ -358,8 +387,10 @@
   }
 }
 @media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
-  .jb-flow-shell.jf-glow body {
-    background-image: none;
+  /* Both selectors, so dark mode's own light doesn't win. */
+  .jb-flow-shell.jf-glow,
+  .dark.jb-flow-shell.jf-glow {
+    --jf-page-light: none;
   }
   .jb-flow-shell.jf-glow [data-app-content-shell] {
     background: var(--canvas, var(--background));

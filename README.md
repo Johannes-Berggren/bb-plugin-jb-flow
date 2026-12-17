@@ -329,7 +329,8 @@ BB in one of two skins, chosen under **Skin**:
   spacing, whitespace instead of boxes and lines, and slow, soft motion.
 - **Glow** is a glass look. A soft backdrop takes the selected workspace's
   color, and the sidebar and bars are translucent over it. The main content sits
-  on a raised sheet, and the thread header and composer are frosted. One accent
+  on a raised sheet. Menus, popovers and dialogs are frosted; the composer is a
+  solid card, because the conversation scrolls under it. One accent
   gradient marks the primary action, the selection, the recommended reply and
   progress. Amber marks what needs you, and a soft glow is kept for a state:
   focus, the selected row and tab, and threads that need you. With reduced
