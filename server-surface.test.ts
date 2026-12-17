@@ -146,6 +146,7 @@ describe("server surface", () => {
         "wakeup_cancel",
         "wakeups_get",
         "workspace_assign",
+        "workspace_mcp",
         "workspace_remove",
         "workspace_save",
         "workspaces_get",
@@ -219,12 +220,15 @@ describe("server surface", () => {
       Object.fromEntries(Object.entries(registrations.threadEventHandlers).filter(([, count]) => count > 0)),
     ).toMatchInlineSnapshot(`
       {
-        "experimental_thread.events": 1,
+        "experimental_thread.events": 2,
+        "experimental_thread.parentChanged": 1,
         "thread.active": 4,
-        "thread.archived": 6,
-        "thread.deleted": 4,
+        "thread.archived": 7,
+        "thread.created": 1,
+        "thread.deleted": 5,
         "thread.failed": 1,
         "thread.idle": 7,
+        "thread.unarchived": 1,
       }
     `);
   });

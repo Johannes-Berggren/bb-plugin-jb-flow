@@ -9,6 +9,7 @@ export default defineConfig({
     setupFiles: ["./vitest.setup.ts"],
     include: [
       "workspaces.test.ts",
+      "workspace-mcp.test.ts",
       "workspaces.ui.test.tsx",
       "shell-appearance.ui.test.tsx",
       "pane-appearance.ui.test.tsx",

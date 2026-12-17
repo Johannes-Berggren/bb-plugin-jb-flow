@@ -7,7 +7,7 @@ description: Organise BB projects, threads, sections and tools into workspaces; 
 
 ## Workspaces
 
-Requires BB 0.49 or later with Plugin SDK 0.6.132 or later. The workspace navigation provider can be
+Requires BB 0.52 or later with Plugin SDK 0.6.132 or later. The workspace navigation provider can be
 selected under Settings → Appearance → Sidebar navigation. Workspaces group
 projects, sections and tool navigation; they do not isolate credentials,
 permissions or background plugin execution.
@@ -26,6 +26,23 @@ RPC equivalents are `workspaces_get(null)`, `workspace_save(workspace)`,
 `workspace_remove({ id })`, and
 `workspace_assign({ threadId, workspaceId, automatic })`. `automatic: true`
 removes an override; `workspaceId: null, automatic: false` forces No workspace.
+
+### Workspace MCP connections
+
+Optional, off by default. Enable BB’s MCP connections experiment and both
+**Workspaces** and **Workspace MCP connections** in JB Flow. Use Settings →
+JB Flow → Workspaces → MCP to choose dedicated global connections with the
+default switched off and no project overrides. Leave shared connections in BB.
+Configure sign-in only through BB. Never put secrets or server URLs in a workspace.
+
+`workspace_mcp({ retry: false })` lists connection names, slugs, IDs and
+eligibility. With `retry: true` it also reconciles grants. A workspace save
+accepts `mcpConnectionIds` (IDs, not slugs). Omit the field to preserve the
+selection or pass `[]` to clear it. Only change access at the user’s request.
+The thread’s resolved workspace controls its grants, including on manual moves
+and before normal dispatch. Independent provider connections and manual thread
+switches can still grant access. Turn the feature off with the gateway available
+before disabling or removing the plugin to clear grants.
 
 ## Sidebar views
 

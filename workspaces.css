@@ -302,8 +302,21 @@
   height: 34px;
   font-size: var(--jf-text-base);
 }
+.jf-mcp-status {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 8px;
+  color: var(--muted-foreground);
+  font-size: var(--jf-text-xs);
+}
+.jf-mcp-status [role="alert"] {
+  color: var(--destructive-text, var(--foreground));
+}
 .jf-membership-tabs {
   display: flex;
+  flex-wrap: wrap;
   padding-inline: 24px;
   gap: 22px;
   border-bottom: 1px solid var(--jf-surface-border);

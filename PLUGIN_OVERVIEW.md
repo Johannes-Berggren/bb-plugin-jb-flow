@@ -8,13 +8,14 @@ Start in **All** to use this across projects. With **Settings → Appearance →
 
 - **Last updated** lists the workspace's threads by most recent update, with a collapsible **Snoozed** section below. Switch back to **Triage** for your grouped view.
 - **Catch up** shows unread threads one at a time with their live conversation. Reply, keep an update unread or snooze it until later.
+- **Workspace MCP connections** lets you choose dedicated BB gateway connections per workspace. It starts off. Shared connections and provider sign-ins keep their own settings.
 - **Workspaces** group projects, threads and tools. The command palette searches threads, messages and pull requests within the selected workspace.
 - **Focus and due dates** keep a time-sensitive thread in Now. The agent can call `set_thread_due` or use `snooze_thread` for a reminder.
 - **PR and CI watches** let an agent call `wait_for_ci` and finish its turn. When checks finish or a review arrives, the thread gets an update.
 
 ## Requirements and settings
 
-Requires BB 0.49 or later with Plugin SDK 0.6.132 or later. Triage and replies work with your existing BB projects. GitHub features require a github.com repository and a signed-in GitHub CLI.
+Requires BB 0.52 or later with Plugin SDK 0.6.132 or later. Triage and replies work with your existing BB projects. GitHub features require a github.com repository and a signed-in GitHub CLI.
 
 Settings let you switch the restyle, workspace navigation, keyboard shortcuts and agent status reports on or off. The optional workspace conductor and auto-continue after a usage limit use agent quota when enabled. Both start off.
 

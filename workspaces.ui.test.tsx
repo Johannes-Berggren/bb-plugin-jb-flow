@@ -445,3 +445,62 @@ it("hides the thread counts on the tabs when asked, and keeps the waiting-on-you
   expect(document.querySelector(".jf-workspace-tab-count")).toBeNull();
   bar.lifecycle.unmount();
 });
+
+it("shows eligible MCP connections only when enabled and saves their IDs separately from navigation tools", async () => {
+  const app = await loadPluginApp(() => import("./app"));
+  const save = vi.fn((workspace: unknown) => workspace);
+  const catalog = vi.fn(() => ({
+    error: null,
+    connections: [
+      { id: "a1", slug: "service-one", name: "Service", unavailable: null },
+      { id: "a2", slug: "shared", name: "Broad", unavailable: "On by default" },
+    ],
+  }));
+  const render = (workspaceMcp: boolean) => renderSlot(
+    app.settingsSections.find(section => section.id === "workspaces")!, {},
+    {
+      settings: { workspaces: true, workspaceMcp },
+      rpc: { workspaces_get: () => state, workspace_save: save, workspace_mcp: catalog },
+      sidebarThreads: { status: "ready", projects, threads: [], sections: [] },
+      sdk: { plugins: { list: async () => ({ plugins: [] }) } },
+    },
+  );
+  const off = render(false);
+  await off.findByRole("button", { name: "Edit Acme" });
+  expect(off.queryByRole("button", { name: /MCP/ })).toBeNull();
+  off.lifecycle.unmount();
+  const view = render(true);
+  fireEvent.click(await view.findByRole("button", { name: "Edit Acme" }));
+  expect(catalog).not.toHaveBeenCalled();
+  fireEvent.click(view.getByRole("button", { name: /MCP/ }));
+  const option = await view.findByRole("checkbox", { name: /Service/ });
+  expect(view.getByRole("checkbox", { name: /Broad/ }).hasAttribute("disabled")).toBe(true);
+  fireEvent.click(option);
+  fireEvent.click(view.getByRole("button", { name: "Save workspace" }));
+  await waitFor(() => expect(save).toHaveBeenCalled());
+  expect(save.mock.calls[0]![0]).toMatchObject({ id: "acme", mcpConnectionIds: ["a1"], pluginIds: state.workspaces[0]!.pluginIds });
+  view.lifecycle.unmount();
+});
+
+it("keeps a saved connection removable while the gateway is unavailable, and can retry", async () => {
+  const app = await loadPluginApp(() => import("./app"));
+  const catalog = vi.fn()
+    .mockResolvedValueOnce({ error: "Gateway unavailable", connections: [] })
+    .mockResolvedValue({ error: null, connections: [{ id: "saved", slug: "service", name: "Service", unavailable: null }] });
+  const view = renderSlot(app.settingsSections.find(section => section.id === "workspaces")!, {}, {
+    settings: { workspaces: true, workspaceMcp: true },
+    rpc: {
+      workspaces_get: () => ({ ...state, workspaces: [{ ...state.workspaces[0], mcpConnectionIds: ["saved"] }] }),
+      workspace_mcp: catalog,
+    },
+    sidebarThreads: { status: "ready", projects, threads: [], sections: [] },
+    sdk: { plugins: { list: async () => ({ plugins: [] }) } },
+  });
+  fireEvent.click(await view.findByRole("button", { name: /MCP/ }));
+  expect((await view.findByRole("alert")).textContent).toBe("Gateway unavailable");
+  expect(view.getByRole("checkbox", { name: /saved/ }).getAttribute("aria-checked")).toBe("true");
+  fireEvent.click(view.getByRole("button", { name: "Retry" }));
+  expect((await view.findByRole("checkbox", { name: /Service/ })).getAttribute("aria-checked")).toBe("true");
+  expect(catalog.mock.calls.at(-1)![0]).toEqual({ retry: true });
+  view.lifecycle.unmount();
+});

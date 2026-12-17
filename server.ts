@@ -39,6 +39,7 @@ import { createUnreleased } from "./unreleased";
 import { autoContinueOverridesFor, createWakeups } from "./wakeups";
 import { createWatchers } from "./watchers";
 import { createWorkspaceStorage } from "./workspace-storage";
+import { withWorkspaceMcp } from "./workspace-mcp";
 
 export { rpcContract } from "./rpc-contract";
 export type {
@@ -60,6 +61,12 @@ export default async function plugin(bb: BbPluginApi) {
       description:
         "Tabs across the top of BB that group projects, threads, sections and plugin tools. Off shows everything as before.",
       default: true,
+    },
+    workspaceMcp: {
+      type: "boolean",
+      label: "Workspace MCP connections",
+      description: "Choose dedicated, default-off BB MCP connections in each workspace. Turn this off before uninstalling to remove the thread access JB Flow granted. Requires Workspaces and BB’s MCP connections experiment.",
+      default: false,
     },
     workspaceSwipe: {
       type: "boolean",
@@ -336,7 +343,9 @@ export default async function plugin(bb: BbPluginApi) {
   const staleDigest = createStaleDigest(bb, { settings, changed, getSnoozes, listAllActiveThreads, conductor: conductorWiring.current });
   const { getKept, buildDigest, readDigest, archive } = staleDigest;
   registerDueFromStatus(bb, { settings, nowStore });
-  const workspaces = createWorkspaceStorage(bb, changed);
+  const initial = await settings.get();
+  const workspaces = await withWorkspaceMcp(bb, createWorkspaceStorage(bb, changed), initial);
+  settings.onChange((next) => workspaces.settingsChanged(next));
   const nowAndNext = createNowQueue(bb, {
     settings,
     awaiting,
@@ -382,6 +391,7 @@ export default async function plugin(bb: BbPluginApi) {
     ...threadPreviewRpc(bb),
     ...conductorWiring.rpc,
     workspaces_get: () => workspaces.read(),
+    workspace_mcp: ({ retry }) => workspaces.catalog(retry),
     workspace_save: (input) => workspaces.save(input),
     workspace_remove: async ({ id }) => { await workspaces.remove(id); return { ok: true }; },
     workspace_assign: async ({ threadId, workspaceId, automatic }) => { await workspaces.assign(threadId, workspaceId, automatic); return { ok: true }; },

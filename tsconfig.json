@@ -95,6 +95,7 @@
     "workspace-client.tsx",
     "workspace-ui.tsx",
     "workspace-storage.ts",
+    "workspace-mcp.test.ts",
     "workspaces.test.ts",
     "workspaces.ui.test.tsx",
     "workspace-topbar.ts",
