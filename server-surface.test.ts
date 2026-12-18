@@ -317,6 +317,60 @@ describe("server handlers", () => {
     expect((await harness.runCli(["wake-now"])).stdout).toBe("Woke 0 thread(s).");
   });
 
+  it("backfills open blockers and replaces or clears them as work resumes", async () => {
+    const t = thread("thr_a", { latestAttentionAt: 10, lastReadAt: 20 });
+    const { bb, harness, send } = host({
+      threads: [t],
+      output: "**Goal:** Check production.\n**Blocked:** Waiting for production rollout.",
+      settings: { nowQueue: true },
+    });
+    await bb.storage.kv.set("awaitingVersion", 14);
+    await plugin(bb);
+    const service = harness.runService("awaiting-backfill");
+    try {
+      await vi.waitFor(async () => expect((await state(harness)).blockers).toEqual({ thr_a: "release" }));
+      expect(await harness.callRpc("needs_me_queue", null)).toEqual({ threadIds: [] });
+      expect(send).not.toHaveBeenCalled();
+      const idle = (lastAssistantText: string) =>
+        harness.emitThreadEvent("thread.idle", { thread: t, lastAssistantText } as never);
+      await idle("**Done:** Ready.\n**Blocked:** The console needs you to sign in.");
+      expect((await state(harness)).blockers).toEqual({ thr_a: "signIn" });
+      expect(await harness.callRpc("needs_me_queue", null)).toEqual({ threadIds: ["thr_a"] });
+      await harness.emitThreadEvent("thread.active", { thread: t } as never);
+      expect((await state(harness)).blockers).toEqual({});
+      await idle("Waiting for release.");
+      await idle("Finished.");
+      expect((await state(harness)).blockers).toEqual({});
+      await idle("Sign in to continue.");
+      await harness.emitThreadEvent("thread.archived", { thread: t } as never);
+      expect((await state(harness)).blockers).toEqual({});
+    } finally {
+      service.controller.abort();
+      await service.done;
+    }
+  });
+
+  it("does not revive old blockers when a live event wins a race with backfill", async () => {
+    const threads = [thread("thr_first"), thread("thr_next")];
+    const { bb, harness } = host({ threads });
+    let finish!: (result: { output: string }) => void;
+    const pending = new Promise<{ output: string }>((resolve) => { finish = resolve; });
+    harness.sdk.stub("threads.output", () => pending);
+    await plugin(bb);
+    const service = harness.runService("awaiting-backfill");
+    try {
+      await vi.waitFor(() => expect(harness.sdk.callsTo("threads.output")).toHaveLength(1));
+      for (const thread of threads) await harness.emitThreadEvent("thread.active", { thread } as never);
+      finish({ output: "Please sign in to continue." });
+      await vi.waitFor(async () => expect(await bb.storage.kv.get("awaitingVersion")).toBeDefined());
+      expect((await state(harness)).blockers).toEqual({});
+      expect(harness.sdk.callsTo("threads.output")).toHaveLength(1);
+    } finally {
+      service.controller.abort();
+      await service.done;
+    }
+  });
+
   it("stores tags, section order and section projects in the state", async () => {
     const { bb, harness } = host();
     await plugin(bb);
@@ -330,6 +384,7 @@ describe("server handlers", () => {
     expect(Object.keys(after).sort()).toMatchInlineSnapshot(`
       [
         "awaiting",
+        "blockers",
         "due",
         "focused",
         "laneSections",

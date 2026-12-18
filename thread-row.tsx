@@ -20,7 +20,7 @@ import { Icon } from "@/components/ui/icon";
 import { cn } from "@/lib/utils";
 import { tone } from "./tone";
 import { DragContext } from "./drag";
-import { replyQueued } from "./needs-me";
+import { replyQueued, type Blocker } from "./needs-me";
 import { ago } from "./palette-model";
 import { arrowAction } from "./subthreads";
 
@@ -168,8 +168,8 @@ function ThreadRowView({
   focused: boolean;
   /** Missing when Now and Focus is turned off. */
   onToggleFocus: (() => void) | undefined;
-  /** On a Now or Moving row: who holds the thread, and for how long. */
-  reason: { text: string; urgent: boolean; detail?: string; showPr?: boolean } | undefined;
+  /** Why the row needs attention or is waiting. */
+  reason: { text: string; urgent: boolean; detail?: string; showPr?: boolean; blocker?: Blocker } | undefined;
   /** This thread's deadline, if it has one. */
   due: FlowState["due"][string] | undefined;
   /** Missing when Now and Focus is turned off. */
@@ -218,7 +218,7 @@ function ThreadRowView({
   const pullRequest = useBranchPr(thread.environment?.id);
   const prs = threadPrs(createdPrs, pullRequest);
   const run = busy ? runInfo(running, now) : null;
-  const status = rowStatus(thread, busy, watching, prs, run);
+  const status = rowStatus(thread, busy, watching, prs, run, reason?.blocker);
   const openPrs = prs.filter((pr) => pr.state === "open" || pr.state === "draft");
   const worst = worstPr(openPrs.length ? openPrs : prs);
   const rpc = useRpc<typeof rpcContract>();

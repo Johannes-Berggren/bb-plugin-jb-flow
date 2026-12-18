@@ -49,10 +49,11 @@ function queue(threads: ReturnType<typeof thread>[], { nowQueue = true, workspac
   };
   const empty = async () => ({});
   const findSnoozedSection = async () => SNOOZED;
-  const focus = createFocus(bb as never, empty, findSnoozedSection);
+  const snapshot = async () => ({ awaiting: {}, blockers: {}, promised: {}, waitingOthers: {}, readyToGo: {} });
+  const focus = createFocus(bb as never, snapshot, findSnoozedSection);
   const now = createNowQueue(bb as never, {
     settings: { get: async () => ({ nowQueue, createdRowOrder: false }) },
-    awaiting: { all: empty, promised: empty, waitingOthers: empty, readyToGo: empty } as never,
+    awaiting: { all: empty, snapshot } as never,
     prTracker: { byThread: empty } as never,
     nowStore: { all: empty, dueAll: empty } as never,
     focus,

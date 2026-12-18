@@ -6,7 +6,7 @@
 import type { BbPluginApi } from "@get-bb/plugin-sdk";
 import { z } from "zod";
 import { listLiveThreads } from "./thread-list";
-import { replyQueued } from "./needs-me";
+import { needsReply, type Blocker } from "./needs-me";
 import { forest } from "./subthreads";
 
 export const focusReportSchema = z.object({
@@ -26,27 +26,19 @@ type FocusReport = z.infer<typeof focusReportSchema> & { at: number };
 /** Reports older than this are ignored (a closed window stops reporting). */
 const STALE_MS = 15 * 60_000;
 
+type Replies = { awaiting: Record<string, number>; blockers: Record<string, Blocker> };
+
 type Thread = Awaited<ReturnType<BbPluginApi["sdk"]["threads"]["list"]>>[number];
 
-/**
- * Failed, blocked on a prompt, or finished unread with a last message that asks
- * you something (`awaiting`). Unread status updates don't count.
- */
-export function needsAttention(thread: Thread, awaiting: Record<string, number>): boolean {
-  return (
-    thread.status === "error" ||
-    thread.hasPendingInteraction ||
-    (thread.status === "idle" &&
-      awaiting[thread.id] !== undefined &&
-      !replyQueued(thread) &&
-      thread.latestAttentionAt !== null &&
-      (thread.lastReadAt === null || thread.latestAttentionAt > thread.lastReadAt))
-  );
+/** Match the sidebar's Needs me filter using server read times. */
+export function needsAttention(thread: Thread, { awaiting, blockers }: Replies): boolean {
+  const unread = thread.latestAttentionAt !== null && (thread.lastReadAt === null || thread.latestAttentionAt > thread.lastReadAt);
+  return thread.status === "error" || thread.hasPendingInteraction || needsReply(thread, unread, awaiting, blockers);
 }
 
 export function createFocus(
   bb: BbPluginApi,
-  getAwaiting: () => Promise<Record<string, number>>,
+  getReplies: () => Promise<Replies>,
   getSnoozedSectionId: () => Promise<string | null>,
 ) {
   const reports = new Map<string, FocusReport>();
@@ -108,13 +100,13 @@ export function createFocus(
   /** Threads that need the user, oldest attention first (inbox order). */
   async function needsMe() {
     const threads = await listLiveThreads(bb);
-    const awaiting = await getAwaiting();
+    const replies = await getReplies();
     // Snoozed threads stay hidden until they wake, as in the sidebar.
     const snoozedSectionId = await getSnoozedSectionId();
     const live = threads.filter((thread) => thread.archivedAt === null && thread.deletedAt === null && thread.visibility === "visible");
     // Subthreads count too, as in the Triage list's Needs me; each goes with its row's snooze.
     return forest(live)
-      .members.filter(({ thread, row }) => (snoozedSectionId === null || row.sectionId !== snoozedSectionId) && needsAttention(thread, awaiting))
+      .members.filter(({ thread, row }) => (snoozedSectionId === null || row.sectionId !== snoozedSectionId) && needsAttention(thread, replies))
       .map(({ thread }) => thread)
       .sort((a, b) => (a.latestAttentionAt ?? 0) - (b.latestAttentionAt ?? 0));
   }

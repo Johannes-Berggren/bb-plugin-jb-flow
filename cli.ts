@@ -7,6 +7,7 @@ import type { Conductor } from "./conductor";
 import { AFTER_GREEN } from "./conductor-routing";
 import type { createDeck } from "./deck";
 import { needsAttention, type createFocus } from "./focus";
+import { replyQueued } from "./needs-me";
 import type { createLeftovers } from "./leftovers";
 import type { createNowQueue } from "./now-queue";
 import type { createNowStore } from "./now-store";
@@ -278,26 +279,24 @@ export function registerCli(bb: BbPluginApi, deps: CliDeps) {
             const snoozedSection = await findSnoozedSection();
             // Debug view: where each open thread lands in the triage sidebar, with
             // the tail of its last agent message to check the call against.
-            const [threads, awaitingAll, byThread, watching, sections, promised, waitingOthers, readyToGo] = await Promise.all([
+            const [threads, replies, byThread, watching, sections] = await Promise.all([
               listLiveThreads(bb),
-              awaiting.all(),
+              awaiting.snapshot(),
               prTracker.byThread(),
               watchingByThread(),
               bb.sdk.threadSections.list(),
-              awaiting.promised(),
-              awaiting.waitingOthers(),
-              awaiting.readyToGo(),
             ]);
+            const { awaiting: awaitingAll, promised, waitingOthers, readyToGo, blockers } = replies;
             const sectionName = new Map(sections.map((section) => [section.id, section.name]));
             const rows = [];
             for (const thread of threads) {
               if (thread.archivedAt !== null || thread.visibility !== "visible" || thread.parentThreadId !== null) continue;
               const snoozed = snoozedSection !== null && thread.sectionId === snoozedSection;
-              const busy = thread.status === "active" || thread.status === "starting";
+              const busy = thread.status === "active" || thread.status === "starting" || thread.status === "stopping" || replyQueued(thread);
               const prs = (byThread[thread.id] ?? []).map((pr) => `${pr.repo.split("/")[1]}#${pr.number}:${pr.attention}`);
               const open = (byThread[thread.id] ?? []).filter((pr) => pr.state === "open" || pr.state === "draft");
               const settled = (byThread[thread.id] ?? []).every((pr) => pr.state === "merged" || pr.state === "closed");
-              const needs = !snoozed && needsAttention(thread, awaitingAll);
+              const needs = !snoozed && needsAttention(thread, replies);
               const group = snoozed
                 ? "snoozed"
                 : needs
@@ -313,7 +312,7 @@ export function registerCli(bb: BbPluginApi, deps: CliDeps) {
                       : readyToGo[thread.id] !== undefined
                       ? "ready"
                       : thread.sectionId === null &&
-                          (waitingOthers[thread.id] !== undefined ||
+                          (waitingOthers[thread.id] !== undefined || watching[thread.id]?.kind === "release" ||
                             (open.length > 0 && open.every((pr) => pr.attention === "review_requested")))
                         ? "waiting"
                       : thread.sectionId === null && !watching[thread.id] && settled && quietFor(thread, Date.now()) > 2 * 3_600_000
@@ -327,6 +326,7 @@ export function registerCli(bb: BbPluginApi, deps: CliDeps) {
                 section: thread.sectionId === null ? "Active" : sectionName.get(thread.sectionId) ?? thread.sectionId,
                 group,
                 awaiting: awaitingAll[thread.id] !== undefined,
+                blocker: busy ? null : blockers[thread.id] ?? null,
                 watching: watching[thread.id] ?? null,
                 openPrs: open.map((pr) => `${pr.repo.split("/")[1]}#${pr.number}:${pr.attention}`),
                 prs: prs.length,

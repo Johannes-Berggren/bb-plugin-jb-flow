@@ -54,6 +54,14 @@ it("reads a status report template and reported milestone values without inventi
     parseStatusReport(report.replace("60%", "125%"), 10)?.milestones,
   ).toHaveLength(2);
 });
+it("keeps all blocker bullets but stops at the next report field or heading", () => {
+  const fields = "**Goal:** Check access.\n**Done:** Built.\n**Blocked:**\n";
+  expect(parseStatusReport(fields + "\n- Sam needs access.\n- You must log in.\n\n**Due:** Friday", 1)?.blocked)
+    .toBe("- Sam needs access. - You must log in.");
+  expect(parseStatusReport(fields + "\n### Progress\nSign in to test", 1)?.blocked).toBe("");
+  expect(parseStatusReport(fields + "None.\n\n**Next:** Review.", 1)?.blocked).toBe("");
+});
+
 it("keeps the last report through ordinary replies, maintains its age, and clears resolved blockers on a fresh report", () => {
   const first = recordThreadStatus("t1", report, null, 10)!;
   expect(recordThreadStatus("t1", report, first, 20)).toBe(first);

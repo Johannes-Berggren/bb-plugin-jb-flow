@@ -4,7 +4,7 @@
 import type { PluginSidebarThread } from "@get-bb/plugin-sdk/app";
 import type { FlowState } from "./server";
 import { formatDue } from "./when.ts";
-import { replyQueued } from "./needs-me.ts";
+import { needsAction, replyQueued, type Blocker } from "./needs-me.ts";
 
 /** Who holds the thread. Checked in this order, see `ballState`. */
 export type BallState =
@@ -30,7 +30,7 @@ export type NowThread = {
   attentionAt: number;
 };
 
-export type NowFlow = Pick<FlowState, "awaiting" | "promised" | "waitingOthers" | "readyToGo" | "watching" | "focused" | "due"> & {
+export type NowFlow = Pick<FlowState, "awaiting" | "blockers" | "promised" | "waitingOthers" | "readyToGo" | "watching" | "focused" | "due"> & {
   threadPrs: Record<string, readonly { state: string; attention: string }[]>;
 };
 
@@ -86,9 +86,26 @@ export const actionablePr = (thread: NowThread, flow: NowFlow) => {
   return ACTIONABLE_PRS.find((attention) => attentions.includes(attention));
 };
 
+/** Native interactions, errors and work in progress supersede a previous reply. */
+export function blockerFor(thread: NowThread, flow: NowFlow): Blocker | undefined {
+  if (thread.busy || thread.blocked !== null) return undefined;
+  const explicit = flow.blockers?.[thread.id];
+  if (explicit) return explicit;
+  if (flow.watching[thread.id]?.kind === "release" && flow.awaiting[thread.id] === undefined) return "release";
+  return undefined;
+}
+
+export const BLOCKER_LABEL: Record<Blocker, string> = {
+  signIn: "Sign in to continue",
+  you: "Blocked on you",
+  release: "Waiting for release",
+  external: "Waiting on others",
+};
+
 export function ballState(thread: NowThread, flow: NowFlow, now: number): BallState {
   if (thread.blocked !== null) return "blocked";
   if (thread.busy) return "running";
+  if (needsAction(flow.blockers?.[thread.id])) return "blocked";
   if (flow.awaiting[thread.id] !== undefined) return "yours";
   const watched = flow.watching[thread.id] !== undefined;
   const quiet = now - thread.attentionAt;
@@ -212,6 +229,8 @@ export function reasonLabel(entry: NowEntry, flow: NowFlow, now: number): string
 
 function holderLabel(entry: NowEntry, flow: NowFlow, now: number): string {
   const age = waited(now - entry.since);
+  const blocker = blockerFor(entry.thread, flow);
+  if (blocker) return BLOCKER_LABEL[blocker] + " · " + age;
   switch (entry.state) {
     case "blocked":
       return `${entry.thread.blocked === "failed" ? "failed" : "needs input"} · ${age}`;

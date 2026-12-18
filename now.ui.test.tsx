@@ -135,6 +135,26 @@ describe("Now and Focus", () => {
     await waitFor(() => expect(slot.container.textContent).toContain("You’re all caught up."));
   });
 
+  it.each([true, false])("marks blockers without a Waiting lane, with Now %s", async (nowQueue) => {
+    const slot = await mount({
+      threads: [thread("login"), thread("rollout"), thread("pinned", { isPinned: true, pinnedAt: NOW })],
+      state: {
+        awaiting: { login: NOW, pinned: NOW },
+        blockers: { login: "signIn", rollout: "release", pinned: "you" },
+        waitingOthers: { rollout: NOW },
+      },
+      settings: { nowQueue, rowDetails: !nowQueue },
+    });
+    const row = (id: string) => slot.container.querySelector('[data-jb-flow-row="' + id + '"]')!;
+    await waitFor(() => expect(rowsUnder(slot.container, nowQueue ? "Now" : "Needs me")).toEqual(["login"]));
+    expect(row("login").querySelector('[data-jf-status=needs]')?.getAttribute("aria-label")).toBe("Sign in to continue");
+    expect(row("login").querySelector(".jf-row-reason-urgent")?.textContent).toBe("Sign in to continue");
+    expect(row("rollout").querySelector("[data-jf-glyph=rocket]")).not.toBeNull();
+    expect(row("rollout").querySelector("[data-jb-flow-reason]")?.textContent).toBe("Waiting for release");
+    expect(rowsUnder(slot.container, "Pinned")).toEqual(["pinned"]);
+    expect(row("pinned").querySelector("[data-jb-flow-reason]")?.textContent).toBe("Blocked on you");
+  });
+
   it("reading a thread doesn't reset Stalled or Done", async () => {
     const justRead = { updatedAt: NOW, lastReadAt: NOW, latestAttentionAt: NOW - 3 * HOUR };
     const mergedPr: FlowState["threadPrs"][string][number] = {

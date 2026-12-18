@@ -8,8 +8,8 @@ import type { ConductorBrief } from "./rpc-contract";
 import type { FlowState } from "./server";
 import type { Lane } from "./lanes";
 import { headlineOf } from "./conductor-model.ts";
-import { needsMe, replyQueued } from "./needs-me.ts";
-import { DUE_NOW_MS, actionablePr, entryFor, nowQueue, reasonLabel, sidebarNowThread, sidebarPrReason, type NowEntry } from "./now-model.ts";
+import { needsMe, replyQueued, type Blocker } from "./needs-me.ts";
+import { BLOCKER_LABEL, DUE_NOW_MS, actionablePr, blockerFor, entryFor, nowQueue, reasonLabel, sidebarNowThread, sidebarPrReason, type NowEntry } from "./now-model.ts";
 import { groupByProject, groupBySection, quietFor, sortRows } from "./sidebar-groups.ts";
 import { childrenByParent, rootIds, topLevel, treesOf, withMatches, withRows } from "./subthreads.ts";
 import { tone } from "./tone.ts";
@@ -150,7 +150,7 @@ export function triageSets({ forest, state, activeThreadId, branchPr, now }: Tri
   const { trees, rootOf, liveRows } = forest;
   const treeOf = (row: PluginSidebarThread) => trees.get(row.id) ?? [row];
   const rowById = new Map(liveRows.map((row) => [row.id, row]));
-  const needs = (thread: PluginSidebarThread) => needsMe(thread, state?.awaiting);
+  const needs = (thread: PluginSidebarThread) => needsMe(thread, state?.awaiting, state?.blockers);
   const busy = (thread: PluginSidebarThread) => thread.status === "active" || thread.status === "starting";
   // Promised to report back, but nothing is running and nothing is watching for it.
   const isStalled = (thread: PluginSidebarThread) =>
@@ -185,6 +185,7 @@ export function triageSets({ forest, state, activeThreadId, branchPr, now }: Tri
       busy(thread) ||
       needs(thread) ||
       state?.watching[thread.id] !== undefined ||
+      state?.blockers?.[thread.id] !== undefined ||
       state?.awaiting[thread.id] !== undefined ||
       state?.readyToGo?.[thread.id] !== undefined ||
       isStalled(thread)
@@ -224,12 +225,12 @@ export function triageSets({ forest, state, activeThreadId, branchPr, now }: Tri
       return row !== undefined && doneRow(row);
     },
   };
-  // Waiting on someone else: the agent said so, or every open PR waits on a reviewer.
+  // External waits can come from the reply, a release watch or open PRs awaiting review.
   // Only unfiled threads move automatically; your own sections stay as you set them.
   const waitsOnOthers = (thread: PluginSidebarThread) => {
-    if (thread.sectionId !== null || busy(thread) || needs(thread) || isStalled(thread)) return false;
+    if (thread.sectionId !== null || thread.status !== "idle" || replyQueued(thread) || needs(thread) || isStalled(thread)) return false;
     if (state?.awaiting[thread.id] !== undefined) return false;
-    if (state?.waitingOthers[thread.id] !== undefined) return true;
+    if (state?.waitingOthers[thread.id] !== undefined || state?.watching[thread.id]?.kind === "release") return true;
     const open = openPrs(thread);
     return open.length > 0 && open.every((pr) => pr.attention === "review_requested");
   };
@@ -524,7 +525,7 @@ export function triageGroups(input: TriageGroupsInput): TriageGroups {
 // --- reason lines -------------------------------------------------------------------
 
 /** Why a row is where it is, in a few words: "Waiting for your answer", "Checks failed on #12". */
-export type TriageReason = { text: string; detail: string; showPr: boolean; urgent: boolean };
+export type TriageReason = { text: string; detail: string; showPr: boolean; urgent: boolean; blocker?: Blocker };
 
 /**
  * A row's reason line. `queued`: its Now or Moving entry, if any. `fromSubthread`:
@@ -540,8 +541,10 @@ export function triageReason(
   if (!state) return undefined;
   const ranked = queued ?? entryFor(sidebarNowThread(thread, false), state, now);
   const entry = nowEnabled ? ranked : { ...ranked, dueAt: null };
+  const blocker = blockerFor(entry.thread, state);
   let label: string;
-  switch (entry.state) {
+  if (blocker) label = BLOCKER_LABEL[blocker];
+  else switch (entry.state) {
     case "blocked":
       label = entry.thread.blocked === "input" ? "Waiting for your answer" : "Run failed";
       break;
@@ -562,9 +565,10 @@ export function triageReason(
       label = reasonLabel({ ...entry, dueAt: null }, state, now);
   }
   if (entry.dueAt !== null) label = `${formatDue(entry.dueAt, new Date(now))} · ${label}`;
-  // A thread the conductor briefed says what's needed instead of who holds it.
+  // A specific blocker stays visible even when a conductor has also briefed the thread.
   const brief = briefOf?.(entry.thread.id);
   const detail = [
+    blocker === "release" && state.watching[entry.thread.id]?.label,
     brief && headlineOf(brief.item, 200),
     brief?.item.recommendation && `→ ${brief.item.recommendation}`,
     reasonLabel(entry, state, now),
@@ -573,9 +577,10 @@ export function triageReason(
     .filter(Boolean)
     .join("\n");
   return {
-    text: brief ? headlineOf(brief.item, 60) : label,
+    blocker,
+    text: brief && !blocker ? headlineOf(brief.item, 60) : label,
     detail,
-    showPr: entry.state === "pr" && !fromSubthread,
+    showPr: (entry.state === "pr" || !!blocker) && !fromSubthread,
     urgent:
       entry.state === "blocked" ||
       (entry.dueAt !== null && entry.dueAt - now <= DUE_NOW_MS) ||

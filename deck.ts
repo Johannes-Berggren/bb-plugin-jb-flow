@@ -70,9 +70,9 @@ export function createDeck(bb: BbPluginApi, { settings, listThreadsCached, await
 
   /** Everything the deck shows, in one call. */
   async function deckSnapshot() {
-    const [threads, waiting, radar, focusedThread, snoozedSection, workspaceState] = await Promise.all([
+    const [threads, replies, radar, focusedThread, snoozedSection, workspaceState] = await Promise.all([
       listThreadsCached(),
-      awaiting.all(),
+      awaiting.snapshot(),
       prRadar(),
       decisionsFor(focus.focusedThreadId()),
       findSnoozedSection(),
@@ -88,11 +88,11 @@ export function createDeck(bb: BbPluginApi, { settings, listThreadsCached, await
     const open = forest(threads.filter((thread) => thread.archivedAt === null && thread.deletedAt === null && thread.visibility === "visible"))
       .members.filter(({ row }) => snoozedSection === null || row.sectionId !== snoozedSection)
       .map(({ thread }) => thread);
-    const needs = open.filter((thread) => needsAttention(thread, waiting));
+    const needs = open.filter((thread) => needsAttention(thread, replies));
     const needIds = new Set(needs.map((thread) => thread.id));
     const moves = open
-      .filter((thread) => thread.status === "idle" && waiting[thread.id] !== undefined && !needIds.has(thread.id))
-      .map((thread) => Math.min(waiting[thread.id]!, thread.updatedAt));
+      .filter((thread) => thread.status === "idle" && replies.awaiting[thread.id] !== undefined && !needIds.has(thread.id))
+      .map((thread) => Math.min(replies.awaiting[thread.id]!, thread.updatedAt));
     const nowEnabled = (await settings.get()).nowQueue;
     const queue = nowEnabled ? await currentNow(threads) : { now: [] };
     return {

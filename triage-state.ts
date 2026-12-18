@@ -55,10 +55,7 @@ export function createTriageState(
   async function buildState(): Promise<FlowState> {
     // Independent reads; one round trip instead of seventeen in a row.
     const [
-      awaitingAll,
-      promised,
-      waitingOthers,
-      readyToGo,
+      replies,
       sectionOrder,
       sectionProjects,
       lanes,
@@ -71,10 +68,7 @@ export function createTriageState(
       focused,
       due,
     ] = await Promise.all([
-      awaiting.all(),
-      awaiting.promised(),
-      awaiting.waitingOthers(),
-      awaiting.readyToGo(),
+      awaiting.snapshot(),
       bb.storage.kv.get<string[]>("sectionOrder"),
       bb.storage.kv.get<Record<string, string>>("sectionProjects"),
       laneSections(bb),
@@ -88,10 +82,7 @@ export function createTriageState(
       nowStore.dueAll(),
     ]);
     return {
-      awaiting: awaitingAll,
-      promised,
-      waitingOthers,
-      readyToGo,
+      ...replies,
       sectionOrder: sectionOrder ?? [],
       sectionProjects: sectionProjects ?? {},
       laneSections: lanes,

@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { asksUser, handBack, promisesFollowUp, waitsOnOthers } from "./awaiting.ts";
+import { asksUser, classifyReply, handBack, promisesFollowUp, waitsOnOthers } from "./awaiting.ts";
 
 test("hands-off messages count as your move", () => {
   assert.ok(asksUser("I've reopened the decision board. Use \"Copy this instead\" and paste the text here."));
@@ -193,4 +193,37 @@ test("nothing left for the agent doesn't mean nothing left for you", () => {
 
 test("your call on an offered go-list is still ready", () => {
   assert.equal(handBack(report({ next: "Your call on the follow-up analysis below.", after: goList })), "ready");
+});
+
+test("the latest reply distinguishes blockers from ordinary questions", () => {
+  const signIn = { hand: "asks", blocker: "signIn" };
+  for (const blocked of [
+    "Keys wait on Alex. Production needs you to sign in once.",
+    "Waiting on you to log in to the console.",
+    "Interactive login required.",
+    "The SSO session has expired.",
+    "Waiting for you logging in again.",
+    "\n- Sam needs access.\n- The console needs you to complete a fresh staging login.",
+  ]) assert.deepEqual(classifyReply(report({ blocked })), signIn, blocked);
+  assert.deepEqual(classifyReply("Sign in to the console and retry."), signIn);
+  assert.deepEqual(classifyReply("Go to Settings and sign in to continue."), signIn);
+  assert.deepEqual(classifyReply(report({ blocked: "Waiting for your approval." })), { hand: "asks", blocker: "you" });
+  assert.deepEqual(classifyReply(report({ blocked: "Waiting on Sam's test sign-ins." })), { hand: "waiting", blocker: "external" });
+  assert.deepEqual(classifyReply(report({ after: decision })), { hand: "asks" });
+});
+
+test("a release wait is explicit even without a configured watcher", () => {
+  const release = { hand: "waiting", blocker: "release" };
+  assert.deepEqual(classifyReply(report({ blocked: "Waiting for production rollout." })), release);
+  assert.deepEqual(classifyReply(report({ next: "Wait for the production release." })), release);
+  assert.deepEqual(classifyReply("I'm waiting for the production deployment."), release);
+  assert.equal(promisesFollowUp("I'm waiting for the production deployment."), false);
+  assert.equal(classifyReply(report({ blocked: "Waiting for release.", after: decision })).hand, "asks");
+  for (const text of [
+    "No longer waiting for release. All done.",
+    "The next release includes the sign-in fix.",
+    "Updated the Sign in button. Checks passed.",
+    "Sam needs to sign in first.",
+    report({ blocked: "None.", next: "Nothing pending.", after: "### Progress\nSign in to preview   done" }),
+  ]) assert.equal(classifyReply(text).blocker, undefined, text);
 });

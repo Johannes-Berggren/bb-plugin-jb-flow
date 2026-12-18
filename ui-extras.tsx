@@ -1,3 +1,4 @@
+import { BLOCKER_LABEL } from "./now-model";
 import { useWorkspaces, useSelectedWorkspace } from "./workspace-client";
 import { inWorkspace } from "./workspaces";
 // UI built on the plugin's thread state: PR stacks (any repo), running/stuck
@@ -25,7 +26,7 @@ import { Input } from "@/components/ui/input";
 import { usePortalScopeProps } from "@/lib/portal-scope";
 import { cn } from "@/lib/utils";
 import { tone } from "./tone";
-import { replyQueued } from "./needs-me";
+import { replyQueued, type Blocker } from "./needs-me";
 
 export const STUCK_AFTER_MS = 15 * 60_000;
 
@@ -115,6 +116,7 @@ export function rowStatus(
   watching: FlowState["watching"][string] | undefined,
   prs: readonly ThreadPr[],
   run: RunInfo | null,
+  blocker?: Blocker,
 ): RowStatus {
   if (thread.hasPendingInteraction || thread.indicator === "waiting-for-input") {
     return { glyph: "question", tone: tone("needs"), label: thread.indicatorLabel ?? "Needs your input" };
@@ -126,6 +128,9 @@ export function rowStatus(
     return { glyph: "alert", tone: tone("needs"), label: `Possibly stuck: no output for ${duration(run.silent)}` };
   }
   if (busy) return { glyph: "spinner", tone: tone("running"), label: run && run.elapsed >= 60_000 ? `Working for ${duration(run.elapsed)}` : "Working", spin: true };
+  if (blocker === "signIn" || blocker === "you") return { glyph: "question", tone: tone("needs"), label: BLOCKER_LABEL[blocker] };
+  if (blocker === "external") return { glyph: "hourglass", tone: tone("muted"), label: BLOCKER_LABEL[blocker] };
+  if (blocker === "release" && watching?.kind !== "release") return { glyph: "rocket", tone: tone("merged"), label: BLOCKER_LABEL[blocker] };
   if (watching?.kind === "ci") return { glyph: "hourglass", tone: tone("running"), label: watching.label };
   if (watching?.kind === "release") return { glyph: "rocket", tone: tone("merged"), label: watching.label };
   if (watching?.kind === "continue") return { glyph: "alarm", tone: tone("needs"), label: watching.label };

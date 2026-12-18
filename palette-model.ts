@@ -344,7 +344,7 @@ export type PaletteThread = Pick<
   | "latestAttentionAt"
 > & { environment: { branchName: string | null } | null };
 export type PalettePr = Pick<PrStatus, "repo" | "number" | "title" | "url" | "state" | "attention">;
-export type PaletteFlow = Pick<FlowState, "awaiting" | "readyToGo" | "running" | "watching" | "snoozes" | "tags" | "promised" | "waitingOthers" | "focused" | "due"> & {
+export type PaletteFlow = Pick<FlowState, "awaiting" | "blockers" | "readyToGo" | "running" | "watching" | "snoozes" | "tags" | "promised" | "waitingOthers" | "focused" | "due"> & {
   threadPrs: Record<string, readonly PalettePr[]>;
 };
 /** An action the palette can rank; palette.tsx keeps what it runs, by id. */
@@ -463,7 +463,7 @@ const DAY_MS = 86_400_000;
 const busy = (thread: PaletteThread) => thread.status === "active" || thread.status === "starting";
 const visible = (thread: PaletteThread) => !thread.isHidden && !thread.isArchived;
 const attention = (thread: PaletteThread, flow: PaletteFlow | null) =>
-  thread.status === "error" || needsMe(thread, flow?.awaiting);
+  thread.status === "error" || needsMe(thread, flow?.awaiting, flow?.blockers);
 
 function passes(thread: PaletteThread, filters: readonly Filter[], input: PaletteInput): boolean {
   const flow = input.flow;
