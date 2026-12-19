@@ -360,14 +360,20 @@ Callouts in chat messages (`> [!TIP]`, `[!NOTE]`, `[!IMPORTANT]`, `[!WARNING]`,
 `[!CAUTION]`), which BB shows as literal text, get a label and a rule (Quiet)
 or become tinted cards (Glow). Tips and notes stay neutral; important notes,
 warnings and cautions carry their color.
-Both skins work with any palette. Graphite adds a second accent color, which
-Glow uses for its gradient, and coordinated sidebar, card, popover and recessed
-colors in light and dark mode.
 
-**Graphite**, under **Settings → Appearance**, is an optional app-wide palette:
-warm ivory or deep charcoal sheets in a cooler frame, with a violet-to-azure accent.
+Both skins work with any palette. **Settings → Appearance** offers two
+optional JB Flow palettes in light and dark mode.
 
-Turn the setting off to restore standard shell styling while keeping the palette;
+- **Graphite** pairs warm ivory or deep charcoal with a violet-to-azure accent.
+- **Koi Palace** draws on Chinese cloisonné, with porcelain and cinnabar in
+  light mode and deep jade, lacquer red and gold in dark mode. Choose
+  **Settings → JB Flow → Skin → Glow** with polish on for lanterns and a pair
+  of koi on New thread, peonies at the end of Triage, and gold trim on the
+  composer, tabs and menus. Quiet keeps the colors and leaves out the artwork.
+  The artwork also stays off with higher contrast, reduced transparency or
+  forced colors.
+
+Turn **Polish the entire BB interface** off to restore standard shell styling while keeping the palette;
 JB Flow's own surfaces then use BB's solid colors. The content script removes its root class and event listeners on
 reload or disable. Reduced motion, reduced transparency, higher contrast and forced colors are respected. BB continues
 to own navigation, panel resizing, conversations, touch targets, and scrolling.

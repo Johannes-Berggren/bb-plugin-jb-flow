@@ -1,3 +1,4 @@
+import { readFileSync } from "node:fs";
 import { afterEach, expect, it } from "vitest";
 import { cleanup } from "@testing-library/react";
 import {
@@ -100,4 +101,52 @@ it("removes shell styling immediately on abort and ignores malformed preferences
   dispose?.();
   mountShellAppearance({ signal: controller.signal });
   expect(classes()).toEqual({ shell: false, quiet: false, glow: false });
+});
+
+function koiPalette() {
+  const manifest = JSON.parse(readFileSync("package.json", "utf8"));
+  const koi = manifest.bb.themes.find((theme: { id: string }) => theme.id === "koi-palace");
+  expect(koi?.name).toBe("Koi Palace");
+  return readFileSync(koi.css, "utf8");
+}
+
+it("keeps Koi Palace decoration behind Glow and accessibility preferences", () => {
+  const sheet = new CSSStyleSheet();
+  sheet.replaceSync(koiPalette());
+  const media = Array.from(sheet.cssRules).filter((rule) => rule instanceof CSSMediaRule);
+  expect(media.length).toBeGreaterThan(0);
+  for (const rule of Array.from(sheet.cssRules)) {
+    if (rule instanceof CSSStyleRule) {
+      // Only the palette variables may survive turning polish off.
+      for (const name of Array.from(rule.style)) expect(name).toMatch(/^--/);
+    } else {
+      expect(rule).toBeInstanceOf(CSSMediaRule);
+    }
+  }
+  for (const group of media) {
+    expect(group.conditionText).toContain("forced-colors: none");
+    expect(group.conditionText).toContain("prefers-contrast: no-preference");
+    expect(group.conditionText).toContain("not (prefers-reduced-transparency: reduce)");
+    for (const rule of Array.from(group.cssRules)) {
+      expect((rule as CSSStyleRule).selectorText).toMatch(/^html\.jb-flow-shell\.jf-glow\b/);
+    }
+  }
+});
+
+it("ships standalone Koi Palace artwork with valid SVG references", () => {
+  const images = Array.from(koiPalette().matchAll(/url\("data:image\/svg\+xml,([^"]+)"\)/g));
+  expect(images.length).toBeGreaterThan(0);
+  for (const [, data] of images) {
+    const source = decodeURIComponent(data.replace(/\\\r?\n/g, ""));
+    const svg = new DOMParser().parseFromString(source, "image/svg+xml");
+    expect(svg.documentElement.localName).toBe("svg");
+    for (const [, id] of source.matchAll(/url\(#([^)]+)\)/g)) {
+      expect(svg.getElementById(id), id).not.toBeNull();
+    }
+    for (const use of Array.from(svg.querySelectorAll("use"))) {
+      const href = use.getAttribute("href")!;
+      expect(href).toMatch(/^#/);
+      expect(svg.getElementById(href.slice(1))).not.toBeNull();
+    }
+  }
 });

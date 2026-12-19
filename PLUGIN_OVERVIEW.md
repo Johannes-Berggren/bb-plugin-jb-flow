@@ -13,6 +13,10 @@ Start in **All** to use this across projects. With **Settings → Appearance →
 - **Focus and due dates** keep a time-sensitive thread in Now. The agent can call `set_thread_due` or use `snooze_thread` for a reminder.
 - **PR and CI watches** let an agent call `wait_for_ci` and finish its turn. When checks finish or a review arrives, the thread gets an update.
 
+## Appearance
+
+Choose **Graphite** or **Koi Palace** in **Settings → Appearance**. For the full Koi Palace artwork, turn on **Polish the entire BB interface** and choose **Glow** in **Settings → JB Flow**. Quiet keeps the palette without the illustrations.
+
 ## Requirements and settings
 
 Requires BB 0.52 or later with Plugin SDK 0.6.132 or later. Triage and replies work with your existing BB projects. GitHub features require a github.com repository and a signed-in GitHub CLI.
