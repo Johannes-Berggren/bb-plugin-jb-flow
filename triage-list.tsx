@@ -647,7 +647,7 @@ export function TriageThreadList({
       count: under.length,
       folded: isFolded(thread.id),
       // A folded thread still says when something under it needs you or is running.
-      tone: under.some((child) => needsMe(child, state?.awaiting))
+      tone: under.some((child) => needsMe(child, state?.awaiting, state?.blockers))
         ? ("needs" as const)
         : under.some((child) => child.status === "active" || child.status === "starting")
           ? ("running" as const)

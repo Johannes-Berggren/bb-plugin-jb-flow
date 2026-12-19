@@ -253,3 +253,45 @@ test("reason lines say who holds the ball", () => {
   const quiet = model([thread("q")]);
   assert.equal(triageReason(thread("q"), undefined, false, { state: quiet.state, nowEnabled: true, now: NOW }), undefined);
 });
+
+test("reported waits and release watches stay visible even after merge", () => {
+  const { group, state } = model([
+    thread("rollout"), thread("watched"), thread("reviewer"), thread("filed", { sectionId: "sec-research" }),
+  ], { state: {
+    blockers: { rollout: "release", reviewer: "external", filed: "release" },
+    waitingOthers: { rollout: NOW, reviewer: NOW, filed: NOW },
+    watching: { watched: { kind: "release", label: "Waiting for the next billing release" } },
+    threadPrs: { rollout: [pr(1, "merged", "merged")], reviewer: [pr(2, "merged", "merged")] },
+  } });
+  assert.deepEqual(group("lane:waiting"), ["rollout", "watched", "reviewer"]);
+  assert.deepEqual(group("section:sec-research"), ["filed"]);
+  assert.deepEqual(group("lane:active"), []);
+  assert.deepEqual(group("done"), []);
+  for (const id of ["rollout", "watched", "filed"]) {
+    const reason = triageReason(thread(id), undefined, false, { state, nowEnabled: true, now: NOW });
+    assert.equal(reason?.text, "Waiting for release");
+    assert.equal(reason?.urgent, false);
+  }
+});
+
+test("sign-in takes precedence over a release watch until answered, including after reading", () => {
+  const state: FlowState = {
+    ...baseState, awaiting: { a: NOW }, blockers: { a: "signIn" },
+    watching: { a: { kind: "release", label: "Next release" } },
+  };
+  for (const nowEnabled of [true, false]) {
+    const result = model([thread("a")], { state, nowEnabled });
+    assert.deepEqual(result.group(nowEnabled ? "now" : "needs-me"), ["a"]);
+    assert.deepEqual(result.group("lane:waiting"), []);
+    const options = { state, nowEnabled, now: NOW };
+    const reason = (changes: Partial<PluginSidebarThread>) => triageReason(thread("a", changes), undefined, false, options);
+    assert.equal(reason({})?.text, "Sign in to continue");
+    assert.equal(reason({})?.urgent, true);
+    assert.equal(reason({ status: "error" })?.text, "Run failed");
+    assert.equal(reason({ hasPendingInteraction: true })?.text, "Waiting for your answer");
+    assert.equal(reason({ status: "active" }), undefined);
+    assert.equal(reason({ queuedWork: "waiting" }), undefined);
+    const queued = model([thread("a", { queuedWork: "waiting" })], { state, nowEnabled });
+    assert.deepEqual(queued.group("lane:active"), ["a"]);
+  }
+});

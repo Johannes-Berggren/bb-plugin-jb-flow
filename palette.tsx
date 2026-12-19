@@ -1729,10 +1729,11 @@ function threadStatus(
   flow: FlowState | null,
   prs: ReturnType<typeof threadPrs>,
   now: number,
+  reason: TriageReason | undefined,
 ): RowStatus {
   if (!thread) return { glyph: "dot", tone: "text-muted-foreground/40", label: hit?.archived ? "Archived" : "Thread" };
   const busy = thread.status === "active" || thread.status === "starting";
-  return rowStatus(thread, busy, flow?.watching[thread.id], prs, busy ? runInfo(flow?.running[thread.id], now) : null);
+  return rowStatus(thread, busy, flow?.watching[thread.id], prs, busy ? runInfo(flow?.running[thread.id], now) : null, reason?.blocker);
 }
 
 function ThreadRow({ item, flow, thread, branchPr: pullRequest, reason, project, workspaceName, now, previewOpen }: RowProps & { item: Extract<PaletteItem, { kind: "thread" }> }) {
@@ -1740,7 +1741,7 @@ function ThreadRow({ item, flow, thread, branchPr: pullRequest, reason, project,
   const projectId = thread?.projectId ?? item.server?.projectId ?? "";
   const owner = project(projectId);
   const prs = threadPrs(flow?.threadPrs[item.threadId], pullRequest);
-  const status = threadStatus(thread, item.server, flow, prs, now);
+  const status = threadStatus(thread, item.server, flow, prs, now, reason);
   const snooze = flow?.snoozes[item.threadId];
   const tags = flow?.tags[item.threadId] ?? [];
   const workspace = workspaceName(item.threadId);
@@ -1843,7 +1844,7 @@ function PalettePreview({
       ) : null}
       <ThreadPreviewCard
         title={thread?.displayTitle ?? hit?.title ?? "Untitled thread"}
-        status={threadStatus(thread, hit, flow, prs, now)}
+        status={threadStatus(thread, hit, flow, prs, now, reason)}
         preview={preview}
         prs={prs}
         watching={flow?.watching[threadId]}

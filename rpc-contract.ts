@@ -2,6 +2,7 @@
 // server.ts registers the handlers; the app imports these types through it.
 import { defineRpcContract } from "@get-bb/plugin-sdk";
 import { z } from "zod";
+import { BLOCKER_KINDS } from "./needs-me";
 import { workspaceSchema, workspaceStateSchema } from "./workspaces";
 import { threadStatusSchema } from "./thread-status";
 import { leftoverSchema } from "./leftovers";
@@ -39,6 +40,8 @@ const stateSchema = z.object({
   stripProjectPrefixes: z.array(z.string()),
   /** Idle threads whose last agent message hands the next move to you (thread id → since). */
   awaiting: z.record(z.string(), z.number()),
+  /** Explicit blockers in the latest reply. Older servers omit this map. */
+  blockers: z.record(z.string(), z.enum(BLOCKER_KINDS)).optional(),
   /** Idle threads whose agent promised to report back by itself (thread id → since). */
   promised: z.record(z.string(), z.number()),
   /** Idle threads whose next step is someone else's (thread id → since). */

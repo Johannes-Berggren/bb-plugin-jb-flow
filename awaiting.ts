@@ -6,7 +6,8 @@ import type { BbPluginApi } from "@get-bb/plugin-sdk";
 import { parseDecisionOptions } from "./decisions.ts";
 import { laneSections } from "./lanes.ts";
 import { listLiveThreads } from "./thread-list.ts";
-import { parseStatusReport } from "./thread-status.ts";
+import type { Blocker } from "./needs-me.ts";
+import { parseStatusReport, plain } from "./thread-status.ts";
 
 // Phrases that hand the next step to the user. Kept specific: status reports
 // mention "decision" or "blocked" without waiting on anyone.
@@ -37,7 +38,7 @@ const ASKS = new RegExp(
   "i",
 );
 
-const AWAITING_VERSION = 14;
+const AWAITING_VERSION = 15;
 
 /** Curly apostrophes as straight ones, so "I’ll" matches like "I'll". */
 const straight = (text: string) => text.replace(/[’‘]/g, "'");
@@ -67,7 +68,7 @@ function keywordAsks(text: string): boolean {
  */
 export type HandBack = "asks" | "ready" | "waiting" | "none";
 
-const NOT_BLOCKED = /^(?:nothing|no\b|none\b|not blocked|n\/a)/i;
+const NOT_BLOCKED = /^(?:nothing|no\b|none\b|not blocked|n\/a|[-–—]$)/i;
 const BLOCKED_ON_YOU = /\b(?:on|for|from) you\b|\byour\b|\bneeds? you\b|\byou (?:need|must|have to|decide|choose|approve)\b/i;
 /** "You send the draft; I turn on…": the next step is addressed to you. */
 const NEXT_IS_YOURS = /^you\b/i;
@@ -78,38 +79,70 @@ const LEFT_TO_YOU = /\b(?:on my side|on my end|from me)\b[^.\n]*\b(?:remains?|le
 /** The reply before a status report's first field: the agent's own words. */
 const REPORT_START = /^\s*(?:[-*]\s+)?\*\*(?:Goal|Done|Next|Blocked):\*\*/im;
 
-/**
- * A status report says what's going on in its own fields, so read those. Keywords
- * over its text mislead: its Stack and Progress lines aren't addressed to anyone.
- * Null when the reply isn't a report.
- */
-function reportHandBack(text: string): HandBack | null {
+// Look for an action addressed to the reader, not a mention of a login screen,
+// someone else's SSO test or a change that has already shipped.
+const SIGN_IN_ACTION = String.raw`(?:sign (?:back )?in|log (?:back )?in|re-?authenticate)\b`;
+const SIGN_IN = new RegExp(
+  [
+    String.raw`\b(?:needs? you to|(?:for|on) you to|you (?:need to|must|have to|should)|(?:once|after|until|when) you|please|could you|can you) (?:${SIGN_IN_ACTION}|complete (?:a |the )?[^.\n]{0,35}(?:login|sign-in)\b)`,
+    String.raw`(?:^|[.!?]\s+|\bgo to [^.\n]{1,70} and )${SIGN_IN_ACTION}(?! (?:button|page|screen|link|flow)\b)`,
+    String.raw`\b(?:waiting (?:for|on)|blocked (?:on|until)) you (?:signing|logging) (?:back )?in\b`,
+    String.raw`\bopen (?:this|the) (?:new )?(?:sign-in|login) link\b`,
+  ].join("|"),
+  "i",
+);
+// Noun phrases need the context of a Blocked field.
+const LOGIN_BLOCK = new RegExp(
+  [
+    String.raw`\byour (?:[^.;]{0,30} )?(?:login|sign-in)\b`,
+    String.raw`\b(?:login|sign-in|authentication|SSO session) (?:is |has )?(?:required|needed|expired)\b`,
+    String.raw`\b(?:requires?|needs?|waiting for|awaiting) (?:an? )?(?:fresh |interactive |manual |SSO )*(?:login|sign-in|authentication)\b`,
+  ].join("|"),
+  "i",
+);
+const RELEASE = /\b(?:release|deploy(?:ment)?|rollout)\b/i;
+// Watchers accept more hints (including a passing "next release"). Only
+// classify an unstructured reply as blocked when it states a current wait.
+const RELEASE_WAIT = /\b(?<!no longer |not |was )(?:wait(?:ing)? (?:for|on)|blocked (?:on|until|by)|awaiting) (?:the |a )?(?:next |new )?(?:prod(?:uction)? )?(?:release|deploy(?:ment)?|rollout)\b/i;
+
+type Classification = { hand: HandBack; blocker?: Blocker };
+
+/** Read the latest reply only. The monitor can retain an older report after work resumes. */
+export function classifyReply(text: string, includeRelays = false): Classification {
   const report = parseStatusReport(text, 0);
-  if (report === null) return null;
+  if (!report) {
+    const tail = straight(plain(text.slice(-1500)));
+    if (SIGN_IN.test(tail)) return { hand: "asks", blocker: "signIn" };
+    if (!includeRelays && relaysOthers(text)) return { hand: "waiting" };
+    if (keywordAsks(text)) return { hand: "asks" };
+    if (RELEASE_WAIT.test(tail)) return { hand: "waiting", blocker: "release" };
+    return { hand: WAITS.test(straight(text).trim().slice(-700)) ? "waiting" : "none" };
+  }
+
+  // Stack and Progress describe what happened, not who needs to act.
   const prose = text.slice(0, Math.max(0, text.search(REPORT_START)));
-  if (prose.trim() !== "" && keywordAsks(prose)) return "asks";
-  if (/\*\*Decision needed:?\*\*/i.test(text) || /\breply with (?:the|a|one(?: or more)?) numbers?\b/i.test(text)) return "asks";
   const next = straight(report.next);
-  if (NEXT_IS_YOURS.test(next) || YOUR_PART.test(straight(text).slice(-900))) return "asks";
-  const blocked = straight(report.blocked);
-  if (blocked !== "" && !NOT_BLOCKED.test(blocked)) return BLOCKED_ON_YOU.test(blocked) ? "asks" : "waiting";
-  if ((report.steps?.items.length ?? 0) > 0 || /\breply \*{0,2}go\b/i.test(text)) return "ready";
-  return LEFT_TO_YOU.test(next) || keywordAsks(next) ? "asks" : "none";
+  const blocked = NOT_BLOCKED.test(report.blocked) ? "" : straight(report.blocked);
+  if (SIGN_IN.test(blocked) || LOGIN_BLOCK.test(blocked) || SIGN_IN.test(next) || SIGN_IN.test(straight(plain(prose.slice(-900))))) {
+    return { hand: "asks", blocker: "signIn" };
+  }
+  if (BLOCKED_ON_YOU.test(blocked)) return { hand: "asks", blocker: "you" };
+  if (prose.trim() && keywordAsks(prose)) return { hand: "asks" };
+  if (/\*\*Decision needed:?\*\*/i.test(text) || /\breply with (?:the|a|one(?: or more)?) numbers?\b/i.test(text)) return { hand: "asks" };
+  if (NEXT_IS_YOURS.test(next) || YOUR_PART.test(straight(text).slice(-900))) return { hand: "asks" };
+  if (blocked) return { hand: "waiting", blocker: RELEASE.test(blocked) ? "release" : "external" };
+  if (RELEASE_WAIT.test(next)) return { hand: "waiting", blocker: "release" };
+  if ((report.steps?.items.length ?? 0) > 0 || /\breply \*{0,2}go\b/i.test(text)) return { hand: "ready" };
+  return { hand: LEFT_TO_YOU.test(next) || keywordAsks(next) ? "asks" : "none" };
 }
 
-/** Who has the next move after this reply. */
 export function handBack(text: string): HandBack {
-  const fromReport = reportHandBack(text);
-  if (fromReport !== null) return fromReport;
-  if (relaysOthers(text)) return "waiting";
-  if (keywordAsks(text)) return "asks";
-  return WAITS.test(straight(text).trim().slice(-700)) ? "waiting" : "none";
+  return classifyReply(text).hand;
 }
 
-/** True when the message hands the next step to the user. */
 export function asksUser(text: string): boolean {
-  const fromReport = reportHandBack(text);
-  return fromReport !== null ? fromReport === "asks" : keywordAsks(text);
+  // Asking you to relay someone else’s answer is still a request.
+  return classifyReply(text, true).hand === "asks";
 }
 
 // The agent said it would come back on its own ("I'll report when it finishes",
@@ -128,9 +161,8 @@ const PROMISES = new RegExp(
 );
 
 /** True when the message ends with the agent promising to follow up by itself. */
-export function promisesFollowUp(text: string): boolean {
-  text = straight(text);
-  return PROMISES.test(text.trim().slice(-600)) && !asksUser(text);
+export function promisesFollowUp(text: string, { hand, blocker } = classifyReply(text)): boolean {
+  return !blocker && hand !== "asks" && PROMISES.test(straight(text).trim().slice(-600));
 }
 
 // The next move is someone else's: a reviewer, a customer, a colleague. Names
@@ -169,11 +201,7 @@ export function relaysOthers(text: string): boolean {
 
 /** True when the message hands the next step to someone other than you. */
 export function waitsOnOthers(text: string): boolean {
-  const fromReport = reportHandBack(text);
-  if (fromReport !== null) return fromReport === "waiting";
-  text = straight(text);
-  if (relaysOthers(text)) return true;
-  return WAITS.test(text.trim().slice(-700)) && !asksUser(text);
+  return handBack(text) === "waiting";
 }
 
 /** A promise counts as stalled after the thread has been idle this long. */
@@ -184,50 +212,66 @@ export function createAwaiting(bb: BbPluginApi, changed: () => void) {
   // Threads go idle together; one queue for all the maps so a write never
   // replaces another thread's result with a stale copy.
   let lock: Promise<unknown> = Promise.resolve();
-  const flag = (key: string) => async (threadId: string, value: boolean) => {
+  const read = async (key: string) => (await kv.get<Record<string, number>>(key)) ?? {};
+  const blockers = async () => (await kv.get<Record<string, Blocker>>("blockers")) ?? {};
+  const snapshot = async () => {
+    await lock;
+    const [awaiting, promised, waitingOthers, readyToGo, kinds] = await Promise.all([
+      read("awaiting"), read("promised"), read("waitingOthers"), read("readyToGo"), blockers(),
+    ]);
+    return { awaiting, promised, waitingOthers, readyToGo, blockers: kinds };
+  };
+
+  // A slow backfill read must not restore a blocker after a live event cleared it.
+  let changedDuringBackfill: Set<string> | undefined;
+  const classify = async (threadId: string, text: string) => {
+    const { hand, blocker } = classifyReply(text);
+    const flags = {
+      awaiting: hand === "asks",
+      readyToGo: hand === "ready",
+      promised: promisesFollowUp(text, { hand, blocker }),
+      waitingOthers: hand === "waiting",
+    };
+    // Publish once per reply so a cleared ask and its replacement arrive together.
     const run = lock.then(async () => {
-      const all = (await kv.get<Record<string, number>>(key)) ?? {};
-      if (value === (threadId in all)) return false;
-      if (value) all[threadId] = Date.now();
-      else delete all[threadId];
-      await kv.set(key, all);
-      return true;
+      let dirty = false;
+      for (const [key, value] of Object.entries(flags)) {
+        const all = await read(key);
+        if (value === (threadId in all)) continue;
+        if (value) all[threadId] = Date.now();
+        else delete all[threadId];
+        await kv.set(key, all);
+        dirty = true;
+      }
+      const kinds = await blockers();
+      if (kinds[threadId] !== blocker) {
+        if (blocker) kinds[threadId] = blocker;
+        else delete kinds[threadId];
+        await kv.set("blockers", kinds);
+        dirty = true;
+      }
+      if (dirty) changed();
     });
     lock = run.catch(() => undefined);
-    if (await run) changed();
-  };
-  const get = async () => (await kv.get<Record<string, number>>("awaiting")) ?? {};
-  const set = flag("awaiting");
-  const getPromised = async () => (await kv.get<Record<string, number>>("promised")) ?? {};
-  const setPromised = flag("promised");
-  const getWaiting = async () => (await kv.get<Record<string, number>>("waitingOthers")) ?? {};
-  const setWaiting = flag("waitingOthers");
-  const getReady = async () => (await kv.get<Record<string, number>>("readyToGo")) ?? {};
-  const setReady = flag("readyToGo");
-  const classify = async (threadId: string, text: string) => {
-    const hand = handBack(text);
-    await set(threadId, hand === "asks");
-    await setReady(threadId, hand === "ready");
-    await setPromised(threadId, promisesFollowUp(text));
-    await setWaiting(threadId, hand === "waiting");
+    await run;
+    return hand;
   };
 
   bb.events.on("thread.idle", async ({ thread, lastAssistantText }) => {
+    changedDuringBackfill?.add(thread.id);
     const text = lastAssistantText ?? "";
-    await classify(thread.id, text);
+    const hand = await classify(thread.id, text);
     // A thread you filed under "Waiting for others" goes back to Active once a
     // turn ends without waiting on anyone (it asks you, or it's done).
-    if (waitsOnOthers(text)) return;
+    if (hand === "waiting") return;
     const current = await bb.sdk.threads.get({ threadId: thread.id }).catch(() => null);
     if (current?.sectionId == null) return;
     const { waiting } = await laneSections(bb);
     if (waiting && current.sectionId === waiting) await bb.sdk.threads.update({ threadId: thread.id, sectionId: null });
   });
   const clear = async ({ thread }: { thread: { id: string } }) => {
-    await set(thread.id, false);
-    await setPromised(thread.id, false);
-    await setWaiting(thread.id, false);
-    await setReady(thread.id, false);
+    changedDuringBackfill?.add(thread.id);
+    await classify(thread.id, "");
   };
   bb.events.on("thread.active", clear);
   bb.events.on("thread.archived", clear);
@@ -237,14 +281,20 @@ export function createAwaiting(bb: BbPluginApi, changed: () => void) {
     async start(signal) {
       // Bump when the rules change, so open threads are re-classified once.
       if ((await kv.get<number>("awaitingVersion")) !== AWAITING_VERSION) {
-        const threads = await listLiveThreads(bb, { signal });
-        for (const thread of threads) {
-          if (signal.aborted) return;
-          if (thread.status !== "idle" || thread.parentThreadId !== null) continue;
-          const output = await bb.sdk.threads.output({ threadId: thread.id, signal }).catch(() => null);
-          if (output?.output) await classify(thread.id, output.output);
+        changedDuringBackfill = new Set();
+        try {
+          const threads = await listLiveThreads(bb, { signal });
+          for (const thread of threads) {
+            if (signal.aborted) return;
+            if (thread.status !== "idle" || changedDuringBackfill.has(thread.id)) continue;
+            const output = await bb.sdk.threads.output({ threadId: thread.id, signal }).catch(() => null);
+            if (signal.aborted) return;
+            if (output?.output && !changedDuringBackfill.has(thread.id)) await classify(thread.id, output.output);
+          }
+          if (!signal.aborted) await kv.set("awaitingVersion", AWAITING_VERSION);
+        } finally {
+          changedDuringBackfill = undefined;
         }
-        if (!signal.aborted) await kv.set("awaitingVersion", AWAITING_VERSION);
       }
       await new Promise<void>((resolve) => signal.addEventListener("abort", () => resolve(), { once: true }));
     },
@@ -252,9 +302,9 @@ export function createAwaiting(bb: BbPluginApi, changed: () => void) {
 
   /** Drops every thread that isn't live any more (archived ones are cleared on archive; this catches deletes). */
   async function prune(isLive: (threadId: string) => boolean) {
-    for (const key of ["awaiting", "promised", "waitingOthers", "readyToGo"]) {
+    for (const key of ["awaiting", "promised", "waitingOthers", "readyToGo", "blockers"]) {
       const run = lock.then(async () => {
-        const all = (await kv.get<Record<string, number>>(key)) ?? {};
+        const all = (await kv.get<Record<string, number | Blocker>>(key)) ?? {};
         const gone = Object.keys(all).filter((threadId) => !isLive(threadId));
         if (gone.length === 0) return false;
         for (const threadId of gone) delete all[threadId];
@@ -266,5 +316,5 @@ export function createAwaiting(bb: BbPluginApi, changed: () => void) {
     }
   }
 
-  return { all: get, promised: getPromised, waitingOthers: getWaiting, readyToGo: getReady, prune };
+  return { all: () => read("awaiting"), waitingOthers: () => read("waitingOthers"), snapshot, prune };
 }

@@ -52,18 +52,15 @@ export function createNowQueue(
 ) {
   /** The sidebar's Now, across every workspace. Tabs belong to each browser window, not the server. */
   async function currentNow(threads: readonly ListedThread[]) {
-    const [waiting, promised, waitingOthers, readyToGo, watching, threadPrs, focused, due, snoozedSection] = await Promise.all([
-      awaiting.all(),
-      awaiting.promised(),
-      awaiting.waitingOthers(),
-      awaiting.readyToGo(),
+    const [replies, watching, threadPrs, focused, due, snoozedSection] = await Promise.all([
+      awaiting.snapshot(),
       watchingByThread(),
       prTracker.byThread(),
       nowStore.all(),
       nowStore.dueAll(),
       findSnoozedSection(),
     ]);
-    const flow = { awaiting: waiting, promised, waitingOthers, readyToGo, watching, threadPrs, focused, due };
+    const flow = { ...replies, watching, threadPrs, focused, due };
     const now = Date.now();
     // As in the Triage list: subthreads are candidates too, each going with its
     // row's pin and snooze, and sit under their row in the list's order.

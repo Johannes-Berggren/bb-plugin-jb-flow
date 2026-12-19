@@ -316,7 +316,7 @@ export default async function plugin(bb: BbPluginApi) {
   const autoContinueOverrides = autoContinueOverridesFor(bb);
 
   // Late-bound: the awaiting tracker is created below.
-  const focus = createFocus(bb, () => awaiting.all(), () => findSnoozedSection());
+  const focus = createFocus(bb, () => awaiting.snapshot(), () => findSnoozedSection());
   const unreleased = createUnreleased(bb);
   const machines = createMachines(bb);
   const prTracker = createPrTracker(bb, changed);
@@ -469,17 +469,14 @@ export default async function plugin(bb: BbPluginApi) {
     assignWorkspace: (threadId, workspaceId) => workspaces.assign(threadId, workspaceId, false),
     listThreads: () => listThreadsCached(),
     flow: async () => {
-      const [waiting, promised, waitingOthers, readyToGo, watching, threadPrs, focused, due] = await Promise.all([
-        awaiting.all(),
-        awaiting.promised(),
-        awaiting.waitingOthers(),
-        awaiting.readyToGo(),
+      const [replies, watching, threadPrs, focused, due] = await Promise.all([
+        awaiting.snapshot(),
         watchingByThread(),
         prTracker.byThread(),
         nowStore.all(),
         nowStore.dueAll(),
       ]);
-      return { awaiting: waiting, promised, waitingOthers, readyToGo, watching, threadPrs, focused, due };
+      return { ...replies, watching, threadPrs, focused, due };
     },
     snoozedSection: () => findSnoozedSection(),
     threadStatus: (threadId) => threadStatus.get(threadId, false),

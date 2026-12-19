@@ -64,11 +64,25 @@ export function parseStatusReport(
   capturedAt: number,
 ): StatusReport | null {
   const field = (name: string) => {
+    const space = name === "Blocked" ? "[ \\t]*" : "\\s*";
     const match = new RegExp(
-      `^\\s*(?:[-*]\\s+)?\\*\\*${name}:\\*\\*\\s*(.*)$`,
+      `^\\s*(?:[-*]\\s+)?\\*\\*${name}:\\*\\*${space}(.*)$`,
       "im",
     ).exec(reply);
-    const value = plain(match?.[1] ?? "").slice(0, 1000);
+    if (!match) return "";
+    let body = match[1]!;
+    // A report may list several blockers. Include the following list items
+    // without swallowing a later field, heading or unrelated paragraph.
+    if (name === "Blocked") {
+      const rest = reply.slice(match.index + match[0].length);
+      for (const line of rest.split(/\r?\n/)) {
+        if (!line.trim()) continue;
+        if (/^\s*(?:[-*]\s+)?\*\*(?:Goal|Done|Next|Due):\*\*|^\s*(?:#|_[0-9]{4}-)/i.test(line)) break;
+        if (body && !/^\s*(?:[-*+]|\d+[.)])\s+/.test(line)) break;
+        body += " " + line;
+      }
+    }
+    const value = plain(body).slice(0, 1000);
     return /^(?:n\/?a|none|not applicable)[.!]?$/i.test(value) ? "" : value;
   };
   const fields = {
