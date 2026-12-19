@@ -135,6 +135,23 @@ it("keeps Koi Palace decoration behind Glow and accessibility preferences", () =
       expect(group.conditionText).not.toContain("prefers-reduced-transparency");
     }
     for (const rule of Array.from(group.cssRules)) {
+      if (rule instanceof CSSKeyframesRule) {
+        expect(group.conditionText).toContain("prefers-reduced-motion: no-preference");
+        expect(rule.name).toMatch(/^jf-koi-/);
+        for (const frame of Array.from(rule.cssRules)) {
+          for (const name of Array.from((frame as CSSKeyframeRule).style)) {
+            expect(name).toMatch(/^background-position-[xy]$/);
+          }
+        }
+        continue;
+      }
+      expect(rule).toBeInstanceOf(CSSStyleRule);
+      const { style } = rule as CSSStyleRule;
+      const motion = style.animation || style.getPropertyValue("--koi-breeze");
+      if (motion) {
+        expect(group.conditionText).toContain("prefers-reduced-motion: no-preference");
+        expect(motion).not.toContain("infinite");
+      }
       expect((rule as CSSStyleRule).selectorText).toMatch(/^html\.jb-flow-shell\.jf-glow\b/);
     }
   }
@@ -160,6 +177,38 @@ it("shows the palace on the reply composer even without a sidebar or home page",
     const selector = (rule as CSSStyleRule).selectorText;
     return selector.endsWith("::before") && composer.matches(selector.slice(0, -"::before".length));
   })).toBe(true);
+});
+
+it("keeps motion on the painting and follows only the working composer's monitor", () => {
+  const sheet = new CSSStyleSheet();
+  sheet.replaceSync(koiPalette());
+  const rules = Array.from(sheet.cssRules)
+    .filter((rule) => rule instanceof CSSMediaRule)
+    .flatMap((group) => Array.from(group.cssRules))
+    .filter((rule): rule is CSSStyleRule => rule instanceof CSSStyleRule && !!rule.style.animation);
+  const pane = `
+    <div data-app-composer>
+      <section class="jf-live-card" data-active="false"></section>
+      <form data-promptbox></form>
+    </div>`;
+  const root = document.createElement("html");
+  root.className = "jb-flow-shell jf-glow";
+  root.innerHTML = `<body><div data-thread-window>${pane}${pane}</div></body>`;
+  const [first, second] = Array.from(root.querySelectorAll("form"));
+  const monitor = root.querySelector(".jf-live-card")!;
+  const effect = (form: Element) =>
+    rules.filter(({ selectorText }) => {
+      expect(selectorText).toMatch(/::before$/);
+      return form.matches(selectorText.slice(0, -"::before".length));
+    }).at(-1)?.style.animation;
+  expect(effect(first)).toContain("jf-koi-fireworks");
+  monitor.setAttribute("data-active", "true");
+  expect(effect(first)).toContain("jf-koi-flight");
+  expect(effect(second)).toContain("jf-koi-fireworks");
+  monitor.setAttribute("data-active", "false");
+  expect(effect(first)).toContain("jf-koi-fireworks");
+  root.className = "jb-flow-shell jf-quiet";
+  expect(effect(first)).toBeUndefined();
 });
 
 it("ships standalone Koi Palace artwork with valid SVG references", () => {

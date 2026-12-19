@@ -370,9 +370,12 @@ optional JB Flow palettes in light and dark mode.
   **Settings → JB Flow → Skin → Glow** with polish on. A pagoda at sunset
   frames the composer on phones and desktops. Koi swim across New thread
   and in the margins of wide conversations. Peonies fill spare space in
-  Triage, and gold trim runs along the thread, tabs and menus. Quiet keeps
-  the palette without the artwork. Higher contrast, reduced transparency
-  and forced colors also hide the illustrations.
+  Triage, and gold trim runs along the thread, tabs and menus.
+  Fireworks bloom when you open an idle conversation. Focus the reply field
+  to send petals across the sky. With **Thread monitor** on, a dragon flies
+  past when work starts and fireworks return when work pauses or ends.
+  Reduced motion keeps the painting still. Quiet, higher contrast, reduced
+  transparency and forced colors hide the artwork.
 
 Turn **Polish the entire BB interface** off to restore standard shell styling while keeping the palette;
 JB Flow's own surfaces then use BB's solid colors. The content script removes its root class and event listeners on
