@@ -1,0 +1,66 @@
+<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 3600 200' stroke-linejoin='round' stroke-linecap='round'>
+  <defs>
+    <linearGradient id='sky' x2='0' y2='1'><stop offset='0.00' stop-color='#5e183c'/><stop offset='0.50' stop-color='#e5657d'/><stop offset='1.00' stop-color='#ffdda0'/></linearGradient>
+    <linearGradient id='ground' x2='0' y2='1'><stop offset='0.00' stop-color='#ff9583'/><stop offset='1.00' stop-color='#7e2d5c'/></linearGradient>
+    <linearGradient id='gold' x2='0' y2='1'><stop offset='0.00' stop-color='#fffbc4'/><stop offset='0.33' stop-color='#ffb52a'/><stop offset='0.67' stop-color='#fff5ac'/><stop offset='1.00' stop-color='#ce7510'/></linearGradient>
+    <path id='flare' d='M0-12Q1 0 10 0Q1 1 0 12Q-1 1-10 0Q-1-1 0-12' fill='#fffbe3'/>
+    <pattern id='stars' width='267' height='107' patternUnits='userSpaceOnUse'>
+      <path d='M12 44h1m43 31h2M122 27h1m31 61h1M196 59h1M249 9h1' stroke='#fff5c9' stroke-width='2.5'/>
+      <use href='#flare' transform='translate(77 22) rotate(0) scale(0.53)'/><use href='#flare' transform='translate(226 71) rotate(0) scale(0.8)'/>
+    </pattern>
+    <g id='isle'>
+      <path d='M0 163Q29 147 61 86Q112-42 153 75Q192 144 222 144L248 171' fill='#5e183c' stroke='url(#gold)' stroke-width='2'/>
+      <path d='M65 145Q92 110 113 32L130 95L153 135L117 120L135 155L92 127' fill='#e5657d'/>
+      <path d='M64 78Q86 16 116 24Q136 27 152 73L130 51L140 80L116 47L114 66L99 46L89 64Z' fill='#fff0cb'/>
+    </g>
+    <g id='cloud' stroke='url(#gold)' stroke-width='2' fill='#5e183c'>
+      <path d='M0 26Q29 27 39 19Q55-4 78 11Q97-16 119 14Q152 0 152 25H189Q172 42 119 35H18Z'/>
+      <path d='M34 29H131Q159 21 139 17Q127 16 125 25M57 25Q75 8 88 22Q96 6 112 21' fill='none'/>
+    </g>
+    <g id='blossom' fill='#fc7399' stroke='#ffd69b' stroke-width='2'>
+      <ellipse cy='-10' rx='8' ry='10' transform='rotate(0)'/>
+    <ellipse cy='-10' rx='8' ry='10' transform='rotate(72)'/>
+    <ellipse cy='-10' rx='8' ry='10' transform='rotate(144)'/>
+    <ellipse cy='-10' rx='8' ry='10' transform='rotate(216)'/>
+    <ellipse cy='-10' rx='8' ry='10' transform='rotate(288)'/>
+      <circle r='6' fill='#fff79b'/>
+    </g>
+    <g id='bough'>
+      <path d='M0 158Q41 112 21 87T-37 44M26 96Q82 50 63 31M3 65L14 21M3 77L-52 89M42 76L94 88' fill='none' stroke='#511934' stroke-width='10'/>
+      <use href='#blossom' transform='translate(-54 41) rotate(0) scale(1)'/>
+      <use href='#blossom' transform='translate(-23 55) rotate(21) scale(0.66)'/>
+      <use href='#blossom' transform='translate(-23 24) rotate(42) scale(1.2)'/>
+      <use href='#blossom' transform='translate(12 17) rotate(63) scale(1)'/>
+      <use href='#blossom' transform='translate(38 25) rotate(84) scale(0.66)'/>
+      <use href='#blossom' transform='translate(67 19) rotate(105) scale(1.2)'/>
+      <use href='#blossom' transform='translate(83 48) rotate(126) scale(1)'/>
+      <use href='#blossom' transform='translate(-52 83) rotate(147) scale(0.66)'/>
+      <use href='#blossom' transform='translate(8 44) rotate(168) scale(1.2)'/>
+      <use href='#blossom' transform='translate(59 60) rotate(189) scale(1)'/>
+      <use href='#blossom' transform='translate(111 86) rotate(210) scale(0.66)'/>
+      <use href='#blossom' transform='translate(3 82) rotate(231) scale(1.2)'/>
+    </g>
+    <pattern id='border' width='640' height='200' patternUnits='userSpaceOnUse'>
+      <use href='#isle' transform='translate(-26 7) rotate(0) scale(0.99)'/><use href='#isle' transform='translate(90 38) rotate(0) scale(0.76)'/><use href='#isle' transform='translate(299 0) rotate(0) scale(1.1)'/><use href='#isle' transform='translate(435 65) rotate(0) scale(0.65)'/><use href='#cloud' transform='translate(134 9) rotate(0) scale(0.75)'/><use href='#cloud' transform='translate(467 70) rotate(0) scale(0.89)'/>
+    </pattern>
+    <g id='bank'><use href='#bough' transform='translate(194 9) rotate(0) scale(0.94)'/><use href='#bough' transform='translate(327 48) rotate(0) scale(0.7)'/><use href='#bough' transform='translate(465 8) rotate(0) scale(1)'/></g>
+  </defs>
+  <path d='M0 0H3600V200H0Z' fill='url(#sky)'/>
+  <path d='M0 0H3600V133H0Z' fill='url(#stars)'/>
+  <g transform='translate(1829 57)'>
+    <circle r='72' fill='#fff6cb' opacity='.12'/><circle r='61' stroke='#fff6cb' fill='none' stroke-dasharray='1 5' stroke-width='2'/>
+    <circle r='44' fill='#fff6cb'/>
+  </g>
+  <path d='M0 0H3600V200H0Z' fill='url(#border)'/>
+  <path d='M0 142Q180 110 360 144T720 155T1080 145T1440 150T1800 144T2160 150T2520 146T2880 140T3240 134T3600 142V200H0Z' fill='url(#ground)'/>
+  <g transform='translate(1800)'>
+    <use href='#bank'/><use href='#bank' transform='scale(-1 1)'/>
+    <g fill='#961038' stroke='url(#gold)' stroke-width='4'>
+      <path d='M-73 165V66H-51V165ZM51 165V66H73V165ZM-95 92H95V107H-95Z'/>
+      <path d='M-131 42Q0 80 131 42L104 72Q0 90-104 72Z'/>
+      <path d='M-16 70H16V110H-16Z' fill='#261331'/>
+      <use href='#blossom' y='89' transform='scale(.66) translate(0 43)'/>
+    </g>
+    <path d='M-630 179H560M-350 163H350M-490 193H490' stroke='#ffdb7a' stroke-dasharray='90 12 23 12 5 12' stroke-width='2' opacity='.82'/>
+  </g>
+</svg>

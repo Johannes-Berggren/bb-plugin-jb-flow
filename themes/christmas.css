@@ -1321,6 +1321,533 @@
             </g>\
           </svg>");
 
+
+    --art-view-0: var(--xmas-village);
+    --art-guest-0: url("data:image/svg+xml,\
+          <svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 172 154' stroke-linejoin='round' stroke-linecap='round'>\
+            <defs>\
+              <linearGradient id='gold' x2='0' y2='1'><stop offset='0.00' stop-color='%23fffbc4'/><stop offset='0.33' stop-color='%23ffb52a'/><stop offset='0.67' stop-color='%23fff5ac'/><stop offset='1.00' stop-color='%23ce7510'/></linearGradient>\
+              <path id='flare' d='M0-12Q1 0 10 0Q1 1 0 12Q-1 1-10 0Q-1-1 0-12' fill='%23fffbe3'/>\
+            </defs>\
+            <g transform='translate(86 79)'><g stroke='%234a132b' stroke-width='3' fill='%2396412b'>\
+              <path d='M-39 8L-79-11L-58 26L-77 37L-21 33'/>\
+              <ellipse rx='55' ry='45'/><circle cx='29' cy='-21' r='33'/>\
+              <path d='M-12 8Q-5-25 24-19L57-13Q62 46-8 48Z' fill='%23f51f2f'/>\
+              <path d='M-4 16Q-56 37-66-40Q-11-45 5 6Z' fill='%23f4c991'/>\
+              <path d='M57-22L81-10L56-4Z' fill='url(%23gold)'/>\
+              <circle cx='40' cy='-28' r='6' fill='black'/>\
+              <path d='M-2-39L54-42L29-70Z' fill='%2319865b'/>\
+              <path d='M-16 49L-26 60M10 46L12 61' stroke='%23ffc24b' stroke-width='6'/>\
+            </g>\
+            <use href='%23flare' transform='translate(-61 -30) rotate(0) scale(0.68)'/><use href='%23flare' transform='translate(62 6) rotate(0) scale(0.75)'/></g>\
+          </svg>");
+    --art-tint-0: #db3345;
+    --art-dock-0: 83%;
+    --art-pace-0: 0.93;
+    --art-arrival-0: jf-art-swoop 5.4s 2.4s ease-in-out backwards;
+    --art-view-1: url("data:image/svg+xml,\
+          <svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 3600 200' stroke-linejoin='round' stroke-linecap='round'>\
+            <defs>\
+              <linearGradient id='sky' x2='0' y2='1'><stop offset='0.00' stop-color='%23290a62'/><stop offset='0.50' stop-color='%236583ff'/><stop offset='1.00' stop-color='%239bffff'/></linearGradient>\
+              <linearGradient id='ground' x2='0' y2='1'><stop offset='0.00' stop-color='%23fdffff'/><stop offset='0.50' stop-color='%23ace4ff'/><stop offset='1.00' stop-color='%23809cec'/></linearGradient>\
+              <linearGradient id='gold' x2='0' y2='1'><stop offset='0.00' stop-color='%23fffbc4'/><stop offset='0.33' stop-color='%23ffb52a'/><stop offset='0.67' stop-color='%23fff5ac'/><stop offset='1.00' stop-color='%23ce7510'/></linearGradient>\
+              <path id='flare' d='M0-12Q1 0 10 0Q1 1 0 12Q-1 1-10 0Q-1-1 0-12' fill='%23fffbe3'/>\
+              <pattern id='stars' width='267' height='107' patternUnits='userSpaceOnUse'>\
+                <path d='M12 44h1m43 31h2M122 27h1m31 61h1M196 59h1M249 9h1' stroke='%23fff5c9' stroke-width='2.5'/>\
+                <use href='%23flare' transform='translate(77 22) rotate(0) scale(0.53)'/><use href='%23flare' transform='translate(226 71) rotate(0) scale(0.8)'/>\
+              </pattern>\
+              <g id='fir'>\
+                <path d='M0-143L-33-89L-19-94L-49-46L-30-53L-62-4L0 0L62-4L30-53L49-46L19-94L33-89Z' fill='%23290a62'/>\
+                <path d='M0-145L-33-89L-13-102L-16-93L4-106L26-96ZM-18-95L-49-46L-7-76L2-65L29-65L10-84L39-60L21-94L1-78ZM-27-51L-60-5L-26-24L-32-13L17-36L52-12L30-49L32-35L7-46L-19-32Z' fill='%23cff8ff'/>\
+                <path d='M-42-32Q0 3 43-30M-27-73Q1-49 29-73' fill='none' stroke='%23fff486' stroke-width='5' stroke-dasharray='1 12'/>\
+              </g>\
+              <linearGradient id='ice' x2='0' y2='1'><stop offset='0.00' stop-color='%23efffff'/><stop offset='0.33' stop-color='%239be9ff'/><stop offset='0.67' stop-color='%23367ae5'/><stop offset='1.00' stop-color='%23173880'/></linearGradient>\
+              <g id='spire' stroke='%23c3f7ff' stroke-width='3'>\
+                <path fill='url(%23ice)' d='M-24 0V-85L0-154L24-85V0Z'/>\
+                <path d='M0-148L3-80L-19-83ZM8-78L24-85V0H10Z' fill='%235b53c4' stroke='none'/>\
+                <path d='M-8-32V-62Q0-84 8-62V-32Z' fill='%23fff697'/>\
+                <use href='%23flare' y='-154'/>\
+              </g>\
+              <pattern id='border' width='640' height='200' patternUnits='userSpaceOnUse'>\
+                <path d='M0 158V91L78 53L153 111L262 42L346 109L485 24L640 95V152Z' fill='%23290a62' opacity='.56'/>\
+                <path d='M416 67L485 24L570 64L496 47L503 62L465 47Z' fill='%23c6f3ff'/>\
+                <use href='%23fir' transform='translate(30 151) rotate(0) scale(0.3)'/><use href='%23fir' transform='translate(83 151) rotate(0) scale(0.5)'/><use href='%23fir' transform='translate(117 151) rotate(0) scale(0.7)'/><use href='%23fir' transform='translate(207 151) rotate(0) scale(0.4)'/><use href='%23fir' transform='translate(275 151) rotate(0) scale(0.6)'/><use href='%23fir' transform='translate(364 151) rotate(0) scale(0.3)'/><use href='%23fir' transform='translate(408 151) rotate(0) scale(0.5)'/><use href='%23fir' transform='translate(525 151) rotate(0) scale(0.7)'/><use href='%23fir' transform='translate(586 151) rotate(0) scale(0.4)'/>\
+              </pattern>\
+              <g id='bank'><use href='%23fir' transform='translate(105 170) rotate(0) scale(0.68)'/>\
+              <use href='%23fir' transform='translate(194 163) rotate(0) scale(0.88)'/>\
+              <use href='%23fir' transform='translate(247 178) rotate(0) scale(1.06)'/>\
+              <use href='%23fir' transform='translate(390 152) rotate(0) scale(0.84)'/>\
+              <use href='%23fir' transform='translate(442 174) rotate(0) scale(0.94)'/>\
+              <use href='%23fir' transform='translate(514 150) rotate(0) scale(0.68)'/></g>\
+            </defs>\
+            <path d='M0 0H3600V200H0Z' fill='url(%23sky)'/>\
+            <path d='M0 0H3600V133H0Z' fill='url(%23stars)'/>\
+            <g transform='translate(1992 54)'>\
+              <circle r='72' fill='%23ffedbc' opacity='.12'/><circle r='61' stroke='%23ffedbc' fill='none' stroke-dasharray='1 5' stroke-width='2'/>\
+              <circle r='44' fill='%23ffedbc'/>\
+            </g>\
+            <path d='M0 0H3600V200H0Z' fill='url(%23border)'/>\
+            <path d='M0 142Q180 110 360 144T720 155T1080 145T1440 150T1800 144T2160 150T2520 146T2880 140T3240 134T3600 142V200H0Z' fill='url(%23ground)'/>\
+            <g transform='translate(1800)'>\
+              <use href='%23bank'/><use href='%23bank' transform='scale(-1 1)'/>\
+              <use href='%23spire' transform='translate(-129 174) rotate(0) scale(0.58)'/>\
+              <use href='%23spire' transform='translate(-85 174) rotate(0) scale(0.86)'/>\
+              <use href='%23spire' transform='translate(-43 174) rotate(0) scale(0.75)'/>\
+              <use href='%23spire' transform='translate(0 174) rotate(0) scale(1.06)'/>\
+              <use href='%23spire' transform='translate(43 174) rotate(0) scale(0.75)'/>\
+              <use href='%23spire' transform='translate(85 174) rotate(0) scale(0.86)'/>\
+              <use href='%23spire' transform='translate(129 174) rotate(0) scale(0.58)'/>\
+              <path d='M-98 173V125L-65 142L0 92L60 142L98 125V173Z' fill='url(%23ice)' stroke='%23fff' stroke-width='4'/>\
+              <path d='M-21 174V145Q0 105 21 145V174Z' fill='url(%23gold)' stroke='%23faffff' stroke-width='5'/>\
+              <use href='%23flare' transform='translate(0 97) rotate(0) scale(1.7)'/>\
+              <path d='M-670 180Q-359 146-73 183T525 175T1440 180' fill='none' stroke='%23fff' stroke-width='9'/>\
+            </g>\
+          </svg>");
+    --art-guest-1: url("data:image/svg+xml,\
+          <svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 172 154' stroke-linejoin='round' stroke-linecap='round'>\
+            <defs>\
+              <linearGradient id='gold' x2='0' y2='1'><stop offset='0.00' stop-color='%23fffbc4'/><stop offset='0.33' stop-color='%23ffb52a'/><stop offset='0.67' stop-color='%23fff5ac'/><stop offset='1.00' stop-color='%23ce7510'/></linearGradient>\
+              <path id='flare' d='M0-12Q1 0 10 0Q1 1 0 12Q-1 1-10 0Q-1-1 0-12' fill='%23fffbe3'/>\
+            </defs>\
+            <g transform='translate(86 79)'><g stroke='%234a132b' stroke-width='3' fill='%23101b38'>\
+              <path d='M-37 6Q-83 47-72-6L-38-23M36 6Q81 48 73-8L42-32'/>\
+              <ellipse rx='48' ry='60'/><ellipse cy='17' rx='37' ry='40' fill='%23fffce4'/>\
+              <path d='M-37-11Q-30-47 0-25Q29-49 38-11Q30 15 0 7Q-29 14-37-11' fill='white'/>\
+              <path d='M-18 0L0 17L17 0Z' fill='%23ff9916'/>\
+              <path d='M-50-29Q-41-65-10-65Q34-68 58-47L37-24Z' fill='%23e00d34'/>\
+              <path d='M-43-28Q-12-40 45-26' stroke='white' stroke-width='11' fill='none'/>\
+              <circle cx='59' cy='-48' r='13' fill='white'/>\
+              <path d='M-44 15Q2 34 44 13M-23 21L-45 48' stroke='%23ef1231' stroke-width='12' fill='none'/>\
+              <path d='M-38 55H-12M12 55H38' stroke='%23ff8d27' stroke-width='12'/>\
+              <circle cx='-17' cy='-12' r='4' fill='black'/><circle cx='17' cy='-12' r='4' fill='black'/>\
+            </g>\
+            <use href='%23flare' transform='translate(-61 -30) rotate(0) scale(0.68)'/><use href='%23flare' transform='translate(62 6) rotate(0) scale(0.75)'/></g>\
+          </svg>");
+    --art-tint-1: #3998fb;
+    --art-dock-1: 17%;
+    --art-pace-1: 1.07;
+    --art-arrival-1: jf-art-glide 6.2s 2.4s ease-in-out backwards;
+    --art-view-2: url("data:image/svg+xml,\
+          <svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 3600 200' stroke-linejoin='round' stroke-linecap='round'>\
+            <defs>\
+              <linearGradient id='sky' x2='0' y2='1'><stop offset='0.00' stop-color='%23471b69'/><stop offset='0.50' stop-color='%23ed53aa'/><stop offset='1.00' stop-color='%23ffeabd'/></linearGradient>\
+              <linearGradient id='ground' x2='0' y2='1'><stop offset='0.00' stop-color='%23fdffff'/><stop offset='0.50' stop-color='%23ace4ff'/><stop offset='1.00' stop-color='%23809cec'/></linearGradient>\
+              <linearGradient id='gold' x2='0' y2='1'><stop offset='0.00' stop-color='%23fffbc4'/><stop offset='0.33' stop-color='%23ffb52a'/><stop offset='0.67' stop-color='%23fff5ac'/><stop offset='1.00' stop-color='%23ce7510'/></linearGradient>\
+              <path id='flare' d='M0-12Q1 0 10 0Q1 1 0 12Q-1 1-10 0Q-1-1 0-12' fill='%23fffbe3'/>\
+              <pattern id='stars' width='267' height='107' patternUnits='userSpaceOnUse'>\
+                <path d='M12 44h1m43 31h2M122 27h1m31 61h1M196 59h1M249 9h1' stroke='%23fff5c9' stroke-width='2.5'/>\
+                <use href='%23flare' transform='translate(77 22) rotate(0) scale(0.53)'/><use href='%23flare' transform='translate(226 71) rotate(0) scale(0.8)'/>\
+              </pattern>\
+              <g id='fir'>\
+                <path d='M0-143L-33-89L-19-94L-49-46L-30-53L-62-4L0 0L62-4L30-53L49-46L19-94L33-89Z' fill='%23471b69'/>\
+                <path d='M0-145L-33-89L-13-102L-16-93L4-106L26-96ZM-18-95L-49-46L-7-76L2-65L29-65L10-84L39-60L21-94L1-78ZM-27-51L-60-5L-26-24L-32-13L17-36L52-12L30-49L32-35L7-46L-19-32Z' fill='%23cff8ff'/>\
+                <path d='M-42-32Q0 3 43-30M-27-73Q1-49 29-73' fill='none' stroke='%23fff486' stroke-width='5' stroke-dasharray='1 12'/>\
+              </g>\
+              <g id='pole'>\
+                <path id='hook' d='M0 0V-107Q7-154 42-144Q79-136 73-95' stroke='%23fffaf1' fill='none' stroke-width='25'/>\
+                <path d='M0 0V-107Q7-154 42-144Q79-136 73-95' stroke='%23eb0737' stroke-width='24' fill='none' stroke-dasharray='14 19'/>\
+                <path d='M0-70Q-59-121-44-58L0-67Q48-48 44-96Z' fill='%2300ae7d' stroke='%23fff374' stroke-width='4'/>\
+                <circle cy='-71' r='12' fill='url(%23gold)'/>\
+              </g>\
+              <g id='mint'>\
+                <path d='M0 0V-94' stroke='%23fffcc6' stroke-width='10'/>\
+                <circle cy='-92' r='47' fill='%23fff' stroke='%23fc3272' stroke-width='3'/>\
+                <g transform='translate(0 -92)'><path transform='rotate(0)' d='M0 0Q-31-22-4-47L23-39Q-9-27 0 0' fill='%23ed165f'/>\
+              <path transform='rotate(51)' d='M0 0Q-31-22-4-47L23-39Q-9-27 0 0' fill='%23ed165f'/>\
+              <path transform='rotate(102)' d='M0 0Q-31-22-4-47L23-39Q-9-27 0 0' fill='%23ed165f'/>\
+              <path transform='rotate(153)' d='M0 0Q-31-22-4-47L23-39Q-9-27 0 0' fill='%23ed165f'/>\
+              <path transform='rotate(204)' d='M0 0Q-31-22-4-47L23-39Q-9-27 0 0' fill='%23ed165f'/>\
+              <path transform='rotate(255)' d='M0 0Q-31-22-4-47L23-39Q-9-27 0 0' fill='%23ed165f'/>\
+              <path transform='rotate(306)' d='M0 0Q-31-22-4-47L23-39Q-9-27 0 0' fill='%23ed165f'/></g>\
+              </g>\
+              <pattern id='border' width='640' height='200' patternUnits='userSpaceOnUse'>\
+                <path d='M0 158V91L78 53L153 111L262 42L346 109L485 24L640 95V152Z' fill='%23471b69' opacity='.56'/>\
+                <path d='M416 67L485 24L570 64L496 47L503 62L465 47Z' fill='%23c6f3ff'/>\
+                <use href='%23fir' transform='translate(30 151) rotate(0) scale(0.3)'/><use href='%23fir' transform='translate(83 151) rotate(0) scale(0.5)'/><use href='%23fir' transform='translate(117 151) rotate(0) scale(0.7)'/><use href='%23fir' transform='translate(207 151) rotate(0) scale(0.4)'/><use href='%23fir' transform='translate(275 151) rotate(0) scale(0.6)'/><use href='%23fir' transform='translate(364 151) rotate(0) scale(0.3)'/><use href='%23fir' transform='translate(408 151) rotate(0) scale(0.5)'/><use href='%23fir' transform='translate(525 151) rotate(0) scale(0.7)'/><use href='%23fir' transform='translate(586 151) rotate(0) scale(0.4)'/>\
+              </pattern>\
+              <g id='bank'><use href='%23pole' transform='translate(184 171) rotate(-9) scale(0.8)'/><use href='%23mint' transform='translate(340 153) rotate(8) scale(0.82)'/><use href='%23fir' transform='translate(427 171) rotate(0) scale(1)'/><use href='%23pole' transform='translate(539 170) rotate(0) scale(0.77)'/></g>\
+            </defs>\
+            <path d='M0 0H3600V200H0Z' fill='url(%23sky)'/>\
+            <path d='M0 0H3600V133H0Z' fill='url(%23stars)'/>\
+            <g transform='translate(1904 65)'>\
+              <circle r='72' fill='%23fff8cd' opacity='.12'/><circle r='61' stroke='%23fff8cd' fill='none' stroke-dasharray='1 5' stroke-width='2'/>\
+              <circle r='44' fill='%23fff8cd'/>\
+            </g>\
+            <path d='M0 0H3600V200H0Z' fill='url(%23border)'/>\
+            <path d='M0 142Q180 110 360 144T720 155T1080 145T1440 150T1800 144T2160 150T2520 146T2880 140T3240 134T3600 142V200H0Z' fill='url(%23ground)'/>\
+            <g transform='translate(1800)'>\
+              <use href='%23bank'/><use href='%23bank' transform='scale(-1 1)'/>\
+              <use href='%23pole' transform='translate(-71 179) rotate(14) scale(1)'/><g transform='scale(-1 1)'><use href='%23pole' transform='translate(-71 179) rotate(14) scale(1)'/></g><use href='%23mint' transform='translate(0 173) rotate(0) scale(0.75)'/>\
+              <path d='M-670 180Q-359 146-73 183T525 175T1440 180' fill='none' stroke='%23fff' stroke-width='9'/>\
+            </g>\
+          </svg>");
+    --art-guest-2: url("data:image/svg+xml,\
+          <svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 172 154' stroke-linejoin='round' stroke-linecap='round'>\
+            <defs>\
+              <linearGradient id='gold' x2='0' y2='1'><stop offset='0.00' stop-color='%23fffbc4'/><stop offset='0.33' stop-color='%23ffb52a'/><stop offset='0.67' stop-color='%23fff5ac'/><stop offset='1.00' stop-color='%23ce7510'/></linearGradient>\
+              <path id='flare' d='M0-12Q1 0 10 0Q1 1 0 12Q-1 1-10 0Q-1-1 0-12' fill='%23fffbe3'/>\
+            </defs>\
+            <g transform='translate(86 79)'><g stroke='%234a132b' stroke-width='3' fill='%23e9063e'>\
+              <path d='M-39 5L-17 44H17L39 5' fill='none'/>\
+              <path d='M-22 39H22L15 64H-16Z' fill='url(%23gold)'/>\
+              <path d='M-25 23C-134-89 136-89 25 23Z' stroke='url(%23gold)' stroke-width='5'/>\
+              <path d='M-7 23C-56-97 56-97 7 23Z' fill='%2300967b' stroke='%23ffe278' stroke-width='5'/>\
+              <path d='M-55-18Q-27 1 0-17Q27 1 55-18' fill='none' stroke='%23fff9b0' stroke-width='5'/>\
+              <use href='%23flare' transform='translate(0 -14) rotate(0) scale(1.7)'/>\
+            </g>\
+            <use href='%23flare' transform='translate(-61 -30) rotate(0) scale(0.68)'/><use href='%23flare' transform='translate(62 6) rotate(0) scale(0.75)'/></g>\
+          </svg>");
+    --art-tint-2: #ee58ba;
+    --art-dock-2: 85%;
+    --art-pace-2: 1.26;
+    --art-arrival-2: jf-art-drift 7.3s 2.4s ease-in-out backwards;
+    --art-view-3: url("data:image/svg+xml,\
+          <svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 3600 200' stroke-linejoin='round' stroke-linecap='round'>\
+            <defs>\
+              <linearGradient id='sky' x2='0' y2='1'><stop offset='0.00' stop-color='%235d113a'/><stop offset='0.50' stop-color='%23db4453'/><stop offset='1.00' stop-color='%23ffd48d'/></linearGradient>\
+              <linearGradient id='ground' x2='0' y2='1'><stop offset='0.00' stop-color='%23fdffff'/><stop offset='0.50' stop-color='%23ace4ff'/><stop offset='1.00' stop-color='%23809cec'/></linearGradient>\
+              <linearGradient id='gold' x2='0' y2='1'><stop offset='0.00' stop-color='%23fffbc4'/><stop offset='0.33' stop-color='%23ffb52a'/><stop offset='0.67' stop-color='%23fff5ac'/><stop offset='1.00' stop-color='%23ce7510'/></linearGradient>\
+              <path id='flare' d='M0-12Q1 0 10 0Q1 1 0 12Q-1 1-10 0Q-1-1 0-12' fill='%23fffbe3'/>\
+              <pattern id='stars' width='267' height='107' patternUnits='userSpaceOnUse'>\
+                <path d='M12 44h1m43 31h2M122 27h1m31 61h1M196 59h1M249 9h1' stroke='%23fff5c9' stroke-width='2.5'/>\
+                <use href='%23flare' transform='translate(77 22) rotate(0) scale(0.53)'/><use href='%23flare' transform='translate(226 71) rotate(0) scale(0.8)'/>\
+              </pattern>\
+              <g id='fir'>\
+                <path d='M0-143L-33-89L-19-94L-49-46L-30-53L-62-4L0 0L62-4L30-53L49-46L19-94L33-89Z' fill='%235d113a'/>\
+                <path d='M0-145L-33-89L-13-102L-16-93L4-106L26-96ZM-18-95L-49-46L-7-76L2-65L29-65L10-84L39-60L21-94L1-78ZM-27-51L-60-5L-26-24L-32-13L17-36L52-12L30-49L32-35L7-46L-19-32Z' fill='%23cff8ff'/>\
+                <path d='M-42-32Q0 3 43-30M-27-73Q1-49 29-73' fill='none' stroke='%23fff486' stroke-width='5' stroke-dasharray='1 12'/>\
+              </g>\
+              <g id='cookie' stroke='%23fff6e8' stroke-width='7'>\
+                <path d='M-75 0V-66L0-139L75-66V0Z' fill='%23ac4a1b'/>\
+                <path d='M-93-53L0-139L93-53' fill='none' stroke-width='13'/>\
+                <path d='M-90-57L0-138L90-57' fill='none' stroke='%23d80734' stroke-dasharray='9 16'/>\
+                <path d='M-22 0V-35A22 22 0 0 1 22-35V0M-64-54H-40V-24H-64ZM40-54H64V-24H40Z' fill='%23ffb729'/>\
+                <circle cy='-86' r='19' fill='%23fa1e38'/>\
+                <path d='M-14-86H14M0-100V-72' stroke-width='5'/>\
+                <path d='M-64-64Q-46-40-26-64Q0-38 26-64Q48-40 64-64' fill='none' stroke-width='5'/>\
+              </g>\
+              <pattern id='border' width='640' height='200' patternUnits='userSpaceOnUse'>\
+                <path d='M0 158V91L78 53L153 111L262 42L346 109L485 24L640 95V152Z' fill='%235d113a' opacity='.56'/>\
+                <path d='M416 67L485 24L570 64L496 47L503 62L465 47Z' fill='%23c6f3ff'/>\
+                <use href='%23fir' transform='translate(30 151) rotate(0) scale(0.3)'/><use href='%23fir' transform='translate(83 151) rotate(0) scale(0.5)'/><use href='%23fir' transform='translate(117 151) rotate(0) scale(0.7)'/><use href='%23fir' transform='translate(207 151) rotate(0) scale(0.4)'/><use href='%23fir' transform='translate(275 151) rotate(0) scale(0.6)'/><use href='%23fir' transform='translate(364 151) rotate(0) scale(0.3)'/><use href='%23fir' transform='translate(408 151) rotate(0) scale(0.5)'/><use href='%23fir' transform='translate(525 151) rotate(0) scale(0.7)'/><use href='%23fir' transform='translate(586 151) rotate(0) scale(0.4)'/>\
+              </pattern>\
+              <g id='bank'><use href='%23cookie' transform='translate(255 156) rotate(0) scale(0.73)'/><use href='%23cookie' transform='translate(423 152) rotate(0) scale(0.58)'/><use href='%23fir' transform='translate(340 173) rotate(0) scale(0.83)'/><use href='%23fir' transform='translate(136 168) rotate(0) scale(1)'/></g>\
+            </defs>\
+            <path d='M0 0H3600V200H0Z' fill='url(%23sky)'/>\
+            <path d='M0 0H3600V133H0Z' fill='url(%23stars)'/>\
+            <g transform='translate(2010 64)'>\
+              <circle r='72' fill='%23ffeeae' opacity='.12'/><circle r='61' stroke='%23ffeeae' fill='none' stroke-dasharray='1 5' stroke-width='2'/>\
+              <circle r='44' fill='%23ffeeae'/>\
+            </g>\
+            <path d='M0 0H3600V200H0Z' fill='url(%23border)'/>\
+            <path d='M0 142Q180 110 360 144T720 155T1080 145T1440 150T1800 144T2160 150T2520 146T2880 140T3240 134T3600 142V200H0Z' fill='url(%23ground)'/>\
+            <g transform='translate(1800)'>\
+              <use href='%23bank'/><use href='%23bank' transform='scale(-1 1)'/>\
+              <use href='%23cookie' transform='translate(0 172) rotate(0) scale(1.14)'/>\
+              <path d='M-670 180Q-359 146-73 183T525 175T1440 180' fill='none' stroke='%23fff' stroke-width='9'/>\
+            </g>\
+          </svg>");
+    --art-guest-3: url("data:image/svg+xml,\
+          <svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 172 154' stroke-linejoin='round' stroke-linecap='round'>\
+            <defs>\
+              <linearGradient id='gold' x2='0' y2='1'><stop offset='0.00' stop-color='%23fffbc4'/><stop offset='0.33' stop-color='%23ffb52a'/><stop offset='0.67' stop-color='%23fff5ac'/><stop offset='1.00' stop-color='%23ce7510'/></linearGradient>\
+              <path id='flare' d='M0-12Q1 0 10 0Q1 1 0 12Q-1 1-10 0Q-1-1 0-12' fill='%23fffbe3'/>\
+            </defs>\
+            <g transform='translate(86 79)'><g stroke='%234a132b' stroke-width='3' fill='%23c47529'>\
+              <path d='M-23-14A31 31 0 1 1 23-14L58-23Q83-13 61 7L30 12L48 47Q46 71 20 59L0 37L-23 60Q-52 71-48 44L-29 11L-63 5Q-83-21-55-23Z' stroke='%23fff3cf' stroke-width='6'/>\
+              <path d='M-45-16L-41 3M43-15L44 6M-38 34L-19 46M36 34L19 46M-13-30Q0-16 13-30' stroke='white' stroke-width='5' fill='none'/>\
+              <circle cx='-12' cy='-42' r='4' fill='%231c1234'/><circle cx='12' cy='-42' r='4' fill='%231c1234'/>\
+              <path d='M-23-16L0-6L23-16V5L0-3L-23 5Z' fill='%23ef1927'/>\
+              <circle cx='0' cy='9' r='6' fill='%2329bf71'/><circle cx='0' cy='25' r='6' fill='%23da2149'/>\
+            </g>\
+            <use href='%23flare' transform='translate(-61 -30) rotate(0) scale(0.68)'/><use href='%23flare' transform='translate(62 6) rotate(0) scale(0.75)'/></g>\
+          </svg>");
+    --art-tint-3: #f58822;
+    --art-dock-3: 17%;
+    --art-pace-3: 0.91;
+    --art-arrival-3: jf-art-bounce 5.3s 2.4s ease-in-out backwards;
+    --art-view-4: url("data:image/svg+xml,\
+          <svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 3600 200' stroke-linejoin='round' stroke-linecap='round'>\
+            <defs>\
+              <linearGradient id='sky' x2='0' y2='1'><stop offset='0.00' stop-color='%23082746'/><stop offset='0.50' stop-color='%232b9396'/><stop offset='1.00' stop-color='%237bfde3'/></linearGradient>\
+              <linearGradient id='ground' x2='0' y2='1'><stop offset='0.00' stop-color='%23fdffff'/><stop offset='0.50' stop-color='%23ace4ff'/><stop offset='1.00' stop-color='%23809cec'/></linearGradient>\
+              <linearGradient id='gold' x2='0' y2='1'><stop offset='0.00' stop-color='%23fffbc4'/><stop offset='0.33' stop-color='%23ffb52a'/><stop offset='0.67' stop-color='%23fff5ac'/><stop offset='1.00' stop-color='%23ce7510'/></linearGradient>\
+              <path id='flare' d='M0-12Q1 0 10 0Q1 1 0 12Q-1 1-10 0Q-1-1 0-12' fill='%23fffbe3'/>\
+              <pattern id='stars' width='267' height='107' patternUnits='userSpaceOnUse'>\
+                <path d='M12 44h1m43 31h2M122 27h1m31 61h1M196 59h1M249 9h1' stroke='%23fff5c9' stroke-width='2.5'/>\
+                <use href='%23flare' transform='translate(77 22) rotate(0) scale(0.53)'/><use href='%23flare' transform='translate(226 71) rotate(0) scale(0.8)'/>\
+              </pattern>\
+              <g id='fir'>\
+                <path d='M0-143L-33-89L-19-94L-49-46L-30-53L-62-4L0 0L62-4L30-53L49-46L19-94L33-89Z' fill='%23082746'/>\
+                <path d='M0-145L-33-89L-13-102L-16-93L4-106L26-96ZM-18-95L-49-46L-7-76L2-65L29-65L10-84L39-60L21-94L1-78ZM-27-51L-60-5L-26-24L-32-13L17-36L52-12L30-49L32-35L7-46L-19-32Z' fill='%23cff8ff'/>\
+                <path d='M-42-32Q0 3 43-30M-27-73Q1-49 29-73' fill='none' stroke='%23fff486' stroke-width='5' stroke-dasharray='1 12'/>\
+              </g>\
+              <g id='friend' stroke='%230d3063' stroke-width='4'>\
+                <path d='M-30-47L-90-76M-73-67L-74-89M31-48L87-82L82-97' stroke='%23803f28' stroke-width='7'/>\
+                <circle cy='-39' r='43' fill='white'/>\
+                <circle cy='-100' r='34' fill='white'/>\
+                <path d='M-46-116H48M-27-116L-32-154H29L31-116' stroke-width='9' fill='%2315234f'/>\
+                <path d='M-26-127H26M-31-73Q2-55 33-74M13-67L35-20' stroke='%23f41a47' stroke-width='13'/>\
+                <circle cx='-11' cy='-102' r='3'/><circle cx='9' cy='-102' r='3'/>\
+                <path d='M0-96L36-91L0-86Z' stroke='%23ff7218' fill='%23ffad2d'/>\
+                <circle cy='-45' r='4'/><circle cy='-22' r='4'/>\
+              </g>\
+              <pattern id='border' width='640' height='200' patternUnits='userSpaceOnUse'>\
+                <path d='M0 158V91L78 53L153 111L262 42L346 109L485 24L640 95V152Z' fill='%23082746' opacity='.56'/>\
+                <path d='M416 67L485 24L570 64L496 47L503 62L465 47Z' fill='%23c6f3ff'/>\
+                <use href='%23fir' transform='translate(30 151) rotate(0) scale(0.3)'/><use href='%23fir' transform='translate(83 151) rotate(0) scale(0.5)'/><use href='%23fir' transform='translate(117 151) rotate(0) scale(0.7)'/><use href='%23fir' transform='translate(207 151) rotate(0) scale(0.4)'/><use href='%23fir' transform='translate(275 151) rotate(0) scale(0.6)'/><use href='%23fir' transform='translate(364 151) rotate(0) scale(0.3)'/><use href='%23fir' transform='translate(408 151) rotate(0) scale(0.5)'/><use href='%23fir' transform='translate(525 151) rotate(0) scale(0.7)'/><use href='%23fir' transform='translate(586 151) rotate(0) scale(0.4)'/>\
+              </pattern>\
+              <g id='bank'><use href='%23fir' transform='translate(105 170) rotate(0) scale(0.68)'/>\
+              <use href='%23fir' transform='translate(194 163) rotate(0) scale(0.88)'/>\
+              <use href='%23fir' transform='translate(247 178) rotate(0) scale(1.06)'/>\
+              <use href='%23fir' transform='translate(390 152) rotate(0) scale(0.84)'/>\
+              <use href='%23fir' transform='translate(442 174) rotate(0) scale(0.94)'/>\
+              <use href='%23fir' transform='translate(514 150) rotate(0) scale(0.68)'/></g>\
+            </defs>\
+            <path d='M0 0H3600V200H0Z' fill='url(%23sky)'/>\
+            <path d='M0 0H3600V133H0Z' fill='url(%23stars)'/>\
+            <g transform='translate(1712 59)'>\
+              <circle r='72' fill='%23ffefaa' opacity='.12'/><circle r='61' stroke='%23ffefaa' fill='none' stroke-dasharray='1 5' stroke-width='2'/>\
+              <circle r='44' fill='%23ffefaa'/>\
+            </g>\
+            <path d='M0 29Q250 133 630 17T1490 85T2070 12T3000 61T3660 44' stroke='%231effa7' opacity='.38' stroke-width='26' fill='none'/>\
+            <path d='M0 0H3600V200H0Z' fill='url(%23border)'/>\
+            <path d='M0 142Q180 110 360 144T720 155T1080 145T1440 150T1800 144T2160 150T2520 146T2880 140T3240 134T3600 142V200H0Z' fill='url(%23ground)'/>\
+            <g transform='translate(1800)'>\
+              <use href='%23bank'/><use href='%23bank' transform='scale(-1 1)'/>\
+              <use href='%23friend' transform='translate(0 177) rotate(0) scale(1)'/><use href='%23friend' transform='translate(-147 181) rotate(-7) scale(0.62)'/><use href='%23friend' transform='translate(136 181) rotate(9) scale(0.7)'/>\
+              <path d='M-670 180Q-359 146-73 183T525 175T1440 180' fill='none' stroke='%23fff' stroke-width='9'/>\
+            </g>\
+          </svg>");
+    --art-guest-4: url("data:image/svg+xml,\
+          <svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 172 154' stroke-linejoin='round' stroke-linecap='round'>\
+            <defs>\
+              <linearGradient id='gold' x2='0' y2='1'><stop offset='0.00' stop-color='%23fffbc4'/><stop offset='0.33' stop-color='%23ffb52a'/><stop offset='0.67' stop-color='%23fff5ac'/><stop offset='1.00' stop-color='%23ce7510'/></linearGradient>\
+              <path id='flare' d='M0-12Q1 0 10 0Q1 1 0 12Q-1 1-10 0Q-1-1 0-12' fill='%23fffbe3'/>\
+            </defs>\
+            <g transform='translate(86 79)'><g stroke='%234a132b' stroke-width='3' fill='%23fffced'>\
+              <circle cx='-43' cy='-33' r='20'/><circle cx='43' cy='-33' r='20'/>\
+              <ellipse rx='54' ry='51'/>\
+              <ellipse cy='15' rx='26' ry='20' fill='%23f2d8bc'/>\
+              <ellipse cy='6' rx='13' ry='8' fill='%23161a35'/>\
+              <path d='M0 13V21M-15 19Q0 28 15 19' fill='none'/>\
+              <circle cx='-23' cy='-9' r='5' fill='%23151936'/><circle cx='23' cy='-9' r='5' fill='%23151936'/>\
+              <path d='M-45 30Q0 53 45 30L48 48Q0 70-48 48Z' fill='%23e41838'/>\
+              <path d='M-41 40L42 41' stroke='%23ffd588' stroke-dasharray='6 9' stroke-width='7'/>\
+              <path d='M-38-32Q0-95 38-32Z' fill='%230d9188'/>\
+              <circle cy='-62' r='12'/>\
+            </g>\
+            <use href='%23flare' transform='translate(-61 -30) rotate(0) scale(0.68)'/><use href='%23flare' transform='translate(62 6) rotate(0) scale(0.75)'/></g>\
+          </svg>");
+    --art-tint-4: #1eb887;
+    --art-dock-4: 17%;
+    --art-pace-4: 0.83;
+    --art-arrival-4: jf-art-peek 4.8s 2.4s ease-in-out backwards;
+    --art-view-5: url("data:image/svg+xml,\
+          <svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 3600 200' stroke-linejoin='round' stroke-linecap='round'>\
+            <defs>\
+              <linearGradient id='sky' x2='0' y2='1'><stop offset='0.00' stop-color='%23320847'/><stop offset='0.50' stop-color='%23884270'/><stop offset='1.00' stop-color='%23ffc14f'/></linearGradient>\
+              <linearGradient id='ground' x2='0' y2='1'><stop offset='0.00' stop-color='%23fdffff'/><stop offset='0.50' stop-color='%23ace4ff'/><stop offset='1.00' stop-color='%23809cec'/></linearGradient>\
+              <linearGradient id='gold' x2='0' y2='1'><stop offset='0.00' stop-color='%23fffbc4'/><stop offset='0.33' stop-color='%23ffb52a'/><stop offset='0.67' stop-color='%23fff5ac'/><stop offset='1.00' stop-color='%23ce7510'/></linearGradient>\
+              <path id='flare' d='M0-12Q1 0 10 0Q1 1 0 12Q-1 1-10 0Q-1-1 0-12' fill='%23fffbe3'/>\
+              <pattern id='stars' width='267' height='107' patternUnits='userSpaceOnUse'>\
+                <path d='M12 44h1m43 31h2M122 27h1m31 61h1M196 59h1M249 9h1' stroke='%23fff5c9' stroke-width='2.5'/>\
+                <use href='%23flare' transform='translate(77 22) rotate(0) scale(0.53)'/><use href='%23flare' transform='translate(226 71) rotate(0) scale(0.8)'/>\
+              </pattern>\
+              <g id='fir'>\
+                <path d='M0-143L-33-89L-19-94L-49-46L-30-53L-62-4L0 0L62-4L30-53L49-46L19-94L33-89Z' fill='%23320847'/>\
+                <path d='M0-145L-33-89L-13-102L-16-93L4-106L26-96ZM-18-95L-49-46L-7-76L2-65L29-65L10-84L39-60L21-94L1-78ZM-27-51L-60-5L-26-24L-32-13L17-36L52-12L30-49L32-35L7-46L-19-32Z' fill='%23cff8ff'/>\
+                <path d='M-42-32Q0 3 43-30M-27-73Q1-49 29-73' fill='none' stroke='%23fff486' stroke-width='5' stroke-dasharray='1 12'/>\
+              </g>\
+              <g id='tower' stroke='%237b1427' stroke-width='5'>\
+                <path d='M-50 0V-107H50V0Z' fill='%23e97f31'/>\
+                <path d='M-63-106L0-165L63-106Z' fill='%23c00d3c' stroke='%23fff'/>\
+                <path d='M-50-92H51M-51-21H51' stroke='%23fff3af' stroke-width='7'/>\
+                <circle cy='-57' r='35' fill='url(%23gold)'/><circle cy='-57' r='28' stroke-dasharray='1 14' fill='%23fff4c7'/>\
+                <path d='M0-77V-57L-17-70' fill='none'/>\
+                <use href='%23flare' y='-159'/>\
+              </g>\
+              <pattern id='border' width='640' height='200' patternUnits='userSpaceOnUse'>\
+                <path d='M0 158V91L78 53L153 111L262 42L346 109L485 24L640 95V152Z' fill='%23320847' opacity='.56'/>\
+                <path d='M416 67L485 24L570 64L496 47L503 62L465 47Z' fill='%23c6f3ff'/>\
+                <use href='%23fir' transform='translate(30 151) rotate(0) scale(0.3)'/><use href='%23fir' transform='translate(83 151) rotate(0) scale(0.5)'/><use href='%23fir' transform='translate(117 151) rotate(0) scale(0.7)'/><use href='%23fir' transform='translate(207 151) rotate(0) scale(0.4)'/><use href='%23fir' transform='translate(275 151) rotate(0) scale(0.6)'/><use href='%23fir' transform='translate(364 151) rotate(0) scale(0.3)'/><use href='%23fir' transform='translate(408 151) rotate(0) scale(0.5)'/><use href='%23fir' transform='translate(525 151) rotate(0) scale(0.7)'/><use href='%23fir' transform='translate(586 151) rotate(0) scale(0.4)'/>\
+              </pattern>\
+              <g id='bank'><use href='%23tower' transform='translate(99 159) rotate(0) scale(0.67)'/><use href='%23tower' transform='translate(166 165) rotate(0) scale(0.57)'/><use href='%23fir' transform='translate(219 183) rotate(0) scale(1)'/><use href='%23fir' transform='translate(357 169) rotate(0) scale(0.88)'/><use href='%23tower' transform='translate(466 151) rotate(0) scale(0.77)'/></g>\
+            </defs>\
+            <path d='M0 0H3600V200H0Z' fill='url(%23sky)'/>\
+            <path d='M0 0H3600V133H0Z' fill='url(%23stars)'/>\
+            <g transform='translate(1629 44)'>\
+              <circle r='72' fill='%23fffba8' opacity='.12'/><circle r='61' stroke='%23fffba8' fill='none' stroke-dasharray='1 5' stroke-width='2'/>\
+              <circle r='44' fill='%23fffba8'/>\
+            </g>\
+            <path d='M0 0H3600V200H0Z' fill='url(%23border)'/>\
+            <path d='M0 142Q180 110 360 144T720 155T1080 145T1440 150T1800 144T2160 150T2520 146T2880 140T3240 134T3600 142V200H0Z' fill='url(%23ground)'/>\
+            <g transform='translate(1800)'>\
+              <use href='%23bank'/><use href='%23bank' transform='scale(-1 1)'/>\
+              <use href='%23tower' transform='translate(0 169) rotate(0) scale(1)'/>\
+              <path d='M-670 180Q-359 146-73 183T525 175T1440 180' fill='none' stroke='%23fff' stroke-width='9'/>\
+            </g>\
+          </svg>");
+    --art-guest-5: url("data:image/svg+xml,\
+          <svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 172 154' stroke-linejoin='round' stroke-linecap='round'>\
+            <defs>\
+              <linearGradient id='gold' x2='0' y2='1'><stop offset='0.00' stop-color='%23fffbc4'/><stop offset='0.33' stop-color='%23ffb52a'/><stop offset='0.67' stop-color='%23fff5ac'/><stop offset='1.00' stop-color='%23ce7510'/></linearGradient>\
+              <path id='flare' d='M0-12Q1 0 10 0Q1 1 0 12Q-1 1-10 0Q-1-1 0-12' fill='%23fffbe3'/>\
+            </defs>\
+            <g transform='translate(86 79)'><g stroke='%234a132b' stroke-width='3' fill='url(%23gold)'>\
+              <g transform='translate(-23 7) rotate(19)'>\
+                <circle cy='39' r='11'/><path d='M-38 36Q-21 23-22-10C-22-45 22-45 22-10Q21 23 38 36Z'/>\
+                <path d='M-30 25H30' stroke='%23c94b12' stroke-width='5'/>\
+              </g><g transform='translate(23 7) rotate(-19)'>\
+                <circle cy='39' r='11'/><path d='M-38 36Q-21 23-22-10C-22-45 22-45 22-10Q21 23 38 36Z'/>\
+                <path d='M-30 25H30' stroke='%23c94b12' stroke-width='5'/>\
+              </g><path d='M0-27Q-76-76-43-15L0-21Q76-4 43-58Z' fill='%23fa1431'/>\
+              <circle cx='0' cy='-25' r='12' fill='%23d81932'/>\
+            </g>\
+            <use href='%23flare' transform='translate(-61 -30) rotate(0) scale(0.68)'/><use href='%23flare' transform='translate(62 6) rotate(0) scale(0.75)'/></g>\
+          </svg>");
+    --art-tint-5: #ebbc31;
+    --art-dock-5: 83%;
+    --art-pace-5: 0.90;
+    --art-arrival-5: jf-art-swing 5.2s 2.4s ease-in-out backwards;
+    --art-view-6: url("data:image/svg+xml,\
+          <svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 3600 200' stroke-linejoin='round' stroke-linecap='round'>\
+            <defs>\
+              <linearGradient id='sky' x2='0' y2='1'><stop offset='0.00' stop-color='%23081252'/><stop offset='0.50' stop-color='%23225c72'/><stop offset='1.00' stop-color='%23ff957f'/></linearGradient>\
+              <linearGradient id='ground' x2='0' y2='1'><stop offset='0.00' stop-color='%233aa6c7'/><stop offset='1.00' stop-color='%2308285b'/></linearGradient>\
+              <linearGradient id='gold' x2='0' y2='1'><stop offset='0.00' stop-color='%23fffbc4'/><stop offset='0.33' stop-color='%23ffb52a'/><stop offset='0.67' stop-color='%23fff5ac'/><stop offset='1.00' stop-color='%23ce7510'/></linearGradient>\
+              <path id='flare' d='M0-12Q1 0 10 0Q1 1 0 12Q-1 1-10 0Q-1-1 0-12' fill='%23fffbe3'/>\
+              <pattern id='stars' width='267' height='107' patternUnits='userSpaceOnUse'>\
+                <path d='M12 44h1m43 31h2M122 27h1m31 61h1M196 59h1M249 9h1' stroke='%23fff5c9' stroke-width='2.5'/>\
+                <use href='%23flare' transform='translate(77 22) rotate(0) scale(0.53)'/><use href='%23flare' transform='translate(226 71) rotate(0) scale(0.8)'/>\
+              </pattern>\
+              <g id='fir'>\
+                <path d='M0-143L-33-89L-19-94L-49-46L-30-53L-62-4L0 0L62-4L30-53L49-46L19-94L33-89Z' fill='%23081252'/>\
+                <path d='M0-145L-33-89L-13-102L-16-93L4-106L26-96ZM-18-95L-49-46L-7-76L2-65L29-65L10-84L39-60L21-94L1-78ZM-27-51L-60-5L-26-24L-32-13L17-36L52-12L30-49L32-35L7-46L-19-32Z' fill='%23cff8ff'/>\
+                <path d='M-42-32Q0 3 43-30M-27-73Q1-49 29-73' fill='none' stroke='%23fff486' stroke-width='5' stroke-dasharray='1 12'/>\
+              </g>\
+              <g id='bergs'><path d='M-10 145L65 85L108 133L189 45L270 131L335 77L400 139V173H0Z' fill='%2364ceeb'/>\
+              <path d='M191 48L127 136L163 116L182 128ZM65 85L10 136L39 130ZM333 76L281 136L304 129Z' fill='%23ddffff'/></g>\
+              <pattern id='border' width='640' height='200' patternUnits='userSpaceOnUse'>\
+                <path d='M0 158V91L78 53L153 111L262 42L346 109L485 24L640 95V152Z' fill='%23081252' opacity='.56'/>\
+                <path d='M416 67L485 24L570 64L496 47L503 62L465 47Z' fill='%23c6f3ff'/>\
+                <use href='%23fir' transform='translate(30 151) rotate(0) scale(0.3)'/><use href='%23fir' transform='translate(83 151) rotate(0) scale(0.5)'/><use href='%23fir' transform='translate(117 151) rotate(0) scale(0.7)'/><use href='%23fir' transform='translate(207 151) rotate(0) scale(0.4)'/><use href='%23fir' transform='translate(275 151) rotate(0) scale(0.6)'/><use href='%23fir' transform='translate(364 151) rotate(0) scale(0.3)'/><use href='%23fir' transform='translate(408 151) rotate(0) scale(0.5)'/><use href='%23fir' transform='translate(525 151) rotate(0) scale(0.7)'/><use href='%23fir' transform='translate(586 151) rotate(0) scale(0.4)'/>\
+              </pattern>\
+              <g id='bank'><use href='%23bergs' transform='translate(90 10) rotate(0) scale(1)'/><use href='%23bergs' transform='translate(519 -2) rotate(0) scale(1)'/></g>\
+            </defs>\
+            <path d='M0 0H3600V200H0Z' fill='url(%23sky)'/>\
+            <path d='M0 0H3600V133H0Z' fill='url(%23stars)'/>\
+            <g transform='translate(1555 62)'>\
+              <circle r='72' fill='%23fff1c4' opacity='.12'/><circle r='61' stroke='%23fff1c4' fill='none' stroke-dasharray='1 5' stroke-width='2'/>\
+              <circle r='44' fill='%23fff1c4'/>\
+            </g>\
+            <path d='M0 0H3600V200H0Z' fill='url(%23border)'/>\
+            <path d='M0 142Q180 110 360 144T720 155T1080 145T1440 150T1800 144T2160 150T2520 146T2880 140T3240 134T3600 142V200H0Z' fill='url(%23ground)'/>\
+            <g transform='translate(1800)'>\
+              <use href='%23bank'/><use href='%23bank' transform='scale(-1 1)'/>\
+              <path d='M-580 135L0 60L610 100L0 49Z' fill='%23fff694' opacity='.5'/>\
+              <path fill='%23273759' d='M-150 178L-87 148L-54 152L-17 128L62 143L155 179Z'/>\
+              <g stroke='%23591428' stroke-width='4'>\
+                <path d='M-38 154L-21 65H21L38 154Z' fill='white'/>\
+                <path d='M-32 114L29 92L33 114L-35 137ZM-24 73H23V78L-29 96ZM-39 155L36 130L40 155Z' fill='%23e9203e'/>\
+                <path d='M-22 65V34H22V65Z' fill='url(%23gold)'/>\
+                <path d='M-30 35L0 9L30 35ZM-34 62H34V70H-34Z' fill='%23be1735'/>\
+              </g>\
+              <use href='%23flare' transform='translate(0 45) rotate(0) scale(1.7)'/>\
+              <path d='M-273 182H267M-85 194H87' stroke='%23ffe6a4' stroke-width='3' stroke-dasharray='73 23 30 11'/>\
+            </g>\
+          </svg>");
+    --art-guest-6: url("data:image/svg+xml,\
+          <svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 172 154' stroke-linejoin='round' stroke-linecap='round'>\
+            <defs>\
+              <linearGradient id='gold' x2='0' y2='1'><stop offset='0.00' stop-color='%23fffbc4'/><stop offset='0.33' stop-color='%23ffb52a'/><stop offset='0.67' stop-color='%23fff5ac'/><stop offset='1.00' stop-color='%23ce7510'/></linearGradient>\
+              <path id='flare' d='M0-12Q1 0 10 0Q1 1 0 12Q-1 1-10 0Q-1-1 0-12' fill='%23fffbe3'/>\
+            </defs>\
+            <g transform='translate(86 79)'><g stroke='%234a132b' stroke-width='3' fill='url(%23gold)'>\
+              <path d='M0-73L20-24L76-20L34 14L48 65L0 36L-48 65L-34 14L-76-20L-20-24Z' stroke='%23fff3ce' stroke-width='5'/>\
+              <circle cx='-15' cy='-3' r='4' fill='%23492040'/><circle cx='15' cy='-3' r='4' fill='%23492040'/>\
+              <path d='M-11 8Q0 19 11 8' fill='none'/>\
+            </g>\
+            <use href='%23flare' transform='translate(-61 -30) rotate(0) scale(0.68)'/><use href='%23flare' transform='translate(62 6) rotate(0) scale(0.75)'/></g>\
+          </svg>");
+    --art-tint-6: #32cdd5;
+    --art-dock-6: 83%;
+    --art-pace-6: 0.74;
+    --art-arrival-6: jf-art-shoot 4.3s 2.4s ease-in-out backwards;
+    --art-view-7: url("data:image/svg+xml,\
+          <svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 3600 200' stroke-linejoin='round' stroke-linecap='round'>\
+            <defs>\
+              <linearGradient id='sky' x2='0' y2='1'><stop offset='0.00' stop-color='%23040c36'/><stop offset='0.50' stop-color='%2349319b'/><stop offset='1.00' stop-color='%23bb8af9'/></linearGradient>\
+              <linearGradient id='ground' x2='0' y2='1'><stop offset='0.00' stop-color='%23fdffff'/><stop offset='0.50' stop-color='%23ace4ff'/><stop offset='1.00' stop-color='%23809cec'/></linearGradient>\
+              <linearGradient id='gold' x2='0' y2='1'><stop offset='0.00' stop-color='%23fffbc4'/><stop offset='0.33' stop-color='%23ffb52a'/><stop offset='0.67' stop-color='%23fff5ac'/><stop offset='1.00' stop-color='%23ce7510'/></linearGradient>\
+              <path id='flare' d='M0-12Q1 0 10 0Q1 1 0 12Q-1 1-10 0Q-1-1 0-12' fill='%23fffbe3'/>\
+              <pattern id='stars' width='267' height='107' patternUnits='userSpaceOnUse'>\
+                <path d='M12 44h1m43 31h2M122 27h1m31 61h1M196 59h1M249 9h1' stroke='%23fff5c9' stroke-width='2.5'/>\
+                <use href='%23flare' transform='translate(77 22) rotate(0) scale(0.53)'/><use href='%23flare' transform='translate(226 71) rotate(0) scale(0.8)'/>\
+              </pattern>\
+              <g id='fir'>\
+                <path d='M0-143L-33-89L-19-94L-49-46L-30-53L-62-4L0 0L62-4L30-53L49-46L19-94L33-89Z' fill='%23040c36'/>\
+                <path d='M0-145L-33-89L-13-102L-16-93L4-106L26-96ZM-18-95L-49-46L-7-76L2-65L29-65L10-84L39-60L21-94L1-78ZM-27-51L-60-5L-26-24L-32-13L17-36L52-12L30-49L32-35L7-46L-19-32Z' fill='%23cff8ff'/>\
+                <path d='M-42-32Q0 3 43-30M-27-73Q1-49 29-73' fill='none' stroke='%23fff486' stroke-width='5' stroke-dasharray='1 12'/>\
+              </g>\
+              <g id='parcel'>\
+                <path d='M-48 0H48V-86H-48Z' fill='currentColor' stroke='%23efe19a' stroke-width='5'/>\
+                <path d='M-52-70H52V-89H-52ZM-16-90H2V0H-16Z' fill='url(%23gold)'/>\
+                <path d='M-7-86C-87-83-44-147-7-86C25-160 71-90-7-86Z' fill='none' stroke='url(%23gold)' stroke-width='10'/>\
+              </g>\
+              <pattern id='border' width='640' height='200' patternUnits='userSpaceOnUse'>\
+                <path d='M0 158V91L78 53L153 111L262 42L346 109L485 24L640 95V152Z' fill='%23040c36' opacity='.56'/>\
+                <path d='M416 67L485 24L570 64L496 47L503 62L465 47Z' fill='%23c6f3ff'/>\
+                <use href='%23fir' transform='translate(30 151) rotate(0) scale(0.3)'/><use href='%23fir' transform='translate(83 151) rotate(0) scale(0.5)'/><use href='%23fir' transform='translate(117 151) rotate(0) scale(0.7)'/><use href='%23fir' transform='translate(207 151) rotate(0) scale(0.4)'/><use href='%23fir' transform='translate(275 151) rotate(0) scale(0.6)'/><use href='%23fir' transform='translate(364 151) rotate(0) scale(0.3)'/><use href='%23fir' transform='translate(408 151) rotate(0) scale(0.5)'/><use href='%23fir' transform='translate(525 151) rotate(0) scale(0.7)'/><use href='%23fir' transform='translate(586 151) rotate(0) scale(0.4)'/>\
+              </pattern>\
+              <g id='bank'><use href='%23fir' transform='translate(105 170) rotate(0) scale(0.68)'/>\
+              <use href='%23fir' transform='translate(194 163) rotate(0) scale(0.88)'/>\
+              <use href='%23fir' transform='translate(247 178) rotate(0) scale(1.06)'/>\
+              <use href='%23fir' transform='translate(390 152) rotate(0) scale(0.84)'/>\
+              <use href='%23fir' transform='translate(442 174) rotate(0) scale(0.94)'/>\
+              <use href='%23fir' transform='translate(514 150) rotate(0) scale(0.68)'/></g>\
+            </defs>\
+            <path d='M0 0H3600V200H0Z' fill='url(%23sky)'/>\
+            <path d='M0 0H3600V133H0Z' fill='url(%23stars)'/>\
+            <g transform='translate(2047 68)'>\
+              <circle r='72' fill='%23cbffff' opacity='.12'/><circle r='61' stroke='%23cbffff' fill='none' stroke-dasharray='1 5' stroke-width='2'/>\
+              <circle r='44' fill='%23cbffff'/>\
+            </g>\
+            <path d='M1300 20Q1710 213 1890 26T2590 44' stroke='%2357f7ff' opacity='.52' fill='none' stroke-width='18'/>\
+            <path d='M0 0H3600V200H0Z' fill='url(%23border)'/>\
+            <path d='M0 142Q180 110 360 144T720 155T1080 145T1440 150T1800 144T2160 150T2520 146T2880 140T3240 134T3600 142V200H0Z' fill='url(%23ground)'/>\
+            <g transform='translate(1800)'>\
+              <use href='%23bank'/><use href='%23bank' transform='scale(-1 1)'/>\
+              <g color='%23117b6b'><use href='%23parcel' transform='translate(-89 158) rotate(-11) scale(0.81)'/><use href='%23parcel' transform='translate(93 153) rotate(13) scale(1)'/></g>\
+              <g color='%23d80d37'><use href='%23parcel' transform='translate(0 180) rotate(0) scale(1.41)'/></g>\
+              <g color='%237539c4'><use href='%23parcel' transform='translate(-153 179) rotate(4) scale(0.52)'/><use href='%23parcel' transform='translate(116 175) rotate(-5) scale(0.56)'/></g>\
+              <path d='M-670 180Q-359 146-73 183T525 175T1440 180' fill='none' stroke='%23fff' stroke-width='9'/>\
+            </g>\
+          </svg>");
+    --art-guest-7: url("data:image/svg+xml,\
+          <svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 172 154' stroke-linejoin='round' stroke-linecap='round'>\
+            <defs>\
+              <linearGradient id='gold' x2='0' y2='1'><stop offset='0.00' stop-color='%23fffbc4'/><stop offset='0.33' stop-color='%23ffb52a'/><stop offset='0.67' stop-color='%23fff5ac'/><stop offset='1.00' stop-color='%23ce7510'/></linearGradient>\
+              <path id='flare' d='M0-12Q1 0 10 0Q1 1 0 12Q-1 1-10 0Q-1-1 0-12' fill='%23fffbe3'/>\
+            </defs>\
+            <g transform='translate(86 79)'><g stroke='%234a132b' stroke-width='3' fill='%23e91932'>\
+              <path d='M-47-27H47V56H-47Z'/><path d='M-55-35H55V-12H-55Z' fill='%23089775'/>\
+              <path d='M-9-34H9V55H-9Z' fill='url(%23gold)'/>\
+              <path d='M0-35C-79-39-34-100 0-35C29-99 81-39 0-35Z' stroke='url(%23gold)' stroke-width='10' fill='none'/>\
+              <use href='%23flare' transform='translate(0 20) rotate(0) scale(1.8)'/>\
+            </g>\
+            <use href='%23flare' transform='translate(-61 -30) rotate(0) scale(0.68)'/><use href='%23flare' transform='translate(62 6) rotate(0) scale(0.75)'/></g>\
+          </svg>");
+    --art-tint-7: #a178ff;
+    --art-dock-7: 17%;
+    --art-pace-7: 1.05;
+    --art-arrival-7: jf-art-dart 6.1s 2.4s ease-in-out backwards;
+  }
+
+  /* Resolve the same scene layers at home and inside each pane. Theme
+     images stay on the root, so reduced transparency hides them everywhere. */
+  html.jb-flow-shell.jf-glow,
+  html.jb-flow-shell.jf-glow [data-thread-window] {
     --art-pattern: var(--xmas-knit);
     --art-footer: var(--xmas-footer);
     --art-top-right: var(--xmas-ornaments);
@@ -1337,12 +1864,14 @@
       -100% center / 42% 100% no-repeat;
     --art-highlight-motion: jf-xmas-light .9s ease-out;
 
-    --art-rest: var(--xmas-village) center / cover no-repeat;
+    --art-rest: var(--jf-thread-view, var(--xmas-village)) center / cover no-repeat;
     --art-panel: var(--art-rest);
     --xmas-flurries:
       var(--xmas-snow) 0 0 / 156px 98px repeat,
       var(--xmas-snow) 0 0 / 78px 49px repeat;
+    --art-idle-x: -100%, 19%, 81%, center, 0, 0, center;
     --art-idle:
+      var(--jf-thread-guest, none) var(--jf-thread-dock, 17%) center / auto 76% no-repeat,
       var(--xmas-comet) -100% top / 42% 65% no-repeat,
       var(--xmas-frost) 19% top / auto 1300% no-repeat,
       var(--xmas-frost) 81% top / auto 1300% no-repeat,
@@ -1355,13 +1884,30 @@
       var(--xmas-train) -120% top / auto 800% no-repeat,
       linear-gradient(#eab451 28%, #3b1429 32% 71%, #eab451 74%) center 94% / 100% 5% no-repeat,
       var(--xmas-flurries), var(--xmas-dusk), var(--art-panel);
-    --art-open-motion: jf-xmas-express 6.4s linear, jf-xmas-wheels .8s steps(8, jump-none) 8;
+    --art-open-motion: jf-xmas-express calc(6.4s * var(--jf-thread-pace, 1)) linear, jf-xmas-wheels calc(.8s * var(--jf-thread-pace, 1)) steps(8, jump-none) 8;
     --art-running:
       var(--xmas-sleigh) -120% top / auto 800% no-repeat,
       var(--xmas-flurries), var(--xmas-dusk);
-    --art-running-motion: jf-xmas-ride 6.4s linear 2, jf-xmas-gallop .8s steps(8, jump-none) 16;
+    --art-running-motion: jf-xmas-ride calc(6.4s * var(--jf-thread-pace, 1)) linear 2, jf-xmas-gallop calc(.8s * var(--jf-thread-pace, 1)) steps(8, jump-none) 16;
     --art-home-lights: var(--xmas-twinkle);
     --art-home-motion: jf-xmas-lights 1.6s steps(5, jump-none) 12;
+  }
+  html.jb-flow-shell.jf-glow [data-thread-window] {
+    --art-trim: 2px solid var(--jf-thread-tint, var(--art-wire));
+  }
+
+  /* Keep the workspace marker, status dot and focus outline visible. */
+  html.jb-flow-shell.jf-glow .jf-pane-chip[data-jf-pane-id]::after {
+    content: var(--art-content);
+    position: absolute;
+    pointer-events: none;
+    inset: auto 15% 0;
+    height: 3px;
+    border-radius: inherit;
+    background: var(--jf-thread-tint, transparent);
+  }
+  html.jb-flow-shell.jf-glow .jf-pane-chip[data-jf-pane-id][aria-current="true"] {
+    --jf-chip-color: var(--jf-thread-tint, var(--jf-ws-color, var(--jf-accent)));
   }
 
   /* Let the workspace tint shine through the pattern. The illustrations sit
@@ -1436,11 +1982,11 @@
     outline-offset: 2px;
     background:
       var(--art-corners) center / 100% 100% no-repeat,
-      linear-gradient(110deg, color-mix(in oklch, var(--art-accent) 5%, transparent), transparent),
+      linear-gradient(110deg, color-mix(in oklch, var(--jf-thread-tint, var(--art-accent)) 9%, transparent), transparent),
       var(--card);
   }
   html.jb-flow-shell.jf-glow form[data-promptbox]:not(:focus-within) {
-    border-color: var(--art-accent);
+    border-color: var(--jf-thread-tint, var(--art-accent));
   }
   html.jb-flow-shell.jf-glow
     :is(.jf-palette, [role="menu"], [data-slot="popover-content"], [data-testid="command-palette"]) {
@@ -1501,10 +2047,10 @@
       linear-gradient(100deg, var(--sidebar), transparent);
   }
   html.jb-flow-shell.jf-glow header:has(> [data-testid="app-page-header-content-row"] .bb-thread-title) {
-    border-bottom-color: var(--art-wire);
+    border-bottom-color: var(--jf-thread-tint, var(--art-wire));
     background-image:
       var(--art-band),
-      linear-gradient(100deg, color-mix(in oklch, var(--sidebar) 76%, var(--surface-scrim)), transparent),
+      linear-gradient(100deg, color-mix(in oklch, var(--jf-thread-tint, var(--sidebar)) 18%, var(--surface-scrim)), transparent),
       linear-gradient(var(--jf-header-tint, transparent), var(--jf-header-tint, transparent));
     background-size: 26px 6px, auto, auto;
     background-repeat: repeat-x, no-repeat, no-repeat;
@@ -1516,7 +2062,8 @@
       var(--art-edge) left top / 6px 48px repeat-y,
       var(--art-edge) right top / 6px 48px repeat-y,
       var(--art-margin) left 9px top 6% / var(--art-gutter) auto no-repeat,
-      var(--art-margin) right 9px top 28% / var(--art-gutter) auto no-repeat;
+      var(--art-margin) right 9px top 28% / var(--art-gutter) auto no-repeat,
+      linear-gradient(120deg, color-mix(in oklch, var(--jf-thread-tint, transparent) 9%, transparent), transparent 55%);
   }
   /* Only decorate the free margins of the standard reading column.
      Full-width conversations, narrow splits and phones keep the inlay. */
@@ -1543,7 +2090,7 @@
   html.jb-flow-shell.jf-glow :is([data-thread-window], [data-testid="root-compose-compact-home"])
     form[data-promptbox]::before {
     background: var(--art-idle);
-    animation: var(--art-idle-motion), var(--art-focus, none);
+    animation: var(--art-idle-motion), var(--jf-thread-arrival, none), var(--art-focus, none);
   }
   html.jb-flow-shell.jf-glow form[data-promptbox]:has([contenteditable="true"]:focus) {
     --art-focus: var(--art-focus-motion);
@@ -1577,42 +2124,106 @@
     animation: var(--art-running-motion);
   }
 
+  /* The guest travels on the first layer. Keep all layers behind it still. */
+  @keyframes jf-art-swoop {
+    0% { background-position-x: -24%, var(--art-idle-x); }
+    15% { background-position-x: 18%, var(--art-idle-x); }
+    40% { background-position-x: 63%, var(--art-idle-x); }
+    55% { background-position-x: 49%, var(--art-idle-x); }
+    77% { background-position-x: 87%, var(--art-idle-x); }
+    100% { background-position-x: 83%, var(--art-idle-x); }
+  }
+  @keyframes jf-art-glide {
+    0% { background-position-x: 112%, var(--art-idle-x); }
+    25% { background-position-x: 74%, var(--art-idle-x); }
+    36% { background-position-x: 81%, var(--art-idle-x); }
+    77% { background-position-x: 22%, var(--art-idle-x); }
+    86% { background-position-x: 12%, var(--art-idle-x); }
+    100% { background-position-x: 17%, var(--art-idle-x); }
+  }
+  @keyframes jf-art-drift {
+    0% { background-position-x: -22%, var(--art-idle-x); }
+    23% { background-position-x: 24%, var(--art-idle-x); }
+    48% { background-position-x: 37%, var(--art-idle-x); }
+    75% { background-position-x: 68%, var(--art-idle-x); }
+    100% { background-position-x: 85%, var(--art-idle-x); }
+  }
+  @keyframes jf-art-bounce {
+    0% { background-position-x: 114%, var(--art-idle-x); }
+    20% { background-position-x: 66%, var(--art-idle-x); }
+    31% { background-position-x: 77%, var(--art-idle-x); }
+    60% { background-position-x: 32%, var(--art-idle-x); }
+    71% { background-position-x: 42%, var(--art-idle-x); }
+    100% { background-position-x: 17%, var(--art-idle-x); }
+  }
+  @keyframes jf-art-peek {
+    0% { background-position-x: -26%, var(--art-idle-x); }
+    15% { background-position-x: 10%, var(--art-idle-x); }
+    25% { background-position-x: -3%, var(--art-idle-x); }
+    57% { background-position-x: 34%, var(--art-idle-x); }
+    81% { background-position-x: 12%, var(--art-idle-x); }
+    100% { background-position-x: 17%, var(--art-idle-x); }
+  }
+  @keyframes jf-art-swing {
+    0% { background-position-x: 124%, var(--art-idle-x); }
+    31% { background-position-x: 64%, var(--art-idle-x); }
+    53% { background-position-x: 94%, var(--art-idle-x); }
+    71% { background-position-x: 76%, var(--art-idle-x); }
+    86% { background-position-x: 86%, var(--art-idle-x); }
+    100% { background-position-x: 83%, var(--art-idle-x); }
+  }
+  @keyframes jf-art-shoot {
+    0% { background-position-x: -29%, var(--art-idle-x); }
+    12% { background-position-x: 30%, var(--art-idle-x); }
+    42% { background-position-x: 41%, var(--art-idle-x); }
+    69% { background-position-x: 108%, var(--art-idle-x); }
+    100% { background-position-x: 83%, var(--art-idle-x); }
+  }
+  @keyframes jf-art-dart {
+    0% { background-position-x: 116%, var(--art-idle-x); }
+    19% { background-position-x: 82%, var(--art-idle-x); }
+    44% { background-position-x: 37%, var(--art-idle-x); }
+    59% { background-position-x: 54%, var(--art-idle-x); }
+    82% { background-position-x: 12%, var(--art-idle-x); }
+    100% { background-position-x: 17%, var(--art-idle-x); }
+  }
+
   /* Keep each axis independent so a wish can race through falling snow.
      Move each repeat by a whole tile, and keep the village centered. */
   /* Two ice crystals unfurl in sequence as the conversation settles. */
   @keyframes jf-xmas-frost {
-    0%   { background-position-y: top, 0%, 0%, top, 0, 0, center; }
-    25%  { background-position-y: top, 33.333333%, 0%, top, 49px, 12.25px, center; }
-    50%  { background-position-y: top, 66.666667%, 33.333333%, top, 98px, 24.5px, center; }
-    75%  { background-position-y: top, 100%, 66.666667%, top, 147px, 36.75px, center; }
-    100% { background-position-y: top, 100%, 100%, top, 196px, 49px, center; }
+    0%   { background-position-y: center, top, 0%, 0%, top, 0, 0, center; }
+    25%  { background-position-y: center, top, 33.333333%, 0%, top, 49px, 12.25px, center; }
+    50%  { background-position-y: center, top, 66.666667%, 33.333333%, top, 98px, 24.5px, center; }
+    75%  { background-position-y: center, top, 100%, 66.666667%, top, 147px, 36.75px, center; }
+    100% { background-position-y: center, top, 100%, 100%, top, 196px, 49px, center; }
   }
   @keyframes jf-xmas-snow {
-    0% { background-position-y: top, top, top, 0%, 0.00px, 0.00px, center; }
-    9.99% { background-position-y: top, top, top, 0%, 19.60px, 4.90px, center; }
-    10% { background-position-y: top, top, top, 25%, 19.60px, 4.90px, center; }
-    19.990000000000002% { background-position-y: top, top, top, 25%, 39.20px, 9.80px, center; }
-    20% { background-position-y: top, top, top, 50%, 39.20px, 9.80px, center; }
-    29.990000000000002% { background-position-y: top, top, top, 50%, 58.80px, 14.70px, center; }
-    30% { background-position-y: top, top, top, 75%, 58.80px, 14.70px, center; }
-    39.99% { background-position-y: top, top, top, 75%, 78.40px, 19.60px, center; }
-    40% { background-position-y: top, top, top, 100%, 78.40px, 19.60px, center; }
-    49.99% { background-position-y: top, top, top, 100%, 98.00px, 24.50px, center; }
-    50% { background-position-y: top, top, top, 0%, 98.00px, 24.50px, center; }
-    59.99% { background-position-y: top, top, top, 0%, 117.60px, 29.40px, center; }
-    60% { background-position-y: top, top, top, 25%, 117.60px, 29.40px, center; }
-    69.99% { background-position-y: top, top, top, 25%, 137.20px, 34.30px, center; }
-    70% { background-position-y: top, top, top, 50%, 137.20px, 34.30px, center; }
-    79.99% { background-position-y: top, top, top, 50%, 156.80px, 39.20px, center; }
-    80% { background-position-y: top, top, top, 75%, 156.80px, 39.20px, center; }
-    89.99% { background-position-y: top, top, top, 75%, 176.40px, 44.10px, center; }
-    90% { background-position-y: top, top, top, 100%, 176.40px, 44.10px, center; }
-    99.99% { background-position-y: top, top, top, 100%, 196.00px, 49.00px, center; }
-    100% { background-position-y: top, top, top, 0%, 196px, 49px, center; }
+    0% { background-position-y: center, top, top, top, 0%, 0.00px, 0.00px, center; }
+    9.99% { background-position-y: center, top, top, top, 0%, 19.60px, 4.90px, center; }
+    10% { background-position-y: center, top, top, top, 25%, 19.60px, 4.90px, center; }
+    19.99% { background-position-y: center, top, top, top, 25%, 39.20px, 9.80px, center; }
+    20% { background-position-y: center, top, top, top, 50%, 39.20px, 9.80px, center; }
+    29.99% { background-position-y: center, top, top, top, 50%, 58.80px, 14.70px, center; }
+    30% { background-position-y: center, top, top, top, 75%, 58.80px, 14.70px, center; }
+    39.99% { background-position-y: center, top, top, top, 75%, 78.40px, 19.60px, center; }
+    40% { background-position-y: center, top, top, top, 100%, 78.40px, 19.60px, center; }
+    49.99% { background-position-y: center, top, top, top, 100%, 98.00px, 24.50px, center; }
+    50% { background-position-y: center, top, top, top, 0%, 98.00px, 24.50px, center; }
+    59.99% { background-position-y: center, top, top, top, 0%, 117.60px, 29.40px, center; }
+    60% { background-position-y: center, top, top, top, 25%, 117.60px, 29.40px, center; }
+    69.99% { background-position-y: center, top, top, top, 25%, 137.20px, 34.30px, center; }
+    70% { background-position-y: center, top, top, top, 50%, 137.20px, 34.30px, center; }
+    79.99% { background-position-y: center, top, top, top, 50%, 156.80px, 39.20px, center; }
+    80% { background-position-y: center, top, top, top, 75%, 156.80px, 39.20px, center; }
+    89.99% { background-position-y: center, top, top, top, 75%, 176.40px, 44.10px, center; }
+    90% { background-position-y: center, top, top, top, 100%, 176.40px, 44.10px, center; }
+    99.99% { background-position-y: center, top, top, top, 100%, 196.00px, 49.00px, center; }
+    100% { background-position-y: center, top, top, top, 0%, 196px, 49px, center; }
   }
   @keyframes jf-xmas-wish {
-    from { background-position-x: -82%, 19%, 81%, center, 0, 0, center; }
-    to { background-position-x: 182%, 19%, 81%, center, 0, 0, center; }
+    from { background-position-x: -28%, -82%, 19%, 81%, center, 0, 0, center; }
+    to { background-position-x: -28%, 182%, 19%, 81%, center, 0, 0, center; }
   }
   @keyframes jf-xmas-lights {
     from { background-position-y: 0%, bottom; }
@@ -1664,6 +2275,21 @@
     --xmas-band: none;
     --xmas-icon: none;
     --xmas-frost: none;
+    --art-guest-0: none;
+    --art-view-1: none;
+    --art-guest-1: none;
+    --art-view-2: none;
+    --art-guest-2: none;
+    --art-view-3: none;
+    --art-guest-3: none;
+    --art-view-4: none;
+    --art-guest-4: none;
+    --art-view-5: none;
+    --art-guest-5: none;
+    --art-view-6: none;
+    --art-guest-6: none;
+    --art-view-7: none;
+    --art-guest-7: none;
     --jf-surface-border: var(--border);
   }
 }

@@ -21,16 +21,16 @@
   to   { background-position-y: 100%, center, top, bottom, center; }
 }
 @keyframes jf-koi-petals {
-  from { background-position-x: -100%, 23%, 77%, 42%, 98%, left, center; }
-  to   { background-position-x: 200%, 23%, 77%, 42%, 98%, left, center; }
+  from { background-position-x: -28%, -100%, 23%, 77%, 42%, 98%, left, center; }
+  to   { background-position-x: -28%, 200%, 23%, 77%, 42%, 98%, left, center; }
 }
 /* Three copies of a 19-frame strip. Each 20% interval advances
    a live burst by six frames. Both ends are clear sky. */
 @keyframes jf-koi-fireworks {
-  0%   { background-position-y: center, 0%, 0%, 0%, top, bottom, center; }
-  20%  { background-position-y: center, 33.333333%, 0%, 0%, top, bottom, center; }
-  40%  { background-position-y: center, 66.666667%, 33.333333%, 0%, top, bottom, center; }
-  60%  { background-position-y: center, 100%, 66.666667%, 33.333333%, top, bottom, center; }
-  80%  { background-position-y: center, 100%, 100%, 66.666667%, top, bottom, center; }
-  100% { background-position-y: center, 100%, 100%, 100%, top, bottom, center; }
+  0%   { background-position-y: center, center, 0%, 0%, 0%, top, bottom, center; }
+  20%  { background-position-y: center, center, 33.333333%, 0%, 0%, top, bottom, center; }
+  40%  { background-position-y: center, center, 66.666667%, 33.333333%, 0%, top, bottom, center; }
+  60%  { background-position-y: center, center, 100%, 66.666667%, 33.333333%, top, bottom, center; }
+  80%  { background-position-y: center, center, 100%, 100%, 66.666667%, top, bottom, center; }
+  100% { background-position-y: center, center, 100%, 100%, 100%, top, bottom, center; }
 }

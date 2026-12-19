@@ -1,0 +1,63 @@
+<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 3600 200' stroke-linejoin='round' stroke-linecap='round'>
+  <defs>
+    <linearGradient id='sky' x2='0' y2='1'><stop offset='0.00' stop-color='#042d31'/><stop offset='0.50' stop-color='#4fb171'/><stop offset='1.00' stop-color='#fff0ac'/></linearGradient>
+    <linearGradient id='ground' x2='0' y2='1'><stop offset='0.00' stop-color='#116163'/><stop offset='1.00' stop-color='#052830'/></linearGradient>
+    <linearGradient id='gold' x2='0' y2='1'><stop offset='0.00' stop-color='#fffbc4'/><stop offset='0.33' stop-color='#ffb52a'/><stop offset='0.67' stop-color='#fff5ac'/><stop offset='1.00' stop-color='#ce7510'/></linearGradient>
+    <path id='flare' d='M0-12Q1 0 10 0Q1 1 0 12Q-1 1-10 0Q-1-1 0-12' fill='#fffbe3'/>
+    <pattern id='stars' width='267' height='107' patternUnits='userSpaceOnUse'>
+      <path d='M12 44h1m43 31h2M122 27h1m31 61h1M196 59h1M249 9h1' stroke='#fff5c9' stroke-width='2.5'/>
+      <use href='#flare' transform='translate(77 22) rotate(0) scale(0.53)'/><use href='#flare' transform='translate(226 71) rotate(0) scale(0.8)'/>
+    </pattern>
+    <g id='isle'>
+      <path d='M0 163Q29 147 61 86Q112-42 153 75Q192 144 222 144L248 171' fill='#042d31' stroke='url(#gold)' stroke-width='2'/>
+      <path d='M65 145Q92 110 113 32L130 95L153 135L117 120L135 155L92 127' fill='#4fb171'/>
+      <path d='M64 78Q86 16 116 24Q136 27 152 73L130 51L140 80L116 47L114 66L99 46L89 64Z' fill='#fff0cb'/>
+    </g>
+    <g id='cloud' stroke='url(#gold)' stroke-width='2' fill='#042d31'>
+      <path d='M0 26Q29 27 39 19Q55-4 78 11Q97-16 119 14Q152 0 152 25H189Q172 42 119 35H18Z'/>
+      <path d='M34 29H131Q159 21 139 17Q127 16 125 25M57 25Q75 8 88 22Q96 6 112 21' fill='none'/>
+    </g>
+    <g id='cane'>
+    <path d='M0 4V-202' stroke='#092925' stroke-width='18'/>
+    <path d='M-4 0V-202' stroke='#74cb53' stroke-width='6'/>
+    <path d='M-11-29H11M-11-83H11M-11-137H11M-11-190H11' stroke='#f7e987' stroke-width='4'/>
+    <path d='M0-80Q32-138 68-125L14-89L63-95Q29-65 0-80M0-130L-55-169Q-21-177 0-143Q-40-139-56-124M0-24Q32-72 58-64L26-39L69-49Q56-27 0-24' fill='#42a862' stroke='#deec80'/>
+  </g>
+    <pattern id='border' width='640' height='200' patternUnits='userSpaceOnUse'>
+      <use href='#cane' transform='translate(32 170) rotate(10) scale(0.95)'/>
+    <use href='#cane' transform='translate(96 170) rotate(-9) scale(0.95)'/>
+    <use href='#cane' transform='translate(160 170) rotate(10) scale(0.95)'/>
+    <use href='#cane' transform='translate(224 170) rotate(-9) scale(0.95)'/>
+    <use href='#cane' transform='translate(288 170) rotate(10) scale(0.95)'/>
+    <use href='#cane' transform='translate(352 170) rotate(-9) scale(0.95)'/>
+    <use href='#cane' transform='translate(416 170) rotate(10) scale(0.95)'/>
+    <use href='#cane' transform='translate(480 170) rotate(-9) scale(0.95)'/>
+    <use href='#cane' transform='translate(544 170) rotate(10) scale(0.95)'/>
+    <use href='#cane' transform='translate(608 170) rotate(-9) scale(0.95)'/>
+    </pattern>
+    <g id='bank'><use href='#cane' transform='translate(73 162) rotate(-18) scale(1)'/>
+    <use href='#cane' transform='translate(149 162) rotate(7) scale(1)'/>
+    <use href='#cane' transform='translate(264 162) rotate(14) scale(1)'/>
+    <use href='#cane' transform='translate(392 162) rotate(-13) scale(1)'/>
+    <use href='#cane' transform='translate(468 162) rotate(6) scale(1)'/></g>
+  </defs>
+  <path d='M0 0H3600V200H0Z' fill='url(#sky)'/>
+  <path d='M0 0H3600V133H0Z' fill='url(#stars)'/>
+  <g transform='translate(1618 62)'>
+    <circle r='72' fill='#ffefab' opacity='.12'/><circle r='61' stroke='#ffefab' fill='none' stroke-dasharray='1 5' stroke-width='2'/>
+    <circle r='44' fill='#ffefab'/>
+  </g>
+  <path d='M0 0H3600V200H0Z' fill='url(#border)'/>
+  <path d='M0 142Q180 110 360 144T720 155T1080 145T1440 150T1800 144T2160 150T2520 146T2880 140T3240 134T3600 142V200H0Z' fill='url(#ground)'/>
+  <g transform='translate(1800)'>
+    <use href='#bank'/><use href='#bank' transform='scale(-1 1)'/>
+    <path d='M-227 170Q-120 99 28 140T234 183' fill='#235f4e' stroke='url(#gold)' stroke-width='4'/>
+    <g fill='#101a31'>
+      <circle cx='-45' cy='51' r='23'/><circle cx='45' cy='51' r='23'/>
+      <ellipse cy='91' rx='70' ry='56' fill='#fff9dc' stroke='#18223e' stroke-width='3'/>
+      <g transform='scale(1 1)'><ellipse cx='29' cy='91' rx='18' ry='24' transform='rotate(-28 29 91)'/><circle cx='23' cy='85' r='5' fill='white'/><ellipse cx='75' cy='143' rx='28' ry='17' transform='rotate(20 75 143)'/></g><g transform='scale(-1 1)'><ellipse cx='29' cy='91' rx='18' ry='24' transform='rotate(-28 29 91)'/><circle cx='23' cy='85' r='5' fill='white'/><ellipse cx='75' cy='143' rx='28' ry='17' transform='rotate(20 75 143)'/></g>
+      <path d='M-11 107Q0 101 11 107Q0 127-11 107'/>
+    </g>
+    <path d='M-630 179H560M-350 163H350M-490 193H490' stroke='#ffdb7a' stroke-dasharray='90 12 23 12 5 12' stroke-width='2' opacity='.82'/>
+  </g>
+</svg>

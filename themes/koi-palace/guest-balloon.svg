@@ -1,0 +1,14 @@
+<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 172 154' stroke-linejoin='round' stroke-linecap='round'>
+  <defs>
+    <linearGradient id='gold' x2='0' y2='1'><stop offset='0.00' stop-color='#fffbc4'/><stop offset='0.33' stop-color='#ffb52a'/><stop offset='0.67' stop-color='#fff5ac'/><stop offset='1.00' stop-color='#ce7510'/></linearGradient>
+    <path id='flare' d='M0-12Q1 0 10 0Q1 1 0 12Q-1 1-10 0Q-1-1 0-12' fill='#fffbe3'/>
+  </defs>
+  <g transform='translate(86 79)'><g stroke='url(#gold)' stroke-width='3.5' fill='#ec171d'>
+    <path d='M-23-52Q-60-20-29 35L29 35Q60-20 23-52Z'/>
+    <path d='M-12-51Q-36-5-13 35H13Q38-3 12-51Z' fill='#ff7420'/>
+    <path d='M-24-51H24M-31 35H31M0 34V60' stroke-width='9'/>
+    <path d='M0-25L16-8L0 14L-16-8Z' fill='#8d1218'/>
+    <use href='#flare' transform='translate(0 -7) rotate(0) scale(1.4)'/>
+  </g>
+  <use href='#flare' transform='translate(60 -42) rotate(0) scale(0.7)'/><use href='#flare' transform='translate(-68 27) rotate(0) scale(0.85)'/></g>
+</svg>

@@ -15,14 +15,32 @@ Graphite is a palette alone and stays hand-written.
    such as `--winter-sky: url("sky.svg");`. Use local fragment references
    inside each SVG. The builder inlines each file and generates its reduced
    transparency override. Delete unused files.
-4. Edit the keyframes in `motion.css` and use a unique `jf-` prefix. Add a row
+4. Fill in `designs.json` with eight named designs. Each row pairs a
+   `scene` (`<scene>.svg`) with a character (`guest-<guest>.svg`) and a
+   distinctive `tint`. Use each once. Keep image declarations above
+   `/* Thread layers */` in `art.css`. The declarations below it resolve
+   per pane so that each landscape persists through focus, work and panels.
+5. Edit the keyframes in `motion.css` and use a unique `jf-` prefix. Add a row
    to the illustrated theme cases in [the UI tests](../shell-appearance.ui.test.tsx).
-5. Run `npm run themes`, then `npm run themes:preview -- christmas` with the
+6. Run `npm run themes`, then `npm run themes:preview -- christmas` with the
    new ID. Open the generated HTML in `dist/`. Replay all four scenes in both
    palettes, then check a narrow phone and split panes in BB.
-6. Run `npm test` and commit the source and generated CSS together.
+7. Run `npm test` and commit the source and generated CSS together.
    `npm run themes:check` catches stale output and the builder enforces BB's
    256 KiB limit. No build step runs when someone selects the theme.
+
+## How a thread gets its design
+
+[The assignment function](../thread-art.ts) uses the thread ID for a
+preferred index. It keeps the current choices for open threads and assigns
+free slots to new arrivals. Closing a thread frees its slot. The split layout
+supplies pane IDs, so a tab and its pane share one color. Display titles and
+messages play no part. No assignment is written to storage.
+
+The first layer of the idle background is the moving character. The shared
+entrance animations move it horizontally. Keep `--art-idle-x` in sync with
+the remaining layers. The theme supplies vertical positions and its focus
+effect. The standalone preview can replay every design and event.
 
 ## Which file controls what?
 

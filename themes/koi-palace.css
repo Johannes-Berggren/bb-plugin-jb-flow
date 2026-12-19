@@ -907,10 +907,529 @@
             </g>\
           </svg>");
 
+
+    --art-view-0: var(--koi-palace);
+    --art-guest-0: url("data:image/svg+xml,\
+          <svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 172 154' stroke-linejoin='round' stroke-linecap='round'>\
+            <defs>\
+              <linearGradient id='gold' x2='0' y2='1'><stop offset='0.00' stop-color='%23fffbc4'/><stop offset='0.33' stop-color='%23ffb52a'/><stop offset='0.67' stop-color='%23fff5ac'/><stop offset='1.00' stop-color='%23ce7510'/></linearGradient>\
+              <path id='flare' d='M0-12Q1 0 10 0Q1 1 0 12Q-1 1-10 0Q-1-1 0-12' fill='%23fffbe3'/>\
+            </defs>\
+            <g transform='translate(86 79)'><g stroke='url(%23gold)' stroke-width='3.5' fill='%23ef7124'>\
+              <path transform='translate(0 38) rotate(-68)' d='M0 0L-12-78Q1-94 12-78Z' fill='%23045654'/>\
+              <path transform='translate(0 38) rotate(-51)' d='M0 0L-12-78Q1-94 12-78Z' fill='%23bb1f2c'/>\
+              <path transform='translate(0 38) rotate(-34)' d='M0 0L-12-78Q1-94 12-78Z' fill='%23045654'/>\
+              <path transform='translate(0 38) rotate(-17)' d='M0 0L-12-78Q1-94 12-78Z' fill='%23bb1f2c'/>\
+              <path transform='translate(0 38) rotate(0)' d='M0 0L-12-78Q1-94 12-78Z' fill='%23045654'/>\
+              <path transform='translate(0 38) rotate(17)' d='M0 0L-12-78Q1-94 12-78Z' fill='%23bb1f2c'/>\
+              <path transform='translate(0 38) rotate(34)' d='M0 0L-12-78Q1-94 12-78Z' fill='%23045654'/>\
+              <path transform='translate(0 38) rotate(51)' d='M0 0L-12-78Q1-94 12-78Z' fill='%23bb1f2c'/>\
+              <path transform='translate(0 38) rotate(68)' d='M0 0L-12-78Q1-94 12-78Z' fill='%23045654'/><circle cx='0' cy='38' r='11' fill='url(%23gold)'/><path d='M-44 3Q0-44 44 3' fill='none'/>\
+            </g>\
+            <use href='%23flare' transform='translate(60 -42) rotate(0) scale(0.7)'/><use href='%23flare' transform='translate(-68 27) rotate(0) scale(0.85)'/></g>\
+          </svg>");
+    --art-tint-0: #ec563a;
+    --art-dock-0: 83%;
+    --art-pace-0: 0.93;
+    --art-arrival-0: jf-art-swoop 5.4s 2.4s ease-in-out backwards;
+    --art-view-1: var(--koi-river);
+    --art-guest-1: url("data:image/svg+xml,\
+          <svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 172 154' stroke-linejoin='round' stroke-linecap='round'>\
+            <defs>\
+              <linearGradient id='gold' x2='0' y2='1'><stop offset='0.00' stop-color='%23fffbc4'/><stop offset='0.33' stop-color='%23ffb52a'/><stop offset='0.67' stop-color='%23fff5ac'/><stop offset='1.00' stop-color='%23ce7510'/></linearGradient>\
+              <path id='flare' d='M0-12Q1 0 10 0Q1 1 0 12Q-1 1-10 0Q-1-1 0-12' fill='%23fffbe3'/>\
+            </defs>\
+            <g transform='translate(86 79)'><g stroke='url(%23gold)' stroke-width='3.5' fill='%23fffde6'>\
+              <path d='M-31 12L-73 39M-29 18L-61 51' stroke-width='5'/>\
+              <path d='M-17 19Q-43-9-61-50Q-9-38 6 3M-15 8Q18-52 62-62L23 7Z' fill='%23e6eddf'/>\
+              <path d='M-58 23Q-25-8 21 4Q35 9 36-14Q39-34 56-29L68-17L51-13Q53 43-58 23'/>\
+              <path d='M-16 2L-58-48L-37-17L-65-34L-37-8L-58-12Z' fill='%23062434'/>\
+              <path d='M56-22L84-8L56-14Z' fill='%23e5420e'/>\
+              <circle cx='48' cy='-26' r='7' fill='%23d11622'/>\
+            </g>\
+            <use href='%23flare' transform='translate(60 -42) rotate(0) scale(0.7)'/><use href='%23flare' transform='translate(-68 27) rotate(0) scale(0.85)'/></g>\
+          </svg>");
+    --art-tint-1: #4dbaff;
+    --art-dock-1: 17%;
+    --art-pace-1: 1.07;
+    --art-arrival-1: jf-art-glide 6.2s 2.4s ease-in-out backwards;
+    --art-view-2: url("data:image/svg+xml,\
+          <svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 3600 200' stroke-linejoin='round' stroke-linecap='round'>\
+            <defs>\
+              <linearGradient id='sky' x2='0' y2='1'><stop offset='0.00' stop-color='%235e183c'/><stop offset='0.50' stop-color='%23e5657d'/><stop offset='1.00' stop-color='%23ffdda0'/></linearGradient>\
+              <linearGradient id='ground' x2='0' y2='1'><stop offset='0.00' stop-color='%23ff9583'/><stop offset='1.00' stop-color='%237e2d5c'/></linearGradient>\
+              <linearGradient id='gold' x2='0' y2='1'><stop offset='0.00' stop-color='%23fffbc4'/><stop offset='0.33' stop-color='%23ffb52a'/><stop offset='0.67' stop-color='%23fff5ac'/><stop offset='1.00' stop-color='%23ce7510'/></linearGradient>\
+              <path id='flare' d='M0-12Q1 0 10 0Q1 1 0 12Q-1 1-10 0Q-1-1 0-12' fill='%23fffbe3'/>\
+              <pattern id='stars' width='267' height='107' patternUnits='userSpaceOnUse'>\
+                <path d='M12 44h1m43 31h2M122 27h1m31 61h1M196 59h1M249 9h1' stroke='%23fff5c9' stroke-width='2.5'/>\
+                <use href='%23flare' transform='translate(77 22) rotate(0) scale(0.53)'/><use href='%23flare' transform='translate(226 71) rotate(0) scale(0.8)'/>\
+              </pattern>\
+              <g id='isle'>\
+                <path d='M0 163Q29 147 61 86Q112-42 153 75Q192 144 222 144L248 171' fill='%235e183c' stroke='url(%23gold)' stroke-width='2'/>\
+                <path d='M65 145Q92 110 113 32L130 95L153 135L117 120L135 155L92 127' fill='%23e5657d'/>\
+                <path d='M64 78Q86 16 116 24Q136 27 152 73L130 51L140 80L116 47L114 66L99 46L89 64Z' fill='%23fff0cb'/>\
+              </g>\
+              <g id='cloud' stroke='url(%23gold)' stroke-width='2' fill='%235e183c'>\
+                <path d='M0 26Q29 27 39 19Q55-4 78 11Q97-16 119 14Q152 0 152 25H189Q172 42 119 35H18Z'/>\
+                <path d='M34 29H131Q159 21 139 17Q127 16 125 25M57 25Q75 8 88 22Q96 6 112 21' fill='none'/>\
+              </g>\
+              <g id='blossom' fill='%23fc7399' stroke='%23ffd69b' stroke-width='2'>\
+                <ellipse cy='-10' rx='8' ry='10' transform='rotate(0)'/>\
+              <ellipse cy='-10' rx='8' ry='10' transform='rotate(72)'/>\
+              <ellipse cy='-10' rx='8' ry='10' transform='rotate(144)'/>\
+              <ellipse cy='-10' rx='8' ry='10' transform='rotate(216)'/>\
+              <ellipse cy='-10' rx='8' ry='10' transform='rotate(288)'/>\
+                <circle r='6' fill='%23fff79b'/>\
+              </g>\
+              <g id='bough'>\
+                <path d='M0 158Q41 112 21 87T-37 44M26 96Q82 50 63 31M3 65L14 21M3 77L-52 89M42 76L94 88' fill='none' stroke='%23511934' stroke-width='10'/>\
+                <use href='%23blossom' transform='translate(-54 41) rotate(0) scale(1)'/>\
+                <use href='%23blossom' transform='translate(-23 55) rotate(21) scale(0.66)'/>\
+                <use href='%23blossom' transform='translate(-23 24) rotate(42) scale(1.2)'/>\
+                <use href='%23blossom' transform='translate(12 17) rotate(63) scale(1)'/>\
+                <use href='%23blossom' transform='translate(38 25) rotate(84) scale(0.66)'/>\
+                <use href='%23blossom' transform='translate(67 19) rotate(105) scale(1.2)'/>\
+                <use href='%23blossom' transform='translate(83 48) rotate(126) scale(1)'/>\
+                <use href='%23blossom' transform='translate(-52 83) rotate(147) scale(0.66)'/>\
+                <use href='%23blossom' transform='translate(8 44) rotate(168) scale(1.2)'/>\
+                <use href='%23blossom' transform='translate(59 60) rotate(189) scale(1)'/>\
+                <use href='%23blossom' transform='translate(111 86) rotate(210) scale(0.66)'/>\
+                <use href='%23blossom' transform='translate(3 82) rotate(231) scale(1.2)'/>\
+              </g>\
+              <pattern id='border' width='640' height='200' patternUnits='userSpaceOnUse'>\
+                <use href='%23isle' transform='translate(-26 7) rotate(0) scale(0.99)'/><use href='%23isle' transform='translate(90 38) rotate(0) scale(0.76)'/><use href='%23isle' transform='translate(299 0) rotate(0) scale(1.1)'/><use href='%23isle' transform='translate(435 65) rotate(0) scale(0.65)'/><use href='%23cloud' transform='translate(134 9) rotate(0) scale(0.75)'/><use href='%23cloud' transform='translate(467 70) rotate(0) scale(0.89)'/>\
+              </pattern>\
+              <g id='bank'><use href='%23bough' transform='translate(194 9) rotate(0) scale(0.94)'/><use href='%23bough' transform='translate(327 48) rotate(0) scale(0.7)'/><use href='%23bough' transform='translate(465 8) rotate(0) scale(1)'/></g>\
+            </defs>\
+            <path d='M0 0H3600V200H0Z' fill='url(%23sky)'/>\
+            <path d='M0 0H3600V133H0Z' fill='url(%23stars)'/>\
+            <g transform='translate(1829 57)'>\
+              <circle r='72' fill='%23fff6cb' opacity='.12'/><circle r='61' stroke='%23fff6cb' fill='none' stroke-dasharray='1 5' stroke-width='2'/>\
+              <circle r='44' fill='%23fff6cb'/>\
+            </g>\
+            <path d='M0 0H3600V200H0Z' fill='url(%23border)'/>\
+            <path d='M0 142Q180 110 360 144T720 155T1080 145T1440 150T1800 144T2160 150T2520 146T2880 140T3240 134T3600 142V200H0Z' fill='url(%23ground)'/>\
+            <g transform='translate(1800)'>\
+              <use href='%23bank'/><use href='%23bank' transform='scale(-1 1)'/>\
+              <g fill='%23961038' stroke='url(%23gold)' stroke-width='4'>\
+                <path d='M-73 165V66H-51V165ZM51 165V66H73V165ZM-95 92H95V107H-95Z'/>\
+                <path d='M-131 42Q0 80 131 42L104 72Q0 90-104 72Z'/>\
+                <path d='M-16 70H16V110H-16Z' fill='%23261331'/>\
+                <use href='%23blossom' y='89' transform='scale(.66) translate(0 43)'/>\
+              </g>\
+              <path d='M-630 179H560M-350 163H350M-490 193H490' stroke='%23ffdb7a' stroke-dasharray='90 12 23 12 5 12' stroke-width='2' opacity='.82'/>\
+            </g>\
+          </svg>");
+    --art-guest-2: url("data:image/svg+xml,\
+          <svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 172 154' stroke-linejoin='round' stroke-linecap='round'>\
+            <defs>\
+              <linearGradient id='gold' x2='0' y2='1'><stop offset='0.00' stop-color='%23fffbc4'/><stop offset='0.33' stop-color='%23ffb52a'/><stop offset='0.67' stop-color='%23fff5ac'/><stop offset='1.00' stop-color='%23ce7510'/></linearGradient>\
+              <path id='flare' d='M0-12Q1 0 10 0Q1 1 0 12Q-1 1-10 0Q-1-1 0-12' fill='%23fffbe3'/>\
+            </defs>\
+            <g transform='translate(86 79)'><g stroke='url(%23gold)' stroke-width='3.5' fill='%23fb3168'>\
+              <path transform='rotate(0)' d='M0 0C-58-29-23-79 0-52C23-79 58-29 0 0Z'/>\
+              <path transform='rotate(60)' d='M0 0C-58-29-23-79 0-52C23-79 58-29 0 0Z'/>\
+              <path transform='rotate(120)' d='M0 0C-58-29-23-79 0-52C23-79 58-29 0 0Z'/>\
+              <path transform='rotate(180)' d='M0 0C-58-29-23-79 0-52C23-79 58-29 0 0Z'/>\
+              <path transform='rotate(240)' d='M0 0C-58-29-23-79 0-52C23-79 58-29 0 0Z'/>\
+              <path transform='rotate(300)' d='M0 0C-58-29-23-79 0-52C23-79 58-29 0 0Z'/><circle cx='0' cy='0' r='22' fill='url(%23gold)'/><use href='%23flare' transform='translate(0 0) rotate(0) scale(1.55)'/>\
+            </g>\
+            <use href='%23flare' transform='translate(60 -42) rotate(0) scale(0.7)'/><use href='%23flare' transform='translate(-68 27) rotate(0) scale(0.85)'/></g>\
+          </svg>");
+    --art-tint-2: #ff7eb1;
+    --art-dock-2: 85%;
+    --art-pace-2: 1.26;
+    --art-arrival-2: jf-art-drift 7.3s 2.4s ease-in-out backwards;
+    --art-view-3: url("data:image/svg+xml,\
+          <svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 3600 200' stroke-linejoin='round' stroke-linecap='round'>\
+            <defs>\
+              <linearGradient id='sky' x2='0' y2='1'><stop offset='0.00' stop-color='%2339122b'/><stop offset='0.50' stop-color='%23be2d2d'/><stop offset='1.00' stop-color='%23ffbf43'/></linearGradient>\
+              <linearGradient id='ground' x2='0' y2='1'><stop offset='0.00' stop-color='%23cd5531'/><stop offset='1.00' stop-color='%23321648'/></linearGradient>\
+              <linearGradient id='gold' x2='0' y2='1'><stop offset='0.00' stop-color='%23fffbc4'/><stop offset='0.33' stop-color='%23ffb52a'/><stop offset='0.67' stop-color='%23fff5ac'/><stop offset='1.00' stop-color='%23ce7510'/></linearGradient>\
+              <path id='flare' d='M0-12Q1 0 10 0Q1 1 0 12Q-1 1-10 0Q-1-1 0-12' fill='%23fffbe3'/>\
+              <pattern id='stars' width='267' height='107' patternUnits='userSpaceOnUse'>\
+                <path d='M12 44h1m43 31h2M122 27h1m31 61h1M196 59h1M249 9h1' stroke='%23fff5c9' stroke-width='2.5'/>\
+                <use href='%23flare' transform='translate(77 22) rotate(0) scale(0.53)'/><use href='%23flare' transform='translate(226 71) rotate(0) scale(0.8)'/>\
+              </pattern>\
+              <g id='isle'>\
+                <path d='M0 163Q29 147 61 86Q112-42 153 75Q192 144 222 144L248 171' fill='%2339122b' stroke='url(%23gold)' stroke-width='2'/>\
+                <path d='M65 145Q92 110 113 32L130 95L153 135L117 120L135 155L92 127' fill='%23be2d2d'/>\
+                <path d='M64 78Q86 16 116 24Q136 27 152 73L130 51L140 80L116 47L114 66L99 46L89 64Z' fill='%23fff0cb'/>\
+              </g>\
+              <g id='cloud' stroke='url(%23gold)' stroke-width='2' fill='%2339122b'>\
+                <path d='M0 26Q29 27 39 19Q55-4 78 11Q97-16 119 14Q152 0 152 25H189Q172 42 119 35H18Z'/>\
+                <path d='M34 29H131Q159 21 139 17Q127 16 125 25M57 25Q75 8 88 22Q96 6 112 21' fill='none'/>\
+              </g>\
+              <g id='sail' stroke='%23631537' stroke-width='3'>\
+              <path d='M0 0V-139' stroke='%23ffe6a5' stroke-width='6'/>\
+              <path d='M0-130Q-70-103-52-23L12-17L10-130Z' fill='%23ec3624' stroke='url(%23gold)' stroke-width='3'/>\
+              <path d='M-39-97L11-107M-49-78L10-83M-53-62L12-60M-52-45L10-40M0-127V-16' fill='none'/>\
+              <path d='M0-139L28-134L1-126' fill='%23fff49e'/>\
+              </g>\
+              <g id='ship'>\
+                <use href='%23sail' transform='translate(-39 -10) rotate(0) scale(0.72)'/><use href='%23sail' transform='translate(31 -9) rotate(0) scale(1.03)'/><use href='%23sail' transform='translate(84 -11) rotate(0) scale(0.52)'/>\
+                <path d='M-104-34Q0-6 115-38L76 1H-67Z' fill='%23331328' stroke='url(%23gold)' stroke-width='5'/>\
+                <path d='M-72-19Q-5-9 89-22' stroke='%23ffaf39' stroke-width='4' fill='none'/>\
+              </g>\
+              <pattern id='border' width='640' height='200' patternUnits='userSpaceOnUse'>\
+                <use href='%23isle' transform='translate(-26 7) rotate(0) scale(0.99)'/><use href='%23isle' transform='translate(90 38) rotate(0) scale(0.76)'/><use href='%23isle' transform='translate(299 0) rotate(0) scale(1.1)'/><use href='%23isle' transform='translate(435 65) rotate(0) scale(0.65)'/><use href='%23cloud' transform='translate(134 9) rotate(0) scale(0.75)'/><use href='%23cloud' transform='translate(467 70) rotate(0) scale(0.89)'/>\
+              </pattern>\
+              <g id='bank'><use href='%23ship' transform='translate(314 150) rotate(0) scale(0.55)'/></g>\
+            </defs>\
+            <path d='M0 0H3600V200H0Z' fill='url(%23sky)'/>\
+            <path d='M0 0H3600V133H0Z' fill='url(%23stars)'/>\
+            <g transform='translate(1814 69)'>\
+              <circle r='72' fill='%23ffef77' opacity='.12'/><circle r='61' stroke='%23ffef77' fill='none' stroke-dasharray='1 5' stroke-width='2'/>\
+              <circle r='44' fill='%23ffef77'/>\
+            </g>\
+            <path d='M0 0H3600V200H0Z' fill='url(%23border)'/>\
+            <path d='M0 142Q180 110 360 144T720 155T1080 145T1440 150T1800 144T2160 150T2520 146T2880 140T3240 134T3600 142V200H0Z' fill='url(%23ground)'/>\
+            <g transform='translate(1800)'>\
+              <use href='%23bank'/><use href='%23bank' transform='scale(-1 1)'/>\
+              <use href='%23ship' transform='translate(0 167) rotate(0) scale(1)'/>\
+              <path d='M-630 179H560M-350 163H350M-490 193H490' stroke='%23ffdb7a' stroke-dasharray='90 12 23 12 5 12' stroke-width='2' opacity='.82'/>\
+            </g>\
+          </svg>");
+    --art-guest-3: url("data:image/svg+xml,\
+          <svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 172 154' stroke-linejoin='round' stroke-linecap='round'>\
+            <defs>\
+              <linearGradient id='gold' x2='0' y2='1'><stop offset='0.00' stop-color='%23fffbc4'/><stop offset='0.33' stop-color='%23ffb52a'/><stop offset='0.67' stop-color='%23fff5ac'/><stop offset='1.00' stop-color='%23ce7510'/></linearGradient>\
+              <path id='flare' d='M0-12Q1 0 10 0Q1 1 0 12Q-1 1-10 0Q-1-1 0-12' fill='%23fffbe3'/>\
+            </defs>\
+            <g transform='translate(86 79)'><g stroke='url(%23gold)' stroke-width='3.5' fill='%23b41921'>\
+              <path d='M-78 14Q-9 37 78 6L47 44H-51Z' fill='%23341c35'/>\
+              <path d='M-15 16V-69M33 14V-52M-61 34Q13 49 58 23' fill='none'/>\
+              <path d='M-19-64Q-74-38-58 8L-15 10ZM28-49Q0-26-6 8L34 7Z'/>\
+              <path d='M-49-34L-16-47M-58-12L-17-23M9-22L31-28' stroke-width='2'/>\
+              <path d='M-76 54H22M-23 63H62' fill='none'/>\
+            </g>\
+            <use href='%23flare' transform='translate(60 -42) rotate(0) scale(0.7)'/><use href='%23flare' transform='translate(-68 27) rotate(0) scale(0.85)'/></g>\
+          </svg>");
+    --art-tint-3: #f2a440;
+    --art-dock-3: 17%;
+    --art-pace-3: 0.91;
+    --art-arrival-3: jf-art-bounce 5.3s 2.4s ease-in-out backwards;
+    --art-view-4: url("data:image/svg+xml,\
+          <svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 3600 200' stroke-linejoin='round' stroke-linecap='round'>\
+            <defs>\
+              <linearGradient id='sky' x2='0' y2='1'><stop offset='0.00' stop-color='%23042d31'/><stop offset='0.50' stop-color='%234fb171'/><stop offset='1.00' stop-color='%23fff0ac'/></linearGradient>\
+              <linearGradient id='ground' x2='0' y2='1'><stop offset='0.00' stop-color='%23116163'/><stop offset='1.00' stop-color='%23052830'/></linearGradient>\
+              <linearGradient id='gold' x2='0' y2='1'><stop offset='0.00' stop-color='%23fffbc4'/><stop offset='0.33' stop-color='%23ffb52a'/><stop offset='0.67' stop-color='%23fff5ac'/><stop offset='1.00' stop-color='%23ce7510'/></linearGradient>\
+              <path id='flare' d='M0-12Q1 0 10 0Q1 1 0 12Q-1 1-10 0Q-1-1 0-12' fill='%23fffbe3'/>\
+              <pattern id='stars' width='267' height='107' patternUnits='userSpaceOnUse'>\
+                <path d='M12 44h1m43 31h2M122 27h1m31 61h1M196 59h1M249 9h1' stroke='%23fff5c9' stroke-width='2.5'/>\
+                <use href='%23flare' transform='translate(77 22) rotate(0) scale(0.53)'/><use href='%23flare' transform='translate(226 71) rotate(0) scale(0.8)'/>\
+              </pattern>\
+              <g id='isle'>\
+                <path d='M0 163Q29 147 61 86Q112-42 153 75Q192 144 222 144L248 171' fill='%23042d31' stroke='url(%23gold)' stroke-width='2'/>\
+                <path d='M65 145Q92 110 113 32L130 95L153 135L117 120L135 155L92 127' fill='%234fb171'/>\
+                <path d='M64 78Q86 16 116 24Q136 27 152 73L130 51L140 80L116 47L114 66L99 46L89 64Z' fill='%23fff0cb'/>\
+              </g>\
+              <g id='cloud' stroke='url(%23gold)' stroke-width='2' fill='%23042d31'>\
+                <path d='M0 26Q29 27 39 19Q55-4 78 11Q97-16 119 14Q152 0 152 25H189Q172 42 119 35H18Z'/>\
+                <path d='M34 29H131Q159 21 139 17Q127 16 125 25M57 25Q75 8 88 22Q96 6 112 21' fill='none'/>\
+              </g>\
+              <g id='cane'>\
+              <path d='M0 4V-202' stroke='%23092925' stroke-width='18'/>\
+              <path d='M-4 0V-202' stroke='%2374cb53' stroke-width='6'/>\
+              <path d='M-11-29H11M-11-83H11M-11-137H11M-11-190H11' stroke='%23f7e987' stroke-width='4'/>\
+              <path d='M0-80Q32-138 68-125L14-89L63-95Q29-65 0-80M0-130L-55-169Q-21-177 0-143Q-40-139-56-124M0-24Q32-72 58-64L26-39L69-49Q56-27 0-24' fill='%2342a862' stroke='%23deec80'/>\
+            </g>\
+              <pattern id='border' width='640' height='200' patternUnits='userSpaceOnUse'>\
+                <use href='%23cane' transform='translate(32 170) rotate(10) scale(0.95)'/>\
+              <use href='%23cane' transform='translate(96 170) rotate(-9) scale(0.95)'/>\
+              <use href='%23cane' transform='translate(160 170) rotate(10) scale(0.95)'/>\
+              <use href='%23cane' transform='translate(224 170) rotate(-9) scale(0.95)'/>\
+              <use href='%23cane' transform='translate(288 170) rotate(10) scale(0.95)'/>\
+              <use href='%23cane' transform='translate(352 170) rotate(-9) scale(0.95)'/>\
+              <use href='%23cane' transform='translate(416 170) rotate(10) scale(0.95)'/>\
+              <use href='%23cane' transform='translate(480 170) rotate(-9) scale(0.95)'/>\
+              <use href='%23cane' transform='translate(544 170) rotate(10) scale(0.95)'/>\
+              <use href='%23cane' transform='translate(608 170) rotate(-9) scale(0.95)'/>\
+              </pattern>\
+              <g id='bank'><use href='%23cane' transform='translate(73 162) rotate(-18) scale(1)'/>\
+              <use href='%23cane' transform='translate(149 162) rotate(7) scale(1)'/>\
+              <use href='%23cane' transform='translate(264 162) rotate(14) scale(1)'/>\
+              <use href='%23cane' transform='translate(392 162) rotate(-13) scale(1)'/>\
+              <use href='%23cane' transform='translate(468 162) rotate(6) scale(1)'/></g>\
+            </defs>\
+            <path d='M0 0H3600V200H0Z' fill='url(%23sky)'/>\
+            <path d='M0 0H3600V133H0Z' fill='url(%23stars)'/>\
+            <g transform='translate(1618 62)'>\
+              <circle r='72' fill='%23ffefab' opacity='.12'/><circle r='61' stroke='%23ffefab' fill='none' stroke-dasharray='1 5' stroke-width='2'/>\
+              <circle r='44' fill='%23ffefab'/>\
+            </g>\
+            <path d='M0 0H3600V200H0Z' fill='url(%23border)'/>\
+            <path d='M0 142Q180 110 360 144T720 155T1080 145T1440 150T1800 144T2160 150T2520 146T2880 140T3240 134T3600 142V200H0Z' fill='url(%23ground)'/>\
+            <g transform='translate(1800)'>\
+              <use href='%23bank'/><use href='%23bank' transform='scale(-1 1)'/>\
+              <path d='M-227 170Q-120 99 28 140T234 183' fill='%23235f4e' stroke='url(%23gold)' stroke-width='4'/>\
+              <g fill='%23101a31'>\
+                <circle cx='-45' cy='51' r='23'/><circle cx='45' cy='51' r='23'/>\
+                <ellipse cy='91' rx='70' ry='56' fill='%23fff9dc' stroke='%2318223e' stroke-width='3'/>\
+                <g transform='scale(1 1)'><ellipse cx='29' cy='91' rx='18' ry='24' transform='rotate(-28 29 91)'/><circle cx='23' cy='85' r='5' fill='white'/><ellipse cx='75' cy='143' rx='28' ry='17' transform='rotate(20 75 143)'/></g><g transform='scale(-1 1)'><ellipse cx='29' cy='91' rx='18' ry='24' transform='rotate(-28 29 91)'/><circle cx='23' cy='85' r='5' fill='white'/><ellipse cx='75' cy='143' rx='28' ry='17' transform='rotate(20 75 143)'/></g>\
+                <path d='M-11 107Q0 101 11 107Q0 127-11 107'/>\
+              </g>\
+              <path d='M-630 179H560M-350 163H350M-490 193H490' stroke='%23ffdb7a' stroke-dasharray='90 12 23 12 5 12' stroke-width='2' opacity='.82'/>\
+            </g>\
+          </svg>");
+    --art-guest-4: url("data:image/svg+xml,\
+          <svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 172 154' stroke-linejoin='round' stroke-linecap='round'>\
+            <defs>\
+              <linearGradient id='gold' x2='0' y2='1'><stop offset='0.00' stop-color='%23fffbc4'/><stop offset='0.33' stop-color='%23ffb52a'/><stop offset='0.67' stop-color='%23fff5ac'/><stop offset='1.00' stop-color='%23ce7510'/></linearGradient>\
+              <path id='flare' d='M0-12Q1 0 10 0Q1 1 0 12Q-1 1-10 0Q-1-1 0-12' fill='%23fffbe3'/>\
+            </defs>\
+            <g transform='translate(86 79)'><g stroke='url(%23gold)' stroke-width='3.5' fill='%23e94434'>\
+              <path d='M-50 57Q-13 17 27 34Q72 58 35 65Q-15 65 0 9' fill='none' stroke-width='5'/>\
+              <path d='M-58-25L0-69L59-24L0 32Z'/>\
+              <path d='M-58-25L0-69V32L59-24Z' fill='%23195572'/>\
+              <circle cx='0' cy='-21' r='20' fill='%23ee5d21'/><use href='%23flare' transform='translate(0 -21) rotate(0) scale(1.42)'/>\
+            </g>\
+            <use href='%23flare' transform='translate(60 -42) rotate(0) scale(0.7)'/><use href='%23flare' transform='translate(-68 27) rotate(0) scale(0.85)'/></g>\
+          </svg>");
+    --art-tint-4: #35bd85;
+    --art-dock-4: 17%;
+    --art-pace-4: 0.83;
+    --art-arrival-4: jf-art-peek 4.8s 2.4s ease-in-out backwards;
+    --art-view-5: url("data:image/svg+xml,\
+          <svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 3600 200' stroke-linejoin='round' stroke-linecap='round'>\
+            <defs>\
+              <linearGradient id='sky' x2='0' y2='1'><stop offset='0.00' stop-color='%23180b44'/><stop offset='0.50' stop-color='%23612273'/><stop offset='1.00' stop-color='%23ea4567'/></linearGradient>\
+              <linearGradient id='ground' x2='0' y2='1'><stop offset='0.00' stop-color='%23991636'/><stop offset='1.00' stop-color='%233f093b'/></linearGradient>\
+              <linearGradient id='gold' x2='0' y2='1'><stop offset='0.00' stop-color='%23fffbc4'/><stop offset='0.33' stop-color='%23ffb52a'/><stop offset='0.67' stop-color='%23fff5ac'/><stop offset='1.00' stop-color='%23ce7510'/></linearGradient>\
+              <path id='flare' d='M0-12Q1 0 10 0Q1 1 0 12Q-1 1-10 0Q-1-1 0-12' fill='%23fffbe3'/>\
+              <pattern id='stars' width='267' height='107' patternUnits='userSpaceOnUse'>\
+                <path d='M12 44h1m43 31h2M122 27h1m31 61h1M196 59h1M249 9h1' stroke='%23fff5c9' stroke-width='2.5'/>\
+                <use href='%23flare' transform='translate(77 22) rotate(0) scale(0.53)'/><use href='%23flare' transform='translate(226 71) rotate(0) scale(0.8)'/>\
+              </pattern>\
+              <g id='isle'>\
+                <path d='M0 163Q29 147 61 86Q112-42 153 75Q192 144 222 144L248 171' fill='%23180b44' stroke='url(%23gold)' stroke-width='2'/>\
+                <path d='M65 145Q92 110 113 32L130 95L153 135L117 120L135 155L92 127' fill='%23612273'/>\
+                <path d='M64 78Q86 16 116 24Q136 27 152 73L130 51L140 80L116 47L114 66L99 46L89 64Z' fill='%23fff0cb'/>\
+              </g>\
+              <g id='cloud' stroke='url(%23gold)' stroke-width='2' fill='%23180b44'>\
+                <path d='M0 26Q29 27 39 19Q55-4 78 11Q97-16 119 14Q152 0 152 25H189Q172 42 119 35H18Z'/>\
+                <path d='M34 29H131Q159 21 139 17Q127 16 125 25M57 25Q75 8 88 22Q96 6 112 21' fill='none'/>\
+              </g>\
+              <g id='lamp'>\
+                <path d='M0-126V49' stroke='%23ffdb69' stroke-width='3'/><path d='M0 30V62' stroke='%23eb352a' stroke-width='8'/>\
+                <ellipse rx='39' ry='35' fill='%23e52023' stroke='url(%23gold)' stroke-width='3'/>\
+                <ellipse rx='24' ry='34' fill='%23fd6211' stroke='%23ffd569' stroke-width='2'/>\
+                <ellipse rx='12' ry='33' fill='%23ffb331'/>\
+                <path d='M-19-34H19M-19 34H19' stroke='url(%23gold)' stroke-width='9'/>\
+                <use href='%23flare'/>\
+              </g>\
+              <pattern id='border' width='640' height='200' patternUnits='userSpaceOnUse'>\
+                <use href='%23isle' transform='translate(-26 7) rotate(0) scale(0.99)'/><use href='%23isle' transform='translate(90 38) rotate(0) scale(0.76)'/><use href='%23isle' transform='translate(299 0) rotate(0) scale(1.1)'/><use href='%23isle' transform='translate(435 65) rotate(0) scale(0.65)'/><use href='%23cloud' transform='translate(134 9) rotate(0) scale(0.75)'/><use href='%23cloud' transform='translate(467 70) rotate(0) scale(0.89)'/>\
+              </pattern>\
+              <g id='bank'><use href='%23lamp' transform='translate(68 63) rotate(0) scale(0.81)'/>\
+              <use href='%23lamp' transform='translate(157 99) rotate(0) scale(1)'/>\
+              <use href='%23lamp' transform='translate(261 49) rotate(0) scale(0.59)'/>\
+              <use href='%23lamp' transform='translate(356 78) rotate(0) scale(1.17)'/>\
+              <use href='%23lamp' transform='translate(457 63) rotate(0) scale(0.77)'/>\
+              <use href='%23lamp' transform='translate(565 95) rotate(0) scale(0.66)'/></g>\
+            </defs>\
+            <path d='M0 0H3600V200H0Z' fill='url(%23sky)'/>\
+            <path d='M0 0H3600V133H0Z' fill='url(%23stars)'/>\
+            <g transform='translate(1800 110)'>\
+              <circle r='72' fill='%23ffe599' opacity='.12'/><circle r='61' stroke='%23ffe599' fill='none' stroke-dasharray='1 5' stroke-width='2'/>\
+              <circle r='44' fill='%23ffe599'/>\
+            </g>\
+            <path d='M0 0H3600V200H0Z' fill='url(%23border)'/>\
+            <path d='M0 142Q180 110 360 144T720 155T1080 145T1440 150T1800 144T2160 150T2520 146T2880 140T3240 134T3600 142V200H0Z' fill='url(%23ground)'/>\
+            <g transform='translate(1800)'>\
+              <use href='%23bank'/><use href='%23bank' transform='scale(-1 1)'/>\
+              <use href='%23lamp' transform='translate(0 54) rotate(0) scale(0.65)'/><path d='M-380 173Q-91 161 0 119Q98 168 380 173' stroke='url(%23gold)' stroke-width='6' fill='%23290d3c'/>\
+              <path d='M-630 179H560M-350 163H350M-490 193H490' stroke='%23ffdb7a' stroke-dasharray='90 12 23 12 5 12' stroke-width='2' opacity='.82'/>\
+            </g>\
+          </svg>");
+    --art-guest-5: url("data:image/svg+xml,\
+          <svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 172 154' stroke-linejoin='round' stroke-linecap='round'>\
+            <defs>\
+              <linearGradient id='gold' x2='0' y2='1'><stop offset='0.00' stop-color='%23fffbc4'/><stop offset='0.33' stop-color='%23ffb52a'/><stop offset='0.67' stop-color='%23fff5ac'/><stop offset='1.00' stop-color='%23ce7510'/></linearGradient>\
+              <path id='flare' d='M0-12Q1 0 10 0Q1 1 0 12Q-1 1-10 0Q-1-1 0-12' fill='%23fffbe3'/>\
+            </defs>\
+            <g transform='translate(86 79)'><g stroke='url(%23gold)' stroke-width='3.5' fill='%23ec171d'>\
+              <path d='M-23-52Q-60-20-29 35L29 35Q60-20 23-52Z'/>\
+              <path d='M-12-51Q-36-5-13 35H13Q38-3 12-51Z' fill='%23ff7420'/>\
+              <path d='M-24-51H24M-31 35H31M0 34V60' stroke-width='9'/>\
+              <path d='M0-25L16-8L0 14L-16-8Z' fill='%238d1218'/>\
+              <use href='%23flare' transform='translate(0 -7) rotate(0) scale(1.4)'/>\
+            </g>\
+            <use href='%23flare' transform='translate(60 -42) rotate(0) scale(0.7)'/><use href='%23flare' transform='translate(-68 27) rotate(0) scale(0.85)'/></g>\
+          </svg>");
+    --art-tint-5: #e53171;
+    --art-dock-5: 83%;
+    --art-pace-5: 0.90;
+    --art-arrival-5: jf-art-swing 5.2s 2.4s ease-in-out backwards;
+    --art-view-6: url("data:image/svg+xml,\
+          <svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 3600 200' stroke-linejoin='round' stroke-linecap='round'>\
+            <defs>\
+              <linearGradient id='sky' x2='0' y2='1'><stop offset='0.00' stop-color='%2313254d'/><stop offset='0.50' stop-color='%23326bba'/><stop offset='1.00' stop-color='%2363eedf'/></linearGradient>\
+              <linearGradient id='ground' x2='0' y2='1'><stop offset='0.00' stop-color='%2387ffea'/><stop offset='1.00' stop-color='%23183799'/></linearGradient>\
+              <linearGradient id='gold' x2='0' y2='1'><stop offset='0.00' stop-color='%23fffbc4'/><stop offset='0.33' stop-color='%23ffb52a'/><stop offset='0.67' stop-color='%23fff5ac'/><stop offset='1.00' stop-color='%23ce7510'/></linearGradient>\
+              <path id='flare' d='M0-12Q1 0 10 0Q1 1 0 12Q-1 1-10 0Q-1-1 0-12' fill='%23fffbe3'/>\
+              <pattern id='stars' width='267' height='107' patternUnits='userSpaceOnUse'>\
+                <path d='M12 44h1m43 31h2M122 27h1m31 61h1M196 59h1M249 9h1' stroke='%23fff5c9' stroke-width='2.5'/>\
+                <use href='%23flare' transform='translate(77 22) rotate(0) scale(0.53)'/><use href='%23flare' transform='translate(226 71) rotate(0) scale(0.8)'/>\
+              </pattern>\
+              <g id='isle'>\
+                <path d='M0 163Q29 147 61 86Q112-42 153 75Q192 144 222 144L248 171' fill='%2313254d' stroke='url(%23gold)' stroke-width='2'/>\
+                <path d='M65 145Q92 110 113 32L130 95L153 135L117 120L135 155L92 127' fill='%23326bba'/>\
+                <path d='M64 78Q86 16 116 24Q136 27 152 73L130 51L140 80L116 47L114 66L99 46L89 64Z' fill='%23fff0cb'/>\
+              </g>\
+              <g id='cloud' stroke='url(%23gold)' stroke-width='2' fill='%2313254d'>\
+                <path d='M0 26Q29 27 39 19Q55-4 78 11Q97-16 119 14Q152 0 152 25H189Q172 42 119 35H18Z'/>\
+                <path d='M34 29H131Q159 21 139 17Q127 16 125 25M57 25Q75 8 88 22Q96 6 112 21' fill='none'/>\
+              </g>\
+              <linearGradient id='fall' x2='0' y2='1'><stop offset='0.00' stop-color='%23bbeeff'/><stop offset='0.50' stop-color='%234299fa'/><stop offset='1.00' stop-color='%23ddfffe'/></linearGradient>\
+              <pattern id='border' width='640' height='200' patternUnits='userSpaceOnUse'>\
+                <use href='%23isle' transform='translate(-26 7) rotate(0) scale(0.99)'/><use href='%23isle' transform='translate(90 38) rotate(0) scale(0.76)'/><use href='%23isle' transform='translate(299 0) rotate(0) scale(1.1)'/><use href='%23isle' transform='translate(435 65) rotate(0) scale(0.65)'/><use href='%23cloud' transform='translate(134 9) rotate(0) scale(0.75)'/><use href='%23cloud' transform='translate(467 70) rotate(0) scale(0.89)'/>\
+              </pattern>\
+              <g id='bank'><use href='%23isle' transform='translate(62 -2) rotate(0) scale(1)'/><use href='%23cloud' transform='translate(124 47) rotate(0) scale(1)'/></g>\
+            </defs>\
+            <path d='M0 0H3600V200H0Z' fill='url(%23sky)'/>\
+            <path d='M0 0H3600V133H0Z' fill='url(%23stars)'/>\
+            <g transform='translate(1965 40)'>\
+              <circle r='72' fill='%23e6fff7' opacity='.12'/><circle r='61' stroke='%23e6fff7' fill='none' stroke-dasharray='1 5' stroke-width='2'/>\
+              <circle r='44' fill='%23e6fff7'/>\
+            </g>\
+            <path d='M0 0H3600V200H0Z' fill='url(%23border)'/>\
+            <path d='M0 142Q180 110 360 144T720 155T1080 145T1440 150T1800 144T2160 150T2520 146T2880 140T3240 134T3600 142V200H0Z' fill='url(%23ground)'/>\
+            <g transform='translate(1800)'>\
+              <use href='%23bank'/><use href='%23bank' transform='scale(-1 1)'/>\
+              <path fill='%231e396b' stroke='url(%23gold)' stroke-width='3' d='M-278 169Q-104 66-93 14H93Q104 66 278 169Z'/>\
+              <path fill='url(%23fall)' d='M-75 14Q-47 38-102 158H95Q58 38 75 14Z'/>\
+              <path d='M-68 17 q-14 68 -22 129' fill='none' stroke='%23f5ffff' stroke-width='1' opacity='.68'/>\
+              <path d='M-56 17 q16 68 -18 129' fill='none' stroke='%23f5ffff' stroke-width='2' opacity='.68'/>\
+              <path d='M-44 17 q-14 68 -14 129' fill='none' stroke='%23f5ffff' stroke-width='3' opacity='.68'/>\
+              <path d='M-32 17 q16 68 -10 129' fill='none' stroke='%23f5ffff' stroke-width='4' opacity='.68'/>\
+              <path d='M-20 17 q-14 68 -6 129' fill='none' stroke='%23f5ffff' stroke-width='1' opacity='.68'/>\
+              <path d='M-8 17 q16 68 -2 129' fill='none' stroke='%23f5ffff' stroke-width='2' opacity='.68'/>\
+              <path d='M4 17 q-14 68 2 129' fill='none' stroke='%23f5ffff' stroke-width='3' opacity='.68'/>\
+              <path d='M16 17 q16 68 6 129' fill='none' stroke='%23f5ffff' stroke-width='4' opacity='.68'/>\
+              <path d='M28 17 q-14 68 10 129' fill='none' stroke='%23f5ffff' stroke-width='1' opacity='.68'/>\
+              <path d='M40 17 q16 68 14 129' fill='none' stroke='%23f5ffff' stroke-width='2' opacity='.68'/>\
+              <path d='M52 17 q-14 68 18 129' fill='none' stroke='%23f5ffff' stroke-width='3' opacity='.68'/>\
+              <path d='M64 17 q16 68 22 129' fill='none' stroke='%23f5ffff' stroke-width='4' opacity='.68'/>\
+              <circle cx='-126' cy='153' r='18' fill='%23e2fdff'/>\
+              <circle cx='-98' cy='137' r='24' fill='%23e2fdff'/>\
+              <circle cx='-70' cy='150' r='30' fill='%23e2fdff'/>\
+              <circle cx='-42' cy='153' r='18' fill='%23e2fdff'/>\
+              <circle cx='-14' cy='137' r='24' fill='%23e2fdff'/>\
+              <circle cx='14' cy='150' r='30' fill='%23e2fdff'/>\
+              <circle cx='42' cy='153' r='18' fill='%23e2fdff'/>\
+              <circle cx='70' cy='137' r='24' fill='%23e2fdff'/>\
+              <circle cx='98' cy='150' r='30' fill='%23e2fdff'/>\
+              <circle cx='126' cy='153' r='18' fill='%23e2fdff'/>\
+              <use href='%23cloud' transform='translate(-155 127) rotate(0) scale(0.71)'/><use href='%23cloud' transform='translate(24 122) rotate(0) scale(0.83)'/>\
+              <path d='M-630 179H560M-350 163H350M-490 193H490' stroke='%23ffdb7a' stroke-dasharray='90 12 23 12 5 12' stroke-width='2' opacity='.82'/>\
+            </g>\
+          </svg>");
+    --art-guest-6: url("data:image/svg+xml,\
+          <svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 172 154' stroke-linejoin='round' stroke-linecap='round'>\
+            <defs>\
+              <linearGradient id='gold' x2='0' y2='1'><stop offset='0.00' stop-color='%23fffbc4'/><stop offset='0.33' stop-color='%23ffb52a'/><stop offset='0.67' stop-color='%23fff5ac'/><stop offset='1.00' stop-color='%23ce7510'/></linearGradient>\
+              <path id='flare' d='M0-12Q1 0 10 0Q1 1 0 12Q-1 1-10 0Q-1-1 0-12' fill='%23fffbe3'/>\
+            </defs>\
+            <g transform='translate(86 79)'><g stroke='url(%23gold)' stroke-width='3.5' fill='%2319bebe'>\
+              <g transform='scale(-1 1)'>\
+                <path d='M0 16Q-7-36 67-58Q77-7 35 9C95 42 4 77 0 16Z'/>\
+                <path d='M8 3L52-37L31-4ZM10 17Q59 25 30 39Z' fill='%234b2e86'/>\
+                <path d='M0 6L25-51' fill='none'/><circle cx='47' cy='-13' r='8' fill='%23fff5b8'/>\
+              </g><g transform='scale(1 1)'>\
+                <path d='M0 16Q-7-36 67-58Q77-7 35 9C95 42 4 77 0 16Z'/>\
+                <path d='M8 3L52-37L31-4ZM10 17Q59 25 30 39Z' fill='%234b2e86'/>\
+                <path d='M0 6L25-51' fill='none'/><circle cx='47' cy='-13' r='8' fill='%23fff5b8'/>\
+              </g><ellipse rx='6' ry='34' fill='%23371442'/>\
+            </g>\
+            <use href='%23flare' transform='translate(60 -42) rotate(0) scale(0.7)'/><use href='%23flare' transform='translate(-68 27) rotate(0) scale(0.85)'/></g>\
+          </svg>");
+    --art-tint-6: #2cd6ce;
+    --art-dock-6: 83%;
+    --art-pace-6: 0.74;
+    --art-arrival-6: jf-art-shoot 4.3s 2.4s ease-in-out backwards;
+    --art-view-7: url("data:image/svg+xml,\
+          <svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 3600 200' stroke-linejoin='round' stroke-linecap='round'>\
+            <defs>\
+              <linearGradient id='sky' x2='0' y2='1'><stop offset='0.00' stop-color='%23123236'/><stop offset='0.50' stop-color='%236b4858'/><stop offset='1.00' stop-color='%23ffae39'/></linearGradient>\
+              <linearGradient id='ground' x2='0' y2='1'><stop offset='0.00' stop-color='%230ea69e'/><stop offset='1.00' stop-color='%23182951'/></linearGradient>\
+              <linearGradient id='gold' x2='0' y2='1'><stop offset='0.00' stop-color='%23fffbc4'/><stop offset='0.33' stop-color='%23ffb52a'/><stop offset='0.67' stop-color='%23fff5ac'/><stop offset='1.00' stop-color='%23ce7510'/></linearGradient>\
+              <path id='flare' d='M0-12Q1 0 10 0Q1 1 0 12Q-1 1-10 0Q-1-1 0-12' fill='%23fffbe3'/>\
+              <pattern id='stars' width='267' height='107' patternUnits='userSpaceOnUse'>\
+                <path d='M12 44h1m43 31h2M122 27h1m31 61h1M196 59h1M249 9h1' stroke='%23fff5c9' stroke-width='2.5'/>\
+                <use href='%23flare' transform='translate(77 22) rotate(0) scale(0.53)'/><use href='%23flare' transform='translate(226 71) rotate(0) scale(0.8)'/>\
+              </pattern>\
+              <g id='isle'>\
+                <path d='M0 163Q29 147 61 86Q112-42 153 75Q192 144 222 144L248 171' fill='%23123236' stroke='url(%23gold)' stroke-width='2'/>\
+                <path d='M65 145Q92 110 113 32L130 95L153 135L117 120L135 155L92 127' fill='%236b4858'/>\
+                <path d='M64 78Q86 16 116 24Q136 27 152 73L130 51L140 80L116 47L114 66L99 46L89 64Z' fill='%23fff0cb'/>\
+              </g>\
+              <g id='cloud' stroke='url(%23gold)' stroke-width='2' fill='%23123236'>\
+                <path d='M0 26Q29 27 39 19Q55-4 78 11Q97-16 119 14Q152 0 152 25H189Q172 42 119 35H18Z'/>\
+                <path d='M34 29H131Q159 21 139 17Q127 16 125 25M57 25Q75 8 88 22Q96 6 112 21' fill='none'/>\
+              </g>\
+              <g id='flower' stroke='url(%23gold)' stroke-width='2.7'>\
+                <ellipse rx='105' ry='17' fill='%23006658'/>\
+                <path transform='rotate(-57)' d='M0 0Q-44-36 0-92Q44-36 0 0Z' fill='%23bf164d'/>\
+              <path transform='rotate(-38)' d='M0 0Q-44-36 0-92Q44-36 0 0Z' fill='%23f25580'/>\
+              <path transform='rotate(-19)' d='M0 0Q-44-36 0-92Q44-36 0 0Z' fill='%23ffe3cd'/>\
+              <path transform='rotate(0)' d='M0 0Q-44-36 0-92Q44-36 0 0Z' fill='%23bf164d'/>\
+              <path transform='rotate(19)' d='M0 0Q-44-36 0-92Q44-36 0 0Z' fill='%23f25580'/>\
+              <path transform='rotate(38)' d='M0 0Q-44-36 0-92Q44-36 0 0Z' fill='%23ffe3cd'/>\
+              <path transform='rotate(57)' d='M0 0Q-44-36 0-92Q44-36 0 0Z' fill='%23bf164d'/>\
+                <path d='M-62-28Q0-32 0-2Q0-33 62-28Q27 14 0 0Q-27 14-62-28' fill='%23ff4c81'/>\
+                <use href='%23flare' y='-59'/>\
+              </g>\
+              <pattern id='border' width='640' height='200' patternUnits='userSpaceOnUse'>\
+                <use href='%23isle' transform='translate(-26 7) rotate(0) scale(0.99)'/><use href='%23isle' transform='translate(90 38) rotate(0) scale(0.76)'/><use href='%23isle' transform='translate(299 0) rotate(0) scale(1.1)'/><use href='%23isle' transform='translate(435 65) rotate(0) scale(0.65)'/><use href='%23cloud' transform='translate(134 9) rotate(0) scale(0.75)'/><use href='%23cloud' transform='translate(467 70) rotate(0) scale(0.89)'/>\
+              </pattern>\
+              <g id='bank'><use href='%23flower' transform='translate(214 161) rotate(0) scale(0.66)'/><use href='%23flower' transform='translate(362 145) rotate(0) scale(0.54)'/><use href='%23flower' transform='translate(478 182) rotate(0) scale(0.86)'/></g>\
+            </defs>\
+            <path d='M0 0H3600V200H0Z' fill='url(%23sky)'/>\
+            <path d='M0 0H3600V133H0Z' fill='url(%23stars)'/>\
+            <g transform='translate(1800 72)'>\
+              <circle r='72' fill='%23fff7bb' opacity='.12'/><circle r='61' stroke='%23fff7bb' fill='none' stroke-dasharray='1 5' stroke-width='2'/>\
+              <circle r='44' fill='%23fff7bb'/>\
+            </g>\
+            <path d='M0 0H3600V200H0Z' fill='url(%23border)'/>\
+            <path d='M0 142Q180 110 360 144T720 155T1080 145T1440 150T1800 144T2160 150T2520 146T2880 140T3240 134T3600 142V200H0Z' fill='url(%23ground)'/>\
+            <g transform='translate(1800)'>\
+              <use href='%23bank'/><use href='%23bank' transform='scale(-1 1)'/>\
+              <use href='%23flower' transform='translate(0 167) rotate(0) scale(1.25)'/>\
+              <path d='M-630 179H560M-350 163H350M-490 193H490' stroke='%23ffdb7a' stroke-dasharray='90 12 23 12 5 12' stroke-width='2' opacity='.82'/>\
+            </g>\
+          </svg>");
+    --art-guest-7: url("data:image/svg+xml,\
+          <svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 172 154' stroke-linejoin='round' stroke-linecap='round'>\
+            <defs>\
+              <linearGradient id='gold' x2='0' y2='1'><stop offset='0.00' stop-color='%23fffbc4'/><stop offset='0.33' stop-color='%23ffb52a'/><stop offset='0.67' stop-color='%23fff5ac'/><stop offset='1.00' stop-color='%23ce7510'/></linearGradient>\
+              <path id='flare' d='M0-12Q1 0 10 0Q1 1 0 12Q-1 1-10 0Q-1-1 0-12' fill='%23fffbe3'/>\
+            </defs>\
+            <g transform='translate(86 79)'><g stroke='url(%23gold)' stroke-width='3.5' fill='%23f23014'>\
+              <path d='M-30-16Q-24-66 18-35L33-17M-31 12Q-20 66 33 30L8 8Z'/>\
+              <path d='M-29 0Q-57-4-75-39Q-67-2-50 1Q-72 14-79 46Q-39 35-25 5'/>\
+              <path d='M-53 3Q14-62 69 0Q24 59-53 3Z' fill='%23fffae1'/>\
+              <path d='M-34-5Q-7-29 12-18L0 19Q-19 15-34-5M33 22Q12 1 34-20Q61-12 66 0Q57 17 33 22Z'/>\
+              <path d='M7-8L-10-38Q17-40 28-18M8 6L-11 36Q11 40 32 20Z'/>\
+              <circle cx='47' cy='-4' r='7' fill='%23071424'/>\
+            </g>\
+            <use href='%23flare' transform='translate(60 -42) rotate(0) scale(0.7)'/><use href='%23flare' transform='translate(-68 27) rotate(0) scale(0.85)'/></g>\
+          </svg>");
+    --art-tint-7: #b285ff;
+    --art-dock-7: 17%;
+    --art-pace-7: 1.05;
+    --art-arrival-7: jf-art-dart 6.1s 2.4s ease-in-out backwards;
+  }
+
+  /* Resolve the same scene layers at home and inside each pane. Theme
+     images stay on the root, so reduced transparency hides them everywhere. */
+  html.jb-flow-shell.jf-glow,
+  html.jb-flow-shell.jf-glow [data-thread-window] {
     --koi-midnight:
       var(--koi-lanterns) 98% top / auto 91% no-repeat,
       var(--koi-peonies) left bottom / auto 68% no-repeat,
-      var(--koi-river) center / cover no-repeat;
+      var(--jf-thread-view, var(--koi-river)) center / cover no-repeat;
     --koi-flock: var(--koi-cranes) -100% top / auto 800% no-repeat, var(--koi-midnight);
     --koi-spark:
       radial-gradient(ellipse, #fffde2 4%, #ffcb48 22%, #ff641e80 45%, transparent 70%)
@@ -932,8 +1451,10 @@
     --art-rest:
       var(--koi-lanterns) 98% top / auto 91% no-repeat,
       var(--koi-peonies) left bottom / auto 86% no-repeat,
-      var(--koi-palace) center / cover no-repeat;
+      var(--jf-thread-view, var(--koi-palace)) center / cover no-repeat;
+    --art-idle-x: -100%, 23%, 77%, 42%, 98%, left, center;
     --art-idle:
+      var(--jf-thread-guest, none) var(--jf-thread-dock, 17%) center / auto 76% no-repeat,
       var(--koi-petals) -100% center / 48% 100% no-repeat,
       var(--koi-burst) 23% top / auto 1900% no-repeat,
       var(--koi-burst) 77% top / auto 1900% no-repeat,
@@ -943,11 +1464,28 @@
     --art-focus-motion: jf-koi-petals 2.4s ease-in-out;
     --art-panel: var(--koi-midnight);
     --art-open: var(--koi-flock);
-    --art-open-motion: jf-koi-crossing 4.8s linear, jf-koi-wings .8s steps(8, jump-none) 6;
+    --art-open-motion: jf-koi-crossing calc(4.8s * var(--jf-thread-pace, 1)) linear, jf-koi-wings calc(.8s * var(--jf-thread-pace, 1)) steps(8, jump-none) 6;
     --art-running:
       var(--koi-dragon) -100% top / auto 800% no-repeat,
       var(--koi-petals) -100% center / 48% 100% no-repeat;
-    --art-running-motion: jf-koi-flight 3.6s linear, jf-koi-dance .9s steps(8, jump-none) 4;
+    --art-running-motion: jf-koi-flight calc(3.6s * var(--jf-thread-pace, 1)) linear, jf-koi-dance calc(.9s * var(--jf-thread-pace, 1)) steps(8, jump-none) 4;
+  }
+  html.jb-flow-shell.jf-glow [data-thread-window] {
+    --art-trim: 2px solid var(--jf-thread-tint, var(--art-wire));
+  }
+
+  /* Keep the workspace marker, status dot and focus outline visible. */
+  html.jb-flow-shell.jf-glow .jf-pane-chip[data-jf-pane-id]::after {
+    content: var(--art-content);
+    position: absolute;
+    pointer-events: none;
+    inset: auto 15% 0;
+    height: 3px;
+    border-radius: inherit;
+    background: var(--jf-thread-tint, transparent);
+  }
+  html.jb-flow-shell.jf-glow .jf-pane-chip[data-jf-pane-id][aria-current="true"] {
+    --jf-chip-color: var(--jf-thread-tint, var(--jf-ws-color, var(--jf-accent)));
   }
 
   /* Let the workspace tint shine through the pattern. The illustrations sit
@@ -1022,11 +1560,11 @@
     outline-offset: 2px;
     background:
       var(--art-corners) center / 100% 100% no-repeat,
-      linear-gradient(110deg, color-mix(in oklch, var(--art-accent) 5%, transparent), transparent),
+      linear-gradient(110deg, color-mix(in oklch, var(--jf-thread-tint, var(--art-accent)) 9%, transparent), transparent),
       var(--card);
   }
   html.jb-flow-shell.jf-glow form[data-promptbox]:not(:focus-within) {
-    border-color: var(--art-accent);
+    border-color: var(--jf-thread-tint, var(--art-accent));
   }
   html.jb-flow-shell.jf-glow
     :is(.jf-palette, [role="menu"], [data-slot="popover-content"], [data-testid="command-palette"]) {
@@ -1087,10 +1625,10 @@
       linear-gradient(100deg, var(--sidebar), transparent);
   }
   html.jb-flow-shell.jf-glow header:has(> [data-testid="app-page-header-content-row"] .bb-thread-title) {
-    border-bottom-color: var(--art-wire);
+    border-bottom-color: var(--jf-thread-tint, var(--art-wire));
     background-image:
       var(--art-band),
-      linear-gradient(100deg, color-mix(in oklch, var(--sidebar) 76%, var(--surface-scrim)), transparent),
+      linear-gradient(100deg, color-mix(in oklch, var(--jf-thread-tint, var(--sidebar)) 18%, var(--surface-scrim)), transparent),
       linear-gradient(var(--jf-header-tint, transparent), var(--jf-header-tint, transparent));
     background-size: 26px 6px, auto, auto;
     background-repeat: repeat-x, no-repeat, no-repeat;
@@ -1102,7 +1640,8 @@
       var(--art-edge) left top / 6px 48px repeat-y,
       var(--art-edge) right top / 6px 48px repeat-y,
       var(--art-margin) left 9px top 6% / var(--art-gutter) auto no-repeat,
-      var(--art-margin) right 9px top 28% / var(--art-gutter) auto no-repeat;
+      var(--art-margin) right 9px top 28% / var(--art-gutter) auto no-repeat,
+      linear-gradient(120deg, color-mix(in oklch, var(--jf-thread-tint, transparent) 9%, transparent), transparent 55%);
   }
   /* Only decorate the free margins of the standard reading column.
      Full-width conversations, narrow splits and phones keep the inlay. */
@@ -1129,7 +1668,7 @@
   html.jb-flow-shell.jf-glow :is([data-thread-window], [data-testid="root-compose-compact-home"])
     form[data-promptbox]::before {
     background: var(--art-idle);
-    animation: var(--art-idle-motion), var(--art-focus, none);
+    animation: var(--art-idle-motion), var(--jf-thread-arrival, none), var(--art-focus, none);
   }
   html.jb-flow-shell.jf-glow form[data-promptbox]:has([contenteditable="true"]:focus) {
     --art-focus: var(--art-focus-motion);
@@ -1163,6 +1702,70 @@
     animation: var(--art-running-motion);
   }
 
+  /* The guest travels on the first layer. Keep all layers behind it still. */
+  @keyframes jf-art-swoop {
+    0% { background-position-x: -24%, var(--art-idle-x); }
+    15% { background-position-x: 18%, var(--art-idle-x); }
+    40% { background-position-x: 63%, var(--art-idle-x); }
+    55% { background-position-x: 49%, var(--art-idle-x); }
+    77% { background-position-x: 87%, var(--art-idle-x); }
+    100% { background-position-x: 83%, var(--art-idle-x); }
+  }
+  @keyframes jf-art-glide {
+    0% { background-position-x: 112%, var(--art-idle-x); }
+    25% { background-position-x: 74%, var(--art-idle-x); }
+    36% { background-position-x: 81%, var(--art-idle-x); }
+    77% { background-position-x: 22%, var(--art-idle-x); }
+    86% { background-position-x: 12%, var(--art-idle-x); }
+    100% { background-position-x: 17%, var(--art-idle-x); }
+  }
+  @keyframes jf-art-drift {
+    0% { background-position-x: -22%, var(--art-idle-x); }
+    23% { background-position-x: 24%, var(--art-idle-x); }
+    48% { background-position-x: 37%, var(--art-idle-x); }
+    75% { background-position-x: 68%, var(--art-idle-x); }
+    100% { background-position-x: 85%, var(--art-idle-x); }
+  }
+  @keyframes jf-art-bounce {
+    0% { background-position-x: 114%, var(--art-idle-x); }
+    20% { background-position-x: 66%, var(--art-idle-x); }
+    31% { background-position-x: 77%, var(--art-idle-x); }
+    60% { background-position-x: 32%, var(--art-idle-x); }
+    71% { background-position-x: 42%, var(--art-idle-x); }
+    100% { background-position-x: 17%, var(--art-idle-x); }
+  }
+  @keyframes jf-art-peek {
+    0% { background-position-x: -26%, var(--art-idle-x); }
+    15% { background-position-x: 10%, var(--art-idle-x); }
+    25% { background-position-x: -3%, var(--art-idle-x); }
+    57% { background-position-x: 34%, var(--art-idle-x); }
+    81% { background-position-x: 12%, var(--art-idle-x); }
+    100% { background-position-x: 17%, var(--art-idle-x); }
+  }
+  @keyframes jf-art-swing {
+    0% { background-position-x: 124%, var(--art-idle-x); }
+    31% { background-position-x: 64%, var(--art-idle-x); }
+    53% { background-position-x: 94%, var(--art-idle-x); }
+    71% { background-position-x: 76%, var(--art-idle-x); }
+    86% { background-position-x: 86%, var(--art-idle-x); }
+    100% { background-position-x: 83%, var(--art-idle-x); }
+  }
+  @keyframes jf-art-shoot {
+    0% { background-position-x: -29%, var(--art-idle-x); }
+    12% { background-position-x: 30%, var(--art-idle-x); }
+    42% { background-position-x: 41%, var(--art-idle-x); }
+    69% { background-position-x: 108%, var(--art-idle-x); }
+    100% { background-position-x: 83%, var(--art-idle-x); }
+  }
+  @keyframes jf-art-dart {
+    0% { background-position-x: 116%, var(--art-idle-x); }
+    19% { background-position-x: 82%, var(--art-idle-x); }
+    44% { background-position-x: 37%, var(--art-idle-x); }
+    59% { background-position-x: 54%, var(--art-idle-x); }
+    82% { background-position-x: 12%, var(--art-idle-x); }
+    100% { background-position-x: 17%, var(--art-idle-x); }
+  }
+
 @keyframes jf-koi-crossing {
   from { background-position-x: -100%, 98%, left, center; }
   to   { background-position-x: 200%, 98%, left, center; }
@@ -1186,18 +1789,18 @@
   to   { background-position-y: 100%, center, top, bottom, center; }
 }
 @keyframes jf-koi-petals {
-  from { background-position-x: -100%, 23%, 77%, 42%, 98%, left, center; }
-  to   { background-position-x: 200%, 23%, 77%, 42%, 98%, left, center; }
+  from { background-position-x: -28%, -100%, 23%, 77%, 42%, 98%, left, center; }
+  to   { background-position-x: -28%, 200%, 23%, 77%, 42%, 98%, left, center; }
 }
 /* Three copies of a 19-frame strip. Each 20% interval advances
    a live burst by six frames. Both ends are clear sky. */
 @keyframes jf-koi-fireworks {
-  0%   { background-position-y: center, 0%, 0%, 0%, top, bottom, center; }
-  20%  { background-position-y: center, 33.333333%, 0%, 0%, top, bottom, center; }
-  40%  { background-position-y: center, 66.666667%, 33.333333%, 0%, top, bottom, center; }
-  60%  { background-position-y: center, 100%, 66.666667%, 33.333333%, top, bottom, center; }
-  80%  { background-position-y: center, 100%, 100%, 66.666667%, top, bottom, center; }
-  100% { background-position-y: center, 100%, 100%, 100%, top, bottom, center; }
+  0%   { background-position-y: center, center, 0%, 0%, 0%, top, bottom, center; }
+  20%  { background-position-y: center, center, 33.333333%, 0%, 0%, top, bottom, center; }
+  40%  { background-position-y: center, center, 66.666667%, 33.333333%, 0%, top, bottom, center; }
+  60%  { background-position-y: center, center, 100%, 66.666667%, 33.333333%, top, bottom, center; }
+  80%  { background-position-y: center, center, 100%, 100%, 66.666667%, top, bottom, center; }
+  100% { background-position-y: center, center, 100%, 100%, 100%, top, bottom, center; }
 }
 }
 
@@ -1225,6 +1828,20 @@
     --koi-clouds: none;
     --koi-lanterns: none;
     --koi-pond: none;
+    --art-guest-0: none;
+    --art-guest-1: none;
+    --art-view-2: none;
+    --art-guest-2: none;
+    --art-view-3: none;
+    --art-guest-3: none;
+    --art-view-4: none;
+    --art-guest-4: none;
+    --art-view-5: none;
+    --art-guest-5: none;
+    --art-view-6: none;
+    --art-guest-6: none;
+    --art-view-7: none;
+    --art-guest-7: none;
     --jf-surface-border: var(--border);
   }
 }

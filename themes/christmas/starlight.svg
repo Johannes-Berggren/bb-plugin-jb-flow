@@ -1,0 +1,49 @@
+<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 3600 200' stroke-linejoin='round' stroke-linecap='round'>
+  <defs>
+    <linearGradient id='sky' x2='0' y2='1'><stop offset='0.00' stop-color='#040c36'/><stop offset='0.50' stop-color='#49319b'/><stop offset='1.00' stop-color='#bb8af9'/></linearGradient>
+    <linearGradient id='ground' x2='0' y2='1'><stop offset='0.00' stop-color='#fdffff'/><stop offset='0.50' stop-color='#ace4ff'/><stop offset='1.00' stop-color='#809cec'/></linearGradient>
+    <linearGradient id='gold' x2='0' y2='1'><stop offset='0.00' stop-color='#fffbc4'/><stop offset='0.33' stop-color='#ffb52a'/><stop offset='0.67' stop-color='#fff5ac'/><stop offset='1.00' stop-color='#ce7510'/></linearGradient>
+    <path id='flare' d='M0-12Q1 0 10 0Q1 1 0 12Q-1 1-10 0Q-1-1 0-12' fill='#fffbe3'/>
+    <pattern id='stars' width='267' height='107' patternUnits='userSpaceOnUse'>
+      <path d='M12 44h1m43 31h2M122 27h1m31 61h1M196 59h1M249 9h1' stroke='#fff5c9' stroke-width='2.5'/>
+      <use href='#flare' transform='translate(77 22) rotate(0) scale(0.53)'/><use href='#flare' transform='translate(226 71) rotate(0) scale(0.8)'/>
+    </pattern>
+    <g id='fir'>
+      <path d='M0-143L-33-89L-19-94L-49-46L-30-53L-62-4L0 0L62-4L30-53L49-46L19-94L33-89Z' fill='#040c36'/>
+      <path d='M0-145L-33-89L-13-102L-16-93L4-106L26-96ZM-18-95L-49-46L-7-76L2-65L29-65L10-84L39-60L21-94L1-78ZM-27-51L-60-5L-26-24L-32-13L17-36L52-12L30-49L32-35L7-46L-19-32Z' fill='#cff8ff'/>
+      <path d='M-42-32Q0 3 43-30M-27-73Q1-49 29-73' fill='none' stroke='#fff486' stroke-width='5' stroke-dasharray='1 12'/>
+    </g>
+    <g id='parcel'>
+      <path d='M-48 0H48V-86H-48Z' fill='currentColor' stroke='#efe19a' stroke-width='5'/>
+      <path d='M-52-70H52V-89H-52ZM-16-90H2V0H-16Z' fill='url(#gold)'/>
+      <path d='M-7-86C-87-83-44-147-7-86C25-160 71-90-7-86Z' fill='none' stroke='url(#gold)' stroke-width='10'/>
+    </g>
+    <pattern id='border' width='640' height='200' patternUnits='userSpaceOnUse'>
+      <path d='M0 158V91L78 53L153 111L262 42L346 109L485 24L640 95V152Z' fill='#040c36' opacity='.56'/>
+      <path d='M416 67L485 24L570 64L496 47L503 62L465 47Z' fill='#c6f3ff'/>
+      <use href='#fir' transform='translate(30 151) rotate(0) scale(0.3)'/><use href='#fir' transform='translate(83 151) rotate(0) scale(0.5)'/><use href='#fir' transform='translate(117 151) rotate(0) scale(0.7)'/><use href='#fir' transform='translate(207 151) rotate(0) scale(0.4)'/><use href='#fir' transform='translate(275 151) rotate(0) scale(0.6)'/><use href='#fir' transform='translate(364 151) rotate(0) scale(0.3)'/><use href='#fir' transform='translate(408 151) rotate(0) scale(0.5)'/><use href='#fir' transform='translate(525 151) rotate(0) scale(0.7)'/><use href='#fir' transform='translate(586 151) rotate(0) scale(0.4)'/>
+    </pattern>
+    <g id='bank'><use href='#fir' transform='translate(105 170) rotate(0) scale(0.68)'/>
+    <use href='#fir' transform='translate(194 163) rotate(0) scale(0.88)'/>
+    <use href='#fir' transform='translate(247 178) rotate(0) scale(1.06)'/>
+    <use href='#fir' transform='translate(390 152) rotate(0) scale(0.84)'/>
+    <use href='#fir' transform='translate(442 174) rotate(0) scale(0.94)'/>
+    <use href='#fir' transform='translate(514 150) rotate(0) scale(0.68)'/></g>
+  </defs>
+  <path d='M0 0H3600V200H0Z' fill='url(#sky)'/>
+  <path d='M0 0H3600V133H0Z' fill='url(#stars)'/>
+  <g transform='translate(2047 68)'>
+    <circle r='72' fill='#cbffff' opacity='.12'/><circle r='61' stroke='#cbffff' fill='none' stroke-dasharray='1 5' stroke-width='2'/>
+    <circle r='44' fill='#cbffff'/>
+  </g>
+  <path d='M1300 20Q1710 213 1890 26T2590 44' stroke='#57f7ff' opacity='.52' fill='none' stroke-width='18'/>
+  <path d='M0 0H3600V200H0Z' fill='url(#border)'/>
+  <path d='M0 142Q180 110 360 144T720 155T1080 145T1440 150T1800 144T2160 150T2520 146T2880 140T3240 134T3600 142V200H0Z' fill='url(#ground)'/>
+  <g transform='translate(1800)'>
+    <use href='#bank'/><use href='#bank' transform='scale(-1 1)'/>
+    <g color='#117b6b'><use href='#parcel' transform='translate(-89 158) rotate(-11) scale(0.81)'/><use href='#parcel' transform='translate(93 153) rotate(13) scale(1)'/></g>
+    <g color='#d80d37'><use href='#parcel' transform='translate(0 180) rotate(0) scale(1.41)'/></g>
+    <g color='#7539c4'><use href='#parcel' transform='translate(-153 179) rotate(4) scale(0.52)'/><use href='#parcel' transform='translate(116 175) rotate(-5) scale(0.56)'/></g>
+    <path d='M-670 180Q-359 146-73 183T525 175T1440 180' fill='none' stroke='#fff' stroke-width='9'/>
+  </g>
+</svg>

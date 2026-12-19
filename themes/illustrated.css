@@ -7,6 +7,30 @@
 /* @art */
   }
 
+  /* Resolve the same scene layers at home and inside each pane. Theme
+     images stay on the root, so reduced transparency hides them everywhere. */
+  html.jb-flow-shell.jf-glow,
+  html.jb-flow-shell.jf-glow [data-thread-window] {
+/* @bindings */
+  }
+  html.jb-flow-shell.jf-glow [data-thread-window] {
+    --art-trim: 2px solid var(--jf-thread-tint, var(--art-wire));
+  }
+
+  /* Keep the workspace marker, status dot and focus outline visible. */
+  html.jb-flow-shell.jf-glow .jf-pane-chip[data-jf-pane-id]::after {
+    content: var(--art-content);
+    position: absolute;
+    pointer-events: none;
+    inset: auto 15% 0;
+    height: 3px;
+    border-radius: inherit;
+    background: var(--jf-thread-tint, transparent);
+  }
+  html.jb-flow-shell.jf-glow .jf-pane-chip[data-jf-pane-id][aria-current="true"] {
+    --jf-chip-color: var(--jf-thread-tint, var(--jf-ws-color, var(--jf-accent)));
+  }
+
   /* Let the workspace tint shine through the pattern. The illustrations sit
      after the rows, so even a long list never scrolls across them. */
   html.jb-flow-shell.jf-glow [data-sidebar="panel"] {
@@ -79,11 +103,11 @@
     outline-offset: 2px;
     background:
       var(--art-corners) center / 100% 100% no-repeat,
-      linear-gradient(110deg, color-mix(in oklch, var(--art-accent) 5%, transparent), transparent),
+      linear-gradient(110deg, color-mix(in oklch, var(--jf-thread-tint, var(--art-accent)) 9%, transparent), transparent),
       var(--card);
   }
   html.jb-flow-shell.jf-glow form[data-promptbox]:not(:focus-within) {
-    border-color: var(--art-accent);
+    border-color: var(--jf-thread-tint, var(--art-accent));
   }
   html.jb-flow-shell.jf-glow
     :is(.jf-palette, [role="menu"], [data-slot="popover-content"], [data-testid="command-palette"]) {
@@ -144,10 +168,10 @@
       linear-gradient(100deg, var(--sidebar), transparent);
   }
   html.jb-flow-shell.jf-glow header:has(> [data-testid="app-page-header-content-row"] .bb-thread-title) {
-    border-bottom-color: var(--art-wire);
+    border-bottom-color: var(--jf-thread-tint, var(--art-wire));
     background-image:
       var(--art-band),
-      linear-gradient(100deg, color-mix(in oklch, var(--sidebar) 76%, var(--surface-scrim)), transparent),
+      linear-gradient(100deg, color-mix(in oklch, var(--jf-thread-tint, var(--sidebar)) 18%, var(--surface-scrim)), transparent),
       linear-gradient(var(--jf-header-tint, transparent), var(--jf-header-tint, transparent));
     background-size: 26px 6px, auto, auto;
     background-repeat: repeat-x, no-repeat, no-repeat;
@@ -159,7 +183,8 @@
       var(--art-edge) left top / 6px 48px repeat-y,
       var(--art-edge) right top / 6px 48px repeat-y,
       var(--art-margin) left 9px top 6% / var(--art-gutter) auto no-repeat,
-      var(--art-margin) right 9px top 28% / var(--art-gutter) auto no-repeat;
+      var(--art-margin) right 9px top 28% / var(--art-gutter) auto no-repeat,
+      linear-gradient(120deg, color-mix(in oklch, var(--jf-thread-tint, transparent) 9%, transparent), transparent 55%);
   }
   /* Only decorate the free margins of the standard reading column.
      Full-width conversations, narrow splits and phones keep the inlay. */
@@ -186,7 +211,7 @@
   html.jb-flow-shell.jf-glow :is([data-thread-window], [data-testid="root-compose-compact-home"])
     form[data-promptbox]::before {
     background: var(--art-idle);
-    animation: var(--art-idle-motion), var(--art-focus, none);
+    animation: var(--art-idle-motion), var(--jf-thread-arrival, none), var(--art-focus, none);
   }
   html.jb-flow-shell.jf-glow form[data-promptbox]:has([contenteditable="true"]:focus) {
     --art-focus: var(--art-focus-motion);
@@ -218,6 +243,70 @@
     [data-app-composer]:has(.jf-live-card[data-active="true"]) form[data-promptbox]::before {
     background: var(--art-running), var(--art-landscape);
     animation: var(--art-running-motion);
+  }
+
+  /* The guest travels on the first layer. Keep all layers behind it still. */
+  @keyframes jf-art-swoop {
+    0% { background-position-x: -24%, var(--art-idle-x); }
+    15% { background-position-x: 18%, var(--art-idle-x); }
+    40% { background-position-x: 63%, var(--art-idle-x); }
+    55% { background-position-x: 49%, var(--art-idle-x); }
+    77% { background-position-x: 87%, var(--art-idle-x); }
+    100% { background-position-x: 83%, var(--art-idle-x); }
+  }
+  @keyframes jf-art-glide {
+    0% { background-position-x: 112%, var(--art-idle-x); }
+    25% { background-position-x: 74%, var(--art-idle-x); }
+    36% { background-position-x: 81%, var(--art-idle-x); }
+    77% { background-position-x: 22%, var(--art-idle-x); }
+    86% { background-position-x: 12%, var(--art-idle-x); }
+    100% { background-position-x: 17%, var(--art-idle-x); }
+  }
+  @keyframes jf-art-drift {
+    0% { background-position-x: -22%, var(--art-idle-x); }
+    23% { background-position-x: 24%, var(--art-idle-x); }
+    48% { background-position-x: 37%, var(--art-idle-x); }
+    75% { background-position-x: 68%, var(--art-idle-x); }
+    100% { background-position-x: 85%, var(--art-idle-x); }
+  }
+  @keyframes jf-art-bounce {
+    0% { background-position-x: 114%, var(--art-idle-x); }
+    20% { background-position-x: 66%, var(--art-idle-x); }
+    31% { background-position-x: 77%, var(--art-idle-x); }
+    60% { background-position-x: 32%, var(--art-idle-x); }
+    71% { background-position-x: 42%, var(--art-idle-x); }
+    100% { background-position-x: 17%, var(--art-idle-x); }
+  }
+  @keyframes jf-art-peek {
+    0% { background-position-x: -26%, var(--art-idle-x); }
+    15% { background-position-x: 10%, var(--art-idle-x); }
+    25% { background-position-x: -3%, var(--art-idle-x); }
+    57% { background-position-x: 34%, var(--art-idle-x); }
+    81% { background-position-x: 12%, var(--art-idle-x); }
+    100% { background-position-x: 17%, var(--art-idle-x); }
+  }
+  @keyframes jf-art-swing {
+    0% { background-position-x: 124%, var(--art-idle-x); }
+    31% { background-position-x: 64%, var(--art-idle-x); }
+    53% { background-position-x: 94%, var(--art-idle-x); }
+    71% { background-position-x: 76%, var(--art-idle-x); }
+    86% { background-position-x: 86%, var(--art-idle-x); }
+    100% { background-position-x: 83%, var(--art-idle-x); }
+  }
+  @keyframes jf-art-shoot {
+    0% { background-position-x: -29%, var(--art-idle-x); }
+    12% { background-position-x: 30%, var(--art-idle-x); }
+    42% { background-position-x: 41%, var(--art-idle-x); }
+    69% { background-position-x: 108%, var(--art-idle-x); }
+    100% { background-position-x: 83%, var(--art-idle-x); }
+  }
+  @keyframes jf-art-dart {
+    0% { background-position-x: 116%, var(--art-idle-x); }
+    19% { background-position-x: 82%, var(--art-idle-x); }
+    44% { background-position-x: 37%, var(--art-idle-x); }
+    59% { background-position-x: 54%, var(--art-idle-x); }
+    82% { background-position-x: 12%, var(--art-idle-x); }
+    100% { background-position-x: 17%, var(--art-idle-x); }
   }
 
 /* @motion */

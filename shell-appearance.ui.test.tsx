@@ -6,6 +6,7 @@ import {
   mountPluginContentScripts,
   renderSlot,
 } from "@get-bb/plugin-sdk/testing/app";
+import { DESIGN_COUNT } from "./thread-art";
 import { mountShellAppearance } from "./shell-appearance";
 
 const classes = () => {
@@ -141,7 +142,7 @@ describe.each(illustrated)("$name", ({ id, name, prefix, backdrop }) => {
       for (const rule of Array.from(group.cssRules)) {
         if (rule instanceof CSSKeyframesRule) {
           expect(group.conditionText).toContain("prefers-reduced-motion: no-preference");
-          expect(rule.name.startsWith(prefix)).toBe(true);
+          expect(rule.name.startsWith(prefix) || rule.name.startsWith("jf-art-")).toBe(true);
           for (const frame of Array.from(rule.cssRules)) {
             for (const name of Array.from((frame as CSSKeyframeRule).style)) {
               expect(name).toMatch(/^background-position-[xy]$/);
@@ -180,7 +181,7 @@ describe.each(illustrated)("$name", ({ id, name, prefix, backdrop }) => {
     for (const slot of ["idle", "focus", "open", "running", "highlight"]) {
       const motion = root.style.getPropertyValue("--art-" + slot + "-motion");
       expect(motion, slot).not.toContain("infinite");
-      const names = motion.match(/jf-[\w-]+/g) ?? [];
+      const names = motion.match(/(?<!-)jf-[\w-]+/g) ?? [];
       expect(names.length, slot).toBeGreaterThan(0);
       for (const animation of names) expect(frames).toContain(animation);
     }
@@ -188,6 +189,24 @@ describe.each(illustrated)("$name", ({ id, name, prefix, backdrop }) => {
     expect(rules.some((rule) => rule instanceof CSSStyleRule &&
       rule.selectorText.includes('[contenteditable="true"]:focus') &&
       rule.style.getPropertyValue("--art-focus") === "var(--art-focus-motion)")).toBe(true);
+  });
+
+  it("provides eight distinct panoramas, guests, colors and entrances", () => {
+    const sheet = new CSSStyleSheet();
+    sheet.replaceSync(css);
+    const rules = Array.from(sheet.cssRules)
+      .filter((rule) => rule instanceof CSSMediaRule)
+      .flatMap((group) => Array.from(group.cssRules));
+    const root = rules.find((rule): rule is CSSStyleRule =>
+      rule instanceof CSSStyleRule && !!rule.style.getPropertyValue("--art-arrival-0"),
+    )!;
+    const frames = rules.filter(rule => rule instanceof CSSKeyframesRule).map(rule => rule.name);
+    for (const key of ["view", "guest", "tint", "arrival"]) {
+      const values = Array.from({ length: DESIGN_COUNT }, (_, i) => root.style.getPropertyValue("--art-" + key + "-" + i));
+      expect(values.every(Boolean)).toBe(true);
+      expect(new Set(values).size).toBe(DESIGN_COUNT);
+      if (key === "arrival") for (const value of values) expect(frames).toContain(value.trim().split(" ")[0]);
+    }
   });
 
   it("shows the landscape on the reply composer even without a sidebar or home page", () => {

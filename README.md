@@ -384,6 +384,12 @@ optional JB Flow palettes in light and dark mode.
   golden ice crystals appear when the thread returns to idle. Look for
   nutcrackers in wide margins, candy cane trim and a tree in Triage.
 
+Each illustrated theme has **eight thread designs**. Each open thread gets
+its own landscape, character, entrance animation and accent color. Match
+the stripe under an open thread tab to the frame around its composer.
+Moving or focusing a pane keeps the design. If two threads prefer the same
+one, the newcomer gets a free design. New thread keeps the theme's main scene.
+
 Both illustrated themes keep a still painting with reduced motion.
 Quiet, higher contrast, reduced transparency and forced colors hide the artwork.
 See the [illustrated theme guide](themes/README.md) to create a theme
