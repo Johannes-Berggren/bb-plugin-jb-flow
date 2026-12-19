@@ -149,6 +149,7 @@ it("keeps Koi Palace decoration behind Glow and accessibility preferences", () =
       const { style } = rule as CSSStyleRule;
       const motion = style.animation || style.getPropertyValue("--koi-breeze");
       if (motion) {
+        if (style.animation) expect((rule as CSSStyleRule).selectorText).toMatch(/::(before|after)$/);
         expect(group.conditionText).toContain("prefers-reduced-motion: no-preference");
         expect(motion).not.toContain("infinite");
       }
@@ -179,7 +180,7 @@ it("shows the palace on the reply composer even without a sidebar or home page",
   })).toBe(true);
 });
 
-it("keeps motion on the painting and follows only the working composer's monitor", () => {
+it("prioritizes a working turn over an open panel in the same composer", () => {
   const sheet = new CSSStyleSheet();
   sheet.replaceSync(koiPalette());
   const rules = Array.from(sheet.cssRules)
@@ -188,6 +189,7 @@ it("keeps motion on the painting and follows only the working composer's monitor
     .filter((rule): rule is CSSStyleRule => rule instanceof CSSStyleRule && !!rule.style.animation);
   const pane = `
     <div data-app-composer>
+      <button class="jf-thread-control-toggle" aria-expanded="false"></button>
       <section class="jf-live-card" data-active="false"></section>
       <form data-promptbox></form>
     </div>`;
@@ -196,16 +198,23 @@ it("keeps motion on the painting and follows only the working composer's monitor
   root.innerHTML = `<body><div data-thread-window>${pane}${pane}</div></body>`;
   const [first, second] = Array.from(root.querySelectorAll("form"));
   const monitor = root.querySelector(".jf-live-card")!;
-  const effect = (form: Element) =>
-    rules.filter(({ selectorText }) => {
-      expect(selectorText).toMatch(/::before$/);
-      return form.matches(selectorText.slice(0, -"::before".length));
-    }).at(-1)?.style.animation;
+  const toggle = root.querySelector("button")!;
+  const effect = (element: Element, pseudo = "::before") =>
+    rules.filter(({ selectorText }) =>
+      selectorText.endsWith(pseudo) && element.matches(selectorText.slice(0, -pseudo.length)),
+    ).at(-1)?.style.animation;
   expect(effect(first)).toContain("jf-koi-fireworks");
+  expect(effect(toggle, "::after")).toBeUndefined();
+  toggle.setAttribute("aria-expanded", "true");
+  expect(effect(toggle, "::after")).toContain("jf-koi-spark");
+  expect(effect(first)).toContain("jf-koi-crossing");
+  expect(effect(second)).toContain("jf-koi-fireworks");
   monitor.setAttribute("data-active", "true");
   expect(effect(first)).toContain("jf-koi-flight");
   expect(effect(second)).toContain("jf-koi-fireworks");
   monitor.setAttribute("data-active", "false");
+  expect(effect(first)).toContain("jf-koi-crossing");
+  toggle.setAttribute("aria-expanded", "false");
   expect(effect(first)).toContain("jf-koi-fireworks");
   root.className = "jb-flow-shell jf-quiet";
   expect(effect(first)).toBeUndefined();

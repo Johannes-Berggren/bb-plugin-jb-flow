@@ -374,6 +374,8 @@ optional JB Flow palettes in light and dark mode.
   Fireworks bloom when you open an idle conversation. Focus the reply field
   to send petals across the sky. With **Thread monitor** on, a dragon flies
   past when work starts and fireworks return when work pauses or ends.
+  Open a compact thread panel while idle to see cranes fly over a moonlit
+  bridge. A gold spark marks the selected workspace and open panel.
   Reduced motion keeps the painting still. Quiet, higher contrast, reduced
   transparency and forced colors hide the artwork.
 
