@@ -367,11 +367,12 @@ optional JB Flow palettes in light and dark mode.
 - **Graphite** pairs warm ivory or deep charcoal with a violet-to-azure accent.
 - **Koi Palace** draws on Chinese cloisonné, with porcelain and cinnabar in
   light mode and deep jade, lacquer red and gold in dark mode. Choose
-  **Settings → JB Flow → Skin → Glow** with polish on for lanterns and a pair
-  of koi on New thread, peonies at the end of Triage, and gold trim on the
-  composer, tabs and menus. Quiet keeps the colors and leaves out the artwork.
-  The artwork also stays off with higher contrast, reduced transparency or
-  forced colors.
+  **Settings → JB Flow → Skin → Glow** with polish on. A pagoda at sunset
+  frames the composer on phones and desktops. Koi swim across New thread
+  and in the margins of wide conversations. Peonies fill spare space in
+  Triage, and gold trim runs along the thread, tabs and menus. Quiet keeps
+  the palette without the artwork. Higher contrast, reduced transparency
+  and forced colors also hide the illustrations.
 
 Turn **Polish the entire BB interface** off to restore standard shell styling while keeping the palette;
 JB Flow's own surfaces then use BB's solid colors. The content script removes its root class and event listeners on

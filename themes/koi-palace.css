@@ -68,9 +68,10 @@
 
 /* Static enamel work belongs to Glow. Quiet and stock BB keep just the
    palette. No overlays, filters or decoration behind conversation text. */
-@media (forced-colors: none) and (prefers-contrast: no-preference) and (not (prefers-reduced-transparency: reduce)) {
+@media (forced-colors: none) and (prefers-contrast: no-preference) {
   html.jb-flow-shell.jf-glow {
     --jf-surface-border: color-mix(in oklch, var(--koi-wire) 48%, transparent);
+    --koi-art-content: "";
     --koi-trim: 1px solid var(--koi-wire);
   }
 
@@ -82,7 +83,7 @@
     border-inline-end-color: var(--koi-wire);
   }
   html.jb-flow-shell.jf-glow .jf-triage::after {
-    content: "";
+    content: var(--koi-art-content);
     min-height: 0;
     flex: 0 1 auto;
     /* Bleed to the edges of Triage's 8px side and 16px bottom padding. */
@@ -104,7 +105,7 @@
   /* Without a workspace bar, BB puts panel toggles over the top corners. */
   html.jb-flow-shell.jf-glow:not(.jb-flow-workspace-bar)
     [class~="@container/page"]:has(> div > [data-testid="plugin-homepage-sections"]) {
-    padding-top: 48px;
+    padding-top: var(--koi-control-space, 48px);
     background-origin: content-box;
   }
   html.jb-flow-shell.jf-glow [class~="@container/page"] > div:has(> [data-testid="plugin-homepage-sections"]) {
@@ -112,7 +113,7 @@
     padding-bottom: 0;
   }
   html.jb-flow-shell.jf-glow [class~="@container/page"] > div:has(> [data-testid="plugin-homepage-sections"])::after {
-    content: "";
+    content: var(--koi-art-content);
     margin-top: auto;
     align-self: center;
     width: 100cqw;
@@ -122,19 +123,20 @@
     pointer-events: none;
   }
   html.jb-flow-shell.jf-glow [data-testid="root-compose-compact-leading-spacer"] {
+    min-height: var(--koi-spacer, min(27cqw, 18svh));
     /* The spacer scrolls out with the artwork, clear of both panel toggles
        and the bottom composer. Scale down when the keyboard takes space. */
     background:
       var(--koi-lanterns) right top / auto min(40%, 96px) no-repeat,
       var(--koi-key) left top / 40px 12px repeat-x,
       var(--koi-clouds) left top / auto min(40%, 67px) no-repeat,
-      var(--koi-pond) center bottom / 100% min(60%, 27cqw) no-repeat;
+      var(--koi-pond) center bottom / 100% min(100%, 27cqw) no-repeat;
   }
   html.jb-flow-shell.jf-glow [data-testid="plugin-homepage-sections"] > section > h2 {
     color: var(--koi-gold);
     font-family: Georgia, ui-serif, serif;
     font-size: var(--jf-text-lg);
-    padding-left: 29px;
+    padding-left: var(--koi-heading-space, 29px);
     background: var(--koi-knot) left center / 21px no-repeat;
   }
 
@@ -175,6 +177,60 @@
     color: inherit;
   }
 
+  /* Keep the painting in normal flow. The composer can grow with the
+     draft, and the scenery never floats over the editor or its controls. */
+  html.jb-flow-shell.jf-glow
+    :is([data-thread-window], [data-testid="root-compose-compact-home"]) form[data-promptbox]::before {
+    content: var(--koi-art-content);
+    display: block;
+    pointer-events: none;
+    width: 100%;
+    aspect-ratio: 8;
+    max-height: min(86px, 10svh);
+    border-radius: inherit;
+    border-end-start-radius: 0;
+    border-end-end-radius: 0;
+    border-bottom: var(--koi-trim);
+    background:
+      var(--koi-lanterns) right 2% top / auto 91% no-repeat,
+      var(--koi-peonies) left bottom / auto 86% no-repeat,
+      var(--koi-palace) center / cover no-repeat;
+  }
+  html.jb-flow-shell.jf-glow [data-thread-window] form[data-promptbox-compact]::before {
+    aspect-ratio: 6.5;
+  }
+
+  /* Gold fretwork and a lacquer frame around the conversation. */
+  html.jb-flow-shell.jf-glow .jf-workspace-topbar {
+    background:
+      var(--koi-key) center bottom / 30px 7px repeat-x,
+      var(--koi-lattice) center / 42px 42px,
+      linear-gradient(100deg, var(--sidebar), transparent);
+  }
+  html.jb-flow-shell.jf-glow header:has(> [data-testid="app-page-header-content-row"] .bb-thread-title) {
+    border-bottom-color: var(--koi-wire);
+    background-image:
+      var(--koi-key),
+      linear-gradient(100deg, color-mix(in oklch, var(--sidebar) 76%, var(--surface-scrim)), transparent),
+      linear-gradient(var(--jf-header-tint, transparent), var(--jf-header-tint, transparent));
+    background-size: 26px 6px, auto, auto;
+    background-repeat: repeat-x, no-repeat, no-repeat;
+    background-position: center bottom;
+  }
+  html.jb-flow-shell.jf-glow [data-thread-window] {
+    --koi-gutter: 0px;
+    background:
+      var(--koi-inlay) left top / 6px 48px repeat-y,
+      var(--koi-inlay) right top / 6px 48px repeat-y,
+      var(--koi-ascent) left 9px top 6% / var(--koi-gutter) auto no-repeat,
+      var(--koi-ascent) right 9px top 28% / var(--koi-gutter) auto no-repeat;
+  }
+  /* Only decorate the free margins of the standard reading column.
+     Full-width conversations, narrow splits and phones keep the inlay. */
+  html.jb-flow-shell.jf-glow [data-thread-window]:has([data-scroll-attached][class~="max-w-[760px]"]) {
+    --koi-gutter: clamp(0px, 50% - 392px, min(160px, 16svh));
+  }
+
   /* BB serves the theme as standalone CSS. Keep SVGs self-contained.
      In the data URLs, %23 is a literal hash for colors and local IDs. */
   html.jb-flow-shell.jf-glow {
@@ -187,6 +243,204 @@
         <g style='transform:translateX(100%25)'><use href='%23corner' transform='scale(-1 1) translate(5 5) scale(.58)'/></g>\
         <g style='transform:translateY(100%25)'><use href='%23corner' transform='scale(1 -1) translate(5 5) scale(.58)'/></g>\
         <g style='transform:translate(100%25,100%25)'><use href='%23corner' transform='scale(-1) translate(5 5) scale(.58)'/></g>\
+      </svg>");
+
+    --koi-inlay: url("data:image/svg+xml,\
+      <svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 8 64'>\
+        <path d='M4 0V12L1 16L4 20V28L1 32L4 36V44L1 48L4 52V64M4 12L7 16L4 20M4 28L7 32L4 36M4 44L7 48L4 52' fill='none' stroke='%23c89043'/>\
+        <path d='M4 27L7 32L4 37L1 32Z' fill='%23e84417' stroke='%23ffd986'/>\
+      </svg>");
+
+    --koi-ascent: url("data:image/svg+xml,\
+      <svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 174 510'>\
+        <defs>\
+          <linearGradient id='gold' x2='.7' y2='1'>\
+            <stop stop-color='%23be7026'/>\
+            <stop offset='.3' stop-color='%23ffe59a'/>\
+            <stop offset='.54' stop-color='%23f7bf54'/>\
+            <stop offset='.76' stop-color='%23fff2ac'/>\
+            <stop offset='1' stop-color='%23be7322'/>\
+          </linearGradient>\
+          <linearGradient id='lacquer' x2='.85' y2='.38'>\
+            <stop stop-color='%23871a1b'/>\
+            <stop offset='.37' stop-color='%23f3361f'/>\
+            <stop offset='.58' stop-color='%23ff6426'/>\
+            <stop offset='.85' stop-color='%23dc2414'/>\
+            <stop offset='1' stop-color='%23a01118'/>\
+          </linearGradient>\
+          <pattern id='scales' width='13' height='10' patternUnits='userSpaceOnUse' patternTransform='rotate(-25)'>\
+            <path d='M0 0Q6.5 10 13 0M-6.5 5Q0 15 6.5 5Q13 15 19.5 5' stroke='%23ffe093' stroke-width='.85' fill='none'/>\
+          </pattern>\
+          <g id='carp' stroke='url(%23gold)' stroke-linejoin='round' stroke-linecap='round'>\
+            <g stroke-width='1.3' fill='var(--fish)'>\
+              <path d='M-42 6Q-17-12-22-42Q4-29-8-5M-4 18Q18 52 45 32L16 5'/>\
+              <path d='M73 51C68 77 76 89 49 97Q24 102 11 91Q19 90 25 81C40 65 53 86 73 51C64 68 30 52 34 70Q16 50 32 46Q44 41 57 50Q74 54 77 34Z'/>\
+              <path id='body' d='M-65-3C-55-14-25-25 7-17C49-8 42 63 72 44C49 86 23 18-1 19C-42 25-59 12-65 2L-69 0Z'/>\
+              <use href='%23body' fill='url(%23scales)'/>\
+              <path d='M-65-3Q-45-20-25-17Q-11-13-12 5Q-16 20-32 18Q-51 17-65 2L-69 0Z'/>\
+              <path d='M-31-14 C-21-6-20 8-30 15 M-58-6Q-74-8-79 5Q-83 14-89 9 M-59 6Q-67 18-81 14'/>\
+              <path d='M-23 10Q-25 39 7 44Q7 21-14 11Z'/>\
+            </g>\
+            <path d='M-23 10Q-15 27 4 40M-18 13L-2 37M-8 18L4 35M-24-17L-21-35M-17-16L-18-31M-13-16L-14-29M65 61Q55 84 35 85L18 92M65 63Q47 77 37 79M67 67Q60 88 37 92M61 56Q30 40 31 59M59 59Q36 49 31 64' fill='none' stroke='%23f5bd63'/>\
+            <path d='M-45-10Q-47 0-37 7Q-31 9-31 1Q-32-12-45-10M-16-12Q-1-21 8-11T-3 0Q-12-5-16-12M16 5Q17-8 26 2Q43 21 34 22Q24 24 16 5' fill='var(--spots)' stroke-width='1'/>\
+            <circle cx='-53' cy='-5' r='3.1' fill='%23161615'/>\
+            <circle cx='-53' cy='6' r='2.8' fill='%23161615'/>\
+            <path d='M-55-5h1m-1 11h1' stroke='%23ffedc3'/>\
+            <path d='M-10 6Q7-5 25 16L7 8 3 12Z' fill='var(--spots)'/>\
+          </g>\
+          <g id='ruyi' fill='%2318565a' stroke='url(%23gold)' stroke-width='1.15'>\
+            <path d='M0 33c35-1 41-12 62-12C42 8 67-7 77 8c-2-28 41-29 43-3 21-12 37 11 14 18 19 3 31-4 50-8-22 11-24 20-60 17-25 0-22-12-53-6C52 30 37 37 0 33Z'/>\
+            <path fill='none' d='M8 33c56 1 68-31 100-11 11 7 31 10 46 4M69 19C48 9 72-1 74 14m11-1C73-13 115-16 114 9c0 14-23 11-22-1 1-10 17-9 15 1-1 6-9 4-8 0M118 17c23 9 25-17 10-9-6 3-3 8 0 7'/>\
+          </g>\
+          <g id='star' fill='url(%23gold)'>\
+            <path d='M0-8Q1-1 6 0Q1 1 0 8Q-1 1-6 0Q-1-1 0-8'/>\
+          </g>\
+        </defs>\
+        <path d='M0 31C52 64 18 100 87 144S87 231 50 265S31 340 80 366S110 451 49 501' stroke='url(%23gold)' stroke-width='1.2' fill='none'/>\
+        <g fill='none' stroke='url(%23gold)' opacity='.8'>\
+          <circle cx='70' cy='196' r='99'/>\
+          <circle cx='70' cy='196' r='103' stroke-dasharray='2 5'/>\
+          <circle cx='116' cy='366' r='79'/>\
+          <circle cx='116' cy='366' r='85' stroke-dasharray='2 5'/>\
+          <path d='M5 95Q99 45 151 99M5 100Q99 50 151 104M5 105Q99 55 151 109'/>\
+          <circle cx='143' cy='125' r='4'/>\
+          <circle cx='130' cy='106' r='3'/>\
+          <circle cx='118' cy='120' r='7'/>\
+          <circle cx='99' cy='74' r='4'/>\
+          <circle cx='76' cy='382' r='5'/>\
+          <circle cx='54' cy='366' r='3'/>\
+          <circle cx='80' cy='359' r='7'/>\
+          <circle cx='111' cy='283' r='4'/>\
+        </g>\
+        <use href='%23ruyi' transform='translate(4 19) scale(.86 .89)'/>\
+        <use href='%23star' x='44' y='72'/>\
+        <use href='%23star' x='141' y='68'/>\
+        <use href='%23carp' style='--fish:url(%23lacquer);--spots:%23ffebac' transform='translate(92 205) rotate(113) scale(.88)'/>\
+        <use href='%23carp' style='--fish:%23ffdf93;--spots:%23bc251d' transform='translate(84 322) rotate(-72) scale(-.81 .81)'/>\
+        <use href='%23star' x='52' y='143'/>\
+        <use href='%23star' x='123' y='256'/>\
+        <use href='%23star' x='34' y='312'/>\
+        <use href='%23star' x='111' y='385'/>\
+        <use href='%23ruyi' transform='translate(164 411) scale(-.87 .76)'/>\
+        <use href='%23ruyi' transform='translate(6 448) scale(.66 .77)'/>\
+        <use href='%23star' x='143' y='485'/>\
+        <use href='%23star' x='63' y='403'/>\
+      </svg>");
+
+    --koi-palace: url("data:image/svg+xml,\
+      <svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1120 120'>\
+        <defs>\
+          <linearGradient id='gold' x2='.7' y2='1'>\
+            <stop stop-color='%23be7026'/>\
+            <stop offset='.3' stop-color='%23ffe59a'/>\
+            <stop offset='.54' stop-color='%23f7bf54'/>\
+            <stop offset='.76' stop-color='%23fff2ac'/>\
+            <stop offset='1' stop-color='%23be7322'/>\
+          </linearGradient>\
+          <g id='ruyi' fill='%2318565a' stroke='url(%23gold)' stroke-width='1.15'>\
+            <path d='M0 33c35-1 41-12 62-12C42 8 67-7 77 8c-2-28 41-29 43-3 21-12 37 11 14 18 19 3 31-4 50-8-22 11-24 20-60 17-25 0-22-12-53-6C52 30 37 37 0 33Z'/>\
+            <path fill='none' d='M8 33c56 1 68-31 100-11 11 7 31 10 46 4M69 19C48 9 72-1 74 14m11-1C73-13 115-16 114 9c0 14-23 11-22-1 1-10 17-9 15 1-1 6-9 4-8 0M118 17c23 9 25-17 10-9-6 3-3 8 0 7'/>\
+          </g>\
+          <g id='star' fill='url(%23gold)'>\
+            <path d='M0-8Q1-1 6 0Q1 1 0 8Q-1 1-6 0Q-1-1 0-8'/>\
+          </g>\
+          <linearGradient id='sky' x2='0' y2='1'>\
+            <stop stop-color='%23051c32'/>\
+            <stop offset='.55' stop-color='%2318505b'/>\
+            <stop offset='1' stop-color='%23ffbb54'/>\
+          </linearGradient>\
+          <radialGradient id='halo'>\
+            <stop stop-color='%23fff9a8'/>\
+            <stop offset='.4' stop-color='%23ff9732'/>\
+            <stop offset='1' stop-color='%23ed401b' stop-opacity='0'/>\
+          </radialGradient>\
+          <linearGradient id='sun' x2='0' y2='1'>\
+            <stop stop-color='%23ffdd61'/>\
+            <stop offset='.52' stop-color='%23ff6327'/>\
+            <stop offset='1' stop-color='%23e90800'/>\
+          </linearGradient>\
+          <linearGradient id='hill' x2='.15' y2='1'>\
+            <stop stop-color='%23179d92'/>\
+            <stop offset='1' stop-color='%23063141'/>\
+          </linearGradient>\
+          <g id='roof' stroke='url(%23gold)' stroke-linejoin='round'>\
+            <path d='M-23 0v-13h46V0' fill='%23c62712' stroke-width='2'/>\
+            <path d='M-17-1v-9h34v9Z' fill='%23ffb43f'/>\
+            <path d='M-13 0v-10M-6 0v-10M0 0v-10M6 0v-10M13 0v-10' stroke='%23761e17' stroke-width='3'/>\
+            <path d='M-17-24Q-33-12-50-23Q-45-12-31-9H31Q45-12 50-23Q33-12 17-24Z' stroke-width='2' fill='%23071c25'/>\
+            <path d='M-45-19Q0-9 45-19M-37-9v7m74-7v7' fill='none'/>\
+            <path d='M-37-6v5M37-6v5' stroke='%23ff6e25' stroke-width='4'/>\
+          </g>\
+          <g id='pagoda'>\
+            <use href='%23roof'/>\
+            <use href='%23roof' transform='translate(0 -20) scale(.82)'/>\
+            <use href='%23roof' transform='translate(0 -37) scale(.66)'/>\
+            <path d='M-19-51Q-3-55 0-68Q3-55 19-51ZM0-61v-14M-30 1H30' stroke='url(%23gold)' stroke-width='2' fill='%23a51710'/>\
+            <circle cy='-74' r='2' fill='%23ffe391'/>\
+          </g>\
+          <g id='crane' fill='%23ffefbf'>\
+            <path d='M-36 11L-13 4Q-8 2-8 0Q-17 0-26-13Q-12-8-8-8Q-4-8-1-1Q0-17 17-24L11-9Q6 0 0 1Q8 3 17-5Q22-9 30-3L21-4Q16 3 7 5L-10 6Z'/>\
+            <path d='M-20-8Q-25-13-31-23L-22-16L-24-21L-15-10Z M5-12L19-34L17-24L23-30L13-11Z' fill='%23071b25'/>\
+            <path d='M17-5Q20-11 23-6Z' fill='%23fc3720'/>\
+          </g>\
+          <g id='pine' fill='%23082a30' stroke-linecap='round'>\
+            <path d='M-1 0C9-14-8-18 4-29M1-11L-17-21M0-18L14-23' fill='none' stroke='%230c2525' stroke-width='4'/>\
+            <path d='M-28-19q5-9 13-6q7-5 12 5Q-15-17-28-19M2-21q2-8 8-7q11-4 15 5Z M-8-29q4-6 10-6q8-5 15 4Z' stroke='%23d2a461'/>\
+          </g>\
+          <g id='bank' stroke='url(%23gold)' stroke-linejoin='round'>\
+            <path d='M-8 46L45 19L92 48L163 6L221 41L253 25L284 55L341 40L387 65L424 60L493 88H-8' fill='%2329606b' stroke-width='1.1'/>\
+            <path d='M0 11L69 45L137 30L203 69L280 38L339 74L377 58L451 92H0Z' fill='url(%23hill)' stroke-width='1.4'/>\
+            <path d='M205 75L280 38L255 59L250 57L228 75M256 69L279 44L286 57L279 55L278 71M315 64L290 49L296 61M82 55L137 30L123 46L116 46L94 66M343 78L377 58L365 76' fill='%23004049' stroke-width='.8'/>\
+            <path d='M-5 42Q22 12 92 59L124 47L172 76L222 58L278 85L332 72L400 94H-5' fill='%2309333a' stroke-width='1.8'/>\
+            <use href='%23pine' transform='translate(145 62) scale(.85)'/>\
+            <use href='%23pine' transform='translate(199 74) scale(-.7 .7)'/>\
+            <use href='%23pine' transform='translate(331 74) scale(.65)'/>\
+            <use href='%23pagoda' transform='translate(91 57) scale(.6)'/>\
+          </g>\
+          <g id='waves' fill='none' stroke='url(%23gold)'>\
+            <path d='M-10 82Q52 40 164 78T365 91T552 96V140H-10Z' fill='%23006760'/>\
+            <path d='M0 91Q52 44 164 81T365 94T552 99M0 96Q52 49 164 85T365 98T552 103M0 101Q52 54 164 89T365 102T552 107M0 106Q52 59 164 93T365 106T552 111M0 111Q52 64 164 97T365 110T552 115'/>\
+            <path d='M0 111Q90 77 205 104T410 110T560 121V126H0Z' fill='%23002c3c' stroke-width='2'/>\
+            <path d='M0 116Q90 82 205 109T410 115T560 126M0 121Q90 87 205 114T410 120T560 131'/>\
+          </g>\
+        </defs>\
+        <path fill='url(%23sky)' d='M0 0H1120V120H0Z'/>\
+        <ellipse cx='560' cy='63' rx='219' ry='115' fill='url(%23halo)'/>\
+        <g fill='none' stroke='url(%23gold)'>\
+          <circle cx='560' cy='62' r='58'/>\
+          <circle cx='560' cy='62' r='54' stroke-width='3' stroke-dasharray='1 4'/>\
+          <circle cx='560' cy='62' r='50' fill='url(%23sun)' stroke-width='2'/>\
+          <path d='M0 56H450M650 56H1120M390 48H525M603 48H769M335 43H470M680 43H735M488 40H548M580 32H654'/>\
+        </g>\
+        <use href='%23bank'/>\
+        <use href='%23bank' transform='translate(1120 0) scale(-1 1)'/>\
+        <use href='%23ruyi' transform='translate(21 5) scale(1.31 .88)'/>\
+        <use href='%23ruyi' transform='translate(1065 15) scale(-1.32 .83)'/>\
+        <use href='%23ruyi' transform='translate(148 20) scale(1.2 .65)'/>\
+        <use href='%23ruyi' transform='translate(765 8) scale(1.04 .9)'/>\
+        <use href='%23star' x='192' y='16'/>\
+        <use href='%23star' x='361' y='24'/>\
+        <use href='%23star' x='459' y='11'/>\
+        <use href='%23star' x='832' y='18'/>\
+        <use href='%23star' x='708' y='14'/>\
+        <use href='%23star' x='1000' y='27'/>\
+        <use href='%23crane' transform='translate(429 32) rotate(11) scale(.91)'/>\
+        <use href='%23crane' transform='translate(386 43) rotate(-14) scale(.55)'/>\
+        <use href='%23crane' transform='translate(678 34) scale(-.94 .88) rotate(7)'/>\
+        <use href='%23crane' transform='translate(730 31) scale(-.52 .52)'/>\
+        <path d='M230 94Q312 73 367 79T525 69L573 75L644 65Q756 89 840 88L920 130H214Z' fill='url(%23hill)' stroke='url(%23gold)'/>\
+        <use href='%23pine' transform='translate(465 79) scale(-.95 .94)'/>\
+        <use href='%23pine' transform='translate(631 81) scale(.9)'/>\
+        <use href='%23pine' transform='translate(657 84) scale(.57)'/>\
+        <use href='%23pagoda' transform='translate(560 88)'/>\
+        <path d='M298 102L414 89Q444 75 485 80T555 87Q610 84 614 79T706 89L838 105Z' stroke='url(%23gold)' stroke-width='2' fill='%23052a34'/>\
+        <path d='M395 101H739M452 105H700M520 109H603M542 115H590' stroke='url(%23gold)' stroke-width='1.8'/>\
+        <use href='%23waves'/>\
+        <use href='%23waves' transform='translate(1120 0) scale(-1 1)'/>\
+        <use href='%23ruyi' transform='translate(51 90) scale(1.44 .9)'/>\
+        <use href='%23ruyi' transform='translate(1060 92) scale(-1.5 .79)'/>\
+        <use href='%23ruyi' transform='translate(274 59) scale(.9 .8)'/>\
+        <use href='%23ruyi' transform='translate(848 61) scale(-.92 .7)'/>\
       </svg>");
 
     --koi-lattice: url("data:image/svg+xml,\
@@ -433,5 +687,28 @@
           <circle cx='353' cy='115' r='2'/>\
         </g>\
       </svg>");
+  }
+}
+
+/* Some WebKit versions treat even a negated, unsupported media feature as
+   false. Opt out only on an explicit request for reduced transparency. */
+@media (prefers-reduced-transparency: reduce) {
+  html.jb-flow-shell.jf-glow {
+    --koi-art-content: none;
+    --koi-spacer: 0px;
+    --koi-control-space: 0px;
+    --koi-heading-space: 0px;
+    --koi-ascent: none;
+    --koi-inlay: none;
+    --koi-corners: none;
+    --koi-key: none;
+    --koi-knot: none;
+    --koi-lattice: none;
+    --koi-palace: none;
+    --koi-pond: none;
+    --koi-clouds: none;
+    --koi-lanterns: none;
+    --koi-peonies: none;
+    --jf-surface-border: var(--border);
   }
 }

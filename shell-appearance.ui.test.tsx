@@ -114,7 +114,12 @@ it("keeps Koi Palace decoration behind Glow and accessibility preferences", () =
   const sheet = new CSSStyleSheet();
   sheet.replaceSync(koiPalette());
   const media = Array.from(sheet.cssRules).filter((rule) => rule instanceof CSSMediaRule);
-  expect(media.length).toBeGreaterThan(0);
+  // WebKit can evaluate both an unsupported feature and its negation as
+  // false. Test reduced transparency only as a positive, separate opt-out.
+  const reduced = media.find((rule) => rule.conditionText === "(prefers-reduced-transparency: reduce)");
+  const art = media.filter((rule) => rule !== reduced);
+  expect(art.length).toBeGreaterThan(0);
+  expect(reduced).toBeDefined();
   for (const rule of Array.from(sheet.cssRules)) {
     if (rule instanceof CSSStyleRule) {
       // Only the palette variables may survive turning polish off.
@@ -124,13 +129,37 @@ it("keeps Koi Palace decoration behind Glow and accessibility preferences", () =
     }
   }
   for (const group of media) {
-    expect(group.conditionText).toContain("forced-colors: none");
-    expect(group.conditionText).toContain("prefers-contrast: no-preference");
-    expect(group.conditionText).toContain("not (prefers-reduced-transparency: reduce)");
+    if (group !== reduced) {
+      expect(group.conditionText).toContain("forced-colors: none");
+      expect(group.conditionText).toContain("prefers-contrast: no-preference");
+      expect(group.conditionText).not.toContain("prefers-reduced-transparency");
+    }
     for (const rule of Array.from(group.cssRules)) {
       expect((rule as CSSStyleRule).selectorText).toMatch(/^html\.jb-flow-shell\.jf-glow\b/);
     }
   }
+  const overrides = Array.from(reduced!.cssRules, (rule) => (rule as CSSStyleRule).style);
+  for (const [, name] of koiPalette().matchAll(/(--koi-[\w-]+): url\(/g)) {
+    expect(overrides.some((style) => style.getPropertyValue(name) === "none"), name).toBe(true);
+  }
+  expect(overrides.some((style) => style.getPropertyValue("--koi-art-content") === "none")).toBe(true);
+});
+
+it("shows the palace on the reply composer even without a sidebar or home page", () => {
+  const sheet = new CSSStyleSheet();
+  sheet.replaceSync(koiPalette());
+  const root = document.createElement("html");
+  root.className = "jb-flow-shell jf-glow";
+  root.innerHTML = '<body><div data-thread-window><form data-promptbox data-promptbox-compact></form></div></body>';
+  const composer = root.querySelector("form")!;
+  const paintings = Array.from(sheet.cssRules)
+    .filter((rule) => rule instanceof CSSMediaRule)
+    .flatMap((group) => Array.from(group.cssRules))
+    .filter((rule) => rule instanceof CSSStyleRule && rule.style.cssText.includes("var(--koi-palace)"));
+  expect(paintings.some((rule) => {
+    const selector = (rule as CSSStyleRule).selectorText;
+    return selector.endsWith("::before") && composer.matches(selector.slice(0, -"::before".length));
+  })).toBe(true);
 });
 
 it("ships standalone Koi Palace artwork with valid SVG references", () => {
