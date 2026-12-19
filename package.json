@@ -20,6 +20,12 @@
         "name": "Graphite",
         "description": "Warm ivory or deep charcoal sheets in a cooler frame, with a violet-to-azure accent. Pairs with either JB Flow skin; Glow uses its accent pair for gradients.",
         "css": "./themes/graphite.css"
+      },
+      {
+        "id": "koi-palace",
+        "name": "Koi Palace",
+        "description": "Porcelain and cinnabar by day, deep jade and lacquer by night. Choose Glow in JB Flow for gilded koi, a flying dragon and fireworks over a sunset pagoda.",
+        "css": "./themes/koi-palace.css"
       }
     ]
   },

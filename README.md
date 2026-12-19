@@ -360,14 +360,26 @@ Callouts in chat messages (`> [!TIP]`, `[!NOTE]`, `[!IMPORTANT]`, `[!WARNING]`,
 `[!CAUTION]`), which BB shows as literal text, get a label and a rule (Quiet)
 or become tinted cards (Glow). Tips and notes stay neutral; important notes,
 warnings and cautions carry their color.
-Both skins work with any palette. Graphite adds a second accent color, which
-Glow uses for its gradient, and coordinated sidebar, card, popover and recessed
-colors in light and dark mode.
 
-**Graphite**, under **Settings → Appearance**, is an optional app-wide palette:
-warm ivory or deep charcoal sheets in a cooler frame, with a violet-to-azure accent.
+Both skins work with any palette. **Settings → Appearance** offers two
+optional JB Flow palettes in light and dark mode.
 
-Turn the setting off to restore standard shell styling while keeping the palette;
+- **Graphite** pairs warm ivory or deep charcoal with a violet-to-azure accent.
+- **Koi Palace** draws on Chinese cloisonné, with porcelain and cinnabar in
+  light mode and deep jade, lacquer red and gold in dark mode. Choose
+  **Settings → JB Flow → Skin → Glow** with polish on. A pagoda at sunset
+  frames the composer on phones and desktops. Koi swim across New thread
+  and in the margins of wide conversations. Peonies fill spare space in
+  Triage, and gold trim runs along the thread, tabs and menus.
+  Fireworks bloom when you open an idle conversation. Focus the reply field
+  to send petals across the sky. With **Thread monitor** on, a dragon flies
+  past when work starts and fireworks return when work pauses or ends.
+  Open a compact thread panel while idle to see cranes fly over a moonlit
+  bridge. A gold spark marks the selected workspace and open panel.
+  Reduced motion keeps the painting still. Quiet, higher contrast, reduced
+  transparency and forced colors hide the artwork.
+
+Turn **Polish the entire BB interface** off to restore standard shell styling while keeping the palette;
 JB Flow's own surfaces then use BB's solid colors. The content script removes its root class and event listeners on
 reload or disable. Reduced motion, reduced transparency, higher contrast and forced colors are respected. BB continues
 to own navigation, panel resizing, conversations, touch targets, and scrolling.

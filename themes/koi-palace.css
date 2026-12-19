@@ -1,0 +1,1221 @@
+/* Koi Palace · porcelain and cinnabar by day, jade and lacquer by night.
+   BB installs this sheet only for the selected (or previewed) palette. */
+:root,
+.light {
+  --canvas: #fff3d9;
+  --ink: #321718;
+  --primary: #a52a19;
+  --primary-foreground: #fffaf0;
+  --sidebar: #f5d9ae;
+  --card: #fff9e8;
+  --popover: #fffdf3;
+  --surface-recessed-solid: #f6e4c4;
+  --surface-scrim: #fff3d9f2;
+  --muted-foreground: #684332;
+  --subtle-foreground: #784e38;
+  --readback-foreground: #704830;
+  --koi-gold: #8b400f;
+  --koi-wire: #b6772e;
+  --border: color-mix(in oklch, var(--koi-wire) 45%, var(--canvas));
+  --border-hairline: color-mix(in oklch, var(--koi-wire) 29%, var(--canvas));
+  --border-seam: color-mix(in oklch, var(--koi-wire) 56%, var(--canvas));
+  --sidebar-border: var(--border-seam);
+  --sidebar-accent: color-mix(in oklch, var(--ink) 7%, var(--sidebar));
+  --input: color-mix(in oklch, var(--koi-gold) 58%, var(--canvas));
+  --timeline-accent: var(--primary);
+  --destructive: #af1839;
+  --destructive-foreground: #ffffff;
+  --destructive-text: #9e1036;
+  --warning: #af5a0b;
+  --warning-text: #7a4104;
+  --attention: #eca541;
+  --success: #005e4d;
+  --diff-added: var(--success);
+  --diff-removed: var(--destructive-text);
+  --pr-merged: #77336e;
+  --file-accent: #006254;
+  --jf-theme-accent-2: #89381b;
+  --jf-theme-ambient: #ef962a;
+  --jf-theme-ambient-2: #e65424;
+}
+.dark {
+  --canvas: #062328;
+  --ink: #fff3da;
+  --primary: #ffd47a;
+  --primary-foreground: #38140e;
+  --sidebar: #420f18;
+  --card: #0d3134;
+  --popover: #10383a;
+  --surface-recessed-solid: #031c20;
+  --surface-scrim: #062328f2;
+  --muted-foreground: #c9d2bf;
+  --subtle-foreground: #acbfae;
+  --readback-foreground: #b9c7b5;
+  --koi-gold: #f4cd79;
+  --koi-wire: #c89043;
+  --destructive: #ae213e;
+  --destructive-text: #ffa4a4;
+  --warning: #f3a253;
+  --warning-text: #ffb967;
+  --attention: #ffac58;
+  --success: #71e7bb;
+  --pr-merged: #efb2ee;
+  --file-accent: #8adcd4;
+  --jf-theme-accent-2: #ffa05e;
+  --jf-theme-ambient: #f4381d;
+  --jf-theme-ambient-2: #19a99e;
+}
+
+/* Enamel work belongs to Glow. Quiet and stock BB keep just the
+   palette. No overlays, filters or decoration behind conversation text. */
+@media (forced-colors: none) and (prefers-contrast: no-preference) {
+  html.jb-flow-shell.jf-glow {
+    --jf-surface-border: color-mix(in oklch, var(--koi-wire) 48%, transparent);
+    --koi-art-content: "";
+    --koi-trim: 1px solid var(--koi-wire);
+    --koi-midnight:
+      var(--koi-lanterns) 98% top / auto 91% no-repeat,
+      var(--koi-peonies) left bottom / auto 68% no-repeat,
+      var(--koi-river) center / cover no-repeat;
+    --koi-flock: var(--koi-cranes) -100% top / auto 800% no-repeat, var(--koi-midnight);
+    --koi-spark:
+      radial-gradient(ellipse, #fffde2 4%, #ffcb48 22%, #ff641e80 45%, transparent 70%)
+      -100% center / 48% 100% no-repeat;
+  }
+
+  /* Let the workspace tint shine through the lattice. The peonies sit
+     after the rows, so even a long list never scrolls across them. */
+  html.jb-flow-shell.jf-glow [data-sidebar="panel"] {
+    background-image: var(--koi-lattice);
+    background-size: 42px 42px;
+    border-inline-end-color: var(--koi-wire);
+  }
+  html.jb-flow-shell.jf-glow .jf-triage::after {
+    content: var(--koi-art-content);
+    min-height: 0;
+    flex: 0 1 auto;
+    /* Bleed to the edges of Triage's 8px side and 16px bottom padding. */
+    margin: auto -8px -16px;
+    aspect-ratio: 250 / 135;
+    background: var(--koi-peonies) center bottom / contain no-repeat;
+    pointer-events: none;
+  }
+
+  /* BB's New thread page has a scrolling column on desktop and a
+     separate leading spacer above recent threads on compact screens. */
+  html.jb-flow-shell.jf-glow [class~="@container/page"]:has(> div > [data-testid="plugin-homepage-sections"]) {
+    height: 100%;
+    background:
+      var(--koi-lanterns) right top / clamp(76px, 12%, 132px) auto no-repeat,
+      var(--koi-key) left top / 40px 12px repeat-x,
+      var(--koi-clouds) left top / min(38%, 236px) auto no-repeat;
+  }
+  /* Without a workspace bar, BB puts panel toggles over the top corners. */
+  html.jb-flow-shell.jf-glow:not(.jb-flow-workspace-bar)
+    [class~="@container/page"]:has(> div > [data-testid="plugin-homepage-sections"]) {
+    padding-top: var(--koi-control-space, 48px);
+    background-origin: content-box;
+  }
+  html.jb-flow-shell.jf-glow [class~="@container/page"] > div:has(> [data-testid="plugin-homepage-sections"]) {
+    min-height: 100%;
+    padding-bottom: 0;
+  }
+  html.jb-flow-shell.jf-glow [class~="@container/page"] > div:has(> [data-testid="plugin-homepage-sections"])::after {
+    content: var(--koi-art-content);
+    margin-top: auto;
+    align-self: center;
+    width: 100cqw;
+    aspect-ratio: 760 / 205;
+    flex: none;
+    background: var(--koi-pond) center bottom / contain no-repeat;
+    pointer-events: none;
+  }
+  html.jb-flow-shell.jf-glow [data-testid="root-compose-compact-leading-spacer"] {
+    min-height: var(--koi-spacer, min(27cqw, 18svh));
+    /* The spacer scrolls out with the artwork, clear of both panel toggles
+       and the bottom composer. Scale down when the keyboard takes space. */
+    background:
+      var(--koi-lanterns) right top / auto min(40%, 96px) no-repeat,
+      var(--koi-key) left top / 40px 12px repeat-x,
+      var(--koi-clouds) left top / auto min(40%, 67px) no-repeat,
+      var(--koi-pond) center bottom / 100% min(100%, 27cqw) no-repeat;
+  }
+  html.jb-flow-shell.jf-glow [data-testid="plugin-homepage-sections"] > section > h2 {
+    color: var(--koi-gold);
+    font-family: Georgia, ui-serif, serif;
+    font-size: var(--jf-text-lg);
+    padding-left: var(--koi-heading-space, 29px);
+    background: var(--koi-knot) left center / 21px no-repeat;
+  }
+
+  /* A double rim on the composer. Keep Glow's gradient focus indicator
+     and BB's own submit/stop colors. */
+  html.jb-flow-shell.jf-glow form[data-promptbox] {
+    outline: var(--koi-trim);
+    outline-offset: 2px;
+    background:
+      var(--koi-corners) center / 100% 100% no-repeat,
+      linear-gradient(110deg, color-mix(in oklch, var(--koi-gold) 5%, transparent), transparent),
+      var(--card);
+  }
+  html.jb-flow-shell.jf-glow form[data-promptbox]:not(:focus-within) {
+    border-color: var(--koi-gold);
+  }
+  html.jb-flow-shell.jf-glow
+    :is(.jf-palette, [role="menu"], [data-slot="popover-content"], [data-testid="command-palette"]) {
+    border-color: var(--koi-wire);
+    background-image: var(--koi-key);
+    background-position: center top;
+    background-size: 22px 5px;
+    background-repeat: repeat-x;
+  }
+  html.jb-flow-shell.jf-glow
+    :is(.jf-workspace-tabs button[aria-selected="true"], [data-secondary-panel-tab-content] [data-focused="true"]):not(:focus-visible) {
+    outline: var(--koi-trim);
+    outline-offset: -1px;
+    color: var(--koi-gold);
+  }
+
+  html.jb-flow-shell.jf-glow .jf-workspace-tool[aria-current="page"] {
+    background: linear-gradient(110deg, #a82719, #801716);
+    color: #fff2cd;
+    box-shadow: inset 0 0 0 1px #dfaa56, inset 0 0 0 3px #8b2119, inset 0 0 0 4px #e8ac5366;
+  }
+  html.jb-flow-shell.jf-glow .jf-workspace-tool[aria-current="page"] .jf-workspace-badge {
+    color: inherit;
+  }
+
+  /* Keep the painting in normal flow. The composer can grow with the
+     draft, and the scenery never floats over the editor or its controls. */
+  html.jb-flow-shell.jf-glow
+    :is([data-thread-window], [data-testid="root-compose-compact-home"]) form[data-promptbox]::before {
+    content: var(--koi-art-content);
+    display: block;
+    pointer-events: none;
+    width: 100%;
+    aspect-ratio: 8;
+    max-height: min(86px, 10svh);
+    border-radius: inherit;
+    border-end-start-radius: 0;
+    border-end-end-radius: 0;
+    border-bottom: var(--koi-trim);
+    --koi-landscape:
+      var(--koi-lanterns) 98% top / auto 91% no-repeat,
+      var(--koi-peonies) left bottom / auto 86% no-repeat,
+      var(--koi-palace) center / cover no-repeat;
+    background: var(--koi-landscape);
+  }
+  html.jb-flow-shell.jf-glow [data-thread-window] form[data-promptbox-compact]::before {
+    aspect-ratio: 6.5;
+  }
+
+  /* An open thread panel swaps the sunset for a moonlit bridge. */
+  html.jb-flow-shell.jf-glow [data-thread-window]
+    [data-app-composer]:has(.jf-thread-control-toggle[aria-expanded="true"]) form[data-promptbox]::before {
+    --koi-landscape: var(--koi-midnight);
+  }
+
+  /* Gold fretwork and a lacquer frame around the conversation. */
+  html.jb-flow-shell.jf-glow .jf-workspace-topbar {
+    background:
+      var(--koi-key) center bottom / 30px 7px repeat-x,
+      var(--koi-lattice) center / 42px 42px,
+      linear-gradient(100deg, var(--sidebar), transparent);
+  }
+  html.jb-flow-shell.jf-glow header:has(> [data-testid="app-page-header-content-row"] .bb-thread-title) {
+    border-bottom-color: var(--koi-wire);
+    background-image:
+      var(--koi-key),
+      linear-gradient(100deg, color-mix(in oklch, var(--sidebar) 76%, var(--surface-scrim)), transparent),
+      linear-gradient(var(--jf-header-tint, transparent), var(--jf-header-tint, transparent));
+    background-size: 26px 6px, auto, auto;
+    background-repeat: repeat-x, no-repeat, no-repeat;
+    background-position: center bottom;
+  }
+  html.jb-flow-shell.jf-glow [data-thread-window] {
+    --koi-gutter: 0px;
+    background:
+      var(--koi-inlay) left top / 6px 48px repeat-y,
+      var(--koi-inlay) right top / 6px 48px repeat-y,
+      var(--koi-ascent) left 9px top 6% / var(--koi-gutter) auto no-repeat,
+      var(--koi-ascent) right 9px top 28% / var(--koi-gutter) auto no-repeat;
+  }
+  /* Only decorate the free margins of the standard reading column.
+     Full-width conversations, narrow splits and phones keep the inlay. */
+  html.jb-flow-shell.jf-glow [data-thread-window]:has([data-scroll-attached][class~="max-w-[760px]"]) {
+    --koi-gutter: clamp(0px, 50% - 392px, min(160px, 16svh));
+  }
+
+  /* BB serves the theme as standalone CSS. Keep SVGs self-contained.
+     In the data URLs, %23 is a literal hash for colors and local IDs. */
+  html.jb-flow-shell.jf-glow {
+    --koi-river: url("data:image/svg+xml,\
+      <svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 3600 160'>\
+        <defs>\
+          <linearGradient id='sky' x2='0' y2='1'>\
+            <stop stop-color='%23080e36'/><stop offset='.5' stop-color='%23243868'/>\
+            <stop offset='.77' stop-color='%23b85567'/><stop offset='1' stop-color='%23ffa949'/>\
+          </linearGradient>\
+          <linearGradient id='water' x2='0' y2='1'>\
+            <stop stop-color='%23097781'/><stop offset='.4' stop-color='%23005776'/><stop offset='1' stop-color='%23071734'/>\
+          </linearGradient>\
+          <linearGradient id='jade' x2='.25' y2='1'>\
+            <stop stop-color='%23209e9b'/><stop offset='.5' stop-color='%230e5667'/><stop offset='1' stop-color='%23091937'/>\
+          </linearGradient>\
+          <radialGradient id='halo'>\
+            <stop stop-color='%23fffdda'/><stop offset='.25' stop-color='%23ffbe43'/><stop offset='.5' stop-color='%23ff6135' stop-opacity='.58'/><stop offset='1' stop-color='%23fc3a36' stop-opacity='0'/>\
+          </radialGradient>\
+          <linearGradient id='silk' x2='0' y2='1'>\
+            <stop stop-color='%23fffdd2'/><stop offset='1' stop-color='%23ffb337'/>\
+          </linearGradient>\
+          <pattern id='stars' width='247' height='53' patternUnits='userSpaceOnUse'>\
+            <path d='M25 8l2 6 3 1-3 1-2 6-1-6-4-1 4-1M183 27l1 4 4 1-4 1-1 4-1-4-3-1 3-1' fill='%23ffedaa'/>\
+            <path d='M53 30h2M106 21h2M73 7h1M209 9h2M159 16h1M13 41h2M87 46h2M133 35h2' stroke='%23ffe7c4' stroke-width='2'/>\
+          </pattern>\
+          <pattern id='waves' width='142' height='17' patternUnits='userSpaceOnUse'>\
+            <path d='M0 2h76m12 0h19M22 8h19m23 0h62M7 12h21m14 2h56' stroke='%2361d5c6' opacity='.65'/>\
+          </pattern>\
+          <g id='tower' stroke='%23ffcf65' stroke-linejoin='round' stroke-width='1.6'>\
+            <path d='M-24 0v-21h48V0' fill='%23c82313'/>\
+            <path d='M-20-6v-10h40v10Z' fill='%23fff295'/>\
+            <path d='M-13-16v10m8 0v-10m10 0v10m8 0v-10' stroke='%23a42815' stroke-width='4'/>\
+            <path d='M-41-27Q-21-15 0-38Q20-15 41-27L34-17H-34ZM-38-4H38L33 1H-33Z' fill='%230d1631'/>\
+            <path d='M-35-23Q0-16 35-23M-30-17v10m60 0v-10' fill='none'/>\
+            <path d='M-30-14v5m60 0v-5' stroke='%23ff5b28' stroke-width='5'/>\
+          </g>\
+          <g id='spire'>\
+            <path d='M0 0V-104' stroke='%23ffe57c' stroke-width='2'/>\
+            <circle cy='-102' r='3' fill='%23fff097'/>\
+            <use href='%23tower' transform='translate(0 -67) scale(.55 .7)'/>\
+            <use href='%23tower' transform='translate(0 -49) scale(.68 .78)'/>\
+            <use href='%23tower' transform='translate(0 -27) scale(.84 .85)'/>\
+            <use href='%23tower'/>\
+          </g>\
+          <g id='peak' stroke='%23eec56a' stroke-width='1.3'>\
+            <path d='M0 0L63-33L89-31L139-57L157-51L225-90L267-66L276-70L319-47L348-55L430 0Z' fill='url(%23jade)'/>\
+            <path d='M26-3L135-51L91-17M109-17L225-90L199-59L222-70L178-29M227-84L277-38L253-48L326-11M277-63L325-31L310-33' fill='none'/>\
+          </g>\
+          <g id='town'>\
+            <use href='%23peak' transform='translate(25 104) scale(1 .77)'/>\
+            <use href='%23peak' transform='translate(310 104) scale(1.2 1.1)'/>\
+            <use href='%23peak' transform='translate(660 104) scale(1.6 .6)'/>\
+            <use href='%23peak' transform='translate(1090 104) scale(1.4 .92)'/>\
+            <use href='%23peak' transform='translate(1370 104)'/>\
+            <path d='M46 104Q140 66 200 83T365 74T540 73T780 68T1070 66T1360 68T1660 66T1830 70V106H46' fill='%230b203a' stroke='%23ed9942'/>\
+            <use href='%23tower' transform='translate(135 103) scale(.72)'/>\
+            <use href='%23spire' transform='translate(198 103) scale(.86)'/>\
+            <use href='%23tower' transform='translate(255 103) scale(.87)'/>\
+            <use href='%23spire' transform='translate(320 103) scale(.52)'/>\
+            <use href='%23tower' transform='translate(365 103) scale(.66)'/>\
+            <use href='%23spire' transform='translate(434 103) scale(.94)'/>\
+            <use href='%23tower' transform='translate(490 103) scale(.68)'/>\
+            <use href='%23tower' transform='translate(524 103) scale(.48)'/>\
+            <use href='%23spire' transform='translate(628 103) scale(.71)'/>\
+            <use href='%23tower' transform='translate(712 102) scale(1.4 .87)'/>\
+            <use href='%23spire' transform='translate(882 104) scale(1.4 .93)'/>\
+            <path d='M23 103H1800V110H54Z' fill='%2313213a' stroke='%23e9b95e'/>\
+          </g>\
+          <g id='bank'>\
+            <use href='%23town'/>\
+            <use href='%23town' transform='translate(0 180) scale(1 -.68)' opacity='.29'/>\
+            <path d='M112 111h150m-90 4h62m-56 5h43m-35 6h22m-17 6h13m-7 6h5m-49 4h65m75-27h73m29 1h66m-52 6h42m-27 6h24m-32 9h22m-4 6h20m170-23h96' fill='none' stroke='%23ffad47' stroke-width='2.4'/>\
+            <path d='M84 43h95m95 0h97M59 50h87m130 0h51M27 36h105m183 0h88' stroke='%23ffdc8a' stroke-width='1.6'/>\
+          </g>\
+        </defs>\
+        <path d='M0 0H3600V109H0Z' fill='url(%23sky)'/>\
+        <path d='M0 0H3600V84H0Z' fill='url(%23stars)'/>\
+        <path d='M0 106H3600V160H0Z' fill='url(%23water)'/>\
+        <g transform='translate(1800)'>\
+          <ellipse cy='62' rx='209' ry='102' fill='url(%23halo)'/>\
+          <g stroke='%23ffcb64' fill='none'>\
+            <circle cy='59' r='57' stroke-dasharray='1 4' stroke-width='3'/>\
+            <circle cy='59' r='52'/><circle cy='59' r='47' fill='url(%23silk)' stroke-width='2'/>\
+            <path d='M-110 61H-15M-127 67H-32M19 51H139M35 44H162' stroke='%23ff984f' stroke-width='2'/>\
+          </g>\
+          <use href='%23bank'/><use href='%23bank' transform='scale(-1 1)'/>\
+          <path d='M-1800 108H1800V160H-1800Z' fill='url(%23waves)'/>\
+          <path d='M-41 111H43M-32 117H29M-37 124H32M-18 130H45M-25 136H9M-8 143H19M-17 149H12M-9 156H4' stroke='%23ffe88b' stroke-width='3.5'/>\
+          <g stroke='%23ffd46b' stroke-width='2'>\
+            <path d='M-133 109Q-96 111-56 82Q0 45 56 82Q96 111 133 109V116H61Q0 51-61 116H-133Z' fill='%237b1522'/>\
+            <path d='M-122 101Q-96 101-56 73Q0 36 56 73Q96 101 122 101' fill='none' stroke='%23ffe98d'/>\
+            <path d='M-98 111v-17m23 13V82m20 16V68m23 20V57m21 27V51m22 33V51m21 37V57m23 41V68m20 39V82m23 29V94' stroke='%23f83918' stroke-width='4'/>\
+            <path d='M-117 115h52Q0 58 65 115h52M-98 94v-3m23-9v-3m20-11v-3m23-8v-3m21-3v-3m22 3v-3m21 9v-3m23 14v-3m20 17v-3m23 15v-3' fill='none' stroke='%23ffed90' stroke-width='3'/>\
+          </g>\
+          <path d='M-59 118Q0 169 59 118M-75 119Q0 180 75 119' fill='none' stroke='%23ffc75e' opacity='.66' stroke-width='2'/>\
+        </g>\
+      </svg>");
+
+    --koi-cranes: url("data:image/svg+xml,\
+      <svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 426 1280' stroke='%230d1935' stroke-width='2.6' stroke-linejoin='round'>\
+        <defs>\
+          <linearGradient id='feather'>\
+            <stop stop-color='%23011937'/><stop offset='.3' stop-color='%230c2134'/><stop offset='.33' stop-color='%23f8c77e'/>\
+            <stop offset='.44' stop-color='%23fff2bd'/><stop offset='1' stop-color='%23fff'/>\
+          </linearGradient>\
+          <g id='body'>\
+            <path d='M-55-4L-154 1L-133 4M-55-2L-140 9L-125 10' fill='none' stroke='%23ffd180' stroke-width='3'/>\
+            <path d='M-85 3L-74-3L-91-10L-43-10Q-7-24 16-6L33 1L14 7Q-25 20-63 3Z' fill='url(%23feather)'/>\
+            <path d='M0 1Q29-1 56-14Q73-27 84-13L126-7L84-5Q69 0 59-4Q28 11 0 9Z' fill='%23102235'/>\
+            <path d='M5 0Q38-5 55-15L70-19L60-9Q38 0 8 6' fill='%23fffde9' stroke='none'/>\
+            <path d='M61-18Q74-32 84-14L71-15Z' stroke='none' fill='%23ff2314'/><circle cx='76' cy='-11' r='2' fill='%23fff'/>\
+            <path d='M84-13L126-7L84-6Z' stroke='%23ffd180' fill='%23ffac3f'/>\
+          </g>\
+          <path id='w0' d='M-18-3C-20-33-43-66-67-70L-60-58Q-84-64-103-61L-81-49L-116-49L-87-35L-119-37L-90-24L-114-25Q-52 12 5-3Z'/>\
+          <path id='w1' d='M-18-3C-31-21-67-49-87-45L-72-35L-112-39L-92-29L-123-30L-104-19L-127-21L-105-11L-122-12Q-62 8 5-3Z'/>\
+          <path id='w2' d='M-18-3Q-50 0-93-10L-80-4L-118-11L-106-5L-132-5L-113 1L-136 2L-110 6L-128 8Q-62 15 5-3Z'/>\
+          <path id='w3' d='M-18-3C-27 15-59 16-87 24L-66 26L-106 33L-78 33L-118 43L-91 42L-107 50L-82 50L-94 55Q-29 42 5-3Z'/>\
+          <path id='w4' d='M-18-3Q-22 17-64 46L-43 39L-80 57L-53 52L-79 66L-56 63L-66 71L-46 67L-49 73Q-7 52 5-3Z'/>\
+          <path id='w5' d='M-18-3Q-18 18-50 53L-31 44L-59 67L-43 63L-52 72L-34 67L-39 74L-22 67L-26 73Q9 50 5-3Z'/>\
+          <path id='w6' d='M-18-3Q-56-2-76 14L-57 15L-101 27L-83 27L-119 40L-93 38L-114 49L-90 45L-106 53Q-30 34 5-3Z'/>\
+          <path id='w7' d='M-18-3C-29-35-60-56-86-54L-66-45L-102-50L-90-43L-118-43L-100-34L-128-35L-109-26L-120-27Q-61 14 5-3Z'/>\
+          <g id='c0'>\
+            <use href='%23w7' transform='translate(10 -4) scale(.81 .84)' fill='%23e3a158'/>\
+            <use href='%23body'/>\
+            <use href='%23w0' fill='url(%23feather)'/>\
+          </g>\
+          <g id='c1'>\
+            <use href='%23w0' transform='translate(10 -4) scale(.81 .84)' fill='%23e3a158'/>\
+            <use href='%23body'/>\
+            <use href='%23w1' fill='url(%23feather)'/>\
+          </g>\
+          <g id='c2'>\
+            <use href='%23w1' transform='translate(10 -4) scale(.81 .84)' fill='%23e3a158'/>\
+            <use href='%23body'/>\
+            <use href='%23w2' fill='url(%23feather)'/>\
+          </g>\
+          <g id='c3'>\
+            <use href='%23w2' transform='translate(10 -4) scale(.81 .84)' fill='%23e3a158'/>\
+            <use href='%23body'/>\
+            <use href='%23w3' fill='url(%23feather)'/>\
+          </g>\
+          <g id='c4'>\
+            <use href='%23w3' transform='translate(10 -4) scale(.81 .84)' fill='%23e3a158'/>\
+            <use href='%23body'/>\
+            <use href='%23w4' fill='url(%23feather)'/>\
+          </g>\
+          <g id='c5'>\
+            <use href='%23w4' transform='translate(10 -4) scale(.81 .84)' fill='%23e3a158'/>\
+            <use href='%23body'/>\
+            <use href='%23w5' fill='url(%23feather)'/>\
+          </g>\
+          <g id='c6'>\
+            <use href='%23w5' transform='translate(10 -4) scale(.81 .84)' fill='%23e3a158'/>\
+            <use href='%23body'/>\
+            <use href='%23w6' fill='url(%23feather)'/>\
+          </g>\
+          <g id='c7'>\
+            <use href='%23w6' transform='translate(10 -4) scale(.81 .84)' fill='%23e3a158'/>\
+            <use href='%23body'/>\
+            <use href='%23w7' fill='url(%23feather)'/>\
+          </g>\
+        </defs>\
+        <use href='%23c0' transform='translate(299 80) scale(.92)'/>\
+        <use href='%23c5' transform='translate(109 102) scale(.62)'/>\
+        <use href='%23c1' transform='translate(299 242) scale(.92)'/>\
+        <use href='%23c6' transform='translate(109 259) scale(.62)'/>\
+        <use href='%23c2' transform='translate(299 405) scale(.92)'/>\
+        <use href='%23c7' transform='translate(109 419) scale(.62)'/>\
+        <use href='%23c3' transform='translate(299 563) scale(.92)'/>\
+        <use href='%23c0' transform='translate(109 582) scale(.62)'/>\
+        <use href='%23c4' transform='translate(299 720) scale(.92)'/>\
+        <use href='%23c1' transform='translate(109 746) scale(.62)'/>\
+        <use href='%23c5' transform='translate(299 877) scale(.92)'/>\
+        <use href='%23c2' transform='translate(109 905) scale(.62)'/>\
+        <use href='%23c6' transform='translate(299 1035) scale(.92)'/>\
+        <use href='%23c3' transform='translate(109 1063) scale(.62)'/>\
+        <use href='%23c7' transform='translate(299 1197) scale(.92)'/>\
+        <use href='%23c4' transform='translate(109 1222) scale(.62)'/>\
+      </svg>");
+
+    --koi-dragon: url("data:image/svg+xml,\
+      <svg xmlns='http://www.w3.org/2000/svg' stroke-linecap='round' stroke-linejoin='round' viewBox='0 0 366 976'>\
+        <defs>\
+          <linearGradient id='fire' x2='0' y2='1'>\
+            <stop stop-color='%23fff49d'/><stop offset='.22' stop-color='%23ff9729'/>\
+            <stop offset='.52' stop-color='%23f42c11'/><stop offset='1' stop-color='%239d0618'/>\
+          </linearGradient>\
+          <radialGradient id='pearl'>\
+            <stop stop-color='%23fff'/><stop offset='.36' stop-color='%23fffaae'/>\
+            <stop offset='.45' stop-color='%23ffb322'/><stop offset='.55' stop-color='%23ff4811'/>\
+            <stop offset='1' stop-color='%23ff6716' stop-opacity='0'/>\
+          </radialGradient>\
+          <pattern id='scale' width='10' height='8' patternUnits='userSpaceOnUse' patternTransform='rotate(-24)'>\
+            <path d='M0 0Q5 8 10 0M-5 4Q0 12 5 4T15 4' fill='none' stroke='%23ffe790' stroke-width='1.5'/>\
+          </pattern>\
+          <path id='body' d='M38 53C80 90 67 9 123 25C174 39 169 105 231 48Q259 17 278 33L274 50C244 36 234 98 187 92C150 90 144 47 118 40C82 29 79 92 38 53Z'/>\
+          <g id='claw' stroke='%23ffdd69' stroke-width='2' fill='%23f14211'>\
+            <path d='M0 0Q10 31 25 16L41 24L51 18L45 26L56 29L44 31L50 40L39 32L33 38L35 29L16 26Q1 32-6 7'/>\
+            <path d='M-5 16L-21 22L-8 23L-17 31L2 26' fill='%23ff951a'/>\
+          </g>\
+          <path id='star' d='M0-7Q1-1 6 0Q1 1 0 7Q-1 1-6 0Q-1-1 0-7' fill='%23fff9bc'/>\
+          <g id='tail'>\
+            <path d='M52 63C31 62 36 46 11 38L28 39L7 17Q37 33 39 47L41 30Q51 45 52 63' fill='url(%23fire)' stroke='%23ffcf47' stroke-width='2'/>\
+          </g>\
+          <g id='spine'>\
+            <path d='M78 45L72 30L85 36L81 16L99 25L99 7L115 23L122 6L134 27L147 15L148 37L166 31L165 53L184 50L187 68L204 49L211 59L220 35L226 49L232 23L240 34L251 14L258 41L185 82L120 32Z' fill='url(%23fire)' stroke='%23ffcf47' stroke-width='2'/>\
+            <use href='%23body' stroke='%2349191d' stroke-width='7'/>\
+            <use href='%23body' fill='url(%23fire)' stroke='%23ffe67b' stroke-width='3.5'/>\
+            <use href='%23body' fill='url(%23scale)'/>\
+            <path d='M67 61Q85 53 97 39C115 24 138 44 151 61S191 105 227 66Q259 32 269 44' fill='none' stroke='%23ffdb6b' stroke-width='4'/>\
+          </g>\
+          <g id='head'>\
+            <path d='M256 44Q250 15 215 9L232 23L199 20Q207 32 236 33L210 42Q232 50 244 40L230 63L258 54L248 74L277 55L302 55L299 26Z' fill='url(%23fire)' stroke='%23ffe57f' stroke-width='2'/>\
+            <path d='M279 32L262 12L238 8L256 6L252 1L268 9L282 26M291 27L285 13L293 3L292 14L304 9Z' fill='%23fff6ab' stroke='%23faac32' stroke-width='2'/>\
+            <path d='M256 34Q276 14 298 29L308 42L320 38Q331 42 321 51L294 53L312 60L322 57Q318 77 290 67Q279 62 266 64L275 51L257 57L269 41L245 33Z' fill='url(%23fire)' stroke='%234b1214' stroke-width='5'/>\
+            <path d='M256 34Q276 14 298 29L308 42L320 38Q331 42 321 51L294 53L312 60L322 57Q318 77 290 67Q279 62 266 64L275 51L257 57L269 41L245 33Z' fill='url(%23fire)' stroke='%23ffd26a' stroke-width='2.5'/>\
+            <path d='M265 29L294 34Q308 45 287 45L280 38L271 39Z' fill='%23fffbce' stroke='%236d1015' stroke-width='2'/>\
+            <circle cx='292' cy='39' r='5' fill='%23102829'/><circle cx='294' cy='37' r='1.8' fill='%23fff'/>\
+            <path d='M306 52L312 60L315 51M283 57L280 74L294 65L293 79L307 68L303 87L319 69L319 82L326 60' fill='%23ffe17a' stroke='%23ffdf83' stroke-width='2'/>\
+            <path d='M317 44C290 15 337 4 345 18S322 37 332 20M317 49C291 99 243 59 260 83Q269 93 277 82M301 42L309 46L319 45' stroke='%23fff28e' fill='none' stroke-width='2'/>\
+            <ellipse cx='321' cy='43' rx='3' ry='1.8' fill='%23610c19'/>\
+          </g>\
+          <g id='pearl-star'>\
+            <circle cx='346' cy='47' r='20' fill='url(%23pearl)'/><use href='%23star' transform='translate(346 47) scale(1.9)'/>\
+          </g>\
+          <g id='trail'>\
+            <use href='%23star' x='19' y='68'/><use href='%23star' x='60' y='23'/><use href='%23star' x='98' y='76'/><use href='%23star' x='183' y='30'/><use href='%23star' x='346' y='76'/>\
+          </g>\
+        </defs>\
+        <g transform='translate(0 11)'>\
+          <use href='%23trail' opacity='0.65'/>\
+          <use href='%23pearl-star' y='-1'/>\
+          <g transform='translate(0 0) rotate(0 151 50)'>\
+            <use href='%23claw' transform='translate(107 31) rotate(28) scale(.79)'/>\
+            <use href='%23claw' transform='translate(222 58) rotate(-7)'/>\
+            <use href='%23tail' transform='rotate(0 48 60)'/>\
+            <use href='%23spine'/>\
+            <use href='%23head' transform='rotate(-4 265 41)'/>\
+          </g>\
+        </g>\
+        <g transform='translate(0 133)'>\
+          <use href='%23trail' opacity='0.85'/>\
+          <use href='%23pearl-star' y='-6'/>\
+          <g transform='translate(0 3) rotate(1 151 50)'>\
+            <use href='%23claw' transform='translate(107 31) rotate(36) scale(.79)'/>\
+            <use href='%23claw' transform='translate(222 58) rotate(-14)'/>\
+            <use href='%23tail' transform='rotate(8 48 60)'/>\
+            <use href='%23spine'/>\
+            <use href='%23head' transform='rotate(2 265 41)'/>\
+          </g>\
+        </g>\
+        <g transform='translate(0 255)'>\
+          <use href='%23trail' opacity='1'/>\
+          <use href='%23pearl-star' y='-8'/>\
+          <g transform='translate(0 4) rotate(2 151 50)'>\
+            <use href='%23claw' transform='translate(107 31) rotate(42) scale(.79)'/>\
+            <use href='%23claw' transform='translate(222 58) rotate(-17)'/>\
+            <use href='%23tail' transform='rotate(14 48 60)'/>\
+            <use href='%23spine'/>\
+            <use href='%23head' transform='rotate(5 265 41)'/>\
+          </g>\
+        </g>\
+        <g transform='translate(0 377)'>\
+          <use href='%23trail' opacity='0.85'/>\
+          <use href='%23pearl-star' y='-5'/>\
+          <g transform='translate(0 3) rotate(1 151 50)'>\
+            <use href='%23claw' transform='translate(107 31) rotate(36) scale(.79)'/>\
+            <use href='%23claw' transform='translate(222 58) rotate(-14)'/>\
+            <use href='%23tail' transform='rotate(10 48 60)'/>\
+            <use href='%23spine'/>\
+            <use href='%23head' transform='rotate(8 265 41)'/>\
+          </g>\
+        </g>\
+        <g transform='translate(0 499)'>\
+          <use href='%23trail' opacity='0.65'/>\
+          <use href='%23pearl-star' y='1'/>\
+          <g transform='translate(0 0) rotate(0 151 50)'>\
+            <use href='%23claw' transform='translate(107 31) rotate(28) scale(.79)'/>\
+            <use href='%23claw' transform='translate(222 58) rotate(-7)'/>\
+            <use href='%23tail' transform='rotate(0 48 60)'/>\
+            <use href='%23spine'/>\
+            <use href='%23head' transform='rotate(5 265 41)'/>\
+          </g>\
+        </g>\
+        <g transform='translate(0 621)'>\
+          <use href='%23trail' opacity='0.45'/>\
+          <use href='%23pearl-star' y='6'/>\
+          <g transform='translate(0 -3) rotate(-1 151 50)'>\
+            <use href='%23claw' transform='translate(107 31) rotate(20) scale(.79)'/>\
+            <use href='%23claw' transform='translate(222 58) rotate(0)'/>\
+            <use href='%23tail' transform='rotate(-10 48 60)'/>\
+            <use href='%23spine'/>\
+            <use href='%23head' transform='rotate(0 265 41)'/>\
+          </g>\
+        </g>\
+        <g transform='translate(0 743)'>\
+          <use href='%23trail' opacity='0.3'/>\
+          <use href='%23pearl-star' y='8'/>\
+          <g transform='translate(0 -4) rotate(-2 151 50)'>\
+            <use href='%23claw' transform='translate(107 31) rotate(15) scale(.79)'/>\
+            <use href='%23claw' transform='translate(222 58) rotate(3)'/>\
+            <use href='%23tail' transform='rotate(-14 48 60)'/>\
+            <use href='%23spine'/>\
+            <use href='%23head' transform='rotate(-6 265 41)'/>\
+          </g>\
+        </g>\
+        <g transform='translate(0 865)'>\
+          <use href='%23trail' opacity='0.45'/>\
+          <use href='%23pearl-star' y='5'/>\
+          <g transform='translate(0 -3) rotate(-1 151 50)'>\
+            <use href='%23claw' transform='translate(107 31) rotate(20) scale(.79)'/>\
+            <use href='%23claw' transform='translate(222 58) rotate(0)'/>\
+            <use href='%23tail' transform='rotate(-8 48 60)'/>\
+            <use href='%23spine'/>\
+            <use href='%23head' transform='rotate(-8 265 41)'/>\
+          </g>\
+        </g>\
+      </svg>");
+
+    --koi-burst: url("data:image/svg+xml,\
+      <svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 2280'>\
+        <defs>\
+          <radialGradient id='flare'>\
+            <stop stop-color='%23fff9b0'/><stop offset='.2' stop-color='%23ffaf2d'/>\
+            <stop offset='.5' stop-color='%23ff3424' stop-opacity='.78'/><stop offset='1' stop-color='%23eb223d' stop-opacity='0'/>\
+          </radialGradient>\
+          <g id='fan' stroke-linecap='round'>\
+            <path d='M0-8Q-3-24 0-43M9-10Q21-21 30-30M6-14L16-38M13-8L37-16' stroke='%23ff542a' stroke-width='4'/>\
+            <path d='M0-18Q-2-33 0-45M15-16L32-32M12-29L17-41M28-12L40-17' stroke='%23ffdf54' stroke-width='2'/>\
+            <path d='M7-28L9-40M18-25L25-38M26-19L37-26M31-6L45-9' stroke='%23fff5ab' stroke-width='1.6'/>\
+            <path d='M0-55L2-49L6-47L2-46L0-40L-2-46L-6-47L-2-49M33-39L38-33L32-29L29-34' fill='%23fffbd1'/>\
+            <circle cx='17' cy='-42' r='3' fill='%23fff'/><circle cx='41' cy='-17' r='3' fill='%23ffd493'/>\
+          </g>\
+          <g id='bloom'>\
+            <circle r='59' fill='url(%23flare)'/>\
+            <use href='%23fan'/><use href='%23fan' transform='rotate(90)'/>\
+            <use href='%23fan' transform='rotate(180)'/><use href='%23fan' transform='rotate(270)'/>\
+          </g>\
+          <g id='dust'>\
+            <path d='M-43-14l2 4M-38-31l1 3M-18-38l1 4M4-40v5M21-34v3M35-25l-1 4M45-8v4M40 9v4M28 27v4M16 22v2M-8 25v4M-18 30v4M-33 17v5M-24 1v2M23-10v2M-14-21v3' stroke='%23ffdc63' stroke-linecap='round' stroke-width='3'/>\
+          </g>\
+          <g id='rocket'>\
+            <path d='M0 0Q1 17-10 32' stroke='%23ff9329' stroke-width='3' fill='none'/>\
+            <circle r='9' fill='url(%23flare)'/><circle r='4' fill='%23fff8b3'/>\
+          </g>\
+        </defs>\
+        <use href='%23rocket' transform='translate(50 214) scale(.7)'/>\
+        <use href='%23rocket' transform='translate(57 316)'/>\
+        <use href='%23rocket' transform='translate(60 416)'/>\
+        <use href='%23bloom' transform='translate(60 534) scale(.19)'/>\
+        <use href='%23bloom' transform='translate(60 654) scale(.44)'/>\
+        <use href='%23bloom' transform='translate(60 774) scale(.65)'/>\
+        <use href='%23bloom' transform='translate(60 895) scale(.8)'/>\
+        <use href='%23bloom' transform='translate(60 1016) scale(.9)'/>\
+        <use href='%23bloom' transform='translate(60 1138) scale(.97)'/>\
+        <use href='%23bloom' transform='translate(60 1260)' opacity='.8'/>\
+        <use href='%23bloom' transform='translate(60 1383)' opacity='.54'/>\
+        <use href='%23dust' x='60' y='1385'/>\
+        <use href='%23bloom' transform='translate(60 1504)' opacity='.26'/>\
+        <use href='%23dust' x='60' y='1510'/>\
+        <use href='%23dust' x='60' y='1636' opacity='.9'/>\
+        <use href='%23dust' x='60' y='1763' opacity='.72'/>\
+        <use href='%23dust' x='60' y='1892' opacity='.5'/>\
+        <use href='%23dust' x='60' y='2020' opacity='.28'/>\
+        <use href='%23dust' x='60' y='2143' opacity='.1'/>\
+      </svg>");
+
+    --koi-petals: url("data:image/svg+xml,\
+      <svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 380 100' preserveAspectRatio='none'>\
+        <defs>\
+          <linearGradient id='rose'>\
+            <stop stop-color='%23ff1746'/><stop offset='1' stop-color='%23ffb1a0'/>\
+          </linearGradient>\
+          <path id='petal' d='M-11 5Q-5-12 12-5L7-1L11 1Q4 10-11 5Z' fill='url(%23rose)' stroke='%23ffe39f' stroke-width='1.6'/>\
+          <path id='glint' d='M0-8Q1-1 6 0Q1 1 0 8Q-1 1-6 0Q-1-1 0-8' fill='%23fff7af'/>\
+          <g id='flower'>\
+            <use href='%23petal' transform='rotate(25) translate(10)'/>\
+            <use href='%23petal' transform='rotate(97) translate(10)'/>\
+            <use href='%23petal' transform='rotate(169) translate(10)'/>\
+            <use href='%23petal' transform='rotate(241) translate(10)'/>\
+            <use href='%23petal' transform='rotate(313) translate(10)'/>\
+            <circle r='5' fill='%23ffe46b'/>\
+          </g>\
+        </defs>\
+        <path d='M6 20Q59 65 152 30T283 35M50 80Q96 45 216 65T360 48' stroke='%23ffdb74' stroke-width='1.5' opacity='.72' fill='none'/>\
+        <use href='%23petal' transform='translate(24 32) rotate(57) scale(.65)'/>\
+        <use href='%23glint' x='53' y='70'/><use href='%23glint' x='103' y='37'/><use href='%23glint' x='175' y='23'/>\
+        <use href='%23flower' transform='translate(70 44) rotate(18) scale(.78)'/>\
+        <use href='%23petal' transform='translate(117 60) rotate(10)'/>\
+        <use href='%23petal' transform='translate(146 30) rotate(140) scale(.73)'/>\
+        <use href='%23petal' transform='translate(181 83) rotate(-28) scale(.74)'/>\
+        <use href='%23glint' x='209' y='63'/><use href='%23glint' x='282' y='33'/><use href='%23glint' x='364' y='47'/>\
+        <use href='%23flower' transform='translate(239 28) rotate(-10)'/>\
+        <use href='%23petal' transform='translate(280 72) rotate(-22)'/>\
+        <use href='%23petal' transform='translate(314 57) rotate(79) scale(.78)'/>\
+        <use href='%23petal' transform='translate(337 22) rotate(150) scale(.58)'/>\
+      </svg>");
+
+    --koi-corners: url("data:image/svg+xml,\
+      <svg xmlns='http://www.w3.org/2000/svg' width='100%25' height='100%25'>\
+        <defs>\
+          <path id='corner' d='M0 19V5Q0 0 5 0H19V5H6V11H11V1M0 19H5V11H0' stroke='%23c08d40' stroke-width='2' fill='none'/>\
+        </defs>\
+        <use href='%23corner' transform='translate(5 5) scale(.58)'/>\
+        <g style='transform:translateX(100%25)'><use href='%23corner' transform='scale(-1 1) translate(5 5) scale(.58)'/></g>\
+        <g style='transform:translateY(100%25)'><use href='%23corner' transform='scale(1 -1) translate(5 5) scale(.58)'/></g>\
+        <g style='transform:translate(100%25,100%25)'><use href='%23corner' transform='scale(-1) translate(5 5) scale(.58)'/></g>\
+      </svg>");
+
+    --koi-inlay: url("data:image/svg+xml,\
+      <svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 8 64'>\
+        <path d='M4 0V12L1 16L4 20V28L1 32L4 36V44L1 48L4 52V64M4 12L7 16L4 20M4 28L7 32L4 36M4 44L7 48L4 52' fill='none' stroke='%23c89043'/>\
+        <path d='M4 27L7 32L4 37L1 32Z' fill='%23e84417' stroke='%23ffd986'/>\
+      </svg>");
+
+    --koi-ascent: url("data:image/svg+xml,\
+      <svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 174 510'>\
+        <defs>\
+          <linearGradient id='gold' x2='.7' y2='1'>\
+            <stop stop-color='%23be7026'/>\
+            <stop offset='.3' stop-color='%23ffe59a'/>\
+            <stop offset='.54' stop-color='%23f7bf54'/>\
+            <stop offset='.76' stop-color='%23fff2ac'/>\
+            <stop offset='1' stop-color='%23be7322'/>\
+          </linearGradient>\
+          <linearGradient id='lacquer' x2='.85' y2='.38'>\
+            <stop stop-color='%23871a1b'/>\
+            <stop offset='.37' stop-color='%23f3361f'/>\
+            <stop offset='.58' stop-color='%23ff6426'/>\
+            <stop offset='.85' stop-color='%23dc2414'/>\
+            <stop offset='1' stop-color='%23a01118'/>\
+          </linearGradient>\
+          <pattern id='scales' width='13' height='10' patternUnits='userSpaceOnUse' patternTransform='rotate(-25)'>\
+            <path d='M0 0Q6.5 10 13 0M-6.5 5Q0 15 6.5 5Q13 15 19.5 5' stroke='%23ffe093' stroke-width='.85' fill='none'/>\
+          </pattern>\
+          <g id='carp' stroke='url(%23gold)' stroke-linejoin='round' stroke-linecap='round'>\
+            <g stroke-width='1.3' fill='var(--fish)'>\
+              <path d='M-42 6Q-17-12-22-42Q4-29-8-5M-4 18Q18 52 45 32L16 5'/>\
+              <path d='M73 51C68 77 76 89 49 97Q24 102 11 91Q19 90 25 81C40 65 53 86 73 51C64 68 30 52 34 70Q16 50 32 46Q44 41 57 50Q74 54 77 34Z'/>\
+              <path id='body' d='M-65-3C-55-14-25-25 7-17C49-8 42 63 72 44C49 86 23 18-1 19C-42 25-59 12-65 2L-69 0Z'/>\
+              <use href='%23body' fill='url(%23scales)'/>\
+              <path d='M-65-3Q-45-20-25-17Q-11-13-12 5Q-16 20-32 18Q-51 17-65 2L-69 0Z'/>\
+              <path d='M-31-14 C-21-6-20 8-30 15 M-58-6Q-74-8-79 5Q-83 14-89 9 M-59 6Q-67 18-81 14'/>\
+              <path d='M-23 10Q-25 39 7 44Q7 21-14 11Z'/>\
+            </g>\
+            <path d='M-23 10Q-15 27 4 40M-18 13L-2 37M-8 18L4 35M-24-17L-21-35M-17-16L-18-31M-13-16L-14-29M65 61Q55 84 35 85L18 92M65 63Q47 77 37 79M67 67Q60 88 37 92M61 56Q30 40 31 59M59 59Q36 49 31 64' fill='none' stroke='%23f5bd63'/>\
+            <path d='M-45-10Q-47 0-37 7Q-31 9-31 1Q-32-12-45-10M-16-12Q-1-21 8-11T-3 0Q-12-5-16-12M16 5Q17-8 26 2Q43 21 34 22Q24 24 16 5' fill='var(--spots)' stroke-width='1'/>\
+            <circle cx='-53' cy='-5' r='3.1' fill='%23161615'/>\
+            <circle cx='-53' cy='6' r='2.8' fill='%23161615'/>\
+            <path d='M-55-5h1m-1 11h1' stroke='%23ffedc3'/>\
+            <path d='M-10 6Q7-5 25 16L7 8 3 12Z' fill='var(--spots)'/>\
+          </g>\
+          <g id='ruyi' fill='%2318565a' stroke='url(%23gold)' stroke-width='1.15'>\
+            <path d='M0 33c35-1 41-12 62-12C42 8 67-7 77 8c-2-28 41-29 43-3 21-12 37 11 14 18 19 3 31-4 50-8-22 11-24 20-60 17-25 0-22-12-53-6C52 30 37 37 0 33Z'/>\
+            <path fill='none' d='M8 33c56 1 68-31 100-11 11 7 31 10 46 4M69 19C48 9 72-1 74 14m11-1C73-13 115-16 114 9c0 14-23 11-22-1 1-10 17-9 15 1-1 6-9 4-8 0M118 17c23 9 25-17 10-9-6 3-3 8 0 7'/>\
+          </g>\
+          <g id='star' fill='url(%23gold)'>\
+            <path d='M0-8Q1-1 6 0Q1 1 0 8Q-1 1-6 0Q-1-1 0-8'/>\
+          </g>\
+        </defs>\
+        <path d='M0 31C52 64 18 100 87 144S87 231 50 265S31 340 80 366S110 451 49 501' stroke='url(%23gold)' stroke-width='1.2' fill='none'/>\
+        <g fill='none' stroke='url(%23gold)' opacity='.8'>\
+          <circle cx='70' cy='196' r='99'/>\
+          <circle cx='70' cy='196' r='103' stroke-dasharray='2 5'/>\
+          <circle cx='116' cy='366' r='79'/>\
+          <circle cx='116' cy='366' r='85' stroke-dasharray='2 5'/>\
+          <path d='M5 95Q99 45 151 99M5 100Q99 50 151 104M5 105Q99 55 151 109'/>\
+          <circle cx='143' cy='125' r='4'/>\
+          <circle cx='130' cy='106' r='3'/>\
+          <circle cx='118' cy='120' r='7'/>\
+          <circle cx='99' cy='74' r='4'/>\
+          <circle cx='76' cy='382' r='5'/>\
+          <circle cx='54' cy='366' r='3'/>\
+          <circle cx='80' cy='359' r='7'/>\
+          <circle cx='111' cy='283' r='4'/>\
+        </g>\
+        <use href='%23ruyi' transform='translate(4 19) scale(.86 .89)'/>\
+        <use href='%23star' x='44' y='72'/>\
+        <use href='%23star' x='141' y='68'/>\
+        <use href='%23carp' style='--fish:url(%23lacquer);--spots:%23ffebac' transform='translate(92 205) rotate(113) scale(.88)'/>\
+        <use href='%23carp' style='--fish:%23ffdf93;--spots:%23bc251d' transform='translate(84 322) rotate(-72) scale(-.81 .81)'/>\
+        <use href='%23star' x='52' y='143'/>\
+        <use href='%23star' x='123' y='256'/>\
+        <use href='%23star' x='34' y='312'/>\
+        <use href='%23star' x='111' y='385'/>\
+        <use href='%23ruyi' transform='translate(164 411) scale(-.87 .76)'/>\
+        <use href='%23ruyi' transform='translate(6 448) scale(.66 .77)'/>\
+        <use href='%23star' x='143' y='485'/>\
+        <use href='%23star' x='63' y='403'/>\
+      </svg>");
+
+    --koi-palace: url("data:image/svg+xml,\
+      <svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1120 120'>\
+        <defs>\
+          <linearGradient id='gold' x2='.7' y2='1'>\
+            <stop stop-color='%23be7026'/>\
+            <stop offset='.3' stop-color='%23ffe59a'/>\
+            <stop offset='.54' stop-color='%23f7bf54'/>\
+            <stop offset='.76' stop-color='%23fff2ac'/>\
+            <stop offset='1' stop-color='%23be7322'/>\
+          </linearGradient>\
+          <g id='ruyi' fill='%2318565a' stroke='url(%23gold)' stroke-width='1.15'>\
+            <path d='M0 33c35-1 41-12 62-12C42 8 67-7 77 8c-2-28 41-29 43-3 21-12 37 11 14 18 19 3 31-4 50-8-22 11-24 20-60 17-25 0-22-12-53-6C52 30 37 37 0 33Z'/>\
+            <path fill='none' d='M8 33c56 1 68-31 100-11 11 7 31 10 46 4M69 19C48 9 72-1 74 14m11-1C73-13 115-16 114 9c0 14-23 11-22-1 1-10 17-9 15 1-1 6-9 4-8 0M118 17c23 9 25-17 10-9-6 3-3 8 0 7'/>\
+          </g>\
+          <g id='star' fill='url(%23gold)'>\
+            <path d='M0-8Q1-1 6 0Q1 1 0 8Q-1 1-6 0Q-1-1 0-8'/>\
+          </g>\
+          <linearGradient id='sky' x2='0' y2='1'>\
+            <stop stop-color='%23051c32'/>\
+            <stop offset='.55' stop-color='%2318505b'/>\
+            <stop offset='1' stop-color='%23ffbb54'/>\
+          </linearGradient>\
+          <radialGradient id='halo'>\
+            <stop stop-color='%23fff9a8'/>\
+            <stop offset='.4' stop-color='%23ff9732'/>\
+            <stop offset='1' stop-color='%23ed401b' stop-opacity='0'/>\
+          </radialGradient>\
+          <linearGradient id='sun' x2='0' y2='1'>\
+            <stop stop-color='%23ffdd61'/>\
+            <stop offset='.52' stop-color='%23ff6327'/>\
+            <stop offset='1' stop-color='%23e90800'/>\
+          </linearGradient>\
+          <linearGradient id='hill' x2='.15' y2='1'>\
+            <stop stop-color='%23179d92'/>\
+            <stop offset='1' stop-color='%23063141'/>\
+          </linearGradient>\
+          <g id='roof' stroke='url(%23gold)' stroke-linejoin='round'>\
+            <path d='M-23 0v-13h46V0' fill='%23c62712' stroke-width='2'/>\
+            <path d='M-17-1v-9h34v9Z' fill='%23ffb43f'/>\
+            <path d='M-13 0v-10M-6 0v-10M0 0v-10M6 0v-10M13 0v-10' stroke='%23761e17' stroke-width='3'/>\
+            <path d='M-17-24Q-33-12-50-23Q-45-12-31-9H31Q45-12 50-23Q33-12 17-24Z' stroke-width='2' fill='%23071c25'/>\
+            <path d='M-45-19Q0-9 45-19M-37-9v7m74-7v7' fill='none'/>\
+            <path d='M-37-6v5M37-6v5' stroke='%23ff6e25' stroke-width='4'/>\
+          </g>\
+          <g id='pagoda'>\
+            <use href='%23roof'/>\
+            <use href='%23roof' transform='translate(0 -20) scale(.82)'/>\
+            <use href='%23roof' transform='translate(0 -37) scale(.66)'/>\
+            <path d='M-19-51Q-3-55 0-68Q3-55 19-51ZM0-61v-14M-30 1H30' stroke='url(%23gold)' stroke-width='2' fill='%23a51710'/>\
+            <circle cy='-74' r='2' fill='%23ffe391'/>\
+          </g>\
+          <g id='crane' fill='%23ffefbf'>\
+            <path d='M-36 11L-13 4Q-8 2-8 0Q-17 0-26-13Q-12-8-8-8Q-4-8-1-1Q0-17 17-24L11-9Q6 0 0 1Q8 3 17-5Q22-9 30-3L21-4Q16 3 7 5L-10 6Z'/>\
+            <path d='M-20-8Q-25-13-31-23L-22-16L-24-21L-15-10Z M5-12L19-34L17-24L23-30L13-11Z' fill='%23071b25'/>\
+            <path d='M17-5Q20-11 23-6Z' fill='%23fc3720'/>\
+          </g>\
+          <g id='pine' fill='%23082a30' stroke-linecap='round'>\
+            <path d='M-1 0C9-14-8-18 4-29M1-11L-17-21M0-18L14-23' fill='none' stroke='%230c2525' stroke-width='4'/>\
+            <path d='M-28-19q5-9 13-6q7-5 12 5Q-15-17-28-19M2-21q2-8 8-7q11-4 15 5Z M-8-29q4-6 10-6q8-5 15 4Z' stroke='%23d2a461'/>\
+          </g>\
+          <g id='bank' stroke='url(%23gold)' stroke-linejoin='round'>\
+            <path d='M-8 46L45 19L92 48L163 6L221 41L253 25L284 55L341 40L387 65L424 60L493 88H-8' fill='%2329606b' stroke-width='1.1'/>\
+            <path d='M0 11L69 45L137 30L203 69L280 38L339 74L377 58L451 92H0Z' fill='url(%23hill)' stroke-width='1.4'/>\
+            <path d='M205 75L280 38L255 59L250 57L228 75M256 69L279 44L286 57L279 55L278 71M315 64L290 49L296 61M82 55L137 30L123 46L116 46L94 66M343 78L377 58L365 76' fill='%23004049' stroke-width='.8'/>\
+            <path d='M-5 42Q22 12 92 59L124 47L172 76L222 58L278 85L332 72L400 94H-5' fill='%2309333a' stroke-width='1.8'/>\
+            <use href='%23pine' transform='translate(145 62) scale(.85)'/>\
+            <use href='%23pine' transform='translate(199 74) scale(-.7 .7)'/>\
+            <use href='%23pine' transform='translate(331 74) scale(.65)'/>\
+            <use href='%23pagoda' transform='translate(91 57) scale(.6)'/>\
+          </g>\
+          <g id='waves' fill='none' stroke='url(%23gold)'>\
+            <path d='M-10 82Q52 40 164 78T365 91T552 96V140H-10Z' fill='%23006760'/>\
+            <path d='M0 91Q52 44 164 81T365 94T552 99M0 96Q52 49 164 85T365 98T552 103M0 101Q52 54 164 89T365 102T552 107M0 106Q52 59 164 93T365 106T552 111M0 111Q52 64 164 97T365 110T552 115'/>\
+            <path d='M0 111Q90 77 205 104T410 110T560 121V126H0Z' fill='%23002c3c' stroke-width='2'/>\
+            <path d='M0 116Q90 82 205 109T410 115T560 126M0 121Q90 87 205 114T410 120T560 131'/>\
+          </g>\
+        </defs>\
+        <path fill='url(%23sky)' d='M0 0H1120V120H0Z'/>\
+        <ellipse cx='560' cy='63' rx='219' ry='115' fill='url(%23halo)'/>\
+        <g fill='none' stroke='url(%23gold)'>\
+          <circle cx='560' cy='62' r='58'/>\
+          <circle cx='560' cy='62' r='54' stroke-width='3' stroke-dasharray='1 4'/>\
+          <circle cx='560' cy='62' r='50' fill='url(%23sun)' stroke-width='2'/>\
+          <path d='M0 56H450M650 56H1120M390 48H525M603 48H769M335 43H470M680 43H735M488 40H548M580 32H654'/>\
+        </g>\
+        <use href='%23bank'/>\
+        <use href='%23bank' transform='translate(1120 0) scale(-1 1)'/>\
+        <use href='%23ruyi' transform='translate(21 5) scale(1.31 .88)'/>\
+        <use href='%23ruyi' transform='translate(1065 15) scale(-1.32 .83)'/>\
+        <use href='%23ruyi' transform='translate(148 20) scale(1.2 .65)'/>\
+        <use href='%23ruyi' transform='translate(765 8) scale(1.04 .9)'/>\
+        <use href='%23star' x='192' y='16'/>\
+        <use href='%23star' x='361' y='24'/>\
+        <use href='%23star' x='459' y='11'/>\
+        <use href='%23star' x='832' y='18'/>\
+        <use href='%23star' x='708' y='14'/>\
+        <use href='%23star' x='1000' y='27'/>\
+        <use href='%23crane' transform='translate(429 32) rotate(11) scale(.91)'/>\
+        <use href='%23crane' transform='translate(386 43) rotate(-14) scale(.55)'/>\
+        <use href='%23crane' transform='translate(678 34) scale(-.94 .88) rotate(7)'/>\
+        <use href='%23crane' transform='translate(730 31) scale(-.52 .52)'/>\
+        <path d='M230 94Q312 73 367 79T525 69L573 75L644 65Q756 89 840 88L920 130H214Z' fill='url(%23hill)' stroke='url(%23gold)'/>\
+        <use href='%23pine' transform='translate(465 79) scale(-.95 .94)'/>\
+        <use href='%23pine' transform='translate(631 81) scale(.9)'/>\
+        <use href='%23pine' transform='translate(657 84) scale(.57)'/>\
+        <use href='%23pagoda' transform='translate(560 88)'/>\
+        <path d='M298 102L414 89Q444 75 485 80T555 87Q610 84 614 79T706 89L838 105Z' stroke='url(%23gold)' stroke-width='2' fill='%23052a34'/>\
+        <path d='M395 101H739M452 105H700M520 109H603M542 115H590' stroke='url(%23gold)' stroke-width='1.8'/>\
+        <use href='%23waves'/>\
+        <use href='%23waves' transform='translate(1120 0) scale(-1 1)'/>\
+        <use href='%23ruyi' transform='translate(51 90) scale(1.44 .9)'/>\
+        <use href='%23ruyi' transform='translate(1060 92) scale(-1.5 .79)'/>\
+        <use href='%23ruyi' transform='translate(274 59) scale(.9 .8)'/>\
+        <use href='%23ruyi' transform='translate(848 61) scale(-.92 .7)'/>\
+      </svg>");
+
+    --koi-lattice: url("data:image/svg+xml,\
+      <svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 42 42'>\
+        <path d='M0 0h42v42H0zM0 0l42 42m0-42L0 42M21 0l21 21-21 21L0 21zM10 21l11-11 11 11-11 11z' fill='none' stroke='%23c08d40' stroke-width='.8' opacity='.105'/>\
+      </svg>");
+
+    --koi-key: url("data:image/svg+xml,\
+      <svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 44 13'>\
+        <path d='M0 2h17v9H5V6h7m5 5h6V2h17v9H28V6h7m5 5h4' stroke='%23c08d40' stroke-width='1.1' fill='none'/>\
+      </svg>");
+
+    --koi-knot: url("data:image/svg+xml,\
+      <svg xmlns='http://www.w3.org/2000/svg' viewBox='-13 -13 26 26'>\
+        <path fill='none' stroke='%23c08d40' stroke-width='1.8' d='M0-12L12 0 0 12-12 0Z M-7-7H7V7H-7Z M0-5L5 0 0 5-5 0Z'/>\
+      </svg>");
+
+    --koi-peonies: url("data:image/svg+xml,\
+      <svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 250 135'>\
+        <defs>\
+          <linearGradient id='gold' x2='.7' y2='1'>\
+            <stop stop-color='%23be7026'/>\
+            <stop offset='.3' stop-color='%23ffe59a'/>\
+            <stop offset='.54' stop-color='%23f7bf54'/>\
+            <stop offset='.76' stop-color='%23fff2ac'/>\
+            <stop offset='1' stop-color='%23be7322'/>\
+          </linearGradient>\
+          <linearGradient id='lacquer' x2='.85' y2='.38'>\
+            <stop stop-color='%23871a1b'/>\
+            <stop offset='.37' stop-color='%23f3361f'/>\
+            <stop offset='.58' stop-color='%23ff6426'/>\
+            <stop offset='.85' stop-color='%23dc2414'/>\
+            <stop offset='1' stop-color='%23a01118'/>\
+          </linearGradient>\
+          <linearGradient id='jade' x2='.4' y2='.95'>\
+            <stop stop-color='%2335bf9e'/>\
+            <stop offset='.68' stop-color='%23067268'/>\
+            <stop offset='1' stop-color='%2301363a'/>\
+          </linearGradient>\
+          <g id='flower' stroke='url(%23gold)' stroke-width='1'>\
+            <g id='petal'>\
+              <path d='M0 2Q-28-10-18-27Q-13-34-10-41Q0-37 11-41Q14-32 20-29Q20-9 0 2' fill='url(%23lacquer)'/>\
+              <path d='M0 0Q-18-18-11-32M1-5Q9-12 9-34M0-10Q-5-26 2-36' fill='none' opacity='.66'/>\
+            </g>\
+            <use href='%23petal' transform='rotate(45)'/>\
+            <use href='%23petal' transform='rotate(90)'/>\
+            <use href='%23petal' transform='rotate(135)'/>\
+            <use href='%23petal' transform='rotate(180)'/>\
+            <use href='%23petal' transform='rotate(225)'/>\
+            <use href='%23petal' transform='rotate(270)'/>\
+            <use href='%23petal' transform='rotate(315)'/>\
+            <use href='%23petal' transform='rotate(20) scale(.58)'/>\
+            <use href='%23petal' transform='rotate(71.42) scale(.58)'/>\
+            <use href='%23petal' transform='rotate(122.85) scale(.58)'/>\
+            <use href='%23petal' transform='rotate(174.28) scale(.58)'/>\
+            <use href='%23petal' transform='rotate(225.71) scale(.58)'/>\
+            <use href='%23petal' transform='rotate(277.14) scale(.58)'/>\
+            <use href='%23petal' transform='rotate(328.57) scale(.58)'/>\
+            <circle r='8' fill='url(%23gold)'/>\
+            <circle r='5' fill='%23bd5120' stroke-dasharray='1.5 2' stroke-width='5'/>\
+          </g>\
+          <g id='leaf' stroke='url(%23gold)' fill='url(%23jade)'>\
+            <path d='M0 0 Q0-43 56-27 Q42 1 0 0Z'/>\
+            <path d='M0 0Q28-22 56-27M12-9l7-15M25-16l8-12M13-9l18-1M25-16l17-1' fill='none'/>\
+          </g>\
+          <g id='bloom'>\
+            <path d='M-140-32 Q-115-86-80-64 Q-52-50-93-32 Q-123-28-110-53 Q-96-64-91-50 Q-91-42-100-46 M-92-32 Q-55-32-10 10 M10 15 Q95-53 92-10 Q87 14 65 2 Q48-16 74-17 Q86-11 73-8 M61-18Q80-46 117-42 Q145-39 150-75' stroke='url(%23gold)' stroke-width='2' fill='none'/>\
+            <use href='%23leaf' transform='translate(-46 -23) rotate(-55) scale(.83)'/>\
+            <use href='%23leaf' transform='translate(-52 -24) scale(-.9 .9) rotate(50)'/>\
+            <use href='%23leaf' transform='translate(40 -6) rotate(-36) scale(1.17)'/>\
+            <use href='%23leaf' transform='translate(64 -15) rotate(54) scale(.89)'/>\
+            <use href='%23leaf' transform='translate(-80 -57) rotate(-39) scale(-.68 .68)'/>\
+            <use href='%23flower' transform='translate(-65 -30) scale(.64) rotate(20)'/>\
+            <use href='%23flower' transform='translate(98 -31) scale(.7) rotate(-10)'/>\
+            <use href='%23flower' transform='scale(1.35) rotate(16)'/>\
+          </g>\
+          <g id='star' fill='url(%23gold)'>\
+            <path d='M0-8Q1-1 6 0Q1 1 0 8Q-1 1-6 0Q-1-1 0-8'/>\
+          </g>\
+        </defs>\
+        <use href='%23bloom' transform='translate(119 112) rotate(-9) scale(1.13)'/>\
+        <use href='%23star' x='159' y='46'/>\
+        <use href='%23star' x='92' y='63'/>\
+      </svg>");
+
+    --koi-clouds: url("data:image/svg+xml,\
+      <svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 260 102'>\
+        <defs>\
+          <linearGradient id='gold' x2='.7' y2='1'>\
+            <stop stop-color='%23be7026'/>\
+            <stop offset='.3' stop-color='%23ffe59a'/>\
+            <stop offset='.54' stop-color='%23f7bf54'/>\
+            <stop offset='.76' stop-color='%23fff2ac'/>\
+            <stop offset='1' stop-color='%23be7322'/>\
+          </linearGradient>\
+          <linearGradient id='lacquer' x2='.85' y2='.38'>\
+            <stop stop-color='%23871a1b'/>\
+            <stop offset='.37' stop-color='%23f3361f'/>\
+            <stop offset='.58' stop-color='%23ff6426'/>\
+            <stop offset='.85' stop-color='%23dc2414'/>\
+            <stop offset='1' stop-color='%23a01118'/>\
+          </linearGradient>\
+          <g id='ruyi' fill='%2318565a' stroke='url(%23gold)' stroke-width='1.15'>\
+            <path d='M0 33c35-1 41-12 62-12C42 8 67-7 77 8c-2-28 41-29 43-3 21-12 37 11 14 18 19 3 31-4 50-8-22 11-24 20-60 17-25 0-22-12-53-6C52 30 37 37 0 33Z'/>\
+            <path fill='none' d='M8 33c56 1 68-31 100-11 11 7 31 10 46 4M69 19C48 9 72-1 74 14m11-1C73-13 115-16 114 9c0 14-23 11-22-1 1-10 17-9 15 1-1 6-9 4-8 0M118 17c23 9 25-17 10-9-6 3-3 8 0 7'/>\
+          </g>\
+          <g id='star' fill='url(%23gold)'>\
+            <path d='M0-8Q1-1 6 0Q1 1 0 8Q-1 1-6 0Q-1-1 0-8'/>\
+          </g>\
+        </defs>\
+        <circle cx='50' cy='0' r='54' fill='url(%23lacquer)' stroke='url(%23gold)' stroke-width='1.8'/>\
+        <circle cx='50' cy='0' r='59' fill='none' stroke='url(%23gold)'/>\
+        <use href='%23ruyi' transform='translate(214 20) scale(-1.15 1.1)'/>\
+        <use href='%23ruyi' transform='translate(-66 52) scale(.8)'/>\
+        <use href='%23star' x='147' y='47'/>\
+        <use href='%23star' x='245' y='31'/>\
+        <use href='%23star' x='22' y='91'/>\
+      </svg>");
+
+    --koi-lanterns: url("data:image/svg+xml,\
+      <svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 136 160'>\
+        <defs>\
+          <linearGradient id='gold' x2='.7' y2='1'>\
+            <stop stop-color='%23be7026'/>\
+            <stop offset='.3' stop-color='%23ffe59a'/>\
+            <stop offset='.54' stop-color='%23f7bf54'/>\
+            <stop offset='.76' stop-color='%23fff2ac'/>\
+            <stop offset='1' stop-color='%23be7322'/>\
+          </linearGradient>\
+          <linearGradient id='lacquer' x2='.85' y2='.38'>\
+            <stop stop-color='%23871a1b'/>\
+            <stop offset='.37' stop-color='%23f3361f'/>\
+            <stop offset='.58' stop-color='%23ff6426'/>\
+            <stop offset='.85' stop-color='%23dc2414'/>\
+            <stop offset='1' stop-color='%23a01118'/>\
+          </linearGradient>\
+          <g id='lamp' stroke='url(%23gold)' fill='none'>\
+            <path d='M0-110V-34M0 34v31' stroke-width='2'/>\
+            <path d='M-13-31Q-42-29-40 0 Q-38 27-13 32 H13 Q39 28 40 0 Q40-28 13-31Z' fill='url(%23lacquer)' stroke-width='1.5'/>\
+            <ellipse rx='29' ry='33' stroke='%23ffbd5f'/>\
+            <ellipse rx='12' ry='34' stroke='%23ffbd5f'/>\
+            <path d='M-35-18Q0-28 35-18M-37-14Q0-24 37-14M-35 18Q0 28 35 18M-37 14Q0 24 37 14'/>\
+            <path d='M-16-35H16V-29H-16ZM-15 29H15V35H-15Z' fill='%23a42217' stroke-width='2'/>\
+            <path d='M0-12L12 0 0 12-12 0Z M0-6L6 0 0 6-6 0Z' fill='%23a51a0c' stroke-width='1.8'/>\
+            <circle cy='43' r='4' fill='url(%23gold)'/>\
+            <path d='M-6 84L-4 53Q0 46 4 53L6 84Q0 87-6 84' fill='url(%23lacquer)'/>\
+            <path d='M-5 56H5M0 57V83'/>\
+          </g>\
+          <g id='star' fill='url(%23gold)'>\
+            <path d='M0-8Q1-1 6 0Q1 1 0 8Q-1 1-6 0Q-1-1 0-8'/>\
+          </g>\
+        </defs>\
+        <use href='%23lamp' transform='translate(40 32) scale(.56)'/>\
+        <use href='%23lamp' transform='translate(96 74) scale(.93)'/>\
+        <use href='%23star' x='57' y='98'/>\
+        <use href='%23star' x='117' y='140'/>\
+      </svg>");
+
+    --koi-pond: url("data:image/svg+xml,\
+      <svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 760 205' preserveAspectRatio='none'>\
+        <defs>\
+          <linearGradient id='gold' x2='.7' y2='1'>\
+            <stop stop-color='%23be7026'/>\
+            <stop offset='.3' stop-color='%23ffe59a'/>\
+            <stop offset='.54' stop-color='%23f7bf54'/>\
+            <stop offset='.76' stop-color='%23fff2ac'/>\
+            <stop offset='1' stop-color='%23be7322'/>\
+          </linearGradient>\
+          <linearGradient id='lacquer' x2='.85' y2='.38'>\
+            <stop stop-color='%23871a1b'/>\
+            <stop offset='.37' stop-color='%23f3361f'/>\
+            <stop offset='.58' stop-color='%23ff6426'/>\
+            <stop offset='.85' stop-color='%23dc2414'/>\
+            <stop offset='1' stop-color='%23a01118'/>\
+          </linearGradient>\
+          <pattern id='scales' width='13' height='10' patternUnits='userSpaceOnUse' patternTransform='rotate(-25)'>\
+            <path d='M0 0Q6.5 10 13 0M-6.5 5Q0 15 6.5 5Q13 15 19.5 5' stroke='%23ffe093' stroke-width='.85' fill='none'/>\
+          </pattern>\
+          <g id='carp' stroke='url(%23gold)' stroke-linejoin='round' stroke-linecap='round'>\
+            <g stroke-width='1.3' fill='var(--fish)'>\
+              <path d='M-42 6Q-17-12-22-42Q4-29-8-5M-4 18Q18 52 45 32L16 5'/>\
+              <path d='M73 51C68 77 76 89 49 97Q24 102 11 91Q19 90 25 81C40 65 53 86 73 51C64 68 30 52 34 70Q16 50 32 46Q44 41 57 50Q74 54 77 34Z'/>\
+              <path id='body' d='M-65-3C-55-14-25-25 7-17C49-8 42 63 72 44C49 86 23 18-1 19C-42 25-59 12-65 2L-69 0Z'/>\
+              <use href='%23body' fill='url(%23scales)'/>\
+              <path d='M-65-3Q-45-20-25-17Q-11-13-12 5Q-16 20-32 18Q-51 17-65 2L-69 0Z'/>\
+              <path d='M-31-14 C-21-6-20 8-30 15 M-58-6Q-74-8-79 5Q-83 14-89 9 M-59 6Q-67 18-81 14'/>\
+              <path d='M-23 10Q-25 39 7 44Q7 21-14 11Z'/>\
+            </g>\
+            <path d='M-23 10Q-15 27 4 40M-18 13L-2 37M-8 18L4 35M-24-17L-21-35M-17-16L-18-31M-13-16L-14-29M65 61Q55 84 35 85L18 92M65 63Q47 77 37 79M67 67Q60 88 37 92M61 56Q30 40 31 59M59 59Q36 49 31 64' fill='none' stroke='%23f5bd63'/>\
+            <path d='M-45-10Q-47 0-37 7Q-31 9-31 1Q-32-12-45-10M-16-12Q-1-21 8-11T-3 0Q-12-5-16-12M16 5Q17-8 26 2Q43 21 34 22Q24 24 16 5' fill='var(--spots)' stroke-width='1'/>\
+            <circle cx='-53' cy='-5' r='3.1' fill='%23161615'/>\
+            <circle cx='-53' cy='6' r='2.8' fill='%23161615'/>\
+            <path d='M-55-5h1m-1 11h1' stroke='%23ffedc3'/>\
+            <path d='M-10 6Q7-5 25 16L7 8 3 12Z' fill='var(--spots)'/>\
+          </g>\
+          <g id='wave' fill='%23125157' stroke='url(%23gold)' stroke-width='1.1'>\
+            <path d='M-7 96C50 54 25-15 123 4C78 9 64 46 99 45C140 44 129 17 169 28C126 27 151 74 95 82Q25 92-7 96'/>\
+            <path d='M0 96Q24 82 49 29Q66 0 113 5M3 94Q29 78 55 29Q73 3 111 5M9 92Q37 72 61 27Q79 6 107 6M18 89Q42 73 66 28Q76 13 100 8M25 88Q53 71 71 29Q78 17 91 13M32 89Q63 70 74 34Q80 18 87 16' fill='none' opacity='.87'/>\
+            <path d='M25 92C74 66 65 22 101 45Q122 42 128 35Q116 52 86 49Q112 77 143 35Q124 79 85 56Q105 76 131 55Q97 83 77 62Q59 86 25 92Z' fill='%23188078'/>\
+          </g>\
+          <g id='star' fill='url(%23gold)'>\
+            <path d='M0-8Q1-1 6 0Q1 1 0 8Q-1 1-6 0Q-1-1 0-8'/>\
+          </g>\
+        </defs>\
+        <g stroke='url(%23gold)' stroke-width='1.2'>\
+          <path d='M-5 72C127 125 165 222 303 166S562 210 772 58V240H-5Z' fill='%23125157'/>\
+          <path d='M-5 80C127 132 165 229 303 173S562 217 772 65' fill='none' opacity='0.85'/>\
+          <path d='M-5 88C127 140 165 237 303 180S562 223 772 74' fill='none' opacity='0.81'/>\
+          <path d='M-5 96C127 148 165 245 303 187S562 229 772 83' fill='none' opacity='0.77'/>\
+          <path d='M-5 104C127 156 165 253 303 194S562 235 772 92' fill='none' opacity='0.73'/>\
+          <path d='M-5 112C127 164 165 261 303 201S562 241 772 101' fill='none' opacity='0.69'/>\
+          <path d='M-5 120C127 172 165 269 303 208S562 247 772 110' fill='none' opacity='0.65'/>\
+          <path d='M-5 128C127 180 165 277 303 215S562 253 772 119' fill='none' opacity='0.62'/>\
+          <path d='M-5 136C127 188 165 285 303 222S562 259 772 128' fill='none' opacity='0.58'/>\
+          <path d='M-5 144C127 196 165 293 303 229S562 265 772 137' fill='none' opacity='0.54'/>\
+          <path d='M-5 152C127 204 165 301 303 236S562 271 772 146' fill='none' opacity='0.50'/>\
+          <path d='M-5 160C127 212 165 309 303 243S562 277 772 155' fill='none' opacity='0.47'/>\
+          <path d='M-5 168C127 220 165 317 303 250S562 283 772 164' fill='none' opacity='0.43'/>\
+          <path d='M-5 176C127 228 165 325 303 257S562 289 772 173' fill='none' opacity='0.39'/>\
+          <path d='M-5 184C127 236 165 333 303 264S562 295 772 182' fill='none' opacity='0.35'/>\
+        </g>\
+        <use href='%23wave' transform='translate(-54 62) rotate(15) scale(1.45)'/>\
+        <use href='%23wave' transform='translate(113 141) rotate(10)'/>\
+        <use href='%23wave' transform='translate(844 55) scale(-1.53 1.6)'/>\
+        <use href='%23wave' transform='translate(784 127) scale(-1.24 1.11)'/>\
+        <use href='%23carp' style='--fish:%23ffe5a1;--spots:%23dc311e' transform='translate(188 142) scale(-1.07 1.07) rotate(14)'/>\
+        <use href='%23carp' style='--fish:url(%23lacquer);--spots:%23ffdd99' transform='translate(568 113) rotate(-18) scale(1.34)'/>\
+        <use href='%23star' x='655' y='44'/>\
+        <use href='%23star' x='408' y='119'/>\
+        <use href='%23star' x='315' y='153'/>\
+        <use href='%23star' x='252' y='101'/>\
+        <use href='%23star' x='92' y='81'/>\
+        <g stroke='url(%23gold)' fill='none'>\
+          <circle cx='447' cy='105' r='4'/>\
+          <circle cx='425' cy='113' r='2'/>\
+          <circle cx='434' cy='94' r='6'/>\
+          <circle cx='288' cy='127' r='5'/>\
+          <circle cx='280' cy='119' r='2'/>\
+          <circle cx='103' cy='60' r='3'/>\
+          <circle cx='684' cy='65' r='4'/>\
+          <circle cx='672' cy='79' r='2'/>\
+          <circle cx='316' cy='135' r='3'/>\
+          <circle cx='343' cy='128' r='5'/>\
+          <circle cx='353' cy='115' r='2'/>\
+        </g>\
+      </svg>");
+  }
+}
+
+/* Only the painted strip moves. Leave Glow's ::after focus ring, BB's
+   editor and the size of the composer alone. The two axes let the petals
+   cross a fireworks display without restarting it when the editor blurs. */
+@media (forced-colors: none) and (prefers-contrast: no-preference) and (prefers-reduced-motion: no-preference) {
+  html.jb-flow-shell.jf-glow :is([data-thread-window], [data-testid="root-compose-compact-home"])
+    form[data-promptbox]::before {
+    background:
+      var(--koi-petals) -100% center / 48% 100% no-repeat,
+      var(--koi-burst) 23% top / auto 1900% no-repeat,
+      var(--koi-burst) 77% top / auto 1900% no-repeat,
+      var(--koi-burst) 42% top / auto 1900% no-repeat,
+      var(--koi-landscape);
+    animation: jf-koi-fireworks 2.25s steps(6), var(--koi-breeze, none);
+  }
+  html.jb-flow-shell.jf-glow form[data-promptbox]:has([contenteditable="true"]:focus) {
+    --koi-breeze: jf-koi-petals 2.4s ease-in-out;
+  }
+
+  /* The two cranes flap out of phase. Step through eight poses on
+     the vertical axis while the flock crosses the river smoothly. */
+  html.jb-flow-shell.jf-glow [data-thread-window]
+    [data-app-composer]:has(.jf-thread-control-toggle[aria-expanded="true"]) form[data-promptbox]::before {
+    background: var(--koi-flock);
+    animation: jf-koi-crossing 4.8s linear, jf-koi-wings .8s steps(8, jump-none) 6;
+  }
+  @keyframes jf-koi-crossing {
+    from { background-position-x: -100%, 98%, left, center; }
+    to   { background-position-x: 200%, 98%, left, center; }
+  }
+  @keyframes jf-koi-wings {
+    from { background-position-y: 0%, top, bottom, center; }
+    to   { background-position-y: 100%, top, bottom, center; }
+  }
+
+  /* Run a bead of light along the lower edge without moving the button
+     or covering its label. The global workspace owns its own ::before. */
+  html.jb-flow-shell.jf-glow .jf-thread-control-toggle[aria-expanded="true"] {
+    position: relative;
+  }
+  html.jb-flow-shell.jf-glow :is(.jf-workspace-tabs button[aria-selected="true"], .jf-thread-control-toggle[aria-expanded="true"])::after {
+    content: var(--koi-art-content);
+    position: absolute;
+    pointer-events: none;
+    inset: auto 3px 0;
+    height: 5px;
+    background: var(--koi-spark);
+    animation: jf-koi-spark .82s ease-out;
+  }
+  @keyframes jf-koi-spark {
+    from { background-position-x: -100%; }
+    to   { background-position-x: 200%; }
+  }
+
+  /* The monitor stays mounted behind the compact status toggle. Scope
+     activity to this composer, even when two threads are side by side.
+     Stop/Send buttons change on every draft, including during a run. */
+  html.jb-flow-shell.jf-glow [data-thread-window]
+    [data-app-composer]:has(.jf-live-card[data-active="true"]) form[data-promptbox]::before {
+    background:
+      var(--koi-dragon) -100% top / auto 800% no-repeat,
+      var(--koi-petals) -100% center / 48% 100% no-repeat,
+      var(--koi-landscape);
+    animation: jf-koi-flight 3.6s linear, jf-koi-dance .9s steps(8, jump-none) 4;
+  }
+
+  @keyframes jf-koi-flight {
+    from { background-position-x: -95%, -126%, 98%, left, center; }
+    to   { background-position-x: 195%, 189%, 98%, left, center; }
+  }
+  /* The dragon has eight articulated poses. Advance those vertically
+     while the horizontal flight glides smoothly across the painting. */
+  @keyframes jf-koi-dance {
+    from { background-position-y: 0%, center, top, bottom, center; }
+    to   { background-position-y: 100%, center, top, bottom, center; }
+  }
+  @keyframes jf-koi-petals {
+    from { background-position-x: -100%, 23%, 77%, 42%, 98%, left, center; }
+    to   { background-position-x: 200%, 23%, 77%, 42%, 98%, left, center; }
+  }
+  /* Three copies of a 19-frame strip. Each 20% interval advances
+     a live burst by six frames. Both ends are clear sky. */
+  @keyframes jf-koi-fireworks {
+    0%   { background-position-y: center, 0%, 0%, 0%, top, bottom, center; }
+    20%  { background-position-y: center, 33.333333%, 0%, 0%, top, bottom, center; }
+    40%  { background-position-y: center, 66.666667%, 33.333333%, 0%, top, bottom, center; }
+    60%  { background-position-y: center, 100%, 66.666667%, 33.333333%, top, bottom, center; }
+    80%  { background-position-y: center, 100%, 100%, 66.666667%, top, bottom, center; }
+    100% { background-position-y: center, 100%, 100%, 100%, top, bottom, center; }
+  }
+}
+
+/* Some WebKit versions treat even a negated, unsupported media feature as
+   false. Opt out only on an explicit request for reduced transparency. */
+@media (prefers-reduced-transparency: reduce) {
+  html.jb-flow-shell.jf-glow {
+    --koi-art-content: none;
+    --koi-spacer: 0px;
+    --koi-control-space: 0px;
+    --koi-heading-space: 0px;
+    --koi-ascent: none;
+    --koi-inlay: none;
+    --koi-river: none;
+    --koi-cranes: none;
+    --koi-dragon: none;
+    --koi-burst: none;
+    --koi-petals: none;
+    --koi-corners: none;
+    --koi-key: none;
+    --koi-knot: none;
+    --koi-lattice: none;
+    --koi-palace: none;
+    --koi-pond: none;
+    --koi-clouds: none;
+    --koi-lanterns: none;
+    --koi-peonies: none;
+    --jf-surface-border: var(--border);
+  }
+}
