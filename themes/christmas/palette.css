@@ -1,0 +1,66 @@
+/* North Pole Express · mulled cranberry, candle wax, midnight pine. */
+:root,
+.light {
+  --canvas: #fff8e8;
+  --ink: #1c302b;
+  --primary: #ae1030;
+  --primary-foreground: #fffcf3;
+  --sidebar: #e0eee0;
+  --card: #fffdfa;
+  --popover: #fffffa;
+  --surface-recessed-solid: #efeadc;
+  --surface-scrim: #fff8e8f2;
+  --muted-foreground: #445c52;
+  --subtle-foreground: #576358;
+  --readback-foreground: #49564e;
+  --art-accent: #9b1129;
+  --art-wire: #b27627;
+  --border: color-mix(in oklch, var(--art-wire) 40%, var(--canvas));
+  --border-hairline: color-mix(in oklch, var(--art-wire) 27%, var(--canvas));
+  --border-seam: color-mix(in oklch, var(--art-wire) 54%, var(--canvas));
+  --sidebar-border: var(--border-seam);
+  --sidebar-accent: color-mix(in oklch, var(--ink) 7%, var(--sidebar));
+  --input: color-mix(in oklch, var(--art-accent) 52%, var(--canvas));
+  --timeline-accent: var(--primary);
+  --destructive: #ac0b31;
+  --destructive-foreground: white;
+  --destructive-text: #a50d2f;
+  --warning: #a44d05;
+  --warning-text: #854200;
+  --attention: #f4902d;
+  --success: #076341;
+  --diff-added: var(--success);
+  --diff-removed: var(--destructive-text);
+  --pr-merged: #7e2d71;
+  --file-accent: #075b58;
+  --jf-theme-accent-2: #116c4e;
+  --jf-theme-ambient: #fc8523;
+  --jf-theme-ambient-2: #389459;
+}
+.dark {
+  --canvas: #081d22;
+  --ink: #fff5db;
+  --primary: #ffce77;
+  --primary-foreground: #44141e;
+  --sidebar: #102f28;
+  --card: #102b32;
+  --popover: #143337;
+  --surface-recessed-solid: #08171e;
+  --surface-scrim: #081d22f2;
+  --muted-foreground: #c9dcd1;
+  --subtle-foreground: #a8beb6;
+  --readback-foreground: #c7d3ca;
+  --art-accent: #ffdc91;
+  --art-wire: #c69245;
+  --destructive: #af133a;
+  --destructive-text: #ff9d9e;
+  --warning: #e89444;
+  --warning-text: #ffc480;
+  --attention: #ffac58;
+  --success: #79f5ad;
+  --pr-merged: #ffbafa;
+  --file-accent: #82ece9;
+  --jf-theme-accent-2: #ff6375;
+  --jf-theme-ambient: #e21d38;
+  --jf-theme-ambient-2: #13a26a;
+}

@@ -1,0 +1,19 @@
+<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 172 154' stroke-linejoin='round' stroke-linecap='round'>
+  <defs>
+    <linearGradient id='gold' x2='0' y2='1'><stop offset='0.00' stop-color='#fffbc4'/><stop offset='0.33' stop-color='#ffb52a'/><stop offset='0.67' stop-color='#fff5ac'/><stop offset='1.00' stop-color='#ce7510'/></linearGradient>
+    <path id='flare' d='M0-12Q1 0 10 0Q1 1 0 12Q-1 1-10 0Q-1-1 0-12' fill='#fffbe3'/>
+  </defs>
+  <g transform='translate(86 79)'><g stroke='#4a132b' stroke-width='3' fill='#fffced'>
+    <circle cx='-43' cy='-33' r='20'/><circle cx='43' cy='-33' r='20'/>
+    <ellipse rx='54' ry='51'/>
+    <ellipse cy='15' rx='26' ry='20' fill='#f2d8bc'/>
+    <ellipse cy='6' rx='13' ry='8' fill='#161a35'/>
+    <path d='M0 13V21M-15 19Q0 28 15 19' fill='none'/>
+    <circle cx='-23' cy='-9' r='5' fill='#151936'/><circle cx='23' cy='-9' r='5' fill='#151936'/>
+    <path d='M-45 30Q0 53 45 30L48 48Q0 70-48 48Z' fill='#e41838'/>
+    <path d='M-41 40L42 41' stroke='#ffd588' stroke-dasharray='6 9' stroke-width='7'/>
+    <path d='M-38-32Q0-95 38-32Z' fill='#0d9188'/>
+    <circle cy='-62' r='12'/>
+  </g>
+  <use href='#flare' transform='translate(-61 -30) rotate(0) scale(0.68)'/><use href='#flare' transform='translate(62 6) rotate(0) scale(0.75)'/></g>
+</svg>

@@ -1,0 +1,74 @@
+<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 174 510'>
+  <defs>
+    <linearGradient id='gold' x2='.7' y2='1'>
+      <stop stop-color='#be7026'/>
+      <stop offset='.3' stop-color='#ffe59a'/>
+      <stop offset='.54' stop-color='#f7bf54'/>
+      <stop offset='.76' stop-color='#fff2ac'/>
+      <stop offset='1' stop-color='#be7322'/>
+    </linearGradient>
+    <linearGradient id='lacquer' x2='.85' y2='.38'>
+      <stop stop-color='#871a1b'/>
+      <stop offset='.37' stop-color='#f3361f'/>
+      <stop offset='.58' stop-color='#ff6426'/>
+      <stop offset='.85' stop-color='#dc2414'/>
+      <stop offset='1' stop-color='#a01118'/>
+    </linearGradient>
+    <pattern id='scales' width='13' height='10' patternUnits='userSpaceOnUse' patternTransform='rotate(-25)'>
+      <path d='M0 0Q6.5 10 13 0M-6.5 5Q0 15 6.5 5Q13 15 19.5 5' stroke='#ffe093' stroke-width='.85' fill='none'/>
+    </pattern>
+    <g id='carp' stroke='url(#gold)' stroke-linejoin='round' stroke-linecap='round'>
+      <g stroke-width='1.3' fill='var(--fish)'>
+        <path d='M-42 6Q-17-12-22-42Q4-29-8-5M-4 18Q18 52 45 32L16 5'/>
+        <path d='M73 51C68 77 76 89 49 97Q24 102 11 91Q19 90 25 81C40 65 53 86 73 51C64 68 30 52 34 70Q16 50 32 46Q44 41 57 50Q74 54 77 34Z'/>
+        <path id='body' d='M-65-3C-55-14-25-25 7-17C49-8 42 63 72 44C49 86 23 18-1 19C-42 25-59 12-65 2L-69 0Z'/>
+        <use href='#body' fill='url(#scales)'/>
+        <path d='M-65-3Q-45-20-25-17Q-11-13-12 5Q-16 20-32 18Q-51 17-65 2L-69 0Z'/>
+        <path d='M-31-14 C-21-6-20 8-30 15 M-58-6Q-74-8-79 5Q-83 14-89 9 M-59 6Q-67 18-81 14'/>
+        <path d='M-23 10Q-25 39 7 44Q7 21-14 11Z'/>
+      </g>
+      <path d='M-23 10Q-15 27 4 40M-18 13L-2 37M-8 18L4 35M-24-17L-21-35M-17-16L-18-31M-13-16L-14-29M65 61Q55 84 35 85L18 92M65 63Q47 77 37 79M67 67Q60 88 37 92M61 56Q30 40 31 59M59 59Q36 49 31 64' fill='none' stroke='#f5bd63'/>
+      <path d='M-45-10Q-47 0-37 7Q-31 9-31 1Q-32-12-45-10M-16-12Q-1-21 8-11T-3 0Q-12-5-16-12M16 5Q17-8 26 2Q43 21 34 22Q24 24 16 5' fill='var(--spots)' stroke-width='1'/>
+      <circle cx='-53' cy='-5' r='3.1' fill='#161615'/>
+      <circle cx='-53' cy='6' r='2.8' fill='#161615'/>
+      <path d='M-55-5h1m-1 11h1' stroke='#ffedc3'/>
+      <path d='M-10 6Q7-5 25 16L7 8 3 12Z' fill='var(--spots)'/>
+    </g>
+    <g id='ruyi' fill='#18565a' stroke='url(#gold)' stroke-width='1.15'>
+      <path d='M0 33c35-1 41-12 62-12C42 8 67-7 77 8c-2-28 41-29 43-3 21-12 37 11 14 18 19 3 31-4 50-8-22 11-24 20-60 17-25 0-22-12-53-6C52 30 37 37 0 33Z'/>
+      <path fill='none' d='M8 33c56 1 68-31 100-11 11 7 31 10 46 4M69 19C48 9 72-1 74 14m11-1C73-13 115-16 114 9c0 14-23 11-22-1 1-10 17-9 15 1-1 6-9 4-8 0M118 17c23 9 25-17 10-9-6 3-3 8 0 7'/>
+    </g>
+    <g id='star' fill='url(#gold)'>
+      <path d='M0-8Q1-1 6 0Q1 1 0 8Q-1 1-6 0Q-1-1 0-8'/>
+    </g>
+  </defs>
+  <path d='M0 31C52 64 18 100 87 144S87 231 50 265S31 340 80 366S110 451 49 501' stroke='url(#gold)' stroke-width='1.2' fill='none'/>
+  <g fill='none' stroke='url(#gold)' opacity='.8'>
+    <circle cx='70' cy='196' r='99'/>
+    <circle cx='70' cy='196' r='103' stroke-dasharray='2 5'/>
+    <circle cx='116' cy='366' r='79'/>
+    <circle cx='116' cy='366' r='85' stroke-dasharray='2 5'/>
+    <path d='M5 95Q99 45 151 99M5 100Q99 50 151 104M5 105Q99 55 151 109'/>
+    <circle cx='143' cy='125' r='4'/>
+    <circle cx='130' cy='106' r='3'/>
+    <circle cx='118' cy='120' r='7'/>
+    <circle cx='99' cy='74' r='4'/>
+    <circle cx='76' cy='382' r='5'/>
+    <circle cx='54' cy='366' r='3'/>
+    <circle cx='80' cy='359' r='7'/>
+    <circle cx='111' cy='283' r='4'/>
+  </g>
+  <use href='#ruyi' transform='translate(4 19) scale(.86 .89)'/>
+  <use href='#star' x='44' y='72'/>
+  <use href='#star' x='141' y='68'/>
+  <use href='#carp' style='--fish:url(#lacquer);--spots:#ffebac' transform='translate(92 205) rotate(113) scale(.88)'/>
+  <use href='#carp' style='--fish:#ffdf93;--spots:#bc251d' transform='translate(84 322) rotate(-72) scale(-.81 .81)'/>
+  <use href='#star' x='52' y='143'/>
+  <use href='#star' x='123' y='256'/>
+  <use href='#star' x='34' y='312'/>
+  <use href='#star' x='111' y='385'/>
+  <use href='#ruyi' transform='translate(164 411) scale(-.87 .76)'/>
+  <use href='#ruyi' transform='translate(6 448) scale(.66 .77)'/>
+  <use href='#star' x='143' y='485'/>
+  <use href='#star' x='63' y='403'/>
+</svg>

@@ -1,0 +1,62 @@
+<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 178 492' >
+<defs>
+    <linearGradient id='gold' x2='.55' y2='1'>
+      <stop stop-color='#fff7b5'/><stop offset='.35' stop-color='#ffbe39'/>
+      <stop offset='.63' stop-color='#fff8aa'/><stop offset='1' stop-color='#d8750a'/>
+    </linearGradient>
+    <linearGradient id='red' x2='.75' y2='.7'>
+      <stop stop-color='#ff7053'/><stop offset='.38' stop-color='#ee1339'/><stop offset='.8' stop-color='#a70526'/><stop offset='1' stop-color='#640b29'/>
+    </linearGradient>
+    <radialGradient id='glow'>
+      <stop stop-color='#ffffdb'/><stop offset='.22' stop-color='#ffd772' stop-opacity='.97'/>
+      <stop offset='.55' stop-color='#ff9810' stop-opacity='.48'/><stop offset='1' stop-color='#ff8500' stop-opacity='0'/>
+    </radialGradient>
+    <g id='bulb'><circle r='12' fill='url(#glow)'/><circle r='2.5' fill='#fffadc'/></g>
+    <path id='star' d='M0-14L3-4L14-4L5 2L9 13L0 6L-9 13L-5 2L-14-4L-3-4Z' fill='url(#gold)' stroke='#ffed79'/>
+    <path id='spark' d='M0-11Q1-1 8 0Q1 1 0 11Q-1 1-8 0Q-1-1 0-11' fill='#fffdd1'/>
+    <linearGradient id='brass' x2='0' y2='1'>
+      <stop stop-color='#161930'/><stop offset='.21' stop-color='#68867d'/><stop offset='.48' stop-color='#043c35'/><stop offset='1' stop-color='#07282e'/>
+    </linearGradient>
+    <g id='guard' stroke='#401129' stroke-width='2.5' stroke-linejoin='round'>
+      <path d='M-28-22V-93H27V-22H2V-74H-3V-22Z' fill='#176360'/>
+      <path d='M-30-54H-2V0H-41Q-49-16-30-17ZM30-54H2V0H41Q49-16 30-17Z' fill='#161731'/>
+      <path d='M-30-50H-2M30-50H2M-30-15H-2M30-15H2' stroke='#ecae47' stroke-width='6'/>
+      <path d='M-38-95Q-65-76-54-65Q-41-54-39-75M38-95Q65-76 54-65Q41-54 39-75' fill='#ffcf92'/>
+      <path d='M-54-82V-146Q0-169 54-146V-82H33V-94H-33V-82Z' fill='url(#red)'/>
+      <path d='M-32-149H32V-91H-32Z' fill='url(#red)'/>
+      <path d='M-56-94H-33M33-94H56M-22-133H22M-22-120H22M-22-106H22M-54-147H-32M32-147H54' stroke='url(#gold)' stroke-width='7'/>
+      <path d='M-35-92H35V-78H-35Z' fill='#111b39'/><rect x='-12' y='-95' width='24' height='19' rx='3' fill='url(#gold)'/>
+      <path d='M-36-207Q-58-171-38-149H-23L0-125L23-149H38Q58-171 36-207' fill='#fff5db'/>
+      <rect x='-33' y='-216' width='66' height='69' rx='17' fill='#ffc98d'/>
+      <path d='M-15-163H15V-139H-15Z' fill='#fffde9'/><path d='M-15-150H15M-5-161V-141M5-161V-141' stroke-width='1.5'/>
+      <path d='M-29-193L-9-189M29-193L9-189' stroke-width='5'/>
+      <circle cx='-17' cy='-181' r='4'/><circle cx='17' cy='-181' r='4'/>
+      <path d='M0-171C-10-176-17-160-31-170Q-23-152 0-163Q23-152 31-170C17-160 10-176 0-171Z' fill='#181830'/>
+      <path d='M0-187L6-168H-6' fill='#ff744d'/>
+      <path d='M-35-203L-42-269H42L35-203Z' fill='url(#brass)'/>
+      <path d='M-42-267H42M-38-217H38' stroke='url(#gold)' stroke-width='9'/><use href='#star' x='0' y='-241'/>
+      <path d='M-43-211Q0-195 43-211V-201Q0-183-43-201Z' fill='#49142b'/>
+    </g>
+    <g id='ball'>
+      <path d='M0-120V-24' stroke='#ffc044' stroke-width='2'/>
+      <rect x='-7' y='-32' width='14' height='11' rx='2' fill='url(#gold)'/>
+      <circle r='26' fill='currentColor' stroke='#fdc65e' stroke-width='2'/>
+      <path d='M-25-4Q0 13 25-4M-21 13Q0 24 21 13' fill='none' stroke='url(#gold)' stroke-width='3'/>
+      <ellipse cx='-11' cy='-13' rx='7' ry='4' transform='rotate(-25 -11 -13)' fill='#fffccc' opacity='.8'/>
+      <use href='#spark' x='0' y='3'/>
+    </g>
+    <g id='gift' stroke='#4f2230' stroke-width='1.25' stroke-linejoin='round'>
+      <path d='M-20-28H20V0H-20Z' fill='currentColor'/><path d='M10-28H20V0H10Z' fill='#340c3e' opacity='.38'/>
+      <path d='M-22-34H22V-26H-22Z' fill='currentColor'/>
+      <path d='M-8-34H-1V0H-8Z' fill='url(#gold)' stroke='none'/>
+      <path d='M-4-34C-32-36-15-56-4-34C2-54 22-40-4-34Z' fill='none' stroke='#ffda65' stroke-width='3.6'/>
+    </g>
+  </defs>
+  <use href='#ball' x='32' y='39' color='#ce1032'/>
+  <use href='#ball' x='126' y='80' color='#098760'/>
+  <use href='#ball' transform='translate(68 112) scale(.69)' color='#de1d43'/>
+  <use href='#spark' x='151' y='143'/><use href='#star' x='21' y='198'/>
+  <use href='#guard' transform='translate(90 448) scale(1.14)'/>
+  <use href='#gift' transform='translate(39 481) scale(1.35)' color='#b30b2f'/>
+  <use href='#gift' x='75' y='489' color='#0e9171'/><use href='#gift' x='139' y='466' color='#aa2540'/>
+</svg>

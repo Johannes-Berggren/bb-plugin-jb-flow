@@ -1,0 +1,24 @@
+<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 260 100' >
+<defs>
+    <linearGradient id='gold' x2='.55' y2='1'>
+      <stop stop-color='#fff7b5'/><stop offset='.35' stop-color='#ffbe39'/>
+      <stop offset='.63' stop-color='#fff8aa'/><stop offset='1' stop-color='#d8750a'/>
+    </linearGradient>
+    <linearGradient id='red' x2='.75' y2='.7'>
+      <stop stop-color='#ff7053'/><stop offset='.38' stop-color='#ee1339'/><stop offset='.8' stop-color='#a70526'/><stop offset='1' stop-color='#640b29'/>
+    </linearGradient>
+    <radialGradient id='glow'>
+      <stop stop-color='#ffffdb'/><stop offset='.22' stop-color='#ffd772' stop-opacity='.97'/>
+      <stop offset='.55' stop-color='#ff9810' stop-opacity='.48'/><stop offset='1' stop-color='#ff8500' stop-opacity='0'/>
+    </radialGradient>
+    <g id='bulb'><circle r='12' fill='url(#glow)'/><circle r='2.5' fill='#fffadc'/></g>
+    <path id='star' d='M0-14L3-4L14-4L5 2L9 13L0 6L-9 13L-5 2L-14-4L-3-4Z' fill='url(#gold)' stroke='#ffed79'/>
+    <path id='spark' d='M0-11Q1-1 8 0Q1 1 0 11Q-1 1-8 0Q-1-1 0-11' fill='#fffdd1'/>
+    <linearGradient id='trail'><stop stop-color='#f90' stop-opacity='0'/><stop offset='1' stop-color='#fff8b8'/></linearGradient>
+  </defs>
+  <path d='M0 94Q121 65 221 36Q113 77 0 94' fill='url(#trail)'/>
+  <circle cx='219' cy='36' r='35' fill='url(#glow)'/>
+  <use href='#star' transform='translate(219 36) rotate(12) scale(1.3)'/>
+  <use href='#spark' x='219' y='36'/><use href='#spark' x='162' y='44'/>
+  <use href='#spark' x='113' y='79'/><use href='#spark' x='80' y='67'/>
+</svg>

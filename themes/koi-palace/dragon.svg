@@ -1,0 +1,137 @@
+<svg xmlns='http://www.w3.org/2000/svg' stroke-linecap='round' stroke-linejoin='round' viewBox='0 0 366 976'>
+  <defs>
+    <linearGradient id='fire' x2='0' y2='1'>
+      <stop stop-color='#fff49d'/><stop offset='.22' stop-color='#ff9729'/>
+      <stop offset='.52' stop-color='#f42c11'/><stop offset='1' stop-color='#9d0618'/>
+    </linearGradient>
+    <radialGradient id='pearl'>
+      <stop stop-color='#fff'/><stop offset='.36' stop-color='#fffaae'/>
+      <stop offset='.45' stop-color='#ffb322'/><stop offset='.55' stop-color='#ff4811'/>
+      <stop offset='1' stop-color='#ff6716' stop-opacity='0'/>
+    </radialGradient>
+    <pattern id='scale' width='10' height='8' patternUnits='userSpaceOnUse' patternTransform='rotate(-24)'>
+      <path d='M0 0Q5 8 10 0M-5 4Q0 12 5 4T15 4' fill='none' stroke='#ffe790' stroke-width='1.5'/>
+    </pattern>
+    <path id='body' d='M38 53C80 90 67 9 123 25C174 39 169 105 231 48Q259 17 278 33L274 50C244 36 234 98 187 92C150 90 144 47 118 40C82 29 79 92 38 53Z'/>
+    <g id='claw' stroke='#ffdd69' stroke-width='2' fill='#f14211'>
+      <path d='M0 0Q10 31 25 16L41 24L51 18L45 26L56 29L44 31L50 40L39 32L33 38L35 29L16 26Q1 32-6 7'/>
+      <path d='M-5 16L-21 22L-8 23L-17 31L2 26' fill='#ff951a'/>
+    </g>
+    <path id='star' d='M0-7Q1-1 6 0Q1 1 0 7Q-1 1-6 0Q-1-1 0-7' fill='#fff9bc'/>
+    <g id='tail'>
+      <path d='M52 63C31 62 36 46 11 38L28 39L7 17Q37 33 39 47L41 30Q51 45 52 63' fill='url(#fire)' stroke='#ffcf47' stroke-width='2'/>
+    </g>
+    <g id='spine'>
+      <path d='M78 45L72 30L85 36L81 16L99 25L99 7L115 23L122 6L134 27L147 15L148 37L166 31L165 53L184 50L187 68L204 49L211 59L220 35L226 49L232 23L240 34L251 14L258 41L185 82L120 32Z' fill='url(#fire)' stroke='#ffcf47' stroke-width='2'/>
+      <use href='#body' stroke='#49191d' stroke-width='7'/>
+      <use href='#body' fill='url(#fire)' stroke='#ffe67b' stroke-width='3.5'/>
+      <use href='#body' fill='url(#scale)'/>
+      <path d='M67 61Q85 53 97 39C115 24 138 44 151 61S191 105 227 66Q259 32 269 44' fill='none' stroke='#ffdb6b' stroke-width='4'/>
+    </g>
+    <g id='head'>
+      <path d='M256 44Q250 15 215 9L232 23L199 20Q207 32 236 33L210 42Q232 50 244 40L230 63L258 54L248 74L277 55L302 55L299 26Z' fill='url(#fire)' stroke='#ffe57f' stroke-width='2'/>
+      <path d='M279 32L262 12L238 8L256 6L252 1L268 9L282 26M291 27L285 13L293 3L292 14L304 9Z' fill='#fff6ab' stroke='#faac32' stroke-width='2'/>
+      <path d='M256 34Q276 14 298 29L308 42L320 38Q331 42 321 51L294 53L312 60L322 57Q318 77 290 67Q279 62 266 64L275 51L257 57L269 41L245 33Z' fill='url(#fire)' stroke='#4b1214' stroke-width='5'/>
+      <path d='M256 34Q276 14 298 29L308 42L320 38Q331 42 321 51L294 53L312 60L322 57Q318 77 290 67Q279 62 266 64L275 51L257 57L269 41L245 33Z' fill='url(#fire)' stroke='#ffd26a' stroke-width='2.5'/>
+      <path d='M265 29L294 34Q308 45 287 45L280 38L271 39Z' fill='#fffbce' stroke='#6d1015' stroke-width='2'/>
+      <circle cx='292' cy='39' r='5' fill='#102829'/><circle cx='294' cy='37' r='1.8' fill='#fff'/>
+      <path d='M306 52L312 60L315 51M283 57L280 74L294 65L293 79L307 68L303 87L319 69L319 82L326 60' fill='#ffe17a' stroke='#ffdf83' stroke-width='2'/>
+      <path d='M317 44C290 15 337 4 345 18S322 37 332 20M317 49C291 99 243 59 260 83Q269 93 277 82M301 42L309 46L319 45' stroke='#fff28e' fill='none' stroke-width='2'/>
+      <ellipse cx='321' cy='43' rx='3' ry='1.8' fill='#610c19'/>
+    </g>
+    <g id='pearl-star'>
+      <circle cx='346' cy='47' r='20' fill='url(#pearl)'/><use href='#star' transform='translate(346 47) scale(1.9)'/>
+    </g>
+    <g id='trail'>
+      <use href='#star' x='19' y='68'/><use href='#star' x='60' y='23'/><use href='#star' x='98' y='76'/><use href='#star' x='183' y='30'/><use href='#star' x='346' y='76'/>
+    </g>
+  </defs>
+  <g transform='translate(0 11)'>
+    <use href='#trail' opacity='0.65'/>
+    <use href='#pearl-star' y='-1'/>
+    <g transform='translate(0 0) rotate(0 151 50)'>
+      <use href='#claw' transform='translate(107 31) rotate(28) scale(.79)'/>
+      <use href='#claw' transform='translate(222 58) rotate(-7)'/>
+      <use href='#tail' transform='rotate(0 48 60)'/>
+      <use href='#spine'/>
+      <use href='#head' transform='rotate(-4 265 41)'/>
+    </g>
+  </g>
+  <g transform='translate(0 133)'>
+    <use href='#trail' opacity='0.85'/>
+    <use href='#pearl-star' y='-6'/>
+    <g transform='translate(0 3) rotate(1 151 50)'>
+      <use href='#claw' transform='translate(107 31) rotate(36) scale(.79)'/>
+      <use href='#claw' transform='translate(222 58) rotate(-14)'/>
+      <use href='#tail' transform='rotate(8 48 60)'/>
+      <use href='#spine'/>
+      <use href='#head' transform='rotate(2 265 41)'/>
+    </g>
+  </g>
+  <g transform='translate(0 255)'>
+    <use href='#trail' opacity='1'/>
+    <use href='#pearl-star' y='-8'/>
+    <g transform='translate(0 4) rotate(2 151 50)'>
+      <use href='#claw' transform='translate(107 31) rotate(42) scale(.79)'/>
+      <use href='#claw' transform='translate(222 58) rotate(-17)'/>
+      <use href='#tail' transform='rotate(14 48 60)'/>
+      <use href='#spine'/>
+      <use href='#head' transform='rotate(5 265 41)'/>
+    </g>
+  </g>
+  <g transform='translate(0 377)'>
+    <use href='#trail' opacity='0.85'/>
+    <use href='#pearl-star' y='-5'/>
+    <g transform='translate(0 3) rotate(1 151 50)'>
+      <use href='#claw' transform='translate(107 31) rotate(36) scale(.79)'/>
+      <use href='#claw' transform='translate(222 58) rotate(-14)'/>
+      <use href='#tail' transform='rotate(10 48 60)'/>
+      <use href='#spine'/>
+      <use href='#head' transform='rotate(8 265 41)'/>
+    </g>
+  </g>
+  <g transform='translate(0 499)'>
+    <use href='#trail' opacity='0.65'/>
+    <use href='#pearl-star' y='1'/>
+    <g transform='translate(0 0) rotate(0 151 50)'>
+      <use href='#claw' transform='translate(107 31) rotate(28) scale(.79)'/>
+      <use href='#claw' transform='translate(222 58) rotate(-7)'/>
+      <use href='#tail' transform='rotate(0 48 60)'/>
+      <use href='#spine'/>
+      <use href='#head' transform='rotate(5 265 41)'/>
+    </g>
+  </g>
+  <g transform='translate(0 621)'>
+    <use href='#trail' opacity='0.45'/>
+    <use href='#pearl-star' y='6'/>
+    <g transform='translate(0 -3) rotate(-1 151 50)'>
+      <use href='#claw' transform='translate(107 31) rotate(20) scale(.79)'/>
+      <use href='#claw' transform='translate(222 58) rotate(0)'/>
+      <use href='#tail' transform='rotate(-10 48 60)'/>
+      <use href='#spine'/>
+      <use href='#head' transform='rotate(0 265 41)'/>
+    </g>
+  </g>
+  <g transform='translate(0 743)'>
+    <use href='#trail' opacity='0.3'/>
+    <use href='#pearl-star' y='8'/>
+    <g transform='translate(0 -4) rotate(-2 151 50)'>
+      <use href='#claw' transform='translate(107 31) rotate(15) scale(.79)'/>
+      <use href='#claw' transform='translate(222 58) rotate(3)'/>
+      <use href='#tail' transform='rotate(-14 48 60)'/>
+      <use href='#spine'/>
+      <use href='#head' transform='rotate(-6 265 41)'/>
+    </g>
+  </g>
+  <g transform='translate(0 865)'>
+    <use href='#trail' opacity='0.45'/>
+    <use href='#pearl-star' y='5'/>
+    <g transform='translate(0 -3) rotate(-1 151 50)'>
+      <use href='#claw' transform='translate(107 31) rotate(20) scale(.79)'/>
+      <use href='#claw' transform='translate(222 58) rotate(0)'/>
+      <use href='#tail' transform='rotate(-8 48 60)'/>
+      <use href='#spine'/>
+      <use href='#head' transform='rotate(-8 265 41)'/>
+    </g>
+  </g>
+</svg>

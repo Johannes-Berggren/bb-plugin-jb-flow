@@ -1,0 +1,326 @@
+/* Shared illustrated theme layout. Glow owns the artwork. */
+@media (forced-colors: none) and (prefers-contrast: no-preference) {
+  html.jb-flow-shell.jf-glow {
+    --jf-surface-border: color-mix(in oklch, var(--art-wire) 48%, transparent);
+    --art-content: "";
+    --art-trim: 1px solid var(--art-wire);
+/* @art */
+  }
+
+  /* Resolve the same scene layers at home and inside each pane. Theme
+     images stay on the root, so reduced transparency hides them everywhere. */
+  html.jb-flow-shell.jf-glow,
+  html.jb-flow-shell.jf-glow [data-thread-window] {
+/* @bindings */
+  }
+  html.jb-flow-shell.jf-glow [data-thread-window] {
+    --art-trim: 2px solid var(--jf-thread-tint, var(--art-wire));
+  }
+
+  /* Keep the workspace marker, status dot and focus outline visible. */
+  html.jb-flow-shell.jf-glow .jf-pane-chip[data-jf-pane-id]::after {
+    content: var(--art-content);
+    position: absolute;
+    pointer-events: none;
+    inset: auto 15% 0;
+    height: 3px;
+    border-radius: inherit;
+    background: var(--jf-thread-tint, transparent);
+  }
+  html.jb-flow-shell.jf-glow .jf-pane-chip[data-jf-pane-id][aria-current="true"] {
+    --jf-chip-color: var(--jf-thread-tint, var(--jf-ws-color, var(--jf-accent)));
+  }
+
+  /* Let the workspace tint shine through the pattern. The illustrations sit
+     after the rows, so even a long list never scrolls across them. */
+  html.jb-flow-shell.jf-glow [data-sidebar="panel"] {
+    background-image: var(--art-pattern);
+    background-size: 42px 42px;
+    border-inline-end-color: var(--art-wire);
+  }
+  html.jb-flow-shell.jf-glow .jf-triage::after {
+    content: var(--art-content);
+    min-height: 0;
+    flex: 0 1 auto;
+    /* Bleed to the edges of Triage's 8px side and 16px bottom padding. */
+    margin: auto -8px -16px;
+    aspect-ratio: 250 / 135;
+    background: var(--art-footer) center bottom / contain no-repeat;
+    pointer-events: none;
+  }
+
+  /* BB's New thread page has a scrolling column on desktop and a
+     separate leading spacer above recent threads on compact screens. */
+  html.jb-flow-shell.jf-glow [class~="@container/page"]:has(> div > [data-testid="plugin-homepage-sections"]) {
+    height: 100%;
+    background:
+      var(--art-top-right) right top / clamp(76px, 12%, 132px) auto no-repeat,
+      var(--art-band) left top / 40px 12px repeat-x,
+      var(--art-top-left) left top / min(38%, 236px) auto no-repeat;
+  }
+  /* Without a workspace bar, BB puts panel toggles over the top corners. */
+  html.jb-flow-shell.jf-glow:not(.jb-flow-workspace-bar)
+    [class~="@container/page"]:has(> div > [data-testid="plugin-homepage-sections"]) {
+    padding-top: var(--art-control-space, 48px);
+    background-origin: content-box;
+  }
+  html.jb-flow-shell.jf-glow [class~="@container/page"] > div:has(> [data-testid="plugin-homepage-sections"]) {
+    min-height: 100%;
+    padding-bottom: 0;
+  }
+  html.jb-flow-shell.jf-glow [class~="@container/page"] > div:has(> [data-testid="plugin-homepage-sections"])::after {
+    content: var(--art-content);
+    margin-top: auto;
+    align-self: center;
+    width: 100cqw;
+    aspect-ratio: 760 / 205;
+    flex: none;
+    background: var(--art-home) center bottom / contain no-repeat;
+    pointer-events: none;
+  }
+  html.jb-flow-shell.jf-glow [data-testid="root-compose-compact-leading-spacer"] {
+    min-height: var(--art-spacer, min(27cqw, 18svh));
+    /* The spacer scrolls out with the artwork, clear of both panel toggles
+       and the bottom composer. Scale down when the keyboard takes space. */
+    background:
+      var(--art-top-right) right top / auto min(40%, 96px) no-repeat,
+      var(--art-band) left top / 40px 12px repeat-x,
+      var(--art-top-left) left top / auto min(40%, 67px) no-repeat,
+      var(--art-home) center bottom / 100% min(100%, 27cqw) no-repeat;
+  }
+  html.jb-flow-shell.jf-glow [data-testid="plugin-homepage-sections"] > section > h2 {
+    color: var(--art-accent);
+    font-family: Georgia, ui-serif, serif;
+    font-size: var(--jf-text-lg);
+    padding-left: var(--art-heading-space, 29px);
+    background: var(--art-icon) left center / 21px no-repeat;
+  }
+
+  /* A double rim on the composer. Keep Glow's gradient focus indicator
+     and BB's own submit/stop colors. */
+  html.jb-flow-shell.jf-glow form[data-promptbox] {
+    outline: var(--art-trim);
+    outline-offset: 2px;
+    background:
+      var(--art-corners) center / 100% 100% no-repeat,
+      linear-gradient(110deg, color-mix(in oklch, var(--jf-thread-tint, var(--art-accent)) 9%, transparent), transparent),
+      var(--card);
+  }
+  html.jb-flow-shell.jf-glow form[data-promptbox]:not(:focus-within) {
+    border-color: var(--jf-thread-tint, var(--art-accent));
+  }
+  html.jb-flow-shell.jf-glow
+    :is(.jf-palette, [role="menu"], [data-slot="popover-content"], [data-testid="command-palette"]) {
+    border-color: var(--art-wire);
+    background-image: var(--art-band);
+    background-position: center top;
+    background-size: 22px 5px;
+    background-repeat: repeat-x;
+  }
+  html.jb-flow-shell.jf-glow
+    :is(.jf-workspace-tabs button[aria-selected="true"], [data-secondary-panel-tab-content] [data-focused="true"]):not(:focus-visible) {
+    outline: var(--art-trim);
+    outline-offset: -1px;
+    color: var(--art-accent);
+  }
+
+  html.jb-flow-shell.jf-glow .jf-workspace-tool[aria-current="page"] {
+    background: var(--art-selected);
+    color: #fff2cd;
+    box-shadow: inset 0 0 0 1px #dfaa56, inset 0 0 0 3px #8b2119, inset 0 0 0 4px #e8ac5366;
+  }
+  html.jb-flow-shell.jf-glow .jf-workspace-tool[aria-current="page"] .jf-workspace-badge {
+    color: inherit;
+  }
+
+  /* Keep the painting in normal flow. The composer can grow with the
+     draft, and the scenery never floats over the editor or its controls. */
+  html.jb-flow-shell.jf-glow
+    :is([data-thread-window], [data-testid="root-compose-compact-home"]) form[data-promptbox]::before {
+    content: var(--art-content);
+    display: block;
+    pointer-events: none;
+    width: 100%;
+    aspect-ratio: 8;
+    max-height: min(86px, 10svh);
+    border-radius: inherit;
+    border-end-start-radius: 0;
+    border-end-end-radius: 0;
+    border-bottom: var(--art-trim);
+    --art-landscape: var(--art-rest);
+    background: var(--art-landscape);
+  }
+  html.jb-flow-shell.jf-glow [data-thread-window] form[data-promptbox-compact]::before {
+    aspect-ratio: 6.5;
+  }
+
+  /* Allow a different still backdrop when a thread panel opens. */
+  html.jb-flow-shell.jf-glow [data-thread-window]
+    [data-app-composer]:has(.jf-thread-control-toggle[aria-expanded="true"]) form[data-promptbox]::before {
+    --art-landscape: var(--art-panel);
+  }
+
+  /* Title bar, edge trim and margins around the conversation. */
+  html.jb-flow-shell.jf-glow .jf-workspace-topbar {
+    background:
+      var(--art-band) center bottom / 30px 7px repeat-x,
+      var(--art-pattern) center / 42px 42px,
+      linear-gradient(100deg, var(--sidebar), transparent);
+  }
+  html.jb-flow-shell.jf-glow header:has(> [data-testid="app-page-header-content-row"] .bb-thread-title) {
+    border-bottom-color: var(--jf-thread-tint, var(--art-wire));
+    background-image:
+      var(--art-band),
+      linear-gradient(100deg, color-mix(in oklch, var(--jf-thread-tint, var(--sidebar)) 18%, var(--surface-scrim)), transparent),
+      linear-gradient(var(--jf-header-tint, transparent), var(--jf-header-tint, transparent));
+    background-size: 26px 6px, auto, auto;
+    background-repeat: repeat-x, no-repeat, no-repeat;
+    background-position: center bottom;
+  }
+  html.jb-flow-shell.jf-glow [data-thread-window] {
+    --art-gutter: 0px;
+    background:
+      var(--art-edge) left top / 6px 48px repeat-y,
+      var(--art-edge) right top / 6px 48px repeat-y,
+      var(--art-margin) left 9px top 6% / var(--art-gutter) auto no-repeat,
+      var(--art-margin) right 9px top 28% / var(--art-gutter) auto no-repeat,
+      linear-gradient(120deg, color-mix(in oklch, var(--jf-thread-tint, transparent) 9%, transparent), transparent 55%);
+  }
+  /* Only decorate the free margins of the standard reading column.
+     Full-width conversations, narrow splits and phones keep the inlay. */
+  html.jb-flow-shell.jf-glow [data-thread-window]:has([data-scroll-attached][class~="max-w-[760px]"]) {
+    --art-gutter: clamp(0px, 50% - 392px, min(160px, 16svh));
+  }
+
+}
+/* Only the decorations move. Leave Glow's ::after focus ring, BB's
+   editor and the size of the composer alone. The focus animation can play alongside the
+   idle animation without restarting it when the editor blurs. */
+@media (forced-colors: none) and (prefers-contrast: no-preference) and (prefers-reduced-motion: no-preference) {
+  html.jb-flow-shell.jf-glow [class~="@container/page"] > div:has(> [data-testid="plugin-homepage-sections"])::after,
+  html.jb-flow-shell.jf-glow .jf-triage::after {
+    background-image: var(--art-home-lights, none), var(--art-footer);
+    background-size: auto 500%, contain;
+    background-position: center top, center bottom;
+    background-repeat: repeat-x, no-repeat;
+    animation: var(--art-home-motion, none);
+  }
+  html.jb-flow-shell.jf-glow [class~="@container/page"] > div:has(> [data-testid="plugin-homepage-sections"])::after {
+    background-image: var(--art-home-lights, none), var(--art-home);
+  }
+  html.jb-flow-shell.jf-glow :is([data-thread-window], [data-testid="root-compose-compact-home"])
+    form[data-promptbox]::before {
+    background: var(--art-idle);
+    animation: var(--art-idle-motion), var(--jf-thread-arrival, none), var(--art-focus, none);
+  }
+  html.jb-flow-shell.jf-glow form[data-promptbox]:has([contenteditable="true"]:focus) {
+    --art-focus: var(--art-focus-motion);
+  }
+  html.jb-flow-shell.jf-glow [data-thread-window]
+    [data-app-composer]:has(.jf-thread-control-toggle[aria-expanded="true"]) form[data-promptbox]::before {
+    background: var(--art-open);
+    animation: var(--art-open-motion);
+  }
+
+  /* Run a bead of light along the lower edge without moving the button
+     or covering its label. The global workspace owns its own ::before. */
+  html.jb-flow-shell.jf-glow .jf-thread-control-toggle[aria-expanded="true"] {
+    position: relative;
+  }
+  html.jb-flow-shell.jf-glow :is(.jf-workspace-tabs button[aria-selected="true"], .jf-thread-control-toggle[aria-expanded="true"])::after {
+    content: var(--art-content);
+    position: absolute;
+    pointer-events: none;
+    inset: auto 3px 0;
+    height: 5px;
+    background: var(--art-highlight);
+    animation: var(--art-highlight-motion);
+  }
+  /* The monitor stays mounted behind the compact status toggle. Scope
+     activity to this composer, even when two threads are side by side.
+     Stop/Send buttons change on every draft, including during a run. */
+  html.jb-flow-shell.jf-glow [data-thread-window]
+    [data-app-composer]:has(.jf-live-card[data-active="true"]) form[data-promptbox]::before {
+    background: var(--art-running), var(--art-landscape);
+    animation: var(--art-running-motion);
+  }
+
+  /* The guest travels on the first layer. Keep all layers behind it still. */
+  @keyframes jf-art-swoop {
+    0% { background-position-x: -24%, var(--art-idle-x); }
+    15% { background-position-x: 18%, var(--art-idle-x); }
+    40% { background-position-x: 63%, var(--art-idle-x); }
+    55% { background-position-x: 49%, var(--art-idle-x); }
+    77% { background-position-x: 87%, var(--art-idle-x); }
+    100% { background-position-x: 83%, var(--art-idle-x); }
+  }
+  @keyframes jf-art-glide {
+    0% { background-position-x: 112%, var(--art-idle-x); }
+    25% { background-position-x: 74%, var(--art-idle-x); }
+    36% { background-position-x: 81%, var(--art-idle-x); }
+    77% { background-position-x: 22%, var(--art-idle-x); }
+    86% { background-position-x: 12%, var(--art-idle-x); }
+    100% { background-position-x: 17%, var(--art-idle-x); }
+  }
+  @keyframes jf-art-drift {
+    0% { background-position-x: -22%, var(--art-idle-x); }
+    23% { background-position-x: 24%, var(--art-idle-x); }
+    48% { background-position-x: 37%, var(--art-idle-x); }
+    75% { background-position-x: 68%, var(--art-idle-x); }
+    100% { background-position-x: 85%, var(--art-idle-x); }
+  }
+  @keyframes jf-art-bounce {
+    0% { background-position-x: 114%, var(--art-idle-x); }
+    20% { background-position-x: 66%, var(--art-idle-x); }
+    31% { background-position-x: 77%, var(--art-idle-x); }
+    60% { background-position-x: 32%, var(--art-idle-x); }
+    71% { background-position-x: 42%, var(--art-idle-x); }
+    100% { background-position-x: 17%, var(--art-idle-x); }
+  }
+  @keyframes jf-art-peek {
+    0% { background-position-x: -26%, var(--art-idle-x); }
+    15% { background-position-x: 10%, var(--art-idle-x); }
+    25% { background-position-x: -3%, var(--art-idle-x); }
+    57% { background-position-x: 34%, var(--art-idle-x); }
+    81% { background-position-x: 12%, var(--art-idle-x); }
+    100% { background-position-x: 17%, var(--art-idle-x); }
+  }
+  @keyframes jf-art-swing {
+    0% { background-position-x: 124%, var(--art-idle-x); }
+    31% { background-position-x: 64%, var(--art-idle-x); }
+    53% { background-position-x: 94%, var(--art-idle-x); }
+    71% { background-position-x: 76%, var(--art-idle-x); }
+    86% { background-position-x: 86%, var(--art-idle-x); }
+    100% { background-position-x: 83%, var(--art-idle-x); }
+  }
+  @keyframes jf-art-shoot {
+    0% { background-position-x: -29%, var(--art-idle-x); }
+    12% { background-position-x: 30%, var(--art-idle-x); }
+    42% { background-position-x: 41%, var(--art-idle-x); }
+    69% { background-position-x: 108%, var(--art-idle-x); }
+    100% { background-position-x: 83%, var(--art-idle-x); }
+  }
+  @keyframes jf-art-dart {
+    0% { background-position-x: 116%, var(--art-idle-x); }
+    19% { background-position-x: 82%, var(--art-idle-x); }
+    44% { background-position-x: 37%, var(--art-idle-x); }
+    59% { background-position-x: 54%, var(--art-idle-x); }
+    82% { background-position-x: 12%, var(--art-idle-x); }
+    100% { background-position-x: 17%, var(--art-idle-x); }
+  }
+
+/* @motion */
+}
+
+/* Some WebKit versions treat even a negated, unsupported media feature as
+   false. Opt out only on an explicit request for reduced transparency. */
+@media (prefers-reduced-transparency: reduce) {
+  html.jb-flow-shell.jf-glow {
+    --art-content: none;
+    --art-spacer: 0px;
+    --art-control-space: 0px;
+    --art-heading-space: 0px;
+/* @hide-images */
+    --jf-surface-border: var(--border);
+  }
+}

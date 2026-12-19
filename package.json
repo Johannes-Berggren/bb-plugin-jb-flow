@@ -26,6 +26,12 @@
         "name": "Koi Palace",
         "description": "Porcelain and cinnabar by day, deep jade and lacquer by night. Choose Glow in JB Flow for gilded koi, a flying dragon and fireworks over a sunset pagoda.",
         "css": "./themes/koi-palace.css"
+      },
+      {
+        "id": "christmas",
+        "name": "North Pole Express",
+        "description": "Christmas in cranberry, fir and candlelight. Choose Glow for a snowy village, a steam train, sleigh rides and twinkling lights.",
+        "css": "./themes/christmas.css"
       }
     ]
   },
@@ -92,8 +98,11 @@
     "vitest": "^5.0.4"
   },
   "scripts": {
+    "themes": "node themes/build.mjs",
+    "themes:check": "node themes/build.mjs --check",
+    "themes:preview": "npm run themes && node --experimental-strip-types themes/preview.mjs",
     "typecheck": "tsc --noEmit",
-    "test": "node --experimental-strip-types --test when.test.ts limits.test.ts prs.test.ts gh.test.ts thread-list.test.ts ci-watch.test.ts autopilot.test.ts conductor-model.test.ts conductor.test.ts conductor-routing.test.ts conductor-store.test.ts snooze-wake.test.ts awaiting.test.ts decisions.test.ts releases.test.ts release-delivery.test.ts unreleased.test.ts lanes.test.ts sidebar-groups.test.ts triage-model.test.ts selection.test.ts subthreads.test.ts workspace-swipe.test.ts needs-me.test.ts now-model.test.ts now-store.test.ts palette-model.test.ts tab-switcher-model.test.ts split-scroll-model.test.ts pane-strip-model.test.ts pane-commands-model.test.ts catch-up-model.test.ts plan-model.test.ts next-needs-me.test.ts design-tokens.test.ts generic.test.ts; status=$?; npm run test:ui && exit $status",
+    "test": "npm run themes:check && node --experimental-strip-types --test when.test.ts limits.test.ts prs.test.ts gh.test.ts thread-list.test.ts ci-watch.test.ts autopilot.test.ts conductor-model.test.ts conductor.test.ts conductor-routing.test.ts conductor-store.test.ts snooze-wake.test.ts awaiting.test.ts decisions.test.ts releases.test.ts release-delivery.test.ts unreleased.test.ts lanes.test.ts sidebar-groups.test.ts triage-model.test.ts selection.test.ts subthreads.test.ts workspace-swipe.test.ts needs-me.test.ts now-model.test.ts now-store.test.ts palette-model.test.ts tab-switcher-model.test.ts split-scroll-model.test.ts pane-strip-model.test.ts pane-commands-model.test.ts catch-up-model.test.ts plan-model.test.ts next-needs-me.test.ts design-tokens.test.ts generic.test.ts; status=$?; npm run test:ui && exit $status",
     "test:ui": "vitest run"
   },
   "license": "MIT",
