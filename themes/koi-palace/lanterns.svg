@@ -1,0 +1,37 @@
+<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 136 160'>
+  <defs>
+    <linearGradient id='gold' x2='.7' y2='1'>
+      <stop stop-color='#be7026'/>
+      <stop offset='.3' stop-color='#ffe59a'/>
+      <stop offset='.54' stop-color='#f7bf54'/>
+      <stop offset='.76' stop-color='#fff2ac'/>
+      <stop offset='1' stop-color='#be7322'/>
+    </linearGradient>
+    <linearGradient id='lacquer' x2='.85' y2='.38'>
+      <stop stop-color='#871a1b'/>
+      <stop offset='.37' stop-color='#f3361f'/>
+      <stop offset='.58' stop-color='#ff6426'/>
+      <stop offset='.85' stop-color='#dc2414'/>
+      <stop offset='1' stop-color='#a01118'/>
+    </linearGradient>
+    <g id='lamp' stroke='url(#gold)' fill='none'>
+      <path d='M0-110V-34M0 34v31' stroke-width='2'/>
+      <path d='M-13-31Q-42-29-40 0 Q-38 27-13 32 H13 Q39 28 40 0 Q40-28 13-31Z' fill='url(#lacquer)' stroke-width='1.5'/>
+      <ellipse rx='29' ry='33' stroke='#ffbd5f'/>
+      <ellipse rx='12' ry='34' stroke='#ffbd5f'/>
+      <path d='M-35-18Q0-28 35-18M-37-14Q0-24 37-14M-35 18Q0 28 35 18M-37 14Q0 24 37 14'/>
+      <path d='M-16-35H16V-29H-16ZM-15 29H15V35H-15Z' fill='#a42217' stroke-width='2'/>
+      <path d='M0-12L12 0 0 12-12 0Z M0-6L6 0 0 6-6 0Z' fill='#a51a0c' stroke-width='1.8'/>
+      <circle cy='43' r='4' fill='url(#gold)'/>
+      <path d='M-6 84L-4 53Q0 46 4 53L6 84Q0 87-6 84' fill='url(#lacquer)'/>
+      <path d='M-5 56H5M0 57V83'/>
+    </g>
+    <g id='star' fill='url(#gold)'>
+      <path d='M0-8Q1-1 6 0Q1 1 0 8Q-1 1-6 0Q-1-1 0-8'/>
+    </g>
+  </defs>
+  <use href='#lamp' transform='translate(40 32) scale(.56)'/>
+  <use href='#lamp' transform='translate(96 74) scale(.93)'/>
+  <use href='#star' x='57' y='98'/>
+  <use href='#star' x='117' y='140'/>
+</svg>

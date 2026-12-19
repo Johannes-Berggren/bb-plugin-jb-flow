@@ -15,7 +15,7 @@ Start in **All** to use this across projects. With **Settings → Appearance →
 
 ## Appearance
 
-Choose **Graphite** or **Koi Palace** in **Settings → Appearance**. For the full Koi Palace artwork, turn on **Polish the entire BB interface** and choose **Glow** in **Settings → JB Flow**. Quiet keeps the palette without the illustrations.
+Choose **Graphite**, **Koi Palace** or **North Pole Express** in **Settings → Appearance**. For the illustrated scenes in Koi Palace and North Pole Express, turn on **Polish the entire BB interface** and choose **Glow** in **Settings → JB Flow**. Quiet keeps the palette without the illustrations.
 
 ## Requirements and settings
 

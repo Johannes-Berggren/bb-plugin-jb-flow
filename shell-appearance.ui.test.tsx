@@ -1,5 +1,5 @@
 import { readFileSync } from "node:fs";
-import { afterEach, expect, it } from "vitest";
+import { afterEach, describe, expect, it } from "vitest";
 import { cleanup } from "@testing-library/react";
 import {
   loadPluginApp,
@@ -103,137 +103,166 @@ it("removes shell styling immediately on abort and ignores malformed preferences
   expect(classes()).toEqual({ shell: false, quiet: false, glow: false });
 });
 
-function koiPalette() {
+const illustrated = [
+  { id: "koi-palace", name: "Koi Palace", prefix: "jf-koi-", backdrop: "--koi-palace" },
+  { id: "christmas", name: "North Pole Express", prefix: "jf-xmas-", backdrop: "--xmas-village" },
+];
+
+describe.each(illustrated)("$name", ({ id, name, prefix, backdrop }) => {
   const manifest = JSON.parse(readFileSync("package.json", "utf8"));
-  const koi = manifest.bb.themes.find((theme: { id: string }) => theme.id === "koi-palace");
-  expect(koi?.name).toBe("Koi Palace");
-  return readFileSync(koi.css, "utf8");
-}
+  const theme = manifest.bb.themes.find((entry: { id: string }) => entry.id === id);
+  const css = readFileSync(theme.css, "utf8");
 
-it("keeps Koi Palace decoration behind Glow and accessibility preferences", () => {
-  const sheet = new CSSStyleSheet();
-  sheet.replaceSync(koiPalette());
-  const media = Array.from(sheet.cssRules).filter((rule) => rule instanceof CSSMediaRule);
-  // WebKit can evaluate both an unsupported feature and its negation as
-  // false. Test reduced transparency only as a positive, separate opt-out.
-  const reduced = media.find((rule) => rule.conditionText === "(prefers-reduced-transparency: reduce)");
-  const art = media.filter((rule) => rule !== reduced);
-  expect(art.length).toBeGreaterThan(0);
-  expect(reduced).toBeDefined();
-  for (const rule of Array.from(sheet.cssRules)) {
-    if (rule instanceof CSSStyleRule) {
-      // Only the palette variables may survive turning polish off.
-      for (const name of Array.from(rule.style)) expect(name).toMatch(/^--/);
-    } else {
-      expect(rule).toBeInstanceOf(CSSMediaRule);
+  it("keeps decoration behind Glow and accessibility preferences", () => {
+    expect(theme.name).toBe(name);
+    const sheet = new CSSStyleSheet();
+    sheet.replaceSync(css);
+    const media = Array.from(sheet.cssRules).filter((rule) => rule instanceof CSSMediaRule);
+    // WebKit can evaluate both an unsupported feature and its negation as
+    // false. Test reduced transparency only as a positive, separate opt-out.
+    const reduced = media.find((rule) => rule.conditionText === "(prefers-reduced-transparency: reduce)");
+    const art = media.filter((rule) => rule !== reduced);
+    expect(art.length).toBeGreaterThan(0);
+    expect(reduced).toBeDefined();
+    for (const rule of Array.from(sheet.cssRules)) {
+      if (rule instanceof CSSStyleRule) {
+        // Only the palette variables may survive turning polish off.
+        for (const name of Array.from(rule.style)) expect(name).toMatch(/^--/);
+      } else {
+        expect(rule).toBeInstanceOf(CSSMediaRule);
+      }
     }
-  }
-  for (const group of media) {
-    if (group !== reduced) {
-      expect(group.conditionText).toContain("forced-colors: none");
-      expect(group.conditionText).toContain("prefers-contrast: no-preference");
-      expect(group.conditionText).not.toContain("prefers-reduced-transparency");
-    }
-    for (const rule of Array.from(group.cssRules)) {
-      if (rule instanceof CSSKeyframesRule) {
-        expect(group.conditionText).toContain("prefers-reduced-motion: no-preference");
-        expect(rule.name).toMatch(/^jf-koi-/);
-        for (const frame of Array.from(rule.cssRules)) {
-          for (const name of Array.from((frame as CSSKeyframeRule).style)) {
-            expect(name).toMatch(/^background-position-[xy]$/);
+    for (const group of media) {
+      if (group !== reduced) {
+        expect(group.conditionText).toContain("forced-colors: none");
+        expect(group.conditionText).toContain("prefers-contrast: no-preference");
+        expect(group.conditionText).not.toContain("prefers-reduced-transparency");
+      }
+      for (const rule of Array.from(group.cssRules)) {
+        if (rule instanceof CSSKeyframesRule) {
+          expect(group.conditionText).toContain("prefers-reduced-motion: no-preference");
+          expect(rule.name.startsWith(prefix)).toBe(true);
+          for (const frame of Array.from(rule.cssRules)) {
+            for (const name of Array.from((frame as CSSKeyframeRule).style)) {
+              expect(name).toMatch(/^background-position-[xy]$/);
+            }
           }
+          continue;
         }
-        continue;
+        expect(rule).toBeInstanceOf(CSSStyleRule);
+        const { style } = rule as CSSStyleRule;
+        const motion = style.animation || style.getPropertyValue("--art-focus");
+        if (motion) {
+          if (style.animation) expect((rule as CSSStyleRule).selectorText).toMatch(/::(before|after)$/);
+          expect(group.conditionText).toContain("prefers-reduced-motion: no-preference");
+          expect(motion).not.toContain("infinite");
+        }
+        expect((rule as CSSStyleRule).selectorText).toMatch(/^html\.jb-flow-shell\.jf-glow\b/);
       }
-      expect(rule).toBeInstanceOf(CSSStyleRule);
-      const { style } = rule as CSSStyleRule;
-      const motion = style.animation || style.getPropertyValue("--koi-breeze");
-      if (motion) {
-        if (style.animation) expect((rule as CSSStyleRule).selectorText).toMatch(/::(before|after)$/);
-        expect(group.conditionText).toContain("prefers-reduced-motion: no-preference");
-        expect(motion).not.toContain("infinite");
+    }
+    const overrides = Array.from(reduced!.cssRules, (rule) => (rule as CSSStyleRule).style);
+    for (const [, name] of css.matchAll(/(--[\w-]+): url\(/g)) {
+      expect(overrides.some((style) => style.getPropertyValue(name) === "none"), name).toBe(true);
+    }
+    expect(overrides.some((style) => style.getPropertyValue("--art-content") === "none")).toBe(true);
+  });
+
+  it("binds every event to finite decorative keyframes", () => {
+    const sheet = new CSSStyleSheet();
+    sheet.replaceSync(css);
+    const rules = Array.from(sheet.cssRules)
+      .filter((rule) => rule instanceof CSSMediaRule)
+      .flatMap((group) => Array.from(group.cssRules));
+    const frames = rules.filter((rule) => rule instanceof CSSKeyframesRule).map((rule) => rule.name);
+    const root = rules.find((rule): rule is CSSStyleRule =>
+      rule instanceof CSSStyleRule && !!rule.style.getPropertyValue("--art-rest"),
+    )!;
+    for (const slot of ["idle", "focus", "open", "running", "highlight"]) {
+      const motion = root.style.getPropertyValue("--art-" + slot + "-motion");
+      expect(motion, slot).not.toContain("infinite");
+      const names = motion.match(/jf-[\w-]+/g) ?? [];
+      expect(names.length, slot).toBeGreaterThan(0);
+      for (const animation of names) expect(frames).toContain(animation);
+    }
+    expect(css).not.toContain("infinite");
+    expect(rules.some((rule) => rule instanceof CSSStyleRule &&
+      rule.selectorText.includes('[contenteditable="true"]:focus') &&
+      rule.style.getPropertyValue("--art-focus") === "var(--art-focus-motion)")).toBe(true);
+  });
+
+  it("shows the landscape on the reply composer even without a sidebar or home page", () => {
+    const sheet = new CSSStyleSheet();
+    sheet.replaceSync(css);
+    const root = document.createElement("html");
+    root.className = "jb-flow-shell jf-glow";
+    root.innerHTML = '<body><div data-thread-window><form data-promptbox data-promptbox-compact></form></div></body>';
+    const composer = root.querySelector("form")!;
+    const paintings = Array.from(sheet.cssRules)
+      .filter((rule) => rule instanceof CSSMediaRule)
+      .flatMap((group) => Array.from(group.cssRules))
+      .filter((rule) => rule instanceof CSSStyleRule && rule.style.getPropertyValue("--art-landscape").includes("--art-rest"));
+    expect(css.split("--art-rest:")[1].split(";")[0]).toContain("var(" + backdrop + ")");
+    expect(paintings.some((rule) => {
+      const selector = (rule as CSSStyleRule).selectorText;
+      return selector.endsWith("::before") && composer.matches(selector.slice(0, -"::before".length));
+    })).toBe(true);
+  });
+
+  it("prioritizes a working turn over an open panel in the same composer", () => {
+    const sheet = new CSSStyleSheet();
+    sheet.replaceSync(css);
+    const rules = Array.from(sheet.cssRules)
+      .filter((rule) => rule instanceof CSSMediaRule)
+      .flatMap((group) => Array.from(group.cssRules))
+      .filter((rule): rule is CSSStyleRule => rule instanceof CSSStyleRule && !!rule.style.animation);
+    const pane = `
+      <div data-app-composer>
+        <button class="jf-thread-control-toggle" aria-expanded="false"></button>
+        <section class="jf-live-card" data-active="false"></section>
+        <form data-promptbox></form>
+      </div>`;
+    const root = document.createElement("html");
+    root.className = "jb-flow-shell jf-glow";
+    root.innerHTML = `<body><div data-thread-window>${pane}${pane}</div></body>`;
+    const [first, second] = Array.from(root.querySelectorAll("form"));
+    const monitor = root.querySelector(".jf-live-card")!;
+    const toggle = root.querySelector("button")!;
+    const effect = (element: Element, pseudo = "::before") =>
+      rules.filter(({ selectorText }) =>
+        selectorText.endsWith(pseudo) && element.matches(selectorText.slice(0, -pseudo.length)),
+      ).at(-1)?.style.animation;
+    expect(effect(first)).toContain("var(--art-idle-motion)");
+    expect(effect(toggle, "::after")).toBeUndefined();
+    toggle.setAttribute("aria-expanded", "true");
+    expect(effect(toggle, "::after")).toContain("var(--art-highlight-motion)");
+    expect(effect(first)).toContain("var(--art-open-motion)");
+    expect(effect(second)).toContain("var(--art-idle-motion)");
+    monitor.setAttribute("data-active", "true");
+    expect(effect(first)).toContain("var(--art-running-motion)");
+    expect(effect(second)).toContain("var(--art-idle-motion)");
+    monitor.setAttribute("data-active", "false");
+    expect(effect(first)).toContain("var(--art-open-motion)");
+    toggle.setAttribute("aria-expanded", "false");
+    expect(effect(first)).toContain("var(--art-idle-motion)");
+    root.className = "jb-flow-shell jf-quiet";
+    expect(effect(first)).toBeUndefined();
+  });
+
+  it("ships standalone artwork with valid SVG references", () => {
+    const images = Array.from(css.matchAll(/url\("data:image\/svg\+xml,([^"]+)"\)/g));
+    expect(images.length).toBeGreaterThan(0);
+    for (const [, data] of images) {
+      const source = decodeURIComponent(data.replace(/\\\r?\n/g, ""));
+      const svg = new DOMParser().parseFromString(source, "image/svg+xml");
+      expect(svg.documentElement.localName).toBe("svg");
+      for (const [, id] of source.matchAll(/url\(#([^)]+)\)/g)) {
+        expect(svg.getElementById(id), id).not.toBeNull();
       }
-      expect((rule as CSSStyleRule).selectorText).toMatch(/^html\.jb-flow-shell\.jf-glow\b/);
+      for (const use of Array.from(svg.querySelectorAll("use"))) {
+        const href = use.getAttribute("href")!;
+        expect(href).toMatch(/^#/);
+        expect(svg.getElementById(href.slice(1))).not.toBeNull();
+      }
     }
-  }
-  const overrides = Array.from(reduced!.cssRules, (rule) => (rule as CSSStyleRule).style);
-  for (const [, name] of koiPalette().matchAll(/(--koi-[\w-]+): url\(/g)) {
-    expect(overrides.some((style) => style.getPropertyValue(name) === "none"), name).toBe(true);
-  }
-  expect(overrides.some((style) => style.getPropertyValue("--koi-art-content") === "none")).toBe(true);
-});
-
-it("shows the palace on the reply composer even without a sidebar or home page", () => {
-  const sheet = new CSSStyleSheet();
-  sheet.replaceSync(koiPalette());
-  const root = document.createElement("html");
-  root.className = "jb-flow-shell jf-glow";
-  root.innerHTML = '<body><div data-thread-window><form data-promptbox data-promptbox-compact></form></div></body>';
-  const composer = root.querySelector("form")!;
-  const paintings = Array.from(sheet.cssRules)
-    .filter((rule) => rule instanceof CSSMediaRule)
-    .flatMap((group) => Array.from(group.cssRules))
-    .filter((rule) => rule instanceof CSSStyleRule && rule.style.cssText.includes("var(--koi-palace)"));
-  expect(paintings.some((rule) => {
-    const selector = (rule as CSSStyleRule).selectorText;
-    return selector.endsWith("::before") && composer.matches(selector.slice(0, -"::before".length));
-  })).toBe(true);
-});
-
-it("prioritizes a working turn over an open panel in the same composer", () => {
-  const sheet = new CSSStyleSheet();
-  sheet.replaceSync(koiPalette());
-  const rules = Array.from(sheet.cssRules)
-    .filter((rule) => rule instanceof CSSMediaRule)
-    .flatMap((group) => Array.from(group.cssRules))
-    .filter((rule): rule is CSSStyleRule => rule instanceof CSSStyleRule && !!rule.style.animation);
-  const pane = `
-    <div data-app-composer>
-      <button class="jf-thread-control-toggle" aria-expanded="false"></button>
-      <section class="jf-live-card" data-active="false"></section>
-      <form data-promptbox></form>
-    </div>`;
-  const root = document.createElement("html");
-  root.className = "jb-flow-shell jf-glow";
-  root.innerHTML = `<body><div data-thread-window>${pane}${pane}</div></body>`;
-  const [first, second] = Array.from(root.querySelectorAll("form"));
-  const monitor = root.querySelector(".jf-live-card")!;
-  const toggle = root.querySelector("button")!;
-  const effect = (element: Element, pseudo = "::before") =>
-    rules.filter(({ selectorText }) =>
-      selectorText.endsWith(pseudo) && element.matches(selectorText.slice(0, -pseudo.length)),
-    ).at(-1)?.style.animation;
-  expect(effect(first)).toContain("jf-koi-fireworks");
-  expect(effect(toggle, "::after")).toBeUndefined();
-  toggle.setAttribute("aria-expanded", "true");
-  expect(effect(toggle, "::after")).toContain("jf-koi-spark");
-  expect(effect(first)).toContain("jf-koi-crossing");
-  expect(effect(second)).toContain("jf-koi-fireworks");
-  monitor.setAttribute("data-active", "true");
-  expect(effect(first)).toContain("jf-koi-flight");
-  expect(effect(second)).toContain("jf-koi-fireworks");
-  monitor.setAttribute("data-active", "false");
-  expect(effect(first)).toContain("jf-koi-crossing");
-  toggle.setAttribute("aria-expanded", "false");
-  expect(effect(first)).toContain("jf-koi-fireworks");
-  root.className = "jb-flow-shell jf-quiet";
-  expect(effect(first)).toBeUndefined();
-});
-
-it("ships standalone Koi Palace artwork with valid SVG references", () => {
-  const images = Array.from(koiPalette().matchAll(/url\("data:image\/svg\+xml,([^"]+)"\)/g));
-  expect(images.length).toBeGreaterThan(0);
-  for (const [, data] of images) {
-    const source = decodeURIComponent(data.replace(/\\\r?\n/g, ""));
-    const svg = new DOMParser().parseFromString(source, "image/svg+xml");
-    expect(svg.documentElement.localName).toBe("svg");
-    for (const [, id] of source.matchAll(/url\(#([^)]+)\)/g)) {
-      expect(svg.getElementById(id), id).not.toBeNull();
-    }
-    for (const use of Array.from(svg.querySelectorAll("use"))) {
-      const href = use.getAttribute("href")!;
-      expect(href).toMatch(/^#/);
-      expect(svg.getElementById(href.slice(1))).not.toBeNull();
-    }
-  }
+  });
 });

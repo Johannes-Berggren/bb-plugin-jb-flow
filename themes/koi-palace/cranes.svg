@@ -1,0 +1,80 @@
+<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 426 1280' stroke='#0d1935' stroke-width='2.6' stroke-linejoin='round'>
+  <defs>
+    <linearGradient id='feather'>
+      <stop stop-color='#011937'/><stop offset='.3' stop-color='#0c2134'/><stop offset='.33' stop-color='#f8c77e'/>
+      <stop offset='.44' stop-color='#fff2bd'/><stop offset='1' stop-color='#fff'/>
+    </linearGradient>
+    <g id='body'>
+      <path d='M-55-4L-154 1L-133 4M-55-2L-140 9L-125 10' fill='none' stroke='#ffd180' stroke-width='3'/>
+      <path d='M-85 3L-74-3L-91-10L-43-10Q-7-24 16-6L33 1L14 7Q-25 20-63 3Z' fill='url(#feather)'/>
+      <path d='M0 1Q29-1 56-14Q73-27 84-13L126-7L84-5Q69 0 59-4Q28 11 0 9Z' fill='#102235'/>
+      <path d='M5 0Q38-5 55-15L70-19L60-9Q38 0 8 6' fill='#fffde9' stroke='none'/>
+      <path d='M61-18Q74-32 84-14L71-15Z' stroke='none' fill='#ff2314'/><circle cx='76' cy='-11' r='2' fill='#fff'/>
+      <path d='M84-13L126-7L84-6Z' stroke='#ffd180' fill='#ffac3f'/>
+    </g>
+    <path id='w0' d='M-18-3C-20-33-43-66-67-70L-60-58Q-84-64-103-61L-81-49L-116-49L-87-35L-119-37L-90-24L-114-25Q-52 12 5-3Z'/>
+    <path id='w1' d='M-18-3C-31-21-67-49-87-45L-72-35L-112-39L-92-29L-123-30L-104-19L-127-21L-105-11L-122-12Q-62 8 5-3Z'/>
+    <path id='w2' d='M-18-3Q-50 0-93-10L-80-4L-118-11L-106-5L-132-5L-113 1L-136 2L-110 6L-128 8Q-62 15 5-3Z'/>
+    <path id='w3' d='M-18-3C-27 15-59 16-87 24L-66 26L-106 33L-78 33L-118 43L-91 42L-107 50L-82 50L-94 55Q-29 42 5-3Z'/>
+    <path id='w4' d='M-18-3Q-22 17-64 46L-43 39L-80 57L-53 52L-79 66L-56 63L-66 71L-46 67L-49 73Q-7 52 5-3Z'/>
+    <path id='w5' d='M-18-3Q-18 18-50 53L-31 44L-59 67L-43 63L-52 72L-34 67L-39 74L-22 67L-26 73Q9 50 5-3Z'/>
+    <path id='w6' d='M-18-3Q-56-2-76 14L-57 15L-101 27L-83 27L-119 40L-93 38L-114 49L-90 45L-106 53Q-30 34 5-3Z'/>
+    <path id='w7' d='M-18-3C-29-35-60-56-86-54L-66-45L-102-50L-90-43L-118-43L-100-34L-128-35L-109-26L-120-27Q-61 14 5-3Z'/>
+    <g id='c0'>
+      <use href='#w7' transform='translate(10 -4) scale(.81 .84)' fill='#e3a158'/>
+      <use href='#body'/>
+      <use href='#w0' fill='url(#feather)'/>
+    </g>
+    <g id='c1'>
+      <use href='#w0' transform='translate(10 -4) scale(.81 .84)' fill='#e3a158'/>
+      <use href='#body'/>
+      <use href='#w1' fill='url(#feather)'/>
+    </g>
+    <g id='c2'>
+      <use href='#w1' transform='translate(10 -4) scale(.81 .84)' fill='#e3a158'/>
+      <use href='#body'/>
+      <use href='#w2' fill='url(#feather)'/>
+    </g>
+    <g id='c3'>
+      <use href='#w2' transform='translate(10 -4) scale(.81 .84)' fill='#e3a158'/>
+      <use href='#body'/>
+      <use href='#w3' fill='url(#feather)'/>
+    </g>
+    <g id='c4'>
+      <use href='#w3' transform='translate(10 -4) scale(.81 .84)' fill='#e3a158'/>
+      <use href='#body'/>
+      <use href='#w4' fill='url(#feather)'/>
+    </g>
+    <g id='c5'>
+      <use href='#w4' transform='translate(10 -4) scale(.81 .84)' fill='#e3a158'/>
+      <use href='#body'/>
+      <use href='#w5' fill='url(#feather)'/>
+    </g>
+    <g id='c6'>
+      <use href='#w5' transform='translate(10 -4) scale(.81 .84)' fill='#e3a158'/>
+      <use href='#body'/>
+      <use href='#w6' fill='url(#feather)'/>
+    </g>
+    <g id='c7'>
+      <use href='#w6' transform='translate(10 -4) scale(.81 .84)' fill='#e3a158'/>
+      <use href='#body'/>
+      <use href='#w7' fill='url(#feather)'/>
+    </g>
+  </defs>
+  <use href='#c0' transform='translate(299 80) scale(.92)'/>
+  <use href='#c5' transform='translate(109 102) scale(.62)'/>
+  <use href='#c1' transform='translate(299 242) scale(.92)'/>
+  <use href='#c6' transform='translate(109 259) scale(.62)'/>
+  <use href='#c2' transform='translate(299 405) scale(.92)'/>
+  <use href='#c7' transform='translate(109 419) scale(.62)'/>
+  <use href='#c3' transform='translate(299 563) scale(.92)'/>
+  <use href='#c0' transform='translate(109 582) scale(.62)'/>
+  <use href='#c4' transform='translate(299 720) scale(.92)'/>
+  <use href='#c1' transform='translate(109 746) scale(.62)'/>
+  <use href='#c5' transform='translate(299 877) scale(.92)'/>
+  <use href='#c2' transform='translate(109 905) scale(.62)'/>
+  <use href='#c6' transform='translate(299 1035) scale(.92)'/>
+  <use href='#c3' transform='translate(109 1063) scale(.62)'/>
+  <use href='#c7' transform='translate(299 1197) scale(.92)'/>
+  <use href='#c4' transform='translate(109 1222) scale(.62)'/>
+</svg>

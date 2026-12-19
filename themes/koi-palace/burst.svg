@@ -1,0 +1,46 @@
+<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 2280'>
+  <defs>
+    <radialGradient id='flare'>
+      <stop stop-color='#fff9b0'/><stop offset='.2' stop-color='#ffaf2d'/>
+      <stop offset='.5' stop-color='#ff3424' stop-opacity='.78'/><stop offset='1' stop-color='#eb223d' stop-opacity='0'/>
+    </radialGradient>
+    <g id='fan' stroke-linecap='round'>
+      <path d='M0-8Q-3-24 0-43M9-10Q21-21 30-30M6-14L16-38M13-8L37-16' stroke='#ff542a' stroke-width='4'/>
+      <path d='M0-18Q-2-33 0-45M15-16L32-32M12-29L17-41M28-12L40-17' stroke='#ffdf54' stroke-width='2'/>
+      <path d='M7-28L9-40M18-25L25-38M26-19L37-26M31-6L45-9' stroke='#fff5ab' stroke-width='1.6'/>
+      <path d='M0-55L2-49L6-47L2-46L0-40L-2-46L-6-47L-2-49M33-39L38-33L32-29L29-34' fill='#fffbd1'/>
+      <circle cx='17' cy='-42' r='3' fill='#fff'/><circle cx='41' cy='-17' r='3' fill='#ffd493'/>
+    </g>
+    <g id='bloom'>
+      <circle r='59' fill='url(#flare)'/>
+      <use href='#fan'/><use href='#fan' transform='rotate(90)'/>
+      <use href='#fan' transform='rotate(180)'/><use href='#fan' transform='rotate(270)'/>
+    </g>
+    <g id='dust'>
+      <path d='M-43-14l2 4M-38-31l1 3M-18-38l1 4M4-40v5M21-34v3M35-25l-1 4M45-8v4M40 9v4M28 27v4M16 22v2M-8 25v4M-18 30v4M-33 17v5M-24 1v2M23-10v2M-14-21v3' stroke='#ffdc63' stroke-linecap='round' stroke-width='3'/>
+    </g>
+    <g id='rocket'>
+      <path d='M0 0Q1 17-10 32' stroke='#ff9329' stroke-width='3' fill='none'/>
+      <circle r='9' fill='url(#flare)'/><circle r='4' fill='#fff8b3'/>
+    </g>
+  </defs>
+  <use href='#rocket' transform='translate(50 214) scale(.7)'/>
+  <use href='#rocket' transform='translate(57 316)'/>
+  <use href='#rocket' transform='translate(60 416)'/>
+  <use href='#bloom' transform='translate(60 534) scale(.19)'/>
+  <use href='#bloom' transform='translate(60 654) scale(.44)'/>
+  <use href='#bloom' transform='translate(60 774) scale(.65)'/>
+  <use href='#bloom' transform='translate(60 895) scale(.8)'/>
+  <use href='#bloom' transform='translate(60 1016) scale(.9)'/>
+  <use href='#bloom' transform='translate(60 1138) scale(.97)'/>
+  <use href='#bloom' transform='translate(60 1260)' opacity='.8'/>
+  <use href='#bloom' transform='translate(60 1383)' opacity='.54'/>
+  <use href='#dust' x='60' y='1385'/>
+  <use href='#bloom' transform='translate(60 1504)' opacity='.26'/>
+  <use href='#dust' x='60' y='1510'/>
+  <use href='#dust' x='60' y='1636' opacity='.9'/>
+  <use href='#dust' x='60' y='1763' opacity='.72'/>
+  <use href='#dust' x='60' y='1892' opacity='.5'/>
+  <use href='#dust' x='60' y='2020' opacity='.28'/>
+  <use href='#dust' x='60' y='2143' opacity='.1'/>
+</svg>

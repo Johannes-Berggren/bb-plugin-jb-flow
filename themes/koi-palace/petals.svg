@@ -1,0 +1,29 @@
+<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 380 100' preserveAspectRatio='none'>
+  <defs>
+    <linearGradient id='rose'>
+      <stop stop-color='#ff1746'/><stop offset='1' stop-color='#ffb1a0'/>
+    </linearGradient>
+    <path id='petal' d='M-11 5Q-5-12 12-5L7-1L11 1Q4 10-11 5Z' fill='url(#rose)' stroke='#ffe39f' stroke-width='1.6'/>
+    <path id='glint' d='M0-8Q1-1 6 0Q1 1 0 8Q-1 1-6 0Q-1-1 0-8' fill='#fff7af'/>
+    <g id='flower'>
+      <use href='#petal' transform='rotate(25) translate(10)'/>
+      <use href='#petal' transform='rotate(97) translate(10)'/>
+      <use href='#petal' transform='rotate(169) translate(10)'/>
+      <use href='#petal' transform='rotate(241) translate(10)'/>
+      <use href='#petal' transform='rotate(313) translate(10)'/>
+      <circle r='5' fill='#ffe46b'/>
+    </g>
+  </defs>
+  <path d='M6 20Q59 65 152 30T283 35M50 80Q96 45 216 65T360 48' stroke='#ffdb74' stroke-width='1.5' opacity='.72' fill='none'/>
+  <use href='#petal' transform='translate(24 32) rotate(57) scale(.65)'/>
+  <use href='#glint' x='53' y='70'/><use href='#glint' x='103' y='37'/><use href='#glint' x='175' y='23'/>
+  <use href='#flower' transform='translate(70 44) rotate(18) scale(.78)'/>
+  <use href='#petal' transform='translate(117 60) rotate(10)'/>
+  <use href='#petal' transform='translate(146 30) rotate(140) scale(.73)'/>
+  <use href='#petal' transform='translate(181 83) rotate(-28) scale(.74)'/>
+  <use href='#glint' x='209' y='63'/><use href='#glint' x='282' y='33'/><use href='#glint' x='364' y='47'/>
+  <use href='#flower' transform='translate(239 28) rotate(-10)'/>
+  <use href='#petal' transform='translate(280 72) rotate(-22)'/>
+  <use href='#petal' transform='translate(314 57) rotate(79) scale(.78)'/>
+  <use href='#petal' transform='translate(337 22) rotate(150) scale(.58)'/>
+</svg>

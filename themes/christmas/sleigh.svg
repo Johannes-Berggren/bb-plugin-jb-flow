@@ -1,0 +1,283 @@
+<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 528 1280' >
+<defs>
+    <linearGradient id='gold' x2='.55' y2='1'>
+      <stop stop-color='#fff7b5'/><stop offset='.35' stop-color='#ffbe39'/>
+      <stop offset='.63' stop-color='#fff8aa'/><stop offset='1' stop-color='#d8750a'/>
+    </linearGradient>
+    <linearGradient id='red' x2='.75' y2='.7'>
+      <stop stop-color='#ff7053'/><stop offset='.38' stop-color='#ee1339'/><stop offset='.8' stop-color='#a70526'/><stop offset='1' stop-color='#640b29'/>
+    </linearGradient>
+    <radialGradient id='glow'>
+      <stop stop-color='#ffffdb'/><stop offset='.22' stop-color='#ffd772' stop-opacity='.97'/>
+      <stop offset='.55' stop-color='#ff9810' stop-opacity='.48'/><stop offset='1' stop-color='#ff8500' stop-opacity='0'/>
+    </radialGradient>
+    <g id='bulb'><circle r='12' fill='url(#glow)'/><circle r='2.5' fill='#fffadc'/></g>
+    <path id='star' d='M0-14L3-4L14-4L5 2L9 13L0 6L-9 13L-5 2L-14-4L-3-4Z' fill='url(#gold)' stroke='#ffed79'/>
+    <path id='spark' d='M0-11Q1-1 8 0Q1 1 0 11Q-1 1-8 0Q-1-1 0-11' fill='#fffdd1'/>
+    <g id='gift' stroke='#4f2230' stroke-width='1.25' stroke-linejoin='round'>
+      <path d='M-20-28H20V0H-20Z' fill='currentColor'/><path d='M10-28H20V0H10Z' fill='#340c3e' opacity='.38'/>
+      <path d='M-22-34H22V-26H-22Z' fill='currentColor'/>
+      <path d='M-8-34H-1V0H-8Z' fill='url(#gold)' stroke='none'/>
+      <path d='M-4-34C-32-36-15-56-4-34C2-54 22-40-4-34Z' fill='none' stroke='#ffda65' stroke-width='3.6'/>
+    </g>
+    <g id='sled' stroke='#550d24' stroke-width='2' stroke-linejoin='round'>
+      <path d='M-2 52Q44 70 102 57T171 42' stroke='#ffdb65' stroke-width='4' fill='none'/>
+      <g transform='rotate(-12 60 50)'>
+        <use href='#gift' x='53' y='51' color='#04ac8c'/><use href='#gift' x='39' y='84' color='#e0323d'/>
+      </g>
+      <path d='M24 20Q45 22 62 50Q69 21 99 20Q140 27 129 77L28 80Z' fill='url(#red)'/>
+      <path d='M84 56Q101 3 128 23L136 33L110 36L96 62' fill='url(#red)'/>
+      <circle cx='86' cy='54' r='7' fill='white'/>
+      <path d='M114 33Q98 55 121 55L150 82L113 81Q88 70 101 52Z' fill='url(#red)'/>
+      <path d='M110 32Q107 50 124 52Q141 51 136 34Z' fill='#ffbc85'/>
+      <path d='M103 35Q114 23 139 33L138 40Q118 34 104 42Z' fill='white'/>
+      <path d='M111 41Q115 48 133 44Q141 52 149 48Q141 67 124 63Q105 60 111 41' fill='#fffced'/>
+      <circle cx='136' cy='43' r='4' fill='#ff7354'/><circle cx='128' cy='40' r='1.5'/>
+      <path d='M99 56Q99 81 134 74L158 58' stroke='url(#red)' stroke-width='15' fill='none'/>
+      <path d='M134 65L140 75' stroke='white' stroke-width='8'/>
+      <ellipse cx='155' cy='59' rx='9' ry='6' fill='#10443c'/>
+      <path d='M45 88L57 103M135 89L121 105M29 104Q173 111 187 90Q198 71 180 79' stroke='#fdba35' stroke-width='6' fill='none'/>
+      <path d='M10 38Q54 28 79 67Q99 77 139 65Q159 44 184 57Q165 66 156 89Q103 108 47 90Q43 52 10 38Z' fill='url(#red)' stroke='url(#gold)' stroke-width='5'/>
+      <path d='M59 69Q91 91 158 69Q115 104 59 69Z' fill='#066646' stroke='#ffcb57'/>
+      <use href='#star' x='63' y='60'/><use href='#bulb' x='63' y='60'/>
+      <path d='M29 102Q162 111 184 89' fill='none' stroke='#fffbbc'/>
+    </g>
+    <g id='doe' stroke='#5f2431' stroke-width='2.5'>
+      <path d='M66-17Q52-38 41-36T26-51M50-34L46-47M61-25Q58-51 68-54M60-41L53-50M78-24Q87-36 81-51M85-37L95-42' stroke='#ffd585' stroke-width='4' stroke-linecap='round' fill='none'/>
+      <path d='M8 6L-6-6Q10-10 18 4' fill='#fff3dc'/>
+      <path d='M7 9Q12-9 39-2Q53 4 62-16L53-25L68-23Q78-30 85-18L96-18Q102-3 77-5Q72 20 53 22Q28 15 20 22Q5 21 7 9Z' fill='#c26325' stroke='#ffce87'/>
+      <path d='M68 3L77-7L95-9Q92-4 79-4Q78 12 62 18Z' fill='#ffe7c4' stroke='none'/>
+      <circle cx='78' cy='-17' r='2.5' fill='#221b34'/>
+      <path d='M57-6L76 4M35-3L31 18' stroke='#a00426' stroke-width='6'/>
+      <use href='#bulb' x='69' y='3'/><use href='#bulb' x='34' y='10'/>
+    </g>
+    <g id='leg' fill='#ca7029'>
+      <path d='M-6-4Q-6 15 1 18L1 30H6L8 13L5-5' stroke='#6c2931' stroke-width='2'/>
+      <path d='M-1 26H7L9 34H-1Z' fill='#351d33'/>
+    </g>
+  </defs>
+  <g transform='translate(0 0)'>
+    <path d='M167 88Q214 109 263 83Q324 106 374 74Q436 94 485 65' stroke='#ffc143' stroke-width='3' fill='none'/>
+    <use href='#sled' transform='translate(12 30) rotate(-4 100 65)'/>
+    <g transform='translate(193 80)'>
+      <use href='#leg' transform='translate(20 15) rotate(65)'/>
+      <use href='#leg' transform='translate(50 14) rotate(-85)'/>
+      <use href='#doe'/>
+      <use href='#leg' transform='translate(16 13) rotate(82)'/>
+      <use href='#leg' transform='translate(57 13) rotate(-64)'/>
+    </g>
+    <g transform='translate(304 79)'>
+      <use href='#leg' transform='translate(20 15) rotate(30)'/>
+      <use href='#leg' transform='translate(50 14) rotate(-50)'/>
+      <use href='#doe'/>
+      <use href='#leg' transform='translate(16 13) rotate(47)'/>
+      <use href='#leg' transform='translate(57 13) rotate(-29)'/>
+    </g>
+    <g transform='translate(415 67)'>
+      <use href='#leg' transform='translate(20 15) rotate(-27)'/>
+      <use href='#leg' transform='translate(50 14) rotate(7)'/>
+      <use href='#doe'/>
+      <use href='#leg' transform='translate(16 13) rotate(-10)'/>
+      <use href='#leg' transform='translate(57 13) rotate(28)'/>
+      <circle cx='97' cy='-17' r='22' fill='url(#glow)'/>
+      <circle cx='97' cy='-17' r='5.5' stroke='#ffe062' stroke-width='2' fill='#ff0031'/>
+    </g>
+    <use href='#spark' x='20' y='134'/><use href='#bulb' x='73' y='111'/><use href='#bulb' x='126' y='113'/><use href='#spark' x='179' y='115'/><use href='#bulb' x='232' y='117'/><use href='#bulb' x='285' y='119'/><use href='#spark' x='338' y='121'/>
+  </g>
+  <g transform='translate(0 160)'>
+    <path d='M167 92Q214 109 263 83Q324 106 374 74Q436 94 485 65' stroke='#ffc143' stroke-width='3' fill='none'/>
+    <use href='#sled' transform='translate(12 34) rotate(-4 100 65)'/>
+    <g transform='translate(193 86)'>
+      <use href='#leg' transform='translate(20 15) rotate(50)'/>
+      <use href='#leg' transform='translate(50 14) rotate(-70)'/>
+      <use href='#doe'/>
+      <use href='#leg' transform='translate(16 13) rotate(67)'/>
+      <use href='#leg' transform='translate(57 13) rotate(-49)'/>
+    </g>
+    <g transform='translate(304 78)'>
+      <use href='#leg' transform='translate(20 15) rotate(-9)'/>
+      <use href='#leg' transform='translate(50 14) rotate(-11)'/>
+      <use href='#doe'/>
+      <use href='#leg' transform='translate(16 13) rotate(8)'/>
+      <use href='#leg' transform='translate(57 13) rotate(10)'/>
+    </g>
+    <g transform='translate(415 61)'>
+      <use href='#leg' transform='translate(20 15) rotate(-36)'/>
+      <use href='#leg' transform='translate(50 14) rotate(16)'/>
+      <use href='#doe'/>
+      <use href='#leg' transform='translate(16 13) rotate(-19)'/>
+      <use href='#leg' transform='translate(57 13) rotate(37)'/>
+      <circle cx='97' cy='-17' r='22' fill='url(#glow)'/>
+      <circle cx='97' cy='-17' r='5.5' stroke='#ffe062' stroke-width='2' fill='#ff0031'/>
+    </g>
+    <use href='#bulb' x='404' y='131'/><use href='#bulb' x='61' y='133'/><use href='#spark' x='114' y='110'/><use href='#bulb' x='167' y='112'/><use href='#bulb' x='220' y='114'/><use href='#spark' x='273' y='116'/><use href='#bulb' x='326' y='118'/>
+  </g>
+  <g transform='translate(0 320)'>
+    <path d='M167 94Q214 109 263 83Q324 106 374 74Q436 94 485 65' stroke='#ffc143' stroke-width='3' fill='none'/>
+    <use href='#sled' transform='translate(12 36) rotate(-4 100 65)'/>
+    <g transform='translate(193 88)'>
+      <use href='#leg' transform='translate(20 15) rotate(14)'/>
+      <use href='#leg' transform='translate(50 14) rotate(-34)'/>
+      <use href='#doe'/>
+      <use href='#leg' transform='translate(16 13) rotate(31)'/>
+      <use href='#leg' transform='translate(57 13) rotate(-13)'/>
+    </g>
+    <g transform='translate(304 74)'>
+      <use href='#leg' transform='translate(20 15) rotate(-34)'/>
+      <use href='#leg' transform='translate(50 14) rotate(14)'/>
+      <use href='#doe'/>
+      <use href='#leg' transform='translate(16 13) rotate(-17)'/>
+      <use href='#leg' transform='translate(57 13) rotate(35)'/>
+    </g>
+    <g transform='translate(415 56)'>
+      <use href='#leg' transform='translate(20 15) rotate(-17)'/>
+      <use href='#leg' transform='translate(50 14) rotate(-3)'/>
+      <use href='#doe'/>
+      <use href='#leg' transform='translate(16 13) rotate(0)'/>
+      <use href='#leg' transform='translate(57 13) rotate(18)'/>
+      <circle cx='97' cy='-17' r='22' fill='url(#glow)'/>
+      <circle cx='97' cy='-17' r='5.5' stroke='#ffe062' stroke-width='2' fill='#ff0031'/>
+    </g>
+    <use href='#bulb' x='392' y='128'/><use href='#spark' x='49' y='130'/><use href='#bulb' x='102' y='132'/><use href='#bulb' x='155' y='134'/><use href='#spark' x='208' y='111'/><use href='#bulb' x='261' y='113'/><use href='#bulb' x='314' y='115'/>
+  </g>
+  <g transform='translate(0 480)'>
+    <path d='M167 92Q214 109 263 83Q324 106 374 74Q436 94 485 65' stroke='#ffc143' stroke-width='3' fill='none'/>
+    <use href='#sled' transform='translate(12 34) rotate(-4 100 65)'/>
+    <g transform='translate(193 86)'>
+      <use href='#leg' transform='translate(20 15) rotate(-22)'/>
+      <use href='#leg' transform='translate(50 14) rotate(2)'/>
+      <use href='#doe'/>
+      <use href='#leg' transform='translate(16 13) rotate(-5)'/>
+      <use href='#leg' transform='translate(57 13) rotate(23)'/>
+    </g>
+    <g transform='translate(304 67)'>
+      <use href='#leg' transform='translate(20 15) rotate(-32)'/>
+      <use href='#leg' transform='translate(50 14) rotate(12)'/>
+      <use href='#doe'/>
+      <use href='#leg' transform='translate(16 13) rotate(-15)'/>
+      <use href='#leg' transform='translate(57 13) rotate(33)'/>
+    </g>
+    <g transform='translate(415 54)'>
+      <use href='#leg' transform='translate(20 15) rotate(21)'/>
+      <use href='#leg' transform='translate(50 14) rotate(-41)'/>
+      <use href='#doe'/>
+      <use href='#leg' transform='translate(16 13) rotate(38)'/>
+      <use href='#leg' transform='translate(57 13) rotate(-20)'/>
+      <circle cx='97' cy='-17' r='22' fill='url(#glow)'/>
+      <circle cx='97' cy='-17' r='5.5' stroke='#ffe062' stroke-width='2' fill='#ff0031'/>
+    </g>
+    <use href='#spark' x='380' y='125'/><use href='#bulb' x='37' y='127'/><use href='#bulb' x='90' y='129'/><use href='#spark' x='143' y='131'/><use href='#bulb' x='196' y='133'/><use href='#bulb' x='249' y='110'/><use href='#spark' x='302' y='112'/>
+  </g>
+  <g transform='translate(0 640)'>
+    <path d='M167 88Q214 109 263 83Q324 106 374 74Q436 94 485 65' stroke='#ffc143' stroke-width='3' fill='none'/>
+    <use href='#sled' transform='translate(12 30) rotate(-4 100 65)'/>
+    <g transform='translate(193 80)'>
+      <use href='#leg' transform='translate(20 15) rotate(-37)'/>
+      <use href='#leg' transform='translate(50 14) rotate(17)'/>
+      <use href='#doe'/>
+      <use href='#leg' transform='translate(16 13) rotate(-20)'/>
+      <use href='#leg' transform='translate(57 13) rotate(38)'/>
+    </g>
+    <g transform='translate(304 63)'>
+      <use href='#leg' transform='translate(20 15) rotate(-2)'/>
+      <use href='#leg' transform='translate(50 14) rotate(-18)'/>
+      <use href='#doe'/>
+      <use href='#leg' transform='translate(16 13) rotate(15)'/>
+      <use href='#leg' transform='translate(57 13) rotate(3)'/>
+    </g>
+    <g transform='translate(415 57)'>
+      <use href='#leg' transform='translate(20 15) rotate(55)'/>
+      <use href='#leg' transform='translate(50 14) rotate(-75)'/>
+      <use href='#doe'/>
+      <use href='#leg' transform='translate(16 13) rotate(72)'/>
+      <use href='#leg' transform='translate(57 13) rotate(-54)'/>
+      <circle cx='97' cy='-17' r='22' fill='url(#glow)'/>
+      <circle cx='97' cy='-17' r='5.5' stroke='#ffe062' stroke-width='2' fill='#ff0031'/>
+    </g>
+    <use href='#bulb' x='368' y='122'/><use href='#bulb' x='25' y='124'/><use href='#spark' x='78' y='126'/><use href='#bulb' x='131' y='128'/><use href='#bulb' x='184' y='130'/><use href='#spark' x='237' y='132'/><use href='#bulb' x='290' y='134'/>
+  </g>
+  <g transform='translate(0 800)'>
+    <path d='M167 84Q214 109 263 83Q324 106 374 74Q436 94 485 65' stroke='#ffc143' stroke-width='3' fill='none'/>
+    <use href='#sled' transform='translate(12 26) rotate(-4 100 65)'/>
+    <g transform='translate(193 74)'>
+      <use href='#leg' transform='translate(20 15) rotate(-22)'/>
+      <use href='#leg' transform='translate(50 14) rotate(2)'/>
+      <use href='#doe'/>
+      <use href='#leg' transform='translate(16 13) rotate(-5)'/>
+      <use href='#leg' transform='translate(57 13) rotate(23)'/>
+    </g>
+    <g transform='translate(304 64)'>
+      <use href='#leg' transform='translate(20 15) rotate(37)'/>
+      <use href='#leg' transform='translate(50 14) rotate(-57)'/>
+      <use href='#doe'/>
+      <use href='#leg' transform='translate(16 13) rotate(54)'/>
+      <use href='#leg' transform='translate(57 13) rotate(-36)'/>
+    </g>
+    <g transform='translate(415 63)'>
+      <use href='#leg' transform='translate(20 15) rotate(64)'/>
+      <use href='#leg' transform='translate(50 14) rotate(-84)'/>
+      <use href='#doe'/>
+      <use href='#leg' transform='translate(16 13) rotate(81)'/>
+      <use href='#leg' transform='translate(57 13) rotate(-63)'/>
+      <circle cx='97' cy='-17' r='22' fill='url(#glow)'/>
+      <circle cx='97' cy='-17' r='5.5' stroke='#ffe062' stroke-width='2' fill='#ff0031'/>
+    </g>
+    <use href='#bulb' x='356' y='119'/><use href='#spark' x='409' y='121'/><use href='#bulb' x='66' y='123'/><use href='#bulb' x='119' y='125'/><use href='#spark' x='172' y='127'/><use href='#bulb' x='225' y='129'/><use href='#bulb' x='278' y='131'/>
+  </g>
+  <g transform='translate(0 960)'>
+    <path d='M167 82Q214 109 263 83Q324 106 374 74Q436 94 485 65' stroke='#ffc143' stroke-width='3' fill='none'/>
+    <use href='#sled' transform='translate(12 24) rotate(-4 100 65)'/>
+    <g transform='translate(193 72)'>
+      <use href='#leg' transform='translate(20 15) rotate(14)'/>
+      <use href='#leg' transform='translate(50 14) rotate(-34)'/>
+      <use href='#doe'/>
+      <use href='#leg' transform='translate(16 13) rotate(31)'/>
+      <use href='#leg' transform='translate(57 13) rotate(-13)'/>
+    </g>
+    <g transform='translate(304 68)'>
+      <use href='#leg' transform='translate(20 15) rotate(62)'/>
+      <use href='#leg' transform='translate(50 14) rotate(-82)'/>
+      <use href='#doe'/>
+      <use href='#leg' transform='translate(16 13) rotate(79)'/>
+      <use href='#leg' transform='translate(57 13) rotate(-61)'/>
+    </g>
+    <g transform='translate(415 68)'>
+      <use href='#leg' transform='translate(20 15) rotate(45)'/>
+      <use href='#leg' transform='translate(50 14) rotate(-65)'/>
+      <use href='#doe'/>
+      <use href='#leg' transform='translate(16 13) rotate(62)'/>
+      <use href='#leg' transform='translate(57 13) rotate(-44)'/>
+      <circle cx='97' cy='-17' r='22' fill='url(#glow)'/>
+      <circle cx='97' cy='-17' r='5.5' stroke='#ffe062' stroke-width='2' fill='#ff0031'/>
+    </g>
+    <use href='#spark' x='344' y='116'/><use href='#bulb' x='397' y='118'/><use href='#bulb' x='54' y='120'/><use href='#spark' x='107' y='122'/><use href='#bulb' x='160' y='124'/><use href='#bulb' x='213' y='126'/><use href='#spark' x='266' y='128'/>
+  </g>
+  <g transform='translate(0 1120)'>
+    <path d='M167 84Q214 109 263 83Q324 106 374 74Q436 94 485 65' stroke='#ffc143' stroke-width='3' fill='none'/>
+    <use href='#sled' transform='translate(12 26) rotate(-4 100 65)'/>
+    <g transform='translate(193 74)'>
+      <use href='#leg' transform='translate(20 15) rotate(50)'/>
+      <use href='#leg' transform='translate(50 14) rotate(-70)'/>
+      <use href='#doe'/>
+      <use href='#leg' transform='translate(16 13) rotate(67)'/>
+      <use href='#leg' transform='translate(57 13) rotate(-49)'/>
+    </g>
+    <g transform='translate(304 75)'>
+      <use href='#leg' transform='translate(20 15) rotate(60)'/>
+      <use href='#leg' transform='translate(50 14) rotate(-80)'/>
+      <use href='#doe'/>
+      <use href='#leg' transform='translate(16 13) rotate(77)'/>
+      <use href='#leg' transform='translate(57 13) rotate(-59)'/>
+    </g>
+    <g transform='translate(415 70)'>
+      <use href='#leg' transform='translate(20 15) rotate(7)'/>
+      <use href='#leg' transform='translate(50 14) rotate(-27)'/>
+      <use href='#doe'/>
+      <use href='#leg' transform='translate(16 13) rotate(24)'/>
+      <use href='#leg' transform='translate(57 13) rotate(-6)'/>
+      <circle cx='97' cy='-17' r='22' fill='url(#glow)'/>
+      <circle cx='97' cy='-17' r='5.5' stroke='#ffe062' stroke-width='2' fill='#ff0031'/>
+    </g>
+    <use href='#bulb' x='332' y='113'/><use href='#bulb' x='385' y='115'/><use href='#spark' x='42' y='117'/><use href='#bulb' x='95' y='119'/><use href='#bulb' x='148' y='121'/><use href='#spark' x='201' y='123'/><use href='#bulb' x='254' y='125'/>
+  </g>
+</svg>

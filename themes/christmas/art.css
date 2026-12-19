@@ -1,0 +1,58 @@
+--xmas-village: url("village.svg");
+--xmas-train: url("train.svg");
+--xmas-sleigh: url("sleigh.svg");
+--xmas-comet: url("comet.svg");
+--xmas-snow: url("snow.svg");
+--xmas-twinkle: url("twinkle.svg");
+--xmas-margin: url("margin.svg");
+--xmas-home: url("home.svg");
+--xmas-footer: url("footer.svg");
+--xmas-garland: url("garland.svg");
+--xmas-ornaments: url("ornaments.svg");
+--xmas-knit: url("knit.svg");
+--xmas-edge: url("edge.svg");
+--xmas-band: url("band.svg");
+--xmas-icon: url("icon.svg");
+--xmas-frost: url("frost.svg");
+
+--art-pattern: var(--xmas-knit);
+--art-footer: var(--xmas-footer);
+--art-top-right: var(--xmas-ornaments);
+--art-top-left: var(--xmas-garland);
+--art-band: var(--xmas-band);
+--art-home: var(--xmas-home);
+--art-icon: var(--xmas-icon);
+--art-corners: none;
+--art-edge: var(--xmas-edge);
+--art-margin: var(--xmas-margin);
+--art-selected: linear-gradient(112deg, #c6102c, #8a0420);
+--art-highlight:
+  radial-gradient(ellipse, #fffade 10%, #ffd139 31%, #ff341eaa 55%, transparent 70%)
+  -100% center / 42% 100% no-repeat;
+--art-highlight-motion: jf-xmas-light .9s ease-out;
+
+--art-rest: var(--xmas-village) center / cover no-repeat;
+--art-panel: var(--art-rest);
+--xmas-flurries:
+  var(--xmas-snow) 0 0 / 156px 98px repeat,
+  var(--xmas-snow) 0 0 / 78px 49px repeat;
+--art-idle:
+  var(--xmas-comet) -100% top / 42% 65% no-repeat,
+  var(--xmas-frost) 19% top / auto 1300% no-repeat,
+  var(--xmas-frost) 81% top / auto 1300% no-repeat,
+  var(--xmas-twinkle) center top / auto 500% repeat-x,
+  var(--xmas-flurries), var(--art-rest);
+--art-idle-motion: jf-xmas-frost 2.4s steps(4), jf-xmas-snow 3.2s 2.4s linear 12;
+--art-focus-motion: jf-xmas-wish 2.2s ease-out;
+--xmas-dusk: linear-gradient(#05153a42, #060d31aa 60%, #0b194673);
+--art-open:
+  var(--xmas-train) -120% top / auto 800% no-repeat,
+  linear-gradient(#eab451 28%, #3b1429 32% 71%, #eab451 74%) center 94% / 100% 5% no-repeat,
+  var(--xmas-flurries), var(--xmas-dusk), var(--art-panel);
+--art-open-motion: jf-xmas-express 6.4s linear, jf-xmas-wheels .8s steps(8, jump-none) 8;
+--art-running:
+  var(--xmas-sleigh) -120% top / auto 800% no-repeat,
+  var(--xmas-flurries), var(--xmas-dusk);
+--art-running-motion: jf-xmas-ride 6.4s linear 2, jf-xmas-gallop .8s steps(8, jump-none) 16;
+--art-home-lights: var(--xmas-twinkle);
+--art-home-motion: jf-xmas-lights 1.6s steps(5, jump-none) 12;

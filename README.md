@@ -361,7 +361,7 @@ Callouts in chat messages (`> [!TIP]`, `[!NOTE]`, `[!IMPORTANT]`, `[!WARNING]`,
 or become tinted cards (Glow). Tips and notes stay neutral; important notes,
 warnings and cautions carry their color.
 
-Both skins work with any palette. **Settings → Appearance** offers two
+Both skins work with any palette. **Settings → Appearance** offers three
 optional JB Flow palettes in light and dark mode.
 
 - **Graphite** pairs warm ivory or deep charcoal with a violet-to-azure accent.
@@ -376,8 +376,18 @@ optional JB Flow palettes in light and dark mode.
   past when work starts and fireworks return when work pauses or ends.
   Open a compact thread panel while idle to see cranes fly over a moonlit
   bridge. A gold spark marks the selected workspace and open panel.
-  Reduced motion keeps the painting still. Quiet, higher contrast, reduced
-  transparency and forced colors hide the artwork.
+- **North Pole Express** brings Christmas to the composer in cranberry,
+  candlelight and deep evergreen. With polish and **Glow** on, snow falls
+  over an alpine village on phones and desktops. Focus the editor for a
+  shooting star. Open a thread panel to send a gift train across the snow.
+  With **Thread monitor** on, a sleigh takes off when work begins and
+  golden ice crystals appear when the thread returns to idle. Look for
+  nutcrackers in wide margins, candy cane trim and a tree in Triage.
+
+Both illustrated themes keep a still painting with reduced motion.
+Quiet, higher contrast, reduced transparency and forced colors hide the artwork.
+See the [illustrated theme guide](themes/README.md) to create a theme
+or replay its scenes locally.
 
 Turn **Polish the entire BB interface** off to restore standard shell styling while keeping the palette;
 JB Flow's own surfaces then use BB's solid colors. The content script removes its root class and event listeners on

@@ -1,0 +1,112 @@
+<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 2340' >
+<defs>
+    <linearGradient id='gold' x2='.55' y2='1'>
+      <stop stop-color='#fff7b5'/><stop offset='.35' stop-color='#ffbe39'/>
+      <stop offset='.63' stop-color='#fff8aa'/><stop offset='1' stop-color='#d8750a'/>
+    </linearGradient>
+    <linearGradient id='red' x2='.75' y2='.7'>
+      <stop stop-color='#ff7053'/><stop offset='.38' stop-color='#ee1339'/><stop offset='.8' stop-color='#a70526'/><stop offset='1' stop-color='#640b29'/>
+    </linearGradient>
+    <radialGradient id='glow'>
+      <stop stop-color='#ffffdb'/><stop offset='.22' stop-color='#ffd772' stop-opacity='.97'/>
+      <stop offset='.55' stop-color='#ff9810' stop-opacity='.48'/><stop offset='1' stop-color='#ff8500' stop-opacity='0'/>
+    </radialGradient>
+    <g id='bulb'><circle r='12' fill='url(#glow)'/><circle r='2.5' fill='#fffadc'/></g>
+    <path id='star' d='M0-14L3-4L14-4L5 2L9 13L0 6L-9 13L-5 2L-14-4L-3-4Z' fill='url(#gold)' stroke='#ffed79'/>
+    <path id='spark' d='M0-11Q1-1 8 0Q1 1 0 11Q-1 1-8 0Q-1-1 0-11' fill='#fffdd1'/>
+    <path id='spoke' d='M0 0V-58M-13-48L0-35L13-48M-9-31L0-22L9-31M-6-59L0-65L6-59L0-53Z' stroke='currentColor' stroke-width='4' fill='none' stroke-linecap='round' stroke-linejoin='round'/>
+    <g id='crystal'>
+      <use href='#spoke' transform='rotate(0)'/>
+      <use href='#spoke' transform='rotate(60)'/>
+      <use href='#spoke' transform='rotate(120)'/>
+      <use href='#spoke' transform='rotate(180)'/>
+      <use href='#spoke' transform='rotate(240)'/>
+      <use href='#spoke' transform='rotate(300)'/>
+    </g>
+    <g id='halo'>
+      <g transform='rotate(30) translate(0 -70)'><use href='#bulb'/><use href='#spark'/></g>
+      <g transform='rotate(90) translate(0 -70)'><use href='#bulb'/><use href='#spark'/></g>
+      <g transform='rotate(150) translate(0 -70)'><use href='#bulb'/><use href='#spark'/></g>
+      <g transform='rotate(210) translate(0 -70)'><use href='#bulb'/><use href='#spark'/></g>
+      <g transform='rotate(270) translate(0 -70)'><use href='#bulb'/><use href='#spark'/></g>
+      <g transform='rotate(330) translate(0 -70)'><use href='#bulb'/><use href='#spark'/></g>
+    </g>
+  </defs>
+  <g transform='translate(90 270) rotate(0)' opacity='0.35'>
+    <circle r='12' fill='url(#glow)'/>
+    <use href='#crystal' color='#794400' transform='translate(1 2) scale(0.18)'/>
+    <use href='#crystal' color='#fffbd9' transform='scale(0.18)'/>
+    <use href='#halo' transform='scale(0.22)'/>
+    <use href='#star' transform='scale(0.31)'/>
+  </g>
+  <g transform='translate(90 450) rotate(10)' opacity='0.70'>
+    <circle r='24' fill='url(#glow)'/>
+    <use href='#crystal' color='#794400' transform='translate(1 2) scale(0.36)'/>
+    <use href='#crystal' color='#fffbd9' transform='scale(0.36)'/>
+    <use href='#halo' transform='scale(0.31)'/>
+    <use href='#star' transform='scale(0.62)'/>
+  </g>
+  <g transform='translate(90 630) rotate(20)' opacity='1.00'>
+    <circle r='36' fill='url(#glow)'/>
+    <use href='#crystal' color='#794400' transform='translate(1 2) scale(0.54)'/>
+    <use href='#crystal' color='#fffbd9' transform='scale(0.54)'/>
+    <use href='#halo' transform='scale(0.40)'/>
+    <use href='#star' transform='scale(0.93)'/>
+  </g>
+  <g transform='translate(90 810) rotate(30)' opacity='1.00'>
+    <circle r='48' fill='url(#glow)'/>
+    <use href='#crystal' color='#794400' transform='translate(1 2) scale(0.72)'/>
+    <use href='#crystal' color='#fffbd9' transform='scale(0.72)'/>
+    <use href='#halo' transform='scale(0.49)'/>
+    <use href='#star' transform='scale(1.24)'/>
+  </g>
+  <g transform='translate(90 990) rotate(40)' opacity='1.00'>
+    <circle r='60' fill='url(#glow)'/>
+    <use href='#crystal' color='#794400' transform='translate(1 2) scale(0.90)'/>
+    <use href='#crystal' color='#fffbd9' transform='scale(0.90)'/>
+    <use href='#halo' transform='scale(0.58)'/>
+    <use href='#star' transform='scale(1.55)'/>
+  </g>
+  <g transform='translate(90 1170) rotate(50)' opacity='1.00'>
+    <circle r='72' fill='url(#glow)'/>
+    <use href='#crystal' color='#794400' transform='translate(1 2) scale(1.00)'/>
+    <use href='#crystal' color='#fffbd9' transform='scale(1.00)'/>
+    <use href='#halo' transform='scale(0.67)'/>
+    <use href='#star' transform='scale(1.70)'/>
+  </g>
+  <g transform='translate(90 1350) rotate(60)' opacity='1.00'>
+    <circle r='84' fill='url(#glow)'/>
+    <use href='#crystal' color='#794400' transform='translate(1 2) scale(1.00)'/>
+    <use href='#crystal' color='#fffbd9' transform='scale(1.00)'/>
+    <use href='#halo' transform='scale(0.76)'/>
+    <use href='#star' transform='scale(1.70)'/>
+  </g>
+  <g transform='translate(90 1530) rotate(70)' opacity='0.88'>
+    <circle r='84' fill='url(#glow)'/>
+    <use href='#crystal' color='#794400' transform='translate(1 2) scale(1.00)'/>
+    <use href='#crystal' color='#fffbd9' transform='scale(1.00)'/>
+    <use href='#halo' transform='scale(0.85)'/>
+    <use href='#star' transform='scale(1.70)'/>
+  </g>
+  <g transform='translate(90 1710) rotate(80)' opacity='0.66'>
+    <circle r='84' fill='url(#glow)'/>
+    <use href='#crystal' color='#794400' transform='translate(1 2) scale(1.00)'/>
+    <use href='#crystal' color='#fffbd9' transform='scale(1.00)'/>
+    <use href='#halo' transform='scale(0.94)'/>
+    <use href='#star' transform='scale(1.70)'/>
+  </g>
+  <g transform='translate(90 1890) rotate(90)' opacity='0.44'>
+    <circle r='84' fill='url(#glow)'/>
+    <use href='#crystal' color='#794400' transform='translate(1 2) scale(1.00)'/>
+    <use href='#crystal' color='#fffbd9' transform='scale(1.00)'/>
+    <use href='#halo' transform='scale(1.03)'/>
+    <use href='#star' transform='scale(1.70)'/>
+  </g>
+  <g transform='translate(90 2070) rotate(100)' opacity='0.22'>
+    <circle r='84' fill='url(#glow)'/>
+    <use href='#crystal' color='#794400' transform='translate(1 2) scale(1.00)'/>
+    <use href='#crystal' color='#fffbd9' transform='scale(1.00)'/>
+    <use href='#halo' transform='scale(1.12)'/>
+    <use href='#star' transform='scale(1.70)'/>
+  </g>
+</svg>
