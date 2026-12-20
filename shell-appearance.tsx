@@ -6,7 +6,7 @@ import "./quiet-space.css";
 const SHELL_CLASS = "jb-flow-shell";
 const APPEARANCE_EVENT = "jb-flow-shell-appearance";
 
-/** The skins, in settings order. Quiet is the default (server.ts). */
+/** The skins, in settings order. Quiet is the default (flow-settings.ts). */
 export const SKINS = ["quiet", "glow"] as const;
 export type Skin = (typeof SKINS)[number];
 const SKIN_CLASS: Record<Skin, string> = { quiet: "jf-quiet", glow: "jf-glow" };
@@ -70,7 +70,7 @@ export function mountShellAppearance({ signal }: { signal: AbortSignal }) {
 /** The public settings hook bridges only the appearance preferences to the script. */
 export function ShellAppearancePreference() {
   const { values, isLoading } = useSettings();
-  // On by default (server.ts). The content script adds the classes at mount;
+  // On by default (flow-settings.ts). The content script adds the classes at mount;
   // this corrects them once the settings have loaded.
   const enabled = values?.polishShell === true;
   const skin = readSkin(values?.skin);

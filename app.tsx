@@ -45,6 +45,7 @@ import { SnoozeDialog } from "./dialogs";
 import { NextInNowBanner } from "./next-in-now";
 import { TriageThreadList } from "./triage-list";
 import { DigestSection } from "./digest";
+import { SettingsLayout } from "./settings-layout";
 import { LaneSettings, MigrationSettings } from "./settings-panels";
 import { EXPAND_PLANS_FLAG, mountPlanExpander } from "./plan-expander";
 import { CONDUCTOR_PANEL, ConductorPage, ConductorSettings } from "./conductor-page";
@@ -311,7 +312,11 @@ export default definePluginApp((app) => {
     component: WorkspaceNavigation,
   });
   app.slots.experimental_appOverlay({ id: "workspace-route", component: WorkspaceRouteBridge });
-  app.slots.settingsSection({ id: "workspaces", title: "Workspaces", component: () => <WorkspaceSettings /> });
+  app.slots.settingsSection({
+    id: "workspaces",
+    title: "Workspaces",
+    component: () => <><SettingsLayout /><WorkspaceSettings /></>,
+  });
   app.slots.experimental_threadAction({
     id: "workspace", title: "Workspace", icon: "Folder", group: "organize",
     useData: () => ({ ...useWorkspaces(), enabled: useSettings().values?.workspaces === true }),
@@ -501,7 +506,6 @@ export default definePluginApp((app) => {
   app.slots.settingsSection({
     id: "repo-commands",
     title: "Repo commands",
-    description: "Per-project buttons for the thread side panel.",
     component: RepoCommandsSettings,
   });
   app.composer.customize({
@@ -539,19 +543,16 @@ export default definePluginApp((app) => {
   app.slots.settingsSection({
     id: "conductors",
     title: "Conductors",
-    description: "One permanent conductor per workspace takes its threads' routine news and leaves you one briefing. Needs the Conductor setting.",
     component: ConductorSettings,
   });
   app.slots.settingsSection({
     id: "lanes",
     title: "Triage lanes",
-    description: "Sections the Triage list uses as numbered lanes.",
     component: LaneSettings,
   });
   app.slots.settingsSection({
     id: "area-tags",
     title: "Area tags",
-    description: "Convert area sections into multi-valued tags.",
     component: MigrationSettings,
   });
 });
