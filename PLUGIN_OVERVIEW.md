@@ -21,6 +21,6 @@ Choose **Graphite**, **Koi Palace** or **North Pole Express** in **Settings → 
 
 Requires BB 0.52 or later with Plugin SDK 0.6.132 or later. Triage and replies work with your existing BB projects. GitHub features require a github.com repository and a signed-in GitHub CLI.
 
-Settings let you switch the restyle, workspace navigation, keyboard shortcuts and agent status reports on or off. The optional workspace conductor and auto-continue after a usage limit use agent quota when enabled. Both start off.
+Open **Settings → JB Flow** to manage interface polish, workspace navigation, keyboard shortcuts and agent status reports. With polish on, use **Find a setting** to filter by topic or **Jump to** to open a section. The optional workspace conductor and auto-continue after a usage limit use agent quota when enabled. Both start off.
 
 [Full documentation](https://github.com/Johannes-Berggren/bb-plugin-jb-flow)
