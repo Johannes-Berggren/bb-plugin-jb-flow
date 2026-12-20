@@ -126,7 +126,8 @@ it("describes native approval even when the model menu is off", async () => {
     rpc: { plan_models: () => ({ ...models, approvalModel: "acme-large", models: [] }) },
   });
   const cue = await slot.findByText("Continues with Acme Large");
-  expect(nativeApproval.getAttribute("aria-describedby")).toBe(`existing ${cue.id}`);
+  // The cue renders before its effect links it to the native button.
+  await waitFor(() => expect(nativeApproval.getAttribute("aria-describedby")).toBe(`existing ${cue.id}`));
   expect(slot.queryByRole("button", { name: "Approve with another model" })).toBeNull();
   slot.lifecycle.unmount();
   expect(nativeApproval.getAttribute("aria-describedby")).toBe("existing");
