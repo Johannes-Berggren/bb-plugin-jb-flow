@@ -291,6 +291,7 @@
 }
 .jf-workspace-editor-heading {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 8px;
   padding: 22px 24px 20px;
 }
@@ -419,6 +420,7 @@
 }
 .jf-workspace-editor-footer {
   display: flex;
+  flex-wrap: wrap;
   justify-content: space-between;
   gap: 8px;
   padding: 16px 24px;
@@ -491,7 +493,7 @@
   .jf-workspace-manage,
   .jf-membership-row,
   .jf-membership-tabs button,
-  .jf-workspace-settings button {
+  .jf-workspace-settings button:not([role="checkbox"], [role="radio"]) {
     min-height: 44px;
   }
   .jf-workspace-manage {
@@ -644,6 +646,7 @@
 }
 .jf-workspace-colors {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: 8px;
   padding-top: 4px;
@@ -655,6 +658,7 @@
 }
 .jf-workspace-swatch {
   position: relative;
+  flex-shrink: 0;
   width: 20px;
   height: 20px;
   border-radius: 50%;
@@ -682,6 +686,34 @@
 .jf-workspace-swatch:disabled {
   cursor: default;
   opacity: 0.6;
+}
+
+/* The editor also appears in Settings next to a sidebar, so use the
+   available width for its inner spacing. */
+.jf-workspace-editor {
+  container-type: inline-size;
+}
+@container (max-width: 390px) {
+  .jf-workspace-editor-heading, .jf-membership-tabs, .jf-membership-body, .jf-workspace-editor-footer {
+    padding-inline: 8px;
+  }
+  .jf-membership-tabs {
+    gap: 6px 14px;
+  }
+  .jf-workspace-colors-label {
+    flex-basis: 100%;
+  }
+}
+@media (pointer: coarse) {
+  .jf-workspace-colors {
+    gap: 14px;
+    padding: 6px;
+  }
+  .jf-workspace-swatch::after {
+    content: "";
+    position: absolute;
+    inset: -7px;
+  }
 }
 
 /* Forced colors: the open workspace and its counts keep an outline. */

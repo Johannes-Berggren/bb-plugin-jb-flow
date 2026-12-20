@@ -80,6 +80,7 @@
     "components",
     "lib",
     "hooks",
+    "settings-layout.ui.test.tsx",
     "shell-appearance.ui.test.tsx",
     "pane-appearance.ui.test.tsx",
     "split-scroll.ui.test.tsx",

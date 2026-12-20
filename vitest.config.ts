@@ -11,6 +11,7 @@ export default defineConfig({
       "workspaces.test.ts",
       "workspace-mcp.test.ts",
       "workspaces.ui.test.tsx",
+      "settings-layout.ui.test.tsx",
       "shell-appearance.ui.test.tsx",
       "pane-appearance.ui.test.tsx",
       "split-scroll.ui.test.tsx",

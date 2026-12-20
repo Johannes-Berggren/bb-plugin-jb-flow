@@ -1,0 +1,172 @@
+/* Keep the host form intact. The panel, heading and setup styles are scoped
+   to the current plugin's settings slot and removed with the slot. */
+.jf-preferences-panel {
+  container-type: inline-size;
+  padding: 0;
+  border: 0;
+  background: transparent;
+}
+.jf-settings-tools, .jf-preference-heading, .jf-preference-heading h3, .jf-preference-heading button {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.jf-settings-tools {
+  gap: 10px;
+}
+.jf-find, .jf-jump {
+  position: relative;
+  display: flex;
+  align-items: center;
+  color: var(--jf-text-muted);
+}
+.jf-find {
+  min-width: 0;
+  flex: 1;
+}
+.jf-settings-tools svg, .jf-preference-heading svg {
+  width: 16px;
+  height: 16px;
+  flex-shrink: 0;
+}
+.jf-find > svg, .jf-jump > svg {
+  position: absolute;
+  pointer-events: none;
+}
+.jf-find > svg { left: 12px; }
+.jf-jump > svg { right: 10px; }
+.jf-find input, .jf-jump select {
+  height: 38px;
+  min-width: 0;
+  border: 1px solid var(--jf-line);
+  background: var(--card);
+  color: var(--jf-text);
+  border-radius: var(--jf-radius-md);
+  font-size: var(--jf-text-base);
+}
+.jf-find input {
+  padding-inline: 36px;
+}
+.jf-find input::-webkit-search-cancel-button {
+  display: none;
+}
+.jf-find button {
+  position: absolute;
+  right: 0;
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 100%;
+  border-radius: var(--jf-radius-md);
+}
+.jf-jump select {
+  appearance: none;
+  width: 108px;
+  padding: 0 30px 0 12px;
+  cursor: pointer;
+}
+.jf-jump select:disabled { opacity: .6; }
+.jf-settings-tools + [role="status"]:not(:empty, :has(.sr-only)) {
+  padding: 24px 12px;
+  text-align: center;
+  color: var(--jf-text-muted);
+  font-size: var(--jf-text-base);
+}
+.jf-preferences > *, .jf-setup > * {
+  margin: 0;
+  scroll-margin-block-start: 12px;
+}
+.jf-preferences > [data-jf-filtered], .jf-setup > [data-jf-filtered] {
+  display: none;
+}
+.jf-preference-heading {
+  justify-content: space-between;
+  flex-wrap: wrap;
+  margin-top: 20px;
+  margin-bottom: 8px;
+  min-height: 30px;
+}
+.jf-preference-heading h3, .jf-setup > div > h3 {
+  font-size: var(--jf-text-md);
+  color: var(--jf-text);
+  font-weight: var(--jf-weight-strong);
+  letter-spacing: var(--jf-tracking-tight);
+}
+.jf-preference-heading h3 svg {
+  color: var(--jf-accent);
+}
+.jf-preference-heading button {
+  color: var(--jf-accent);
+  font-size: var(--jf-text-sm);
+  min-height: 32px;
+  gap: 5px;
+  border-radius: var(--jf-radius-sm);
+}
+.jf-preference-heading button:hover { text-decoration: underline; }
+.jf-preference-heading button svg { width: 14px; }
+.jf-preferences > [data-settings-anchor], .jf-setup > div {
+  padding: 14px 16px;
+  background: var(--card);
+  border: 1px solid var(--jf-line);
+  border-radius: var(--jf-radius-lg);
+}
+.jf-preferences > [data-settings-anchor]:not([data-jf-filtered]):has(+ [data-settings-anchor]:not([data-jf-filtered])) {
+  border-bottom-width: 0;
+  border-bottom-left-radius: 0;
+  border-bottom-right-radius: 0;
+}
+.jf-preferences > [data-settings-anchor]:not([data-jf-filtered]) + [data-settings-anchor] {
+  border-top-left-radius: 0;
+  border-top-right-radius: 0;
+}
+.jf-preferences [data-control-placement] > div:first-child > p, .jf-setup > div > p {
+  color: var(--jf-text-muted);
+  line-height: var(--jf-leading);
+  max-width: 68ch;
+  margin-top: 4px;
+}
+.jf-preferences [data-control-placement] > div:first-child > div > p {
+  font-weight: 500;
+}
+.jf-preferences [data-control-placement="trailing"] {
+  align-items: center;
+}
+.jf-preferences [data-control-placement] input[type="number"] {
+  width: 7em;
+  max-width: 100%;
+}
+.jf-preferences [data-settings-anchor] textarea {
+  min-height: 6em;
+  max-height: 16em;
+}
+.jf-setup > div + div { margin-top: 16px; }
+.jf-setup > div { overflow-wrap: anywhere; }
+.jf-setup .jf-settings button:not([role="checkbox"]) { white-space: normal; height: auto; min-height: 32px; }
+.jf-preferences-panel :is(button, input, select):focus-visible,
+.jf-preference-heading h3:focus-visible, .jf-setup > div > h3:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 2px;
+}
+@media (pointer: coarse) {
+  .jf-find input, .jf-jump select, .jf-preference-heading button, .jf-setup .jf-settings button:not([role="checkbox"]),
+  .jf-preferences [aria-haspopup="menu"], .jf-setup .jf-settings label:has([role="checkbox"]) {
+    min-height: 44px;
+  }
+  .jf-find input, .jf-jump select, .jf-setup input:not([type="checkbox"]) { font-size: var(--jf-text-lg); }
+  .jf-preferences [role="switch"] { position: relative; }
+  .jf-preferences [role="switch"]::before {
+    content: "";
+    position: absolute;
+    inset: -14px -8px;
+  }
+}
+@container (max-width: 420px) {
+  .jf-setup > div, .jf-preferences > [data-settings-anchor] { padding: 12px 14px; }
+  .jf-settings-tools { gap: 8px; }
+  .jf-preference-heading { gap: 0 8px; margin-top: 14px; }
+  .jf-preferences [data-control-placement="trailing"] { gap: 14px; }
+}
+@container (max-width: 330px) {
+  .jf-preference-heading h3 svg { display: none; }
+  .jf-jump select { width: 100px; padding-left: 8px; }
+}

@@ -361,7 +361,7 @@ Callouts in chat messages (`> [!TIP]`, `[!NOTE]`, `[!IMPORTANT]`, `[!WARNING]`,
 or become tinted cards (Glow). Tips and notes stay neutral; important notes,
 warnings and cautions carry their color.
 
-Both skins work with any palette. **Settings → Appearance** offers three
+Both skins work with any palette. **Settings → Appearance → Palette** offers three
 optional JB Flow palettes in light and dark mode.
 
 - **Graphite** pairs warm ivory or deep charcoal with a violet-to-azure accent.
@@ -681,7 +681,7 @@ A conductor is a permanent agent thread that looks after one workspace. Its work
   - CI green, merged or closed PRs, "no checks", timeouts and released builds go to the conductor's inbox. With `after_green: "continue"`, the worker gets both green and "no checks" results.
   - Without a conductor, or with the setting off, every thread hears its own news as before.
 - **Headlines from the workers' own words, at no cost.** In Now, a thread that needs you says what it needs instead of who holds it: the decision it asks for, what it's blocked on, or the question its reply ends with (hover for its recommendation). They're built from its own status report; no agent is involved. A headline older than the thread's latest news isn't shown.
-- **Batched wake-ups.** The conductor agent is woken only for judgement calls. Once the oldest one has waited *Conductor: minutes to collect news* (default 10) and the conductor is idle, it gets one message with everything since. The first wake-up of each day compacts its conversation first, so a permanent thread stays small.
+- **Batched wake-ups.** The conductor agent is woken only for judgement calls. Once the oldest one has waited *Batch updates (minutes)* (default 10) and the conductor is idle, it gets one message with everything since. The first wake-up of each day compacts its conversation first, so a permanent thread stays small.
 - **Autopilot: routine PR work, done without an agent.** The plugin itself acts on the routed news:
   - **Merges.** CI green on a PR whose worker said it merges once checks pass (`after_green: "merge"`, or its status report says so): it merges with the repo's default method, only the commit that went green, never bypassing protection. A refusal goes to the conductor. When the worker's plan has more steps after the merge, in its words ("merge, then deploy") or in its Progress block (an unfinished milestone after the merge), the worker is woken instead: it merges and carries on, so a merged PR doesn't leave a thread that still says it's waiting.
   - **Archives.** A worker that reports completion after its last PR can be archived automatically. JB Flow checks the thread and the workers BB would archive with it for unfinished work, and checks managed workspaces for uncommitted changes or files in non-Git folders. An archive hold is recorded in Activity.
@@ -728,7 +728,10 @@ After code changes: `bb plugin build && bb plugin reload jb-flow`.
 
 ## Settings
 
-Under **Settings → JB Flow**:
+In **Settings → JB Flow**, use **Find a setting** to filter by topic or
+**Jump to** to go straight to a group or editor. For illustrated themes,
+choose **Glow** under **Skin**, then open **Settings → Appearance → Palette**.
+With interface polish off, BB shows its standard settings form.
 
 - **Polish the entire BB interface**: restyles bb, shows `> [!TIP]` callouts as callouts and folds finished commands behind *Show trace* (on by default).
 - **Skin**: how the polish looks. **Quiet** is flat and minimal (the default); **Glow** is translucent glass with a gradient accent and soft glows.
@@ -758,8 +761,8 @@ Under **Settings → JB Flow**:
 - **Hide options the reply buttons repeat**: while the reply choices show, hide the same numbered list and its "Reply with…" line in the agent's message (on by default).
 - **Copy buttons on code**: hovering an inline code snippet in a chat message shows a copy button (off by default). Fenced code blocks already have BB's own *Copy code*.
 - **Conductor**: allows one conductor thread per workspace (off by default). It uses your agent's quota. See [Conductor](#conductor-one-per-workspace-off-by-default).
-- **Conductor: minutes to collect news before waking it** (default 10).
-- **Conductor: your instructions**: added to every conductor's instructions, e.g. which PRs it may merge on its own (empty by default).
+- **Batch updates (minutes)** (default 10).
+- **Conductor instructions**: added to every conductor's instructions, e.g. which PRs it may merge on its own (empty by default).
 - **Advanced config (JSON)**: see below.
 - **Triage lanes**, **Repo commands**, **Area tags** and **Conductors** have their own sections.
 

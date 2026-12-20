@@ -289,9 +289,8 @@ export function RepoCommandsSettings() {
   return (
     <div className="jf-settings space-y-3 text-sm">
       <p className="text-muted-foreground">
-        Buttons shown in a thread's side panel under "Repo commands", keyed by BB project name.
-        Give a command several slots (e.g. <code>pnpm dev</code>, <code>pnpm dev:2</code>) so
-        parallel worktrees each pick one whose ports are free.
+        Pin commands to a project’s thread panel. Give a command multiple slots
+        (e.g. <code>pnpm dev</code>, <code>pnpm dev:2</code>) so worktrees can use separate ports.
       </p>
       <div className="flex flex-wrap gap-1.5">
         {names.map((name) => (
@@ -319,7 +318,7 @@ export function RepoCommandsSettings() {
         value={text}
         onChange={(event) => setText(event.target.value)}
         spellCheck={false}
-        rows={14}
+        rows={7}
         aria-label="Commands JSON"
         className="w-full rounded-md border border-border bg-transparent p-2 font-mono text-xs"
       />

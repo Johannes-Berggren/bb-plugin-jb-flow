@@ -61,26 +61,29 @@ export function LaneSettings() {
   return (
     <div className="jf-settings space-y-3 text-sm">
       <p className="text-muted-foreground">
-        The Triage list's lanes (keys 1, 3, 4 and 5) are sections named Priority, Waiting for others, Pick up later and
-        Low priority. Active (key 2) is always there. Rename a lane's section later and it keeps its role.
+        Keys 1–5 move threads between Priority, Active, Waiting for others, Pick up later and Low priority.
+        Active is built in. You can rename the other sections later.
       </p>
       {missing.length === 0 ? (
         <p>All lanes have a section.</p>
       ) : (
-        <Button
-          size="sm"
-          disabled={pending}
-          onClick={async () => {
-            setPending(true);
-            try {
-              for (const lane of missing) await sdk.threadSections.create({ name: LANE_NAMES[lane] });
-            } finally {
-              setPending(false);
-            }
-          }}
-        >
-          Create {missing.map((lane) => LANE_NAMES[lane]).join(", ")}
-        </Button>
+        <>
+          <p>Missing sections · {missing.map((lane) => LANE_NAMES[lane]).join(", ")}</p>
+          <Button
+            size="sm"
+            disabled={pending}
+            onClick={async () => {
+              setPending(true);
+              try {
+                for (const lane of missing) await sdk.threadSections.create({ name: LANE_NAMES[lane] });
+              } finally {
+                setPending(false);
+              }
+            }}
+          >
+            {pending ? "Creating…" : missing.length === 1 ? "Create missing section" : "Create missing sections"}
+          </Button>
+        </>
       )}
     </div>
   );
@@ -103,28 +106,30 @@ export function MigrationSettings() {
   return (
     <div className="jf-settings space-y-3 text-sm">
       <p className="text-muted-foreground">
-        Turn "area" sections into tags. Their threads get the tag and move to
-        the Active lane, so one thread can be both #Commercial and Waiting. The
-        sections themselves are kept.
+        Tag threads with their section name and move them to Active. The original sections stay in place.
       </p>
-      <div className="space-y-1.5">
-        {candidates.map((section) => (
-          <label key={section.id} className="flex items-center gap-2">
-            <Checkbox
-              checked={selected.has(section.id)}
-              onCheckedChange={(checked) =>
-                setSelected((current) => {
-                  const next = new Set(current);
-                  if (checked === true) next.add(section.id);
-                  else next.delete(section.id);
-                  return next;
-                })
-              }
-            />
-            {section.name}
-          </label>
-        ))}
-      </div>
+      {candidates.length === 0 ? (
+        <p className="text-muted-foreground">No sections outside Triage and Snoozed to convert.</p>
+      ) : (
+        <div className="space-y-1.5">
+          {candidates.map((section) => (
+            <label key={section.id} className="flex items-center gap-2">
+              <Checkbox
+                checked={selected.has(section.id)}
+                onCheckedChange={(checked) =>
+                  setSelected((current) => {
+                    const next = new Set(current);
+                    if (checked === true) next.add(section.id);
+                    else next.delete(section.id);
+                    return next;
+                  })
+                }
+              />
+              {section.name}
+            </label>
+          ))}
+        </div>
+      )}
       <Button
         size="sm"
         disabled={pending || selected.size === 0}

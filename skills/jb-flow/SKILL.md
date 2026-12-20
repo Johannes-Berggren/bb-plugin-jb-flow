@@ -5,6 +5,13 @@ description: Organise BB projects, threads, sections and tools into workspaces; 
 
 # JB Flow
 
+## Settings
+
+Open Settings → JB Flow. With interface polish on, use **Find a setting** or
+**Jump to** to reach a category or setup panel. For illustrated themes, set
+Skin to Glow and choose a palette in Settings → Appearance → Palette.
+Turning off polish restores BB’s standard settings form.
+
 ## Workspaces
 
 Requires BB 0.52 or later with Plugin SDK 0.6.132 or later. The workspace navigation provider can be
