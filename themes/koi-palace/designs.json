@@ -1,0 +1,10 @@
+[
+  {"name": "Imperial Sunset", "scene": "palace", "guest": "fan", "tint": "#ec563a"},
+  {"name": "Moon Bridge", "scene": "river", "guest": "bird", "tint": "#4dbaff"},
+  {"name": "Plum Blossom", "scene": "blossom", "guest": "blossom", "tint": "#ff7eb1"},
+  {"name": "Vermilion Sails", "scene": "harbor", "guest": "boat", "tint": "#f2a440"},
+  {"name": "Jade Bamboo", "scene": "grove", "guest": "kite", "tint": "#35bd85"},
+  {"name": "Lantern Festival", "scene": "festival", "guest": "balloon", "tint": "#e53171"},
+  {"name": "Dragon Falls", "scene": "falls", "guest": "wings", "tint": "#2cd6ce"},
+  {"name": "Lotus Lake", "scene": "lotus", "guest": "fish", "tint": "#b285ff"}
+]

@@ -1,0 +1,18 @@
+<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 172 154' stroke-linejoin='round' stroke-linecap='round'>
+  <defs>
+    <linearGradient id='gold' x2='0' y2='1'><stop offset='0.00' stop-color='#fffbc4'/><stop offset='0.33' stop-color='#ffb52a'/><stop offset='0.67' stop-color='#fff5ac'/><stop offset='1.00' stop-color='#ce7510'/></linearGradient>
+    <path id='flare' d='M0-12Q1 0 10 0Q1 1 0 12Q-1 1-10 0Q-1-1 0-12' fill='#fffbe3'/>
+  </defs>
+  <g transform='translate(86 79)'><g stroke='url(#gold)' stroke-width='3.5' fill='#19bebe'>
+    <g transform='scale(-1 1)'>
+      <path d='M0 16Q-7-36 67-58Q77-7 35 9C95 42 4 77 0 16Z'/>
+      <path d='M8 3L52-37L31-4ZM10 17Q59 25 30 39Z' fill='#4b2e86'/>
+      <path d='M0 6L25-51' fill='none'/><circle cx='47' cy='-13' r='8' fill='#fff5b8'/>
+    </g><g transform='scale(1 1)'>
+      <path d='M0 16Q-7-36 67-58Q77-7 35 9C95 42 4 77 0 16Z'/>
+      <path d='M8 3L52-37L31-4ZM10 17Q59 25 30 39Z' fill='#4b2e86'/>
+      <path d='M0 6L25-51' fill='none'/><circle cx='47' cy='-13' r='8' fill='#fff5b8'/>
+    </g><ellipse rx='6' ry='34' fill='#371442'/>
+  </g>
+  <use href='#flare' transform='translate(60 -42) rotate(0) scale(0.7)'/><use href='#flare' transform='translate(-68 27) rotate(0) scale(0.85)'/></g>
+</svg>

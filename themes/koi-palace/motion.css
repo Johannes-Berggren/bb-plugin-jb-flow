@@ -1,0 +1,36 @@
+@keyframes jf-koi-crossing {
+  from { background-position-x: -100%, 98%, left, center; }
+  to   { background-position-x: 200%, 98%, left, center; }
+}
+@keyframes jf-koi-wings {
+  from { background-position-y: 0%, top, bottom, center; }
+  to   { background-position-y: 100%, top, bottom, center; }
+}
+@keyframes jf-koi-spark {
+  from { background-position-x: -100%; }
+  to   { background-position-x: 200%; }
+}
+@keyframes jf-koi-flight {
+  from { background-position-x: -95%, -126%, 98%, left, center; }
+  to   { background-position-x: 195%, 189%, 98%, left, center; }
+}
+/* The dragon has eight articulated poses. Advance those vertically
+   while the horizontal flight glides smoothly across the painting. */
+@keyframes jf-koi-dance {
+  from { background-position-y: 0%, center, top, bottom, center; }
+  to   { background-position-y: 100%, center, top, bottom, center; }
+}
+@keyframes jf-koi-petals {
+  from { background-position-x: -28%, -100%, 23%, 77%, 42%, 98%, left, center; }
+  to   { background-position-x: -28%, 200%, 23%, 77%, 42%, 98%, left, center; }
+}
+/* Three copies of a 19-frame strip. Each 20% interval advances
+   a live burst by six frames. Both ends are clear sky. */
+@keyframes jf-koi-fireworks {
+  0%   { background-position-y: center, center, 0%, 0%, 0%, top, bottom, center; }
+  20%  { background-position-y: center, center, 33.333333%, 0%, 0%, top, bottom, center; }
+  40%  { background-position-y: center, center, 66.666667%, 33.333333%, 0%, top, bottom, center; }
+  60%  { background-position-y: center, center, 100%, 66.666667%, 33.333333%, top, bottom, center; }
+  80%  { background-position-y: center, center, 100%, 100%, 66.666667%, top, bottom, center; }
+  100% { background-position-y: center, center, 100%, 100%, 100%, top, bottom, center; }
+}

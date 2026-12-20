@@ -1,0 +1,15 @@
+<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 172 154' stroke-linejoin='round' stroke-linecap='round'>
+  <defs>
+    <linearGradient id='gold' x2='0' y2='1'><stop offset='0.00' stop-color='#fffbc4'/><stop offset='0.33' stop-color='#ffb52a'/><stop offset='0.67' stop-color='#fff5ac'/><stop offset='1.00' stop-color='#ce7510'/></linearGradient>
+    <path id='flare' d='M0-12Q1 0 10 0Q1 1 0 12Q-1 1-10 0Q-1-1 0-12' fill='#fffbe3'/>
+  </defs>
+  <g transform='translate(86 79)'><g stroke='#4a132b' stroke-width='3' fill='#e9063e'>
+    <path d='M-39 5L-17 44H17L39 5' fill='none'/>
+    <path d='M-22 39H22L15 64H-16Z' fill='url(#gold)'/>
+    <path d='M-25 23C-134-89 136-89 25 23Z' stroke='url(#gold)' stroke-width='5'/>
+    <path d='M-7 23C-56-97 56-97 7 23Z' fill='#00967b' stroke='#ffe278' stroke-width='5'/>
+    <path d='M-55-18Q-27 1 0-17Q27 1 55-18' fill='none' stroke='#fff9b0' stroke-width='5'/>
+    <use href='#flare' transform='translate(0 -14) rotate(0) scale(1.7)'/>
+  </g>
+  <use href='#flare' transform='translate(-61 -30) rotate(0) scale(0.68)'/><use href='#flare' transform='translate(62 6) rotate(0) scale(0.75)'/></g>
+</svg>

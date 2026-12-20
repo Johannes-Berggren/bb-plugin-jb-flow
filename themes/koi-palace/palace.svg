@@ -1,0 +1,114 @@
+<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1120 120'>
+  <defs>
+    <linearGradient id='gold' x2='.7' y2='1'>
+      <stop stop-color='#be7026'/>
+      <stop offset='.3' stop-color='#ffe59a'/>
+      <stop offset='.54' stop-color='#f7bf54'/>
+      <stop offset='.76' stop-color='#fff2ac'/>
+      <stop offset='1' stop-color='#be7322'/>
+    </linearGradient>
+    <g id='ruyi' fill='#18565a' stroke='url(#gold)' stroke-width='1.15'>
+      <path d='M0 33c35-1 41-12 62-12C42 8 67-7 77 8c-2-28 41-29 43-3 21-12 37 11 14 18 19 3 31-4 50-8-22 11-24 20-60 17-25 0-22-12-53-6C52 30 37 37 0 33Z'/>
+      <path fill='none' d='M8 33c56 1 68-31 100-11 11 7 31 10 46 4M69 19C48 9 72-1 74 14m11-1C73-13 115-16 114 9c0 14-23 11-22-1 1-10 17-9 15 1-1 6-9 4-8 0M118 17c23 9 25-17 10-9-6 3-3 8 0 7'/>
+    </g>
+    <g id='star' fill='url(#gold)'>
+      <path d='M0-8Q1-1 6 0Q1 1 0 8Q-1 1-6 0Q-1-1 0-8'/>
+    </g>
+    <linearGradient id='sky' x2='0' y2='1'>
+      <stop stop-color='#051c32'/>
+      <stop offset='.55' stop-color='#18505b'/>
+      <stop offset='1' stop-color='#ffbb54'/>
+    </linearGradient>
+    <radialGradient id='halo'>
+      <stop stop-color='#fff9a8'/>
+      <stop offset='.4' stop-color='#ff9732'/>
+      <stop offset='1' stop-color='#ed401b' stop-opacity='0'/>
+    </radialGradient>
+    <linearGradient id='sun' x2='0' y2='1'>
+      <stop stop-color='#ffdd61'/>
+      <stop offset='.52' stop-color='#ff6327'/>
+      <stop offset='1' stop-color='#e90800'/>
+    </linearGradient>
+    <linearGradient id='hill' x2='.15' y2='1'>
+      <stop stop-color='#179d92'/>
+      <stop offset='1' stop-color='#063141'/>
+    </linearGradient>
+    <g id='roof' stroke='url(#gold)' stroke-linejoin='round'>
+      <path d='M-23 0v-13h46V0' fill='#c62712' stroke-width='2'/>
+      <path d='M-17-1v-9h34v9Z' fill='#ffb43f'/>
+      <path d='M-13 0v-10M-6 0v-10M0 0v-10M6 0v-10M13 0v-10' stroke='#761e17' stroke-width='3'/>
+      <path d='M-17-24Q-33-12-50-23Q-45-12-31-9H31Q45-12 50-23Q33-12 17-24Z' stroke-width='2' fill='#071c25'/>
+      <path d='M-45-19Q0-9 45-19M-37-9v7m74-7v7' fill='none'/>
+      <path d='M-37-6v5M37-6v5' stroke='#ff6e25' stroke-width='4'/>
+    </g>
+    <g id='pagoda'>
+      <use href='#roof'/>
+      <use href='#roof' transform='translate(0 -20) scale(.82)'/>
+      <use href='#roof' transform='translate(0 -37) scale(.66)'/>
+      <path d='M-19-51Q-3-55 0-68Q3-55 19-51ZM0-61v-14M-30 1H30' stroke='url(#gold)' stroke-width='2' fill='#a51710'/>
+      <circle cy='-74' r='2' fill='#ffe391'/>
+    </g>
+    <g id='crane' fill='#ffefbf'>
+      <path d='M-36 11L-13 4Q-8 2-8 0Q-17 0-26-13Q-12-8-8-8Q-4-8-1-1Q0-17 17-24L11-9Q6 0 0 1Q8 3 17-5Q22-9 30-3L21-4Q16 3 7 5L-10 6Z'/>
+      <path d='M-20-8Q-25-13-31-23L-22-16L-24-21L-15-10Z M5-12L19-34L17-24L23-30L13-11Z' fill='#071b25'/>
+      <path d='M17-5Q20-11 23-6Z' fill='#fc3720'/>
+    </g>
+    <g id='pine' fill='#082a30' stroke-linecap='round'>
+      <path d='M-1 0C9-14-8-18 4-29M1-11L-17-21M0-18L14-23' fill='none' stroke='#0c2525' stroke-width='4'/>
+      <path d='M-28-19q5-9 13-6q7-5 12 5Q-15-17-28-19M2-21q2-8 8-7q11-4 15 5Z M-8-29q4-6 10-6q8-5 15 4Z' stroke='#d2a461'/>
+    </g>
+    <g id='bank' stroke='url(#gold)' stroke-linejoin='round'>
+      <path d='M-8 46L45 19L92 48L163 6L221 41L253 25L284 55L341 40L387 65L424 60L493 88H-8' fill='#29606b' stroke-width='1.1'/>
+      <path d='M0 11L69 45L137 30L203 69L280 38L339 74L377 58L451 92H0Z' fill='url(#hill)' stroke-width='1.4'/>
+      <path d='M205 75L280 38L255 59L250 57L228 75M256 69L279 44L286 57L279 55L278 71M315 64L290 49L296 61M82 55L137 30L123 46L116 46L94 66M343 78L377 58L365 76' fill='#004049' stroke-width='.8'/>
+      <path d='M-5 42Q22 12 92 59L124 47L172 76L222 58L278 85L332 72L400 94H-5' fill='#09333a' stroke-width='1.8'/>
+      <use href='#pine' transform='translate(145 62) scale(.85)'/>
+      <use href='#pine' transform='translate(199 74) scale(-.7 .7)'/>
+      <use href='#pine' transform='translate(331 74) scale(.65)'/>
+      <use href='#pagoda' transform='translate(91 57) scale(.6)'/>
+    </g>
+    <g id='waves' fill='none' stroke='url(#gold)'>
+      <path d='M-10 82Q52 40 164 78T365 91T552 96V140H-10Z' fill='#006760'/>
+      <path d='M0 91Q52 44 164 81T365 94T552 99M0 96Q52 49 164 85T365 98T552 103M0 101Q52 54 164 89T365 102T552 107M0 106Q52 59 164 93T365 106T552 111M0 111Q52 64 164 97T365 110T552 115'/>
+      <path d='M0 111Q90 77 205 104T410 110T560 121V126H0Z' fill='#002c3c' stroke-width='2'/>
+      <path d='M0 116Q90 82 205 109T410 115T560 126M0 121Q90 87 205 114T410 120T560 131'/>
+    </g>
+  </defs>
+  <path fill='url(#sky)' d='M0 0H1120V120H0Z'/>
+  <ellipse cx='560' cy='63' rx='219' ry='115' fill='url(#halo)'/>
+  <g fill='none' stroke='url(#gold)'>
+    <circle cx='560' cy='62' r='58'/>
+    <circle cx='560' cy='62' r='54' stroke-width='3' stroke-dasharray='1 4'/>
+    <circle cx='560' cy='62' r='50' fill='url(#sun)' stroke-width='2'/>
+    <path d='M0 56H450M650 56H1120M390 48H525M603 48H769M335 43H470M680 43H735M488 40H548M580 32H654'/>
+  </g>
+  <use href='#bank'/>
+  <use href='#bank' transform='translate(1120 0) scale(-1 1)'/>
+  <use href='#ruyi' transform='translate(21 5) scale(1.31 .88)'/>
+  <use href='#ruyi' transform='translate(1065 15) scale(-1.32 .83)'/>
+  <use href='#ruyi' transform='translate(148 20) scale(1.2 .65)'/>
+  <use href='#ruyi' transform='translate(765 8) scale(1.04 .9)'/>
+  <use href='#star' x='192' y='16'/>
+  <use href='#star' x='361' y='24'/>
+  <use href='#star' x='459' y='11'/>
+  <use href='#star' x='832' y='18'/>
+  <use href='#star' x='708' y='14'/>
+  <use href='#star' x='1000' y='27'/>
+  <use href='#crane' transform='translate(429 32) rotate(11) scale(.91)'/>
+  <use href='#crane' transform='translate(386 43) rotate(-14) scale(.55)'/>
+  <use href='#crane' transform='translate(678 34) scale(-.94 .88) rotate(7)'/>
+  <use href='#crane' transform='translate(730 31) scale(-.52 .52)'/>
+  <path d='M230 94Q312 73 367 79T525 69L573 75L644 65Q756 89 840 88L920 130H214Z' fill='url(#hill)' stroke='url(#gold)'/>
+  <use href='#pine' transform='translate(465 79) scale(-.95 .94)'/>
+  <use href='#pine' transform='translate(631 81) scale(.9)'/>
+  <use href='#pine' transform='translate(657 84) scale(.57)'/>
+  <use href='#pagoda' transform='translate(560 88)'/>
+  <path d='M298 102L414 89Q444 75 485 80T555 87Q610 84 614 79T706 89L838 105Z' stroke='url(#gold)' stroke-width='2' fill='#052a34'/>
+  <path d='M395 101H739M452 105H700M520 109H603M542 115H590' stroke='url(#gold)' stroke-width='1.8'/>
+  <use href='#waves'/>
+  <use href='#waves' transform='translate(1120 0) scale(-1 1)'/>
+  <use href='#ruyi' transform='translate(51 90) scale(1.44 .9)'/>
+  <use href='#ruyi' transform='translate(1060 92) scale(-1.5 .79)'/>
+  <use href='#ruyi' transform='translate(274 59) scale(.9 .8)'/>
+  <use href='#ruyi' transform='translate(848 61) scale(-.92 .7)'/>
+</svg>

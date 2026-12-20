@@ -1,0 +1,67 @@
+/* Koi Palace · porcelain and cinnabar by day, jade and lacquer by night.
+   BB installs this sheet only for the selected (or previewed) palette. */
+:root,
+.light {
+  --canvas: #fff3d9;
+  --ink: #321718;
+  --primary: #a52a19;
+  --primary-foreground: #fffaf0;
+  --sidebar: #f5d9ae;
+  --card: #fff9e8;
+  --popover: #fffdf3;
+  --surface-recessed-solid: #f6e4c4;
+  --surface-scrim: #fff3d9f2;
+  --muted-foreground: #684332;
+  --subtle-foreground: #784e38;
+  --readback-foreground: #704830;
+  --art-accent: #8b400f;
+  --art-wire: #b6772e;
+  --border: color-mix(in oklch, var(--art-wire) 45%, var(--canvas));
+  --border-hairline: color-mix(in oklch, var(--art-wire) 29%, var(--canvas));
+  --border-seam: color-mix(in oklch, var(--art-wire) 56%, var(--canvas));
+  --sidebar-border: var(--border-seam);
+  --sidebar-accent: color-mix(in oklch, var(--ink) 7%, var(--sidebar));
+  --input: color-mix(in oklch, var(--art-accent) 58%, var(--canvas));
+  --timeline-accent: var(--primary);
+  --destructive: #af1839;
+  --destructive-foreground: #ffffff;
+  --destructive-text: #9e1036;
+  --warning: #af5a0b;
+  --warning-text: #7a4104;
+  --attention: #eca541;
+  --success: #005e4d;
+  --diff-added: var(--success);
+  --diff-removed: var(--destructive-text);
+  --pr-merged: #77336e;
+  --file-accent: #006254;
+  --jf-theme-accent-2: #89381b;
+  --jf-theme-ambient: #ef962a;
+  --jf-theme-ambient-2: #e65424;
+}
+.dark {
+  --canvas: #062328;
+  --ink: #fff3da;
+  --primary: #ffd47a;
+  --primary-foreground: #38140e;
+  --sidebar: #420f18;
+  --card: #0d3134;
+  --popover: #10383a;
+  --surface-recessed-solid: #031c20;
+  --surface-scrim: #062328f2;
+  --muted-foreground: #c9d2bf;
+  --subtle-foreground: #acbfae;
+  --readback-foreground: #b9c7b5;
+  --art-accent: #f4cd79;
+  --art-wire: #c89043;
+  --destructive: #ae213e;
+  --destructive-text: #ffa4a4;
+  --warning: #f3a253;
+  --warning-text: #ffb967;
+  --attention: #ffac58;
+  --success: #71e7bb;
+  --pr-merged: #efb2ee;
+  --file-accent: #8adcd4;
+  --jf-theme-accent-2: #ffa05e;
+  --jf-theme-ambient: #f4381d;
+  --jf-theme-ambient-2: #19a99e;
+}

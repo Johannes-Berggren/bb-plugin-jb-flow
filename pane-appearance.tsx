@@ -1,4 +1,4 @@
-import { useEffect, useMemo } from "react";
+import { useEffect, useLayoutEffect, useMemo, useRef } from "react";
 import {
   experimental_useSidebarThreads as useSidebarThreads,
   useBbContext,
@@ -7,6 +7,7 @@ import {
 } from "@get-bb/plugin-sdk/app";
 import { useWorkspaces } from "./workspace-client";
 import { workspaceColor, workspaceForThread, type WorkspaceColor } from "./workspaces";
+import { assignDesigns, designRules } from "./thread-art";
 import "./pane-appearance.css";
 
 const PANE_CLASS = "jb-flow-active-pane";
@@ -52,6 +53,18 @@ export function loneThreadRule(color: WorkspaceColor | undefined): string {
   return color ? `${LONE_HEADER}{--jf-pane-color:var(--jf-ws-${color});box-shadow:inset 0 var(--jf-lone-line,2px) 0 var(--jf-pane-color)}` : "";
 }
 
+// Render only CSS inputs. Illustrated themes consume them, and the normal
+// workspace color and keyboard focus indicators keep their own precedence.
+function ThreadDesigns({ panes }: { panes: readonly Pane[] }) {
+  const previous = useRef(new Map<string, number>());
+  const designs = assignDesigns(panes.flatMap(pane => pane.threadId ? [pane.threadId] : []), previous.current);
+  useLayoutEffect(() => {
+    previous.current = designs;
+  }, [designs]);
+  const rules = designRules(panes, designs);
+  return rules ? <style data-jf-thread-designs="">{rules}</style> : null;
+}
+
 /** Frames the active pane while a split is open, and gives every pane its workspace's color. */
 export function PaneAppearancePreference() {
   const { values, isLoading } = useSettings();
@@ -75,5 +88,12 @@ export function PaneAppearancePreference() {
     if (!colored || split === null) return "";
     return paneColorRules(split.panes, colorOf);
   }, [colored, lone, split, threads, state]);
-  return rules === "" ? null : <style data-jf-pane-colors="">{rules}</style>;
+  const illustrated = values?.polishShell === true && values?.skin === "glow";
+  const panes = split?.panes.length ? split.panes : [{ paneId: "", threadId: routeThreadId }];
+  return (
+    <>
+      {rules && <style data-jf-pane-colors="">{rules}</style>}
+      {illustrated && <ThreadDesigns panes={panes} />}
+    </>
+  );
 }

@@ -1,0 +1,66 @@
+<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 250 135'>
+  <defs>
+    <linearGradient id='gold' x2='.7' y2='1'>
+      <stop stop-color='#be7026'/>
+      <stop offset='.3' stop-color='#ffe59a'/>
+      <stop offset='.54' stop-color='#f7bf54'/>
+      <stop offset='.76' stop-color='#fff2ac'/>
+      <stop offset='1' stop-color='#be7322'/>
+    </linearGradient>
+    <linearGradient id='lacquer' x2='.85' y2='.38'>
+      <stop stop-color='#871a1b'/>
+      <stop offset='.37' stop-color='#f3361f'/>
+      <stop offset='.58' stop-color='#ff6426'/>
+      <stop offset='.85' stop-color='#dc2414'/>
+      <stop offset='1' stop-color='#a01118'/>
+    </linearGradient>
+    <linearGradient id='jade' x2='.4' y2='.95'>
+      <stop stop-color='#35bf9e'/>
+      <stop offset='.68' stop-color='#067268'/>
+      <stop offset='1' stop-color='#01363a'/>
+    </linearGradient>
+    <g id='flower' stroke='url(#gold)' stroke-width='1'>
+      <g id='petal'>
+        <path d='M0 2Q-28-10-18-27Q-13-34-10-41Q0-37 11-41Q14-32 20-29Q20-9 0 2' fill='url(#lacquer)'/>
+        <path d='M0 0Q-18-18-11-32M1-5Q9-12 9-34M0-10Q-5-26 2-36' fill='none' opacity='.66'/>
+      </g>
+      <use href='#petal' transform='rotate(45)'/>
+      <use href='#petal' transform='rotate(90)'/>
+      <use href='#petal' transform='rotate(135)'/>
+      <use href='#petal' transform='rotate(180)'/>
+      <use href='#petal' transform='rotate(225)'/>
+      <use href='#petal' transform='rotate(270)'/>
+      <use href='#petal' transform='rotate(315)'/>
+      <use href='#petal' transform='rotate(20) scale(.58)'/>
+      <use href='#petal' transform='rotate(71.42) scale(.58)'/>
+      <use href='#petal' transform='rotate(122.85) scale(.58)'/>
+      <use href='#petal' transform='rotate(174.28) scale(.58)'/>
+      <use href='#petal' transform='rotate(225.71) scale(.58)'/>
+      <use href='#petal' transform='rotate(277.14) scale(.58)'/>
+      <use href='#petal' transform='rotate(328.57) scale(.58)'/>
+      <circle r='8' fill='url(#gold)'/>
+      <circle r='5' fill='#bd5120' stroke-dasharray='1.5 2' stroke-width='5'/>
+    </g>
+    <g id='leaf' stroke='url(#gold)' fill='url(#jade)'>
+      <path d='M0 0 Q0-43 56-27 Q42 1 0 0Z'/>
+      <path d='M0 0Q28-22 56-27M12-9l7-15M25-16l8-12M13-9l18-1M25-16l17-1' fill='none'/>
+    </g>
+    <g id='bloom'>
+      <path d='M-140-32 Q-115-86-80-64 Q-52-50-93-32 Q-123-28-110-53 Q-96-64-91-50 Q-91-42-100-46 M-92-32 Q-55-32-10 10 M10 15 Q95-53 92-10 Q87 14 65 2 Q48-16 74-17 Q86-11 73-8 M61-18Q80-46 117-42 Q145-39 150-75' stroke='url(#gold)' stroke-width='2' fill='none'/>
+      <use href='#leaf' transform='translate(-46 -23) rotate(-55) scale(.83)'/>
+      <use href='#leaf' transform='translate(-52 -24) scale(-.9 .9) rotate(50)'/>
+      <use href='#leaf' transform='translate(40 -6) rotate(-36) scale(1.17)'/>
+      <use href='#leaf' transform='translate(64 -15) rotate(54) scale(.89)'/>
+      <use href='#leaf' transform='translate(-80 -57) rotate(-39) scale(-.68 .68)'/>
+      <use href='#flower' transform='translate(-65 -30) scale(.64) rotate(20)'/>
+      <use href='#flower' transform='translate(98 -31) scale(.7) rotate(-10)'/>
+      <use href='#flower' transform='scale(1.35) rotate(16)'/>
+    </g>
+    <g id='star' fill='url(#gold)'>
+      <path d='M0-8Q1-1 6 0Q1 1 0 8Q-1 1-6 0Q-1-1 0-8'/>
+    </g>
+  </defs>
+  <use href='#bloom' transform='translate(119 112) rotate(-9) scale(1.13)'/>
+  <use href='#star' x='159' y='46'/>
+  <use href='#star' x='92' y='63'/>
+</svg>

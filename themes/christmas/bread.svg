@@ -1,0 +1,45 @@
+<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 3600 200' stroke-linejoin='round' stroke-linecap='round'>
+  <defs>
+    <linearGradient id='sky' x2='0' y2='1'><stop offset='0.00' stop-color='#5d113a'/><stop offset='0.50' stop-color='#db4453'/><stop offset='1.00' stop-color='#ffd48d'/></linearGradient>
+    <linearGradient id='ground' x2='0' y2='1'><stop offset='0.00' stop-color='#fdffff'/><stop offset='0.50' stop-color='#ace4ff'/><stop offset='1.00' stop-color='#809cec'/></linearGradient>
+    <linearGradient id='gold' x2='0' y2='1'><stop offset='0.00' stop-color='#fffbc4'/><stop offset='0.33' stop-color='#ffb52a'/><stop offset='0.67' stop-color='#fff5ac'/><stop offset='1.00' stop-color='#ce7510'/></linearGradient>
+    <path id='flare' d='M0-12Q1 0 10 0Q1 1 0 12Q-1 1-10 0Q-1-1 0-12' fill='#fffbe3'/>
+    <pattern id='stars' width='267' height='107' patternUnits='userSpaceOnUse'>
+      <path d='M12 44h1m43 31h2M122 27h1m31 61h1M196 59h1M249 9h1' stroke='#fff5c9' stroke-width='2.5'/>
+      <use href='#flare' transform='translate(77 22) rotate(0) scale(0.53)'/><use href='#flare' transform='translate(226 71) rotate(0) scale(0.8)'/>
+    </pattern>
+    <g id='fir'>
+      <path d='M0-143L-33-89L-19-94L-49-46L-30-53L-62-4L0 0L62-4L30-53L49-46L19-94L33-89Z' fill='#5d113a'/>
+      <path d='M0-145L-33-89L-13-102L-16-93L4-106L26-96ZM-18-95L-49-46L-7-76L2-65L29-65L10-84L39-60L21-94L1-78ZM-27-51L-60-5L-26-24L-32-13L17-36L52-12L30-49L32-35L7-46L-19-32Z' fill='#cff8ff'/>
+      <path d='M-42-32Q0 3 43-30M-27-73Q1-49 29-73' fill='none' stroke='#fff486' stroke-width='5' stroke-dasharray='1 12'/>
+    </g>
+    <g id='cookie' stroke='#fff6e8' stroke-width='7'>
+      <path d='M-75 0V-66L0-139L75-66V0Z' fill='#ac4a1b'/>
+      <path d='M-93-53L0-139L93-53' fill='none' stroke-width='13'/>
+      <path d='M-90-57L0-138L90-57' fill='none' stroke='#d80734' stroke-dasharray='9 16'/>
+      <path d='M-22 0V-35A22 22 0 0 1 22-35V0M-64-54H-40V-24H-64ZM40-54H64V-24H40Z' fill='#ffb729'/>
+      <circle cy='-86' r='19' fill='#fa1e38'/>
+      <path d='M-14-86H14M0-100V-72' stroke-width='5'/>
+      <path d='M-64-64Q-46-40-26-64Q0-38 26-64Q48-40 64-64' fill='none' stroke-width='5'/>
+    </g>
+    <pattern id='border' width='640' height='200' patternUnits='userSpaceOnUse'>
+      <path d='M0 158V91L78 53L153 111L262 42L346 109L485 24L640 95V152Z' fill='#5d113a' opacity='.56'/>
+      <path d='M416 67L485 24L570 64L496 47L503 62L465 47Z' fill='#c6f3ff'/>
+      <use href='#fir' transform='translate(30 151) rotate(0) scale(0.3)'/><use href='#fir' transform='translate(83 151) rotate(0) scale(0.5)'/><use href='#fir' transform='translate(117 151) rotate(0) scale(0.7)'/><use href='#fir' transform='translate(207 151) rotate(0) scale(0.4)'/><use href='#fir' transform='translate(275 151) rotate(0) scale(0.6)'/><use href='#fir' transform='translate(364 151) rotate(0) scale(0.3)'/><use href='#fir' transform='translate(408 151) rotate(0) scale(0.5)'/><use href='#fir' transform='translate(525 151) rotate(0) scale(0.7)'/><use href='#fir' transform='translate(586 151) rotate(0) scale(0.4)'/>
+    </pattern>
+    <g id='bank'><use href='#cookie' transform='translate(255 156) rotate(0) scale(0.73)'/><use href='#cookie' transform='translate(423 152) rotate(0) scale(0.58)'/><use href='#fir' transform='translate(340 173) rotate(0) scale(0.83)'/><use href='#fir' transform='translate(136 168) rotate(0) scale(1)'/></g>
+  </defs>
+  <path d='M0 0H3600V200H0Z' fill='url(#sky)'/>
+  <path d='M0 0H3600V133H0Z' fill='url(#stars)'/>
+  <g transform='translate(2010 64)'>
+    <circle r='72' fill='#ffeeae' opacity='.12'/><circle r='61' stroke='#ffeeae' fill='none' stroke-dasharray='1 5' stroke-width='2'/>
+    <circle r='44' fill='#ffeeae'/>
+  </g>
+  <path d='M0 0H3600V200H0Z' fill='url(#border)'/>
+  <path d='M0 142Q180 110 360 144T720 155T1080 145T1440 150T1800 144T2160 150T2520 146T2880 140T3240 134T3600 142V200H0Z' fill='url(#ground)'/>
+  <g transform='translate(1800)'>
+    <use href='#bank'/><use href='#bank' transform='scale(-1 1)'/>
+    <use href='#cookie' transform='translate(0 172) rotate(0) scale(1.14)'/>
+    <path d='M-670 180Q-359 146-73 183T525 175T1440 180' fill='none' stroke='#fff' stroke-width='9'/>
+  </g>
+</svg>

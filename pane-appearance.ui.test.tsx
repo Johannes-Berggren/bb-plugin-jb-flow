@@ -2,6 +2,7 @@ import { afterEach, expect, it } from "vitest";
 import { cleanup, waitFor } from "@testing-library/react";
 import { loadPluginApp, mountPluginContentScripts, renderSlot } from "@get-bb/plugin-sdk/testing/app";
 import type { PluginSidebarThread } from "@get-bb/plugin-sdk/app";
+import { assignDesigns, DESIGN_COUNT, designRules } from "./thread-art";
 import { exampleWorkspaces } from "./workspaces.fixtures";
 import { loneThreadRule, mountPaneAppearance, paneColorRules } from "./pane-appearance";
 
@@ -141,4 +142,57 @@ it("writes the lone-thread rule only for a color, and only outside a split", () 
   expect(loneThreadRule("teal")).toContain("body:not(:has(#split-workspace-main-panel))");
   expect(loneThreadRule("teal")).toContain("--jf-pane-color:var(--jf-ws-teal)");
   expect(loneThreadRule("teal")).toContain("box-shadow:inset 0 var(--jf-lone-line,2px) 0 var(--jf-pane-color)");
+});
+
+it("gives eight colliding threads different designs and preserves the survivors", () => {
+  const ids = Array.from("aiqyAIQY", suffix => "thread-" + suffix);
+  const preferred = ids.map(id => assignDesigns([id], new Map()).get(id));
+  expect(new Set(preferred).size).toBe(1);
+  const first = assignDesigns(ids, new Map());
+  expect(new Set(first.values()).size).toBe(DESIGN_COUNT);
+  expect(assignDesigns([...ids].reverse(), first)).toEqual(first);
+  expect(assignDesigns([...ids].reverse(), new Map())).toEqual(first);
+  const next = assignDesigns(["replacement", ...ids.slice(1), ids[2]], first);
+  expect(next.get("replacement")).toBe(first.get(ids[0]));
+  for (const id of ids.slice(1)) expect(next.get(id)).toBe(first.get(id));
+  expect(assignDesigns([], next).size).toBe(0);
+});
+
+it("binds designs to pane IDs, skipping pages and sharing a design between copies", () => {
+  const panes = [
+    { paneId: "left", threadId: "first" },
+    { paneId: "right", threadId: "second" },
+    { paneId: "page", threadId: null },
+    { paneId: "copy", threadId: "first" },
+  ];
+  const assignments = assignDesigns(["first", "second"], new Map());
+  const rules = designRules(panes, assignments);
+  expect(rules).not.toContain("page");
+  expect(rules).not.toContain("first");
+  expect(rules.split("\n").length).toBe(3);
+  for (const { paneId, threadId } of panes) {
+    if (!threadId) continue;
+    const rule = rules.split("\n").find(line => line.includes('data-split-pane-id="' + paneId + '"'));
+    for (const key of ["view", "guest", "arrival", "tint"]) {
+      expect(rule).toContain("var(--art-" + key + "-" + assignments.get(threadId) + ")");
+    }
+  }
+});
+
+it("scopes thread art to polished Glow independently of workspace and active-pane highlighting", async () => {
+  const { scripts, preference } = await mount();
+  const style = () => document.querySelector("style[data-jf-thread-designs]")?.textContent;
+  for (const settings of [{ polishShell: false, skin: "glow" }, { polishShell: true, skin: "quiet" }]) {
+    const disabled = renderSlot(preference, {}, { ...host, settings, sidebarSplitLayout: split });
+    expect(style()).toBeUndefined();
+    disabled.lifecycle.unmount();
+  }
+  const settings = { polishShell: true, skin: "glow", highlightActivePane: false, workspaces: false };
+  const on = renderSlot(preference, {}, { ...host, settings, sidebarSplitLayout: split });
+  expect(style()).toContain('html.jb-flow-shell.jf-glow :is([data-split-pane-id="p1"]');
+  expect(style()).toContain('[data-jf-pane-id="p2"]');
+  expect(rules()).toBeNull();
+  on.lifecycle.unmount();
+  expect(style()).toBeUndefined();
+  await scripts.lifecycle.dispose();
 });

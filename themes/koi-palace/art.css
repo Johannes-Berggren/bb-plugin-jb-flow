@@ -1,0 +1,61 @@
+--koi-river: url("river.svg");
+--koi-cranes: url("cranes.svg");
+--koi-dragon: url("dragon.svg");
+--koi-burst: url("burst.svg");
+--koi-petals: url("petals.svg");
+--koi-corners: url("corners.svg");
+--koi-inlay: url("inlay.svg");
+--koi-ascent: url("ascent.svg");
+--koi-palace: url("palace.svg");
+--koi-lattice: url("lattice.svg");
+--koi-key: url("key.svg");
+--koi-knot: url("knot.svg");
+--koi-peonies: url("peonies.svg");
+--koi-clouds: url("clouds.svg");
+--koi-lanterns: url("lanterns.svg");
+--koi-pond: url("pond.svg");
+
+/* Thread layers */
+--koi-midnight:
+  var(--koi-lanterns) 98% top / auto 91% no-repeat,
+  var(--koi-peonies) left bottom / auto 68% no-repeat,
+  var(--jf-thread-view, var(--koi-river)) center / cover no-repeat;
+--koi-flock: var(--koi-cranes) -100% top / auto 800% no-repeat, var(--koi-midnight);
+--koi-spark:
+  radial-gradient(ellipse, #fffde2 4%, #ffcb48 22%, #ff641e80 45%, transparent 70%)
+  -100% center / 48% 100% no-repeat;
+--art-pattern: var(--koi-lattice);
+--art-footer: var(--koi-peonies);
+--art-top-right: var(--koi-lanterns);
+--art-top-left: var(--koi-clouds);
+--art-band: var(--koi-key);
+--art-home: var(--koi-pond);
+--art-icon: var(--koi-knot);
+--art-corners: var(--koi-corners);
+--art-edge: var(--koi-inlay);
+--art-margin: var(--koi-ascent);
+--art-selected: linear-gradient(110deg, #a82719, #801716);
+--art-highlight: var(--koi-spark);
+--art-highlight-motion: jf-koi-spark .82s ease-out;
+
+--art-rest:
+  var(--koi-lanterns) 98% top / auto 91% no-repeat,
+  var(--koi-peonies) left bottom / auto 86% no-repeat,
+  var(--jf-thread-view, var(--koi-palace)) center / cover no-repeat;
+--art-idle-x: -100%, 23%, 77%, 42%, 98%, left, center;
+--art-idle:
+  var(--jf-thread-guest, none) var(--jf-thread-dock, 17%) center / auto 76% no-repeat,
+  var(--koi-petals) -100% center / 48% 100% no-repeat,
+  var(--koi-burst) 23% top / auto 1900% no-repeat,
+  var(--koi-burst) 77% top / auto 1900% no-repeat,
+  var(--koi-burst) 42% top / auto 1900% no-repeat,
+  var(--art-rest);
+--art-idle-motion: jf-koi-fireworks 2.25s steps(6);
+--art-focus-motion: jf-koi-petals 2.4s ease-in-out;
+--art-panel: var(--koi-midnight);
+--art-open: var(--koi-flock);
+--art-open-motion: jf-koi-crossing calc(4.8s * var(--jf-thread-pace, 1)) linear, jf-koi-wings calc(.8s * var(--jf-thread-pace, 1)) steps(8, jump-none) 6;
+--art-running:
+  var(--koi-dragon) -100% top / auto 800% no-repeat,
+  var(--koi-petals) -100% center / 48% 100% no-repeat;
+--art-running-motion: jf-koi-flight calc(3.6s * var(--jf-thread-pace, 1)) linear, jf-koi-dance calc(.9s * var(--jf-thread-pace, 1)) steps(8, jump-none) 4;

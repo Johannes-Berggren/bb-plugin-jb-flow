@@ -1,0 +1,122 @@
+<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 760 205' >
+<defs>
+    <linearGradient id='gold' x2='.55' y2='1'>
+      <stop stop-color='#fff7b5'/><stop offset='.35' stop-color='#ffbe39'/>
+      <stop offset='.63' stop-color='#fff8aa'/><stop offset='1' stop-color='#d8750a'/>
+    </linearGradient>
+    <linearGradient id='red' x2='.75' y2='.7'>
+      <stop stop-color='#ff7053'/><stop offset='.38' stop-color='#ee1339'/><stop offset='.8' stop-color='#a70526'/><stop offset='1' stop-color='#640b29'/>
+    </linearGradient>
+    <radialGradient id='glow'>
+      <stop stop-color='#ffffdb'/><stop offset='.22' stop-color='#ffd772' stop-opacity='.97'/>
+      <stop offset='.55' stop-color='#ff9810' stop-opacity='.48'/><stop offset='1' stop-color='#ff8500' stop-opacity='0'/>
+    </radialGradient>
+    <g id='bulb'><circle r='12' fill='url(#glow)'/><circle r='2.5' fill='#fffadc'/></g>
+    <path id='star' d='M0-14L3-4L14-4L5 2L9 13L0 6L-9 13L-5 2L-14-4L-3-4Z' fill='url(#gold)' stroke='#ffed79'/>
+    <path id='spark' d='M0-11Q1-1 8 0Q1 1 0 11Q-1 1-8 0Q-1-1 0-11' fill='#fffdd1'/>
+    <linearGradient id='brass' x2='0' y2='1'>
+      <stop stop-color='#161930'/><stop offset='.21' stop-color='#68867d'/><stop offset='.48' stop-color='#043c35'/><stop offset='1' stop-color='#07282e'/>
+    </linearGradient>
+    <g id='tree'>
+      <path d='M-6-47H6V0H-6Z' fill='#58272d'/>
+      <path d='M0-170Q-10-143-26-127L-17-129L-42-99L-30-101Q-42-78-54-68L-39-70L-69-36L-53-40L-80-12Q0 10 80-12L53-40L69-36L39-70L54-68Q42-78 30-101L42-99L17-129L26-127Q10-143 0-170Z' fill='#063532' stroke='#c7f8e7' stroke-width='2'/>
+      <path d='M0-158L-25-120L4-136L-4-124L21-123ZM-9-124L-43-96L-18-107L-24-98L15-109L34-102ZM-16-100L-51-68L-30-78L-42-60L8-85L1-71L44-75ZM-21-69L-66-34L-36-45L-53-29L7-55L24-44L58-48ZM-48-35L-76-10L-41-18L-49-11L-11-25L23-15L51-20L68-13L28-37Z' fill='#107551'/>
+      <path d='M0-170L-27-127L-14-131L-21-123L-1-137L26-127L13-146ZM-40-101L-25-114L-30-103L-12-107L-24-98ZM27-99L42-99L34-107ZM-54-68L-41-81L-46-70L-26-79L-33-70ZM33-79L54-68L39-80ZM-68-36L-52-53L-57-39L-39-46L-47-36ZM34-49L68-36L47-58ZM-79-11L-58-29L-64-15L-42-22L-55-9ZM44-23L80-12L55-32L61-21Z' fill='#e2ffff'/>
+      <path d='M-21-132Q0-113 24-128M-33-108Q-6-84 36-104M-46-81Q-3-49 49-74M-59-48Q-8-11 63-44M-62-17Q-29-2 0-17Q38 0 68-18' fill='none' stroke='url(#gold)' stroke-width='2'/>
+      <g fill='url(#red)' stroke='#ffb03b' stroke-width='1.15'>
+        <circle cx='-7' cy='-136' r='6'/><circle cx='17' cy='-114' r='5'/>
+        <circle cx='-18' cy='-88' r='7'/><circle cx='21' cy='-80' r='7'/>
+        <circle cx='-42' cy='-59' r='6'/><circle cx='2' cy='-48' r='8'/>
+        <circle cx='41' cy='-55' r='7'/><circle cx='-33' cy='-20' r='8'/><circle cx='49' cy='-23' r='6'/>
+      </g>
+      <path d='M-10-137h2m22 22h2m-37 25h3m36 8h3m-64 21h2m41 11h3m36-7h3m-79 35h3m78-3h2' stroke='white' stroke-width='2.5' stroke-linecap='round'/>
+      <use href='#bulb' x='-17' y='-128'/>
+      <use href='#bulb' x='3' y='-123'/>
+      <use href='#bulb' x='9' y='-98'/>
+      <use href='#bulb' x='-24' y='-103'/>
+      <use href='#bulb' x='31' y='-104'/>
+      <use href='#bulb' x='-5' y='-76'/>
+      <use href='#bulb' x='-36' y='-76'/>
+      <use href='#bulb' x='30' y='-68'/>
+      <use href='#bulb' x='-46' y='-43'/>
+      <use href='#bulb' x='-17' y='-36'/>
+      <use href='#bulb' x='23' y='-34'/>
+      <use href='#bulb' x='54' y='-42'/>
+      <use href='#bulb' x='-56' y='-16'/>
+      <use href='#bulb' x='-5' y='-16'/>
+      <use href='#bulb' x='34' y='-11'/>
+      <use href='#bulb' x='6' y='-146'/>
+      <use href='#bulb' x='11' y='-62'/>
+      <use href='#bulb' x='-18' y='-59'/>
+      <circle cy='-168' r='35' fill='url(#glow)'/><use href='#star' transform='translate(0 -168) scale(1.15)'/>
+    </g>
+    <g id='guard' stroke='#401129' stroke-width='2.5' stroke-linejoin='round'>
+      <path d='M-28-22V-93H27V-22H2V-74H-3V-22Z' fill='#176360'/>
+      <path d='M-30-54H-2V0H-41Q-49-16-30-17ZM30-54H2V0H41Q49-16 30-17Z' fill='#161731'/>
+      <path d='M-30-50H-2M30-50H2M-30-15H-2M30-15H2' stroke='#ecae47' stroke-width='6'/>
+      <path d='M-38-95Q-65-76-54-65Q-41-54-39-75M38-95Q65-76 54-65Q41-54 39-75' fill='#ffcf92'/>
+      <path d='M-54-82V-146Q0-169 54-146V-82H33V-94H-33V-82Z' fill='url(#red)'/>
+      <path d='M-32-149H32V-91H-32Z' fill='url(#red)'/>
+      <path d='M-56-94H-33M33-94H56M-22-133H22M-22-120H22M-22-106H22M-54-147H-32M32-147H54' stroke='url(#gold)' stroke-width='7'/>
+      <path d='M-35-92H35V-78H-35Z' fill='#111b39'/><rect x='-12' y='-95' width='24' height='19' rx='3' fill='url(#gold)'/>
+      <path d='M-36-207Q-58-171-38-149H-23L0-125L23-149H38Q58-171 36-207' fill='#fff5db'/>
+      <rect x='-33' y='-216' width='66' height='69' rx='17' fill='#ffc98d'/>
+      <path d='M-15-163H15V-139H-15Z' fill='#fffde9'/><path d='M-15-150H15M-5-161V-141M5-161V-141' stroke-width='1.5'/>
+      <path d='M-29-193L-9-189M29-193L9-189' stroke-width='5'/>
+      <circle cx='-17' cy='-181' r='4'/><circle cx='17' cy='-181' r='4'/>
+      <path d='M0-171C-10-176-17-160-31-170Q-23-152 0-163Q23-152 31-170C17-160 10-176 0-171Z' fill='#181830'/>
+      <path d='M0-187L6-168H-6' fill='#ff744d'/>
+      <path d='M-35-203L-42-269H42L35-203Z' fill='url(#brass)'/>
+      <path d='M-42-267H42M-38-217H38' stroke='url(#gold)' stroke-width='9'/><use href='#star' x='0' y='-241'/>
+      <path d='M-43-211Q0-195 43-211V-201Q0-183-43-201Z' fill='#49142b'/>
+    </g>
+    <g id='gift' stroke='#4f2230' stroke-width='1.25' stroke-linejoin='round'>
+      <path d='M-20-28H20V0H-20Z' fill='currentColor'/><path d='M10-28H20V0H10Z' fill='#340c3e' opacity='.38'/>
+      <path d='M-22-34H22V-26H-22Z' fill='currentColor'/>
+      <path d='M-8-34H-1V0H-8Z' fill='url(#gold)' stroke='none'/>
+      <path d='M-4-34C-32-36-15-56-4-34C2-54 22-40-4-34Z' fill='none' stroke='#ffda65' stroke-width='3.6'/>
+    </g>
+    <linearGradient id='snow' x2='.14' y2='.99'><stop stop-color='white'/><stop offset='.42' stop-color='#b1e4ff'/><stop offset='1' stop-color='#678ad6'/></linearGradient>
+    <g id='fir'>
+      <path d='M0-116L-22-77L-13-80L-34-49L-21-50L-42-18L-24-24L-39-3L0 0L40-3L24-24L42-18L21-50L34-49L13-80L22-77Z' fill='#092d42'/>
+      <path d='M0-119L-21-77L-6-90L-10-80L0-85L20-78ZM-1-78L-35-46L-18-53L-26-43L-3-54L24-51L6-62L15-69ZM-21-43L-42-18L-13-32L-28-14L4-29L22-24L13-34L37-24L18-45Z' fill='url(#snow)'/>
+    </g>
+    <g id='grove'>
+      <use href='#fir' x='39' y='156'/>
+      <use href='#fir' transform='translate(98 174) scale(1.4)'/>
+      <use href='#fir' x='163' y='145'/>
+      <use href='#tree' transform='translate(169 164) scale(.66)'/>
+      <use href='#star' x='41' y='22'/><use href='#bulb' x='41' y='22'/>
+      <use href='#spark' x='253' y='34'/><use href='#spark' x='218' y='59'/>
+      <use href='#bulb' x='268' y='82'/><use href='#spark' x='196' y='18'/>
+    </g>
+    <g id='presents'>
+      <use href='#gift' x='34' y='165' color='#dc102c'/>
+      <use href='#gift' transform='translate(71 186) scale(1.45)' color='#078b6d'/>
+      <use href='#gift' x='69' y='131' color='#c51036'/>
+      <use href='#gift' x='110' y='178' color='#e63f31'/>
+      <use href='#gift' transform='translate(32 192) scale(.71)' color='#ce531a'/>
+    </g>
+  </defs>
+  <use href='#grove'/><use href='#grove' transform='translate(760) scale(-1 1)'/>
+  <path d='M0 142Q92 99 232 146Q340 130 388 150Q450 105 553 146Q641 105 760 147V205H0Z' fill='url(#snow)'/>
+  <path d='M0 166Q150 201 282 160Q341 150 410 177Q580 198 760 144V205H0Z' fill='#ebffff'/>
+  <use href='#guard' transform='translate(478 182) scale(.61)'/>
+  <use href='#tree' transform='translate(378 187) scale(.98)'/>
+  <g transform='translate(260 144)'>
+    <path d='M-20-13L-69-54M-54-39V-55M19-12L66-51M58-43L49-65' fill='none' stroke='#7f4225' stroke-width='6' stroke-linecap='round'/>
+    <g fill='url(#snow)' stroke='#8eadd2' stroke-width='2'>
+      <circle r='42'/><circle cy='-58' r='31'/>
+    </g>
+    <path d='M-42-75H35V-82H18L13-114H-30L-24-82H-42Z' fill='#162036'/>
+    <path d='M-27-88L17-89M-31-33Q0-21 33-35M17-32L43 5' stroke='#cf012f' stroke-width='12'/>
+    <circle cx='-11' cy='-65' r='3.5'/><circle cx='9' cy='-65' r='3.5'/>
+    <circle r='4' cy='-10'/><circle r='4' cy='9'/>
+    <path d='M0-59L34-52L-1-49' fill='#fe7611'/>
+    <path d='M-16-50Q-6-37 12-46' stroke='#1d1935' stroke-width='4' stroke-dasharray='4 3' fill='none'/>
+  </g>
+  <use href='#presents' x='77'/><use href='#presents' x='538'/>
+  <use href='#presents' transform='translate(283 52) scale(.78)'/>
+  <use href='#gift' transform='translate(421 197) scale(1.39)' color='#cc0b38'/>
+  <use href='#gift' x='457' y='200' color='#0a7883'/>
+</svg>

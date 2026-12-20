@@ -1,0 +1,94 @@
+<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 3600 160'>
+  <defs>
+    <linearGradient id='sky' x2='0' y2='1'>
+      <stop stop-color='#080e36'/><stop offset='.5' stop-color='#243868'/>
+      <stop offset='.77' stop-color='#b85567'/><stop offset='1' stop-color='#ffa949'/>
+    </linearGradient>
+    <linearGradient id='water' x2='0' y2='1'>
+      <stop stop-color='#097781'/><stop offset='.4' stop-color='#005776'/><stop offset='1' stop-color='#071734'/>
+    </linearGradient>
+    <linearGradient id='jade' x2='.25' y2='1'>
+      <stop stop-color='#209e9b'/><stop offset='.5' stop-color='#0e5667'/><stop offset='1' stop-color='#091937'/>
+    </linearGradient>
+    <radialGradient id='halo'>
+      <stop stop-color='#fffdda'/><stop offset='.25' stop-color='#ffbe43'/><stop offset='.5' stop-color='#ff6135' stop-opacity='.58'/><stop offset='1' stop-color='#fc3a36' stop-opacity='0'/>
+    </radialGradient>
+    <linearGradient id='silk' x2='0' y2='1'>
+      <stop stop-color='#fffdd2'/><stop offset='1' stop-color='#ffb337'/>
+    </linearGradient>
+    <pattern id='stars' width='247' height='53' patternUnits='userSpaceOnUse'>
+      <path d='M25 8l2 6 3 1-3 1-2 6-1-6-4-1 4-1M183 27l1 4 4 1-4 1-1 4-1-4-3-1 3-1' fill='#ffedaa'/>
+      <path d='M53 30h2M106 21h2M73 7h1M209 9h2M159 16h1M13 41h2M87 46h2M133 35h2' stroke='#ffe7c4' stroke-width='2'/>
+    </pattern>
+    <pattern id='waves' width='142' height='17' patternUnits='userSpaceOnUse'>
+      <path d='M0 2h76m12 0h19M22 8h19m23 0h62M7 12h21m14 2h56' stroke='#61d5c6' opacity='.65'/>
+    </pattern>
+    <g id='tower' stroke='#ffcf65' stroke-linejoin='round' stroke-width='1.6'>
+      <path d='M-24 0v-21h48V0' fill='#c82313'/>
+      <path d='M-20-6v-10h40v10Z' fill='#fff295'/>
+      <path d='M-13-16v10m8 0v-10m10 0v10m8 0v-10' stroke='#a42815' stroke-width='4'/>
+      <path d='M-41-27Q-21-15 0-38Q20-15 41-27L34-17H-34ZM-38-4H38L33 1H-33Z' fill='#0d1631'/>
+      <path d='M-35-23Q0-16 35-23M-30-17v10m60 0v-10' fill='none'/>
+      <path d='M-30-14v5m60 0v-5' stroke='#ff5b28' stroke-width='5'/>
+    </g>
+    <g id='spire'>
+      <path d='M0 0V-104' stroke='#ffe57c' stroke-width='2'/>
+      <circle cy='-102' r='3' fill='#fff097'/>
+      <use href='#tower' transform='translate(0 -67) scale(.55 .7)'/>
+      <use href='#tower' transform='translate(0 -49) scale(.68 .78)'/>
+      <use href='#tower' transform='translate(0 -27) scale(.84 .85)'/>
+      <use href='#tower'/>
+    </g>
+    <g id='peak' stroke='#eec56a' stroke-width='1.3'>
+      <path d='M0 0L63-33L89-31L139-57L157-51L225-90L267-66L276-70L319-47L348-55L430 0Z' fill='url(#jade)'/>
+      <path d='M26-3L135-51L91-17M109-17L225-90L199-59L222-70L178-29M227-84L277-38L253-48L326-11M277-63L325-31L310-33' fill='none'/>
+    </g>
+    <g id='town'>
+      <use href='#peak' transform='translate(25 104) scale(1 .77)'/>
+      <use href='#peak' transform='translate(310 104) scale(1.2 1.1)'/>
+      <use href='#peak' transform='translate(660 104) scale(1.6 .6)'/>
+      <use href='#peak' transform='translate(1090 104) scale(1.4 .92)'/>
+      <use href='#peak' transform='translate(1370 104)'/>
+      <path d='M46 104Q140 66 200 83T365 74T540 73T780 68T1070 66T1360 68T1660 66T1830 70V106H46' fill='#0b203a' stroke='#ed9942'/>
+      <use href='#tower' transform='translate(135 103) scale(.72)'/>
+      <use href='#spire' transform='translate(198 103) scale(.86)'/>
+      <use href='#tower' transform='translate(255 103) scale(.87)'/>
+      <use href='#spire' transform='translate(320 103) scale(.52)'/>
+      <use href='#tower' transform='translate(365 103) scale(.66)'/>
+      <use href='#spire' transform='translate(434 103) scale(.94)'/>
+      <use href='#tower' transform='translate(490 103) scale(.68)'/>
+      <use href='#tower' transform='translate(524 103) scale(.48)'/>
+      <use href='#spire' transform='translate(628 103) scale(.71)'/>
+      <use href='#tower' transform='translate(712 102) scale(1.4 .87)'/>
+      <use href='#spire' transform='translate(882 104) scale(1.4 .93)'/>
+      <path d='M23 103H1800V110H54Z' fill='#13213a' stroke='#e9b95e'/>
+    </g>
+    <g id='bank'>
+      <use href='#town'/>
+      <use href='#town' transform='translate(0 180) scale(1 -.68)' opacity='.29'/>
+      <path d='M112 111h150m-90 4h62m-56 5h43m-35 6h22m-17 6h13m-7 6h5m-49 4h65m75-27h73m29 1h66m-52 6h42m-27 6h24m-32 9h22m-4 6h20m170-23h96' fill='none' stroke='#ffad47' stroke-width='2.4'/>
+      <path d='M84 43h95m95 0h97M59 50h87m130 0h51M27 36h105m183 0h88' stroke='#ffdc8a' stroke-width='1.6'/>
+    </g>
+  </defs>
+  <path d='M0 0H3600V109H0Z' fill='url(#sky)'/>
+  <path d='M0 0H3600V84H0Z' fill='url(#stars)'/>
+  <path d='M0 106H3600V160H0Z' fill='url(#water)'/>
+  <g transform='translate(1800)'>
+    <ellipse cy='62' rx='209' ry='102' fill='url(#halo)'/>
+    <g stroke='#ffcb64' fill='none'>
+      <circle cy='59' r='57' stroke-dasharray='1 4' stroke-width='3'/>
+      <circle cy='59' r='52'/><circle cy='59' r='47' fill='url(#silk)' stroke-width='2'/>
+      <path d='M-110 61H-15M-127 67H-32M19 51H139M35 44H162' stroke='#ff984f' stroke-width='2'/>
+    </g>
+    <use href='#bank'/><use href='#bank' transform='scale(-1 1)'/>
+    <path d='M-1800 108H1800V160H-1800Z' fill='url(#waves)'/>
+    <path d='M-41 111H43M-32 117H29M-37 124H32M-18 130H45M-25 136H9M-8 143H19M-17 149H12M-9 156H4' stroke='#ffe88b' stroke-width='3.5'/>
+    <g stroke='#ffd46b' stroke-width='2'>
+      <path d='M-133 109Q-96 111-56 82Q0 45 56 82Q96 111 133 109V116H61Q0 51-61 116H-133Z' fill='#7b1522'/>
+      <path d='M-122 101Q-96 101-56 73Q0 36 56 73Q96 101 122 101' fill='none' stroke='#ffe98d'/>
+      <path d='M-98 111v-17m23 13V82m20 16V68m23 20V57m21 27V51m22 33V51m21 37V57m23 41V68m20 39V82m23 29V94' stroke='#f83918' stroke-width='4'/>
+      <path d='M-117 115h52Q0 58 65 115h52M-98 94v-3m23-9v-3m20-11v-3m23-8v-3m21-3v-3m22 3v-3m21 9v-3m23 14v-3m20 17v-3m23 15v-3' fill='none' stroke='#ffed90' stroke-width='3'/>
+    </g>
+    <path d='M-59 118Q0 169 59 118M-75 119Q0 180 75 119' fill='none' stroke='#ffc75e' opacity='.66' stroke-width='2'/>
+  </g>
+</svg>

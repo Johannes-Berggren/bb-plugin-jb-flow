@@ -1,0 +1,63 @@
+<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 3600 200' stroke-linejoin='round' stroke-linecap='round'>
+  <defs>
+    <linearGradient id='sky' x2='0' y2='1'><stop offset='0.00' stop-color='#13254d'/><stop offset='0.50' stop-color='#326bba'/><stop offset='1.00' stop-color='#63eedf'/></linearGradient>
+    <linearGradient id='ground' x2='0' y2='1'><stop offset='0.00' stop-color='#87ffea'/><stop offset='1.00' stop-color='#183799'/></linearGradient>
+    <linearGradient id='gold' x2='0' y2='1'><stop offset='0.00' stop-color='#fffbc4'/><stop offset='0.33' stop-color='#ffb52a'/><stop offset='0.67' stop-color='#fff5ac'/><stop offset='1.00' stop-color='#ce7510'/></linearGradient>
+    <path id='flare' d='M0-12Q1 0 10 0Q1 1 0 12Q-1 1-10 0Q-1-1 0-12' fill='#fffbe3'/>
+    <pattern id='stars' width='267' height='107' patternUnits='userSpaceOnUse'>
+      <path d='M12 44h1m43 31h2M122 27h1m31 61h1M196 59h1M249 9h1' stroke='#fff5c9' stroke-width='2.5'/>
+      <use href='#flare' transform='translate(77 22) rotate(0) scale(0.53)'/><use href='#flare' transform='translate(226 71) rotate(0) scale(0.8)'/>
+    </pattern>
+    <g id='isle'>
+      <path d='M0 163Q29 147 61 86Q112-42 153 75Q192 144 222 144L248 171' fill='#13254d' stroke='url(#gold)' stroke-width='2'/>
+      <path d='M65 145Q92 110 113 32L130 95L153 135L117 120L135 155L92 127' fill='#326bba'/>
+      <path d='M64 78Q86 16 116 24Q136 27 152 73L130 51L140 80L116 47L114 66L99 46L89 64Z' fill='#fff0cb'/>
+    </g>
+    <g id='cloud' stroke='url(#gold)' stroke-width='2' fill='#13254d'>
+      <path d='M0 26Q29 27 39 19Q55-4 78 11Q97-16 119 14Q152 0 152 25H189Q172 42 119 35H18Z'/>
+      <path d='M34 29H131Q159 21 139 17Q127 16 125 25M57 25Q75 8 88 22Q96 6 112 21' fill='none'/>
+    </g>
+    <linearGradient id='fall' x2='0' y2='1'><stop offset='0.00' stop-color='#bbeeff'/><stop offset='0.50' stop-color='#4299fa'/><stop offset='1.00' stop-color='#ddfffe'/></linearGradient>
+    <pattern id='border' width='640' height='200' patternUnits='userSpaceOnUse'>
+      <use href='#isle' transform='translate(-26 7) rotate(0) scale(0.99)'/><use href='#isle' transform='translate(90 38) rotate(0) scale(0.76)'/><use href='#isle' transform='translate(299 0) rotate(0) scale(1.1)'/><use href='#isle' transform='translate(435 65) rotate(0) scale(0.65)'/><use href='#cloud' transform='translate(134 9) rotate(0) scale(0.75)'/><use href='#cloud' transform='translate(467 70) rotate(0) scale(0.89)'/>
+    </pattern>
+    <g id='bank'><use href='#isle' transform='translate(62 -2) rotate(0) scale(1)'/><use href='#cloud' transform='translate(124 47) rotate(0) scale(1)'/></g>
+  </defs>
+  <path d='M0 0H3600V200H0Z' fill='url(#sky)'/>
+  <path d='M0 0H3600V133H0Z' fill='url(#stars)'/>
+  <g transform='translate(1965 40)'>
+    <circle r='72' fill='#e6fff7' opacity='.12'/><circle r='61' stroke='#e6fff7' fill='none' stroke-dasharray='1 5' stroke-width='2'/>
+    <circle r='44' fill='#e6fff7'/>
+  </g>
+  <path d='M0 0H3600V200H0Z' fill='url(#border)'/>
+  <path d='M0 142Q180 110 360 144T720 155T1080 145T1440 150T1800 144T2160 150T2520 146T2880 140T3240 134T3600 142V200H0Z' fill='url(#ground)'/>
+  <g transform='translate(1800)'>
+    <use href='#bank'/><use href='#bank' transform='scale(-1 1)'/>
+    <path fill='#1e396b' stroke='url(#gold)' stroke-width='3' d='M-278 169Q-104 66-93 14H93Q104 66 278 169Z'/>
+    <path fill='url(#fall)' d='M-75 14Q-47 38-102 158H95Q58 38 75 14Z'/>
+    <path d='M-68 17 q-14 68 -22 129' fill='none' stroke='#f5ffff' stroke-width='1' opacity='.68'/>
+    <path d='M-56 17 q16 68 -18 129' fill='none' stroke='#f5ffff' stroke-width='2' opacity='.68'/>
+    <path d='M-44 17 q-14 68 -14 129' fill='none' stroke='#f5ffff' stroke-width='3' opacity='.68'/>
+    <path d='M-32 17 q16 68 -10 129' fill='none' stroke='#f5ffff' stroke-width='4' opacity='.68'/>
+    <path d='M-20 17 q-14 68 -6 129' fill='none' stroke='#f5ffff' stroke-width='1' opacity='.68'/>
+    <path d='M-8 17 q16 68 -2 129' fill='none' stroke='#f5ffff' stroke-width='2' opacity='.68'/>
+    <path d='M4 17 q-14 68 2 129' fill='none' stroke='#f5ffff' stroke-width='3' opacity='.68'/>
+    <path d='M16 17 q16 68 6 129' fill='none' stroke='#f5ffff' stroke-width='4' opacity='.68'/>
+    <path d='M28 17 q-14 68 10 129' fill='none' stroke='#f5ffff' stroke-width='1' opacity='.68'/>
+    <path d='M40 17 q16 68 14 129' fill='none' stroke='#f5ffff' stroke-width='2' opacity='.68'/>
+    <path d='M52 17 q-14 68 18 129' fill='none' stroke='#f5ffff' stroke-width='3' opacity='.68'/>
+    <path d='M64 17 q16 68 22 129' fill='none' stroke='#f5ffff' stroke-width='4' opacity='.68'/>
+    <circle cx='-126' cy='153' r='18' fill='#e2fdff'/>
+    <circle cx='-98' cy='137' r='24' fill='#e2fdff'/>
+    <circle cx='-70' cy='150' r='30' fill='#e2fdff'/>
+    <circle cx='-42' cy='153' r='18' fill='#e2fdff'/>
+    <circle cx='-14' cy='137' r='24' fill='#e2fdff'/>
+    <circle cx='14' cy='150' r='30' fill='#e2fdff'/>
+    <circle cx='42' cy='153' r='18' fill='#e2fdff'/>
+    <circle cx='70' cy='137' r='24' fill='#e2fdff'/>
+    <circle cx='98' cy='150' r='30' fill='#e2fdff'/>
+    <circle cx='126' cy='153' r='18' fill='#e2fdff'/>
+    <use href='#cloud' transform='translate(-155 127) rotate(0) scale(0.71)'/><use href='#cloud' transform='translate(24 122) rotate(0) scale(0.83)'/>
+    <path d='M-630 179H560M-350 163H350M-490 193H490' stroke='#ffdb7a' stroke-dasharray='90 12 23 12 5 12' stroke-width='2' opacity='.82'/>
+  </g>
+</svg>

@@ -1,0 +1,10 @@
+[
+  {"name": "Christmas Eve", "scene": "village", "guest": "robin", "tint": "#db3345"},
+  {"name": "Ice Kingdom", "scene": "palace", "guest": "penguin", "tint": "#3998fb"},
+  {"name": "Sugarplum Lane", "scene": "candy", "guest": "balloon", "tint": "#ee58ba"},
+  {"name": "Gingerbread Bakery", "scene": "bread", "guest": "ginger", "tint": "#f58822"},
+  {"name": "Northern Lights", "scene": "snowman", "guest": "bear", "tint": "#1eb887"},
+  {"name": "Midnight Chimes", "scene": "clock", "guest": "bells", "tint": "#ebbc31"},
+  {"name": "Starfall Harbor", "scene": "beacon", "guest": "star", "tint": "#32cdd5"},
+  {"name": "Gift Mountain", "scene": "starlight", "guest": "present", "tint": "#a178ff"}
+]

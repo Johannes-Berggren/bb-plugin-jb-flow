@@ -1,0 +1,63 @@
+<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 384 800' >
+<defs>
+    <linearGradient id='gold' x2='.55' y2='1'>
+      <stop stop-color='#fff7b5'/><stop offset='.35' stop-color='#ffbe39'/>
+      <stop offset='.63' stop-color='#fff8aa'/><stop offset='1' stop-color='#d8750a'/>
+    </linearGradient>
+    <linearGradient id='red' x2='.75' y2='.7'>
+      <stop stop-color='#ff7053'/><stop offset='.38' stop-color='#ee1339'/><stop offset='.8' stop-color='#a70526'/><stop offset='1' stop-color='#640b29'/>
+    </linearGradient>
+    <radialGradient id='glow'>
+      <stop stop-color='#ffffdb'/><stop offset='.22' stop-color='#ffd772' stop-opacity='.97'/>
+      <stop offset='.55' stop-color='#ff9810' stop-opacity='.48'/><stop offset='1' stop-color='#ff8500' stop-opacity='0'/>
+    </radialGradient>
+    <g id='bulb'><circle r='12' fill='url(#glow)'/><circle r='2.5' fill='#fffadc'/></g>
+    <path id='star' d='M0-14L3-4L14-4L5 2L9 13L0 6L-9 13L-5 2L-14-4L-3-4Z' fill='url(#gold)' stroke='#ffed79'/>
+    <path id='spark' d='M0-11Q1-1 8 0Q1 1 0 11Q-1 1-8 0Q-1-1 0-11' fill='#fffdd1'/>
+  </defs>
+  <g transform='translate(0 0)'>
+    <g transform='translate(24 46) scale(0.25)'><use href='#bulb'/><use href='#spark'/></g>
+    <g transform='translate(113 21) scale(0.9)'><use href='#bulb'/><use href='#spark'/></g>
+    <g transform='translate(299 55) scale(0.8)'><use href='#bulb'/><use href='#spark'/></g>
+    <g transform='translate(243 31) scale(0.55)'><use href='#bulb'/><use href='#spark'/></g>
+    <g transform='translate(169 88) scale(1.4)'><use href='#bulb'/><use href='#spark'/></g>
+    <g transform='translate(352 97) scale(0.25)'><use href='#bulb'/><use href='#spark'/></g>
+    <g transform='translate(56 116) scale(0.9)'><use href='#bulb'/><use href='#spark'/></g>
+  </g>
+  <g transform='translate(0 160)'>
+    <g transform='translate(24 46) scale(0.55)'><use href='#bulb'/><use href='#spark'/></g>
+    <g transform='translate(113 21) scale(1.4)'><use href='#bulb'/><use href='#spark'/></g>
+    <g transform='translate(299 55) scale(0.25)'><use href='#bulb'/><use href='#spark'/></g>
+    <g transform='translate(243 31) scale(0.9)'><use href='#bulb'/><use href='#spark'/></g>
+    <g transform='translate(169 88) scale(0.8)'><use href='#bulb'/><use href='#spark'/></g>
+    <g transform='translate(352 97) scale(0.55)'><use href='#bulb'/><use href='#spark'/></g>
+    <g transform='translate(56 116) scale(1.4)'><use href='#bulb'/><use href='#spark'/></g>
+  </g>
+  <g transform='translate(0 320)'>
+    <g transform='translate(24 46) scale(0.9)'><use href='#bulb'/><use href='#spark'/></g>
+    <g transform='translate(113 21) scale(0.8)'><use href='#bulb'/><use href='#spark'/></g>
+    <g transform='translate(299 55) scale(0.55)'><use href='#bulb'/><use href='#spark'/></g>
+    <g transform='translate(243 31) scale(1.4)'><use href='#bulb'/><use href='#spark'/></g>
+    <g transform='translate(169 88) scale(0.25)'><use href='#bulb'/><use href='#spark'/></g>
+    <g transform='translate(352 97) scale(0.9)'><use href='#bulb'/><use href='#spark'/></g>
+    <g transform='translate(56 116) scale(0.8)'><use href='#bulb'/><use href='#spark'/></g>
+  </g>
+  <g transform='translate(0 480)'>
+    <g transform='translate(24 46) scale(1.4)'><use href='#bulb'/><use href='#spark'/></g>
+    <g transform='translate(113 21) scale(0.25)'><use href='#bulb'/><use href='#spark'/></g>
+    <g transform='translate(299 55) scale(0.9)'><use href='#bulb'/><use href='#spark'/></g>
+    <g transform='translate(243 31) scale(0.8)'><use href='#bulb'/><use href='#spark'/></g>
+    <g transform='translate(169 88) scale(0.55)'><use href='#bulb'/><use href='#spark'/></g>
+    <g transform='translate(352 97) scale(1.4)'><use href='#bulb'/><use href='#spark'/></g>
+    <g transform='translate(56 116) scale(0.25)'><use href='#bulb'/><use href='#spark'/></g>
+  </g>
+  <g transform='translate(0 640)'>
+    <g transform='translate(24 46) scale(0.8)'><use href='#bulb'/><use href='#spark'/></g>
+    <g transform='translate(113 21) scale(0.55)'><use href='#bulb'/><use href='#spark'/></g>
+    <g transform='translate(299 55) scale(1.4)'><use href='#bulb'/><use href='#spark'/></g>
+    <g transform='translate(243 31) scale(0.25)'><use href='#bulb'/><use href='#spark'/></g>
+    <g transform='translate(169 88) scale(0.9)'><use href='#bulb'/><use href='#spark'/></g>
+    <g transform='translate(352 97) scale(0.8)'><use href='#bulb'/><use href='#spark'/></g>
+    <g transform='translate(56 116) scale(0.55)'><use href='#bulb'/><use href='#spark'/></g>
+  </g>
+</svg>

@@ -1,0 +1,29 @@
+<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 246 102' >
+<defs>
+    <linearGradient id='gold' x2='.55' y2='1'>
+      <stop stop-color='#fff7b5'/><stop offset='.35' stop-color='#ffbe39'/>
+      <stop offset='.63' stop-color='#fff8aa'/><stop offset='1' stop-color='#d8750a'/>
+    </linearGradient>
+    <linearGradient id='red' x2='.75' y2='.7'>
+      <stop stop-color='#ff7053'/><stop offset='.38' stop-color='#ee1339'/><stop offset='.8' stop-color='#a70526'/><stop offset='1' stop-color='#640b29'/>
+    </linearGradient>
+    <radialGradient id='glow'>
+      <stop stop-color='#ffffdb'/><stop offset='.22' stop-color='#ffd772' stop-opacity='.97'/>
+      <stop offset='.55' stop-color='#ff9810' stop-opacity='.48'/><stop offset='1' stop-color='#ff8500' stop-opacity='0'/>
+    </radialGradient>
+    <g id='bulb'><circle r='12' fill='url(#glow)'/><circle r='2.5' fill='#fffadc'/></g>
+    <path id='star' d='M0-14L3-4L14-4L5 2L9 13L0 6L-9 13L-5 2L-14-4L-3-4Z' fill='url(#gold)' stroke='#ffed79'/>
+    <path id='spark' d='M0-11Q1-1 8 0Q1 1 0 11Q-1 1-8 0Q-1-1 0-11' fill='#fffdd1'/>
+    <g id='sprig'>
+      <path d='M-35 0L-52-9L-28-6L-42-18L-19-9L-27-22L-5-9L-10-25L4-13L21-30L19-14L41-24L28-7L58-12L41 1L62 8L35 11L43 24L14 12L15 27L-8 13L-21 27L-20 12L-45 18L-26 5L-53 7Z' fill='#084b38'/>
+      <path d='M-41 3L37-1M-9 6L13 17M8-3L32-16M-21-1L-36-10' stroke='#27a772' stroke-width='3'/>
+      <circle r='8' fill='url(#red)'/><circle cx='13' cy='5' r='7' fill='url(#red)'/><use href='#bulb' x='26' y='-8'/>
+    </g>
+  </defs>
+  <use href='#sprig' x='195' y='4'/><use href='#sprig' x='111' y='14'/>
+  <use href='#sprig' transform='translate(30 27) rotate(42)'/>
+  <path d='M38 42L16 93L36 83L43 101L57 47L89 91L94 71L112 80L73 38' fill='url(#red)' stroke='url(#gold)' stroke-width='3'/>
+  <path d='M54 41C-20-30-12 98 54 44C131 90 120-31 54 41Z' fill='url(#red)' stroke='url(#gold)' stroke-width='4'/>
+  <circle cx='55' cy='42' r='12' fill='url(#gold)'/><use href='#spark' x='55' y='42'/>
+  <use href='#bulb' x='131' y='28'/><use href='#star' x='165' y='39'/><use href='#bulb' x='218' y='23'/>
+</svg>

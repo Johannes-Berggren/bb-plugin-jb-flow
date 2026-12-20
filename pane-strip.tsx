@@ -105,6 +105,7 @@ export function PaneStrip({ state, threads }: { state: WorkspaceState; threads: 
             type="button"
             key={pane.paneId}
             className="jf-pane-chip"
+            data-jf-pane-id={pane.paneId}
             data-jf-color={workspaceColor(workspaceForThread(thread, state, threads), state.workspaces)}
             data-in-view={inView || undefined}
             aria-current={pane.isFocused ? "true" : undefined}
