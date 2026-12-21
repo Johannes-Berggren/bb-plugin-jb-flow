@@ -30,10 +30,9 @@ type Replies = { awaiting: Record<string, number>; blockers: Record<string, Bloc
 
 type Thread = Awaited<ReturnType<BbPluginApi["sdk"]["threads"]["list"]>>[number];
 
-/** Match the sidebar's Needs me filter using server read times. */
+/** Match the sidebar’s Needs me filter even after the user opens a question. */
 export function needsAttention(thread: Thread, { awaiting, blockers }: Replies): boolean {
-  const unread = thread.latestAttentionAt !== null && (thread.lastReadAt === null || thread.latestAttentionAt > thread.lastReadAt);
-  return thread.status === "error" || thread.hasPendingInteraction || needsReply(thread, unread, awaiting, blockers);
+  return thread.status === "error" || thread.queuedWork === "failed" || thread.hasPendingInteraction || needsReply(thread, awaiting, blockers);
 }
 
 export function createFocus(

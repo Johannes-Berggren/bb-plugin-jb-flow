@@ -9,6 +9,7 @@
 // RPC handlers, schedules, agent tools and the CLI.
 import { flowSettings } from "./flow-settings";
 import type { BbPluginApi } from "@get-bb/plugin-sdk";
+import { archiveDone } from "./archive-done";
 import { createActivity } from "./activity";
 import { createAwaiting } from "./awaiting";
 import { createChanges } from "./changes";
@@ -160,6 +161,11 @@ export default async function plugin(bb: BbPluginApi) {
     ...prCi.rpc,
     ...nowAndNext.rpc,
     ...triage.rpc,
+    archive_done: ({ roots }) => archiveDone(bb, roots, triage.buildState, archive, (id) => !!conductorWiring.current()?.isConductor(id)),
+    correct_reply: async ({ threadId, hash, at, value }) => {
+      await awaiting.correct(threadId, hash, at, value);
+      return { ok: true };
+    },
     ...threadPreviewRpc(bb),
     ...conductorWiring.rpc,
     workspaces_get: () => workspaces.read(),

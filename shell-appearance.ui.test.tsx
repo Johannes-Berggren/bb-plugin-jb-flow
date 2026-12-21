@@ -20,7 +20,7 @@ const classes = () => {
 
 afterEach(() => {
   cleanup();
-  document.documentElement.classList.remove("jb-flow-shell", "jf-quiet", "jf-glow");
+  document.documentElement.classList.remove("jb-flow-shell", "jf-quiet", "jf-glow", "jf-carbon");
   window.localStorage.clear();
 });
 
@@ -57,12 +57,18 @@ it("applies globally, follows the appearance settings, and cleans up on disable/
   expect(classes()).toEqual({ shell: true, quiet: false, glow: true });
   glow.lifecycle.unmount();
 
+  const carbon = renderSlot(preference, {}, { settings: { polishShell: true, skin: "carbon" } });
+  expect(document.documentElement.classList.contains("jf-carbon")).toBe(true);
+  expect(classes()).toEqual({ shell: true, quiet: false, glow: false });
+  carbon.lifecycle.unmount();
+
   const quiet = renderSlot(
     preference,
     {},
     { settings: { polishShell: true, skin: "quiet" } },
   );
   expect(classes()).toEqual({ shell: true, quiet: true, glow: false });
+  expect(document.documentElement.classList.contains("jf-carbon")).toBe(false);
   quiet.lifecycle.unmount();
 
   await mounted.lifecycle.dispose();

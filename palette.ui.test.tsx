@@ -233,9 +233,9 @@ describe("palette results", () => {
   it("opens on a triage home; Enter opens and ⌘Enter splits", async () => {
     const slot = await mount();
     await openPalette(slot);
-    // The sidebar's groups: Needs me, then the Active lane.
+    // The sidebar's groups: Needs me, then Running and Open.
     await waitFor(() => expect(slot.getByRole("group", { name: "Needs me" })).toBeTruthy());
-    expect(slot.getByRole("group", { name: "Active" })).toBeTruthy();
+    expect(slot.getByRole("group", { name: "Running" })).toBeTruthy();
     expect(options(slot)[0]).toContain("Fix billing export");
     fireEvent.keyDown(slot.getByRole("combobox"), { key: "Enter" });
     await waitFor(() => expect(slot.inspection.navigateCalls.at(-1)).toMatchObject({ method: "toThread", threadId: "a" }));
@@ -330,7 +330,7 @@ describe("palette places", () => {
     fireEvent.keyDown(input, { key: "Tab" });
     await waitFor(() => expect(slot.getByRole("button", { name: /web-app/ })).toBeTruthy());
     expect((input as HTMLInputElement).placeholder).toBe("Search threads in web-app…");
-    expect(slot.getAllByRole("group").map((group) => group.getAttribute("aria-label"))).toEqual(["Priority", "Active", "Ideas"]);
+    expect(slot.getAllByRole("group").map((group) => group.getAttribute("aria-label"))).toEqual(["Priority", "Unfile", "Ideas"]);
     expect(options(slot).join(" ")).not.toContain("Deploy the worker");
     // Typing searches inside the project.
     fireEvent.change(input, { target: { value: "inv" } });
@@ -584,7 +584,8 @@ describe("palette thread actions", () => {
   it("a group folded in the sidebar is one row that opens its threads; an open one lists them", async () => {
     const quiet = { updatedAt: NOW - 5 * 3_600_000, latestAttentionAt: NOW - 5 * 3_600_000 };
     const finished = [...threads, thread("old", "Ship the exports", quiet)];
-    const slot = await mount({ threads: finished });
+    const state = { replies: { old: { hash: "old", at: NOW, complete: true } } };
+    const slot = await mount({ threads: finished, state });
     await openPalette(slot);
     const folded = await slot.findByRole("group", { name: "Collapsed groups" });
     const done = within(folded).getByRole("option", { name: /Done/ });
@@ -596,7 +597,7 @@ describe("palette thread actions", () => {
 
     // Open in the sidebar: open here too.
     localStorage.setItem("jb-flow:collapsed", JSON.stringify({ done: false }));
-    const again = await mount({ threads: finished });
+    const again = await mount({ threads: finished, state });
     await openPalette(again);
     const group = await again.findByRole("group", { name: "Done" });
     expect(within(group).getAllByRole("option").map((row) => row.textContent)).toEqual([expect.stringContaining("Ship the exports")]);

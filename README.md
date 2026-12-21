@@ -23,6 +23,21 @@ Start in **All** to see decisions across projects. If you've selected another si
 
 ## Features
 
+### Dashboard
+
+Open **Dashboard** in navigation or search for **Open Dashboard** in the command palette.
+Start with all projects or pick a workspace. **Needs you** and **Stuck** show the longest waits
+first. Select a count to filter, then select a thread to open it beside the dashboard.
+A child goes straight to its own conversation, even when the parent is folded in the sidebar.
+
+Running rows show elapsed time and three minutes of observed activity. Each bar counts
+BB event notifications received over five seconds. Gaps stay blank. The history lives in
+memory for the current run. **Pause** holds the display while agents keep working.
+**Wide** uses all available space. Recent activity includes completions and watch changes
+observed while the page is open. A quiet or uncertain run, a lost connection and an empty
+workspace each get a different headline. The dashboard works without Conductor and
+never sends replies, nudges agents or schedules checks.
+
 ### Workspaces
 
 On by default (turn off under Settings → JB Flow → **Workspaces**). Choose **JB Flow workspaces** under Settings → Appearance → Sidebar navigation
@@ -110,7 +125,7 @@ finds "Alex's review notes" but not "Fix analytics export", which only has those
 spread out in order.
 
 - **An empty query shows the sidebar's groups,** in its order, for the workspace tab
-  you're in: Pinned, Now (or Needs me with **Now and Focus** off), Stalled, the lanes,
+  you're in: Pinned, Now (or Needs me with **Now and Focus** off), Stuck, Running, Waiting, the lanes,
   your sections, Done and Snoozed.
   - A group open in the sidebar lists its first rows (Now as many as the sidebar
     shows), then *Show all N in …*.
@@ -334,13 +349,17 @@ JB Flow palette:
 ### App-wide appearance
 
 **Polish the entire BB interface** (Settings → JB Flow, on by default) restyles
-BB in one of two skins, chosen under **Skin**:
+BB in one of three skins, chosen under **Skin**.
 
 - **Quiet** (the default) is flat and minimal: solid surfaces, hairlines and
   small corners. Color appears only where it means something. The accent marks
   the selected row, the primary button and what needs you; workspaces show as
   small colored dots. It takes its time: larger, lighter type, generous
   spacing, whitespace instead of boxes and lines, and slow, soft motion.
+- **Carbon** uses a dark editor palette in both BB modes, with compact rows, squared
+  workspace tabs, monospace labels and a blue selection. Mint marks running work,
+  amber marks requests and coral marks failures. Switch skins or turn off polish
+  to return to your saved BB palette.
 - **Glow** is a glass look. A soft backdrop takes the selected workspace's
   color, and the sidebar and bars are translucent over it. The main content sits
   on a raised sheet. Menus, popovers and dialogs are frosted; the composer is a
@@ -391,7 +410,7 @@ Moving or focusing a pane keeps the design. If two threads prefer the same
 one, the newcomer gets a free design. New thread keeps the theme's main scene.
 
 Both illustrated themes keep a still painting with reduced motion.
-Quiet, higher contrast, reduced transparency and forced colors hide the artwork.
+Quiet, Carbon, higher contrast, reduced transparency and forced colors hide the artwork.
 See the [illustrated theme guide](themes/README.md) to create a theme
 or replay its scenes locally.
 
@@ -532,9 +551,13 @@ buttons repeat** to show both.
 ### Triage sidebar
 A replacement thread list. **Installing JB Flow switches your sidebar to it**: bb uses the first installed thread-list plugin while **Settings → Appearance → Thread list** is on *Automatic*. Switch back there at any time. The list offers to create its lane sections the first time (or use **Settings → JB Flow → Triage lanes**).
 
-- **Last updated** lists the current workspace's threads by most recent update, including pinned threads and subthreads. A collapsible **Snoozed** section below the list shows threads in wake-up order. Your filters apply in both views. Choose **Triage** to return to your groups and folds. The sidebar remembers your choice after a reload.
-- **Groups**, top to bottom:
-  - **Now** (with **Now and Focus** on, the default; otherwise **Needs me** sits here, without the ranking): one ranked list of what to do next. It holds threads blocked on a prompt, a permission or a failure, unread threads whose last message asks you something, threads you marked as **Focus** that want something from you, and threads with something for you to do before a deadline. Unread status updates stay in their section, in bold. A subthread that needs you brings its parent's row here, with the subthread under it saying why (its conductor headline, if it has one). While the subthread is folded away, the parent's row says it instead.
+- **Groups** sits beside **Filters**. **Sections** combines automatic groups with your own filing.
+  **Projects** gathers every awake thread under its project, including filed threads and pins.
+  Project headers show totals and alerts. **Last updated** lists individual threads by recency.
+  Snoozed threads stay separate. Each workspace remembers its view and folds. Changing views
+  keeps filters applied and leaves section assignments alone.
+- **Sections** use the following rules.
+  - **Now** (with **Now and Focus** on, the default; otherwise **Needs me** sits here, without the ranking): one ranked list of what to do next. It holds threads blocked on a prompt or permission, unanswered questions, threads you marked as **Focus** that want something from you, and threads with something for you to do before a deadline. Unread status updates stay in their section, in bold. A subthread that needs you brings its parent's row here, with the subthread under it saying why (its conductor headline, if it has one). While the subthread is folded away, the parent's row says it instead.
     - **Focus** is a mark on the thread, separate from its section: press `f` on a row, or use the right-click menu. A star shows on the row. Marking more than the **Focus limit** (default 7) asks you to drop one, or keep them all. The first time, threads in your Priority lane start in Focus.
     - **Pin** keeps a thread in Pinned at the top of the sidebar for quick access. **Focus** tracks the handoff between Now and Moving. You can use both on one thread.
     - **Due dates:** press `d` on a row or use the right-click menu; `bb jb-flow due` does the same. Agents set them too, with the `set_thread_due` tool or a `**Due:** YYYY-MM-DD · what falls due` line in a status report, for real outside deadlines only. A day means the end of that day. A date you set is never changed by an agent, and a date you clear isn't proposed again. The hover preview shows who set it and why.
@@ -544,13 +567,16 @@ A replacement thread list. **Installing JB Flow switches your sidebar to it**: b
     - After you send a reply, including a queued message or a reply choice, **Next in Now** shows the title of the next thread in this workspace. Click it or focus it with Tab and press Enter to open that thread. When there’s no other thread in Now, the composer shows **You’re all caught up.**
     - The thread you have open keeps its row until you open another.
   - **Moving** (collapsed, only when there are some): Focus threads that don't need you right now: an agent is running, a watch is active, someone else has the next step, or the agent has finished with no next step for you.
-  - **Sign in to continue** and **Blocked on you** stay in Now (or Needs me) after you read the thread. These labels come from direct sign-in requests and explicit blockers in the latest reply. An ordinary question still leaves Now when read unless Focus or a deadline keeps it there.
+  - **Sign in to continue** and **Blocked on you** stay in Now (or Needs me) after you read the thread. These labels come from direct sign-in requests and explicit blockers in the latest reply. Questions also stay after reading. Queuing an answer clears the request. A failed send appears in Stuck.
   - **Waiting for release** marks a reported release or rollout wait, even with no release watcher configured, or an active release watch. These threads and other reported external blockers stay out of Done after a PR merges. Unfiled waits go to **Waiting for others** when that lane exists. The label also shows on pinned rows, in custom sections and in Last updated. A label alone never schedules a wake-up.
-  - **Stalled** (only when there are some): the agent said it would report back ("I'll report when it finishes", "I'm checking every 30 seconds") but the thread has been idle for over an hour with nothing watching it. **Nudge all** asks each one to check and continue.
-  - **Lanes**: Priority, Active, Waiting for others, Pick up later, Low priority. Each is matched to one of your sections by name the first time, then remembered by id, so you can rename a lane's section (right-click → Rename…) and it keeps its number key and behaviour. Active is the unsectioned bucket and can't be renamed.
-  - **Waiting for others** fills itself (marked *auto*): unfiled threads whose agent says it's waiting on someone else ("Alex is the only pending reviewer", "once he sends the invoices", "tell me when he replies"), or whose open PRs all wait on a reviewer. Threads you file there yourself go back to Active by themselves when a turn ends without waiting on anyone. Snoozed threads that were waiting on someone ("when it wakes, I'll check for Sam's reply") wake into Waiting for others instead of their old section.
+  - **Stuck** shows failed runs or queued sends, actionable PR failures, and idle agents that promised to report back over an hour ago with no active work or watch. **Nudge all** is offered only for stalled promises.
+  - **Running** includes background work. After 15 minutes of silence, **Quiet** shows how long the agent has been quiet.
+  - **Waiting** collects queued replies, watches, dependencies and review waits. It uses the Waiting for others lane when present. A waiting thread returns to automatic sorting when the wait ends.
+  - **Ready to go** starts folded. It collects optional next steps and PRs ready to merge.
+  - **Open** holds idle threads without a confirmed conclusion. To return a filed thread to automatic sorting, press `2` or drag it to **Unfile**. The other lane keys still file threads in Priority, Waiting for others, Pick up later and Low priority.
   - Any other sections, collapsed.
-  - **Done**, collapsed: unfiled threads idle for 2+ hours whose PRs are all merged or closed, with Archive all. A thread that never had a PR moves here once you've read it, unless its branch has an open PR. The thread you have open never moves here. A thread counts only once everything under it is finished too (idle for 2+ hours, nothing running, waiting on you or open), because archiving a thread archives its subthreads with it.
+  - **Done** starts folded. The latest reply must confirm completion, for example `**Next:** Nothing pending.`, or you can mark that reply done. Every member of the tree must be read, unfiled, idle and free of pending work, watches, open PRs, pins, Focus and deadlines. A merged PR or a long silence alone leaves a thread open. **Archive all** asks for confirmation and rechecks each tree on the server. Changed or uncertain trees stay open.
+  - Right-click a row and open **Why it’s here** to see the reason. **Needs my reply** and **Mark reply done** correct the current reply where eligible. Restore automatic status from the same menu. New work clears the correction.
   - Snoozed threads, collapsed.
 - **Filters** opens a compact toolbar above the list. Its choices (Needs me, Your move, Running and so on) narrow the list while keeping your sections, each expanded. Done stays one list, with Archive all. The collapsed toolbar names the active filters and offers **Clear**. It remembers whether you left it open. Filters, tags and their counts include subthreads: a matching subthread shows under its parent, which stays for context, and subthreads that don't match (and have no match under them) are left out. A match shows even under a folded parent.
 - **Machines**: once threads run on more than one machine, each machine gets a filter chip with its thread count (e.g. *Mac Studio 48*, *MacBook Air 2*); click one to see that machine's threads across all sections. The row preview names the machine.
@@ -582,7 +608,7 @@ A replacement thread list. **Installing JB Flow switches your sidebar to it**: b
     **unread**, and **Clear** (`Esc`). Right-clicking a selected row shows the same actions.
   - The row keys `e`, `s`, `t`, `u` and `1`–`5` act on the whole selection. Dragging a selected row moves them all.
   - A plain click opens the thread and clears the selection, as does switching workspace, view or filter.
-- Drag a section header to reorder sections, or use Move up / Move down in its right-click menu. Lanes (Priority, Active, …) and your own sections share one order.
+- Drag a section header to reorder sections, or use Move up / Move down in its right-click menu. Lanes (Priority, Open, …) and your own sections share one order.
 - **Section project:** right-click a section → *Project for new threads* to give it a project. *New thread here* (shown as *New thread in &lt;project&gt;*) then opens the composer with that project selected and files the thread in the section.
 - **Tags** allow several per thread. A settings button converts "area" sections (e.g. Commercial) into tags.
 
@@ -638,10 +664,10 @@ Add model IDs to **Highlight high-cost models** in the JB Flow settings, one per
 - **`pr_status` agent tool:** all of a thread's PRs in one call, so agents stop running `gh pr view` / `gh pr checks` loops.
 
 ### Thread status at a glance
-- **Row icon:** needs input / failed / running / stuck / watched / PR state.
-- **Running threads:** show elapsed time. After 15 minutes without output they're flagged "stuck", and you can stop them from the row menu or the status strip's chip.
+- **Row icon:** needs input / failed / running / quiet / watched / PR state.
+- **Running threads:** show elapsed time. After 15 minutes without output they're marked **Quiet**, and you can stop them from the row menu or the status strip's chip.
 - **Hover preview:** hovering a row shows the last reply, the PR stack, what's being watched, and the run time.
-- **Status strip:** shows run time or stuck and active watches above the composer. With compact thread controls off, the strip also shows a PR summary that opens the Pull requests tab.
+- **Status strip:** shows run time or Quiet and active watches above the composer. With compact thread controls off, the strip also shows a PR summary that opens the Pull requests tab.
 - **Command palette:**
 
   | Shortcut | Command |
@@ -734,7 +760,7 @@ choose **Glow** under **Skin**, then open **Settings → Appearance → Palette*
 With interface polish off, BB shows its standard settings form.
 
 - **Polish the entire BB interface**: restyles bb, shows `> [!TIP]` callouts as callouts and folds finished commands behind *Show trace* (on by default).
-- **Skin**: how the polish looks. **Quiet** is flat and minimal (the default); **Glow** is translucent glass with a gradient accent and soft glows.
+- **Skin**: how the polish looks. **Quiet** is flat and minimal (the default); **Glow** is translucent glass with a gradient accent and soft glows. **Carbon** is a compact dark editor skin.
 - **Frame the active split pane**: a frame on the active pane in a split, each pane's workspace color, and a line in that color over a lone thread's header (on by default).
 - **Scroll split panes sideways**: a split with more panes than fit scrolls sideways instead of squeezing them (on by default).
 - **Minimum pane width**: the width each pane of a scrolling split gets, in pixels (640).

@@ -48,29 +48,27 @@
   text-overflow: ellipsis;
   white-space: nowrap;
 }
-/* Triage | Last updated: a recessed track with a raised thumb. */
 .jf-sidebar-view {
   display: flex;
+  align-items: center;
   flex: none;
-  gap: 2px;
+  gap: 5px;
   margin-left: auto;
-  padding: 2px;
-  border-radius: var(--jf-radius-md);
-  background: var(--jf-fill-muted);
   white-space: nowrap;
 }
-.jf-triage-heading .jf-sidebar-view button {
-  min-height: 22px;
-  padding: 0 8px;
+.jf-sidebar-view span { color: var(--jf-accent); }
+.jf-triage { container-type: inline-size; }
+@container (max-width: 255px) {
+  .jf-triage-heading .jf-sidebar-view span, .jf-triage-keyboard { display: none; }
 }
-.jf-sidebar-view button[aria-pressed="true"] {
-  color: var(--jf-text);
-  background: var(--jf-surface-raised);
-  box-shadow: var(--jf-highlight), var(--jf-shadow-sm);
-}
-/* Quiet has no shadow to lift the thumb, so it takes a hairline. */
-.jb-flow-shell.jf-quiet .jf-sidebar-view button[aria-pressed="true"] {
-  box-shadow: 0 0 0 1px var(--jf-surface-border);
+.jf-unfile {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  padding: 8px;
+  background: var(--sidebar);
+  border: 1px dashed var(--jf-accent);
+  text-align: center;
 }
 .jf-triage-keyboard {
   flex: none;
@@ -810,7 +808,7 @@ section:has(> [data-bb-plugin-root] > [data-jf-hidden-section]) {
 
 /* Forced colors: selected pills and view buttons keep a visible outline. */
 @media (forced-colors: active) {
-  .jf-sidebar-view button[aria-pressed="true"],
+  .jf-sidebar-view[aria-expanded="true"],
   .jf-filter-chip[aria-pressed="true"],
   .jf-tag-chip[aria-pressed="true"],
   .jb-flow-shell.jf-quiet .jf-tag-option[aria-pressed="true"] {

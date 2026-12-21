@@ -10,7 +10,7 @@ description: Organise BB projects, threads, sections and tools into workspaces; 
 Open Settings → JB Flow. With interface polish on, use **Find a setting** or
 **Jump to** to reach a category or setup panel. For illustrated themes, set
 Skin to Glow and choose a palette in Settings → Appearance → Palette.
-Turning off polish restores BB’s standard settings form.
+For a compact dark editor look, choose the Carbon skin. Turning off polish restores BB’s standard settings form.
 
 ## Workspaces
 
@@ -53,18 +53,27 @@ before disabling or removing the plugin to clear grants.
 
 ## Sidebar views
 
-Beside **Filters**, choose **Last updated** to list the current workspace's
-threads by most recent update, including pinned threads and subthreads. The
-collapsible **Snoozed** section below the list shows threads in wake-up order.
-Choose **Triage** to return to the grouped view and its folds. Both views use the
-active filters, and the sidebar remembers the view after a reload.
+In the Triage sidebar, **Groups** beside **Filters** switches between **Sections**,
+**Projects** across the whole workspace, and **Last updated**. Filters survive
+the switch. Each workspace remembers its own view and folds.
+
+**Dashboard** opens from navigation or the palette. Choose a workspace, filter
+by **Needs you** or **Stuck** and open a thread in split view. Activity bars
+count observed events over three minutes. A quiet run needs checking. It may
+still be working. Pause freezes the display only.
+
+In Sections, Running, Waiting, Stuck and Ready to go separate work in progress,
+external dependencies, failures and optional next steps. Open holds unresolved
+threads. Done needs a confirmed, read reply and a clear thread tree. Right-click
+**Why it’s here** to review a classification or correct the current reply.
+Key `2` returns a filed thread to automatic sorting.
 
 In Triage, ⌘-click, Shift-click or `x` on a row selects several threads. A bar
 then archives, snoozes, moves, tags or marks them read together; `Esc` clears it.
 
 ## Now and Focus
 
-A UI feature of the Triage list, on by default (**Now and Focus** in the plugin settings). The **Now** group at the top ranks what to do next: threads blocked on you, unread asks, threads marked as **Focus** that want something from you, and threads with a deadline coming up. Reading a thread doesn't clear it from Now. **Moving** holds Focus threads that don't need you right now. Press `f` on a row to add or remove Focus. A thread keeps its section while it's in Focus.
+A UI feature of the Triage list, on by default (**Now and Focus** in the plugin settings). The **Now** group at the top ranks what to do next: threads blocked on you, unanswered asks, threads marked as **Focus** that want something from you, and threads with a deadline coming up. Reading a thread doesn't clear it from Now. **Moving** holds Focus threads that don't need you right now. Press `f` on a row to add or remove Focus. A thread keeps its section while it's in Focus.
 
 **Pin** keeps a thread accessible in Pinned at the top of the sidebar. **Focus** tracks whose turn it is in Now and Moving. The two marks can be used together.
 
@@ -79,7 +88,7 @@ When a user asks how to keep track of what matters most, point them here.
 A UI feature, with no CLI. While the **⌘K opens the JB Flow palette** setting is on (it
 is by default), BB's Search threads key opens JB Flow's palette. That key is ⌘K unless
 it was rebound. In the palette:
-- An empty query shows the sidebar's groups in its order (Now, Stalled, the lanes, Done …), with chips for its filters. Groups folded in the sidebar are one row each that opens the group.
+- An empty query shows the sidebar's groups in its order (Now, Stuck, Running, the lanes, Done …), with chips for its filters. Groups folded in the sidebar are one row each that opens the group.
 - Typing searches threads, messages, PRs, workspaces, projects and actions. What the sidebar says needs the user ranks first.
 - `>` narrows to actions, `#` to PRs, `@` to workspaces, projects, lanes and sections, and `/` to files in the open thread's checkout.
 - `is:needs`, `is:stalled`, `is:your-move`, `is:ready`, `is:pr-action`, `is:mergeable`, `is:autopilot`, `is:done`, `is:running`, `is:moving`, `is:snoozed`, `is:unread`, `is:pinned`, `is:pr`, `is:focus` and `is:due` filter threads; `in:<project>`, `ws:<workspace>`, `lane:<lane or section>`, `#<tag>` (or `tag:`) and `on:<machine>` filter by place, tag or machine.

@@ -6,6 +6,7 @@
 import { describe, expect, it, vi } from "vitest";
 import { createFakePluginHost, makePluginAgentConfigurationContext } from "@get-bb/plugin-sdk/testing";
 import plugin from "./server";
+import type { FlowState } from "./rpc-contract";
 import * as github from "./gh";
 
 const DAY = 86_400_000;
@@ -99,6 +100,7 @@ describe("server surface", () => {
     expect([...registrations.rpcMethods].sort()).toMatchInlineSnapshot(`
       [
         "archive",
+        "archive_done",
         "auto_continue_get",
         "auto_continue_set",
         "catch_up_card",
@@ -110,6 +112,7 @@ describe("server surface", () => {
         "conductor_start",
         "conductor_stop",
         "conductor_wake",
+        "correct_reply",
         "decision_options",
         "digest_keep",
         "digest_list",
@@ -392,6 +395,7 @@ describe("server handlers", () => {
         "projectShortNames",
         "promised",
         "readyToGo",
+        "replies",
         "running",
         "sectionOrder",
         "sectionProjects",
@@ -644,5 +648,58 @@ describe("server handlers", () => {
     await plugin(bb);
     expect(await harness.callRpc("conductor_briefs", null)).toEqual({ briefs: [] });
     expect(await harness.callRpc("conductor_list", null)).toEqual({ enabled: true, conductors: [] });
+  });
+});
+
+describe("Done safeguards", () => {
+  async function example(output = "**Done:** Updated the export.\n\n**Next:** Nothing pending.") {
+    const t = thread("thr_a", { latestAttentionAt: 10, lastReadAt: 20, runtime: { displayStatus: "idle" },
+      activity: {}, queuedWork: "none", lifecycleOwnerThreadId: null });
+    const options = { threads: [t], output };
+    const fake = host(options);
+    await plugin(fake.bb);
+    const { harness } = fake;
+    const read = async () => (await state(harness)) as FlowState;
+    await harness.emitThreadEvent("thread.idle", { thread: t, lastAssistantText: output } as never);
+    const { hash, at } = (await read()).replies![t.id]!;
+    const roots = [{ threadId: t.id, members: [{ id: t.id, updatedAt: t.updatedAt, hash }] }];
+    const archive = () => harness.callRpc("archive_done", { roots });
+    const correct = (value: string | null) => harness.callRpc("correct_reply", { threadId: t.id, hash, at, value });
+    return { ...fake, t, options, read, archive, correct };
+  }
+
+  it("accepts an unchanged read tree and checks its actual output", async () => {
+    const { archive, harness } = await example();
+    expect(await archive()).toEqual({ archived: 1, skipped: [] });
+    expect(harness.sdk.callsTo("threads.archive")).toHaveLength(1);
+  });
+
+  it("keeps a late ask even if the stored state still looks complete", async () => {
+    const { options, archive, harness } = await example();
+    options.output = "Do you want CSV or JSON?";
+    expect(await archive()).toMatchObject({ archived: 0, skipped: ["Latest reply changed"] });
+    expect(harness.sdk.callsTo("threads.archive")).toHaveLength(0);
+  });
+
+  it("does not expand an archive to a child the sidebar never saw", async () => {
+    const { t, threads, archive, harness } = await example();
+    threads.set("thr_b", thread("thr_b", { parentThreadId: t.id, visibility: "hidden" }));
+    expect(await archive()).toMatchObject({ archived: 0, skipped: ["Thread tree changed"] });
+    expect(harness.sdk.callsTo("threads.archive")).toHaveLength(0);
+  });
+
+  it("ties a correction to one idle reply and checks for fresh work", async () => {
+    const { correct, read, t, harness, options } = await example("Ready for inspection.");
+    await correct("reply");
+    expect((await read()).awaiting).toEqual({ thr_a: 10 });
+    await correct("done");
+    expect((await read()).replies?.thr_a).toMatchObject({ complete: true, correction: "done" });
+    expect((await read()).awaiting).toEqual({});
+    await correct(null);
+    expect((await read()).replies?.thr_a?.complete).toBe(false);
+    options.output = "What should I do now?";
+    await expect(correct("done")).rejects.toThrow(/reply changed/);
+    await harness.emitThreadEvent("thread.active", { thread: t } as never);
+    expect((await read()).replies).toEqual({});
   });
 });

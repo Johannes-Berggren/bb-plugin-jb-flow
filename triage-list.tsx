@@ -7,15 +7,15 @@ import { useCallback, useEffect, useId, useLayoutEffect, useMemo, useRef, useSta
 import type { PointerEvent as ReactPointerEvent, ReactNode } from "react";
 import { experimental_useSidebarThreads as useSidebarThreads, useBbNavigate, useSdk, useSettings } from "@get-bb/plugin-sdk/app";
 import type { PluginSidebarThread, PluginThreadListProps } from "@get-bb/plugin-sdk/app";
-import { useBranchPrs } from "./branch-pr";
+import { useTriageBranchPr } from "./branch-pr";
 import { useSidebarThreadActions } from "./thread-actions";
 import { useNow } from "./ui-extras";
 import { descendants, foldKey, pruneFolds, subthreadRows } from "./subthreads";
 import { resolveLanes, sectionNames } from "./lanes";
-import { needsMe } from "./needs-me";
-import { focusLimitOf, type NowEntry } from "./now-model";
+import { attentionNeeded } from "./assessment";
+import { entryFor, sidebarNowThread, focusLimitOf, type NowEntry } from "./now-model";
 import { useConductorBriefs } from "./conductor-client";
-import { COLLAPSE_KEY, SMART, otherSectionsOf, sectionKeysOf, threadHost, triageForest, triageGroups, triageQueue, triageReason, triageSets, type TriageFilter } from "./triage-model";
+import { foldStorage, viewKey, sidebarView, type SidebarView, SMART, otherSectionsOf, sectionKeysOf, threadHost, triageForest, triageGroups, triageQueue, triageReason, triageSets, type TriageFilter } from "./triage-model";
 import { ContextMenuItem, ContextMenuLabel, ContextMenuSeparator, ContextMenuShortcut, ContextMenuSub, ContextMenuSubContent, ContextMenuSubTrigger } from "@/components/ui/context-menu";
 import * as DropdownMenuPrimitive from "@radix-ui/react-dropdown-menu";
 import { usePortalScopeProps } from "@/lib/portal-scope";
@@ -38,20 +38,26 @@ const NO_ENTRIES: ReadonlyMap<string, NowEntry> = new Map();
 const NO_TAGS: readonly string[] = [];
 const NO_SELECTION: ReadonlySet<string> = new Set();
 
-const VIEW_KEY = "jb-flow:sidebar-view";
-type SidebarView = "triage" | "last-updated";
+const VIEWS = { triage: "Sections", projects: "Projects", "last-updated": "Last updated" } as const;
 
-function useCollapsed(defaults: Record<string, boolean>) {
-  const [stored, setStored] = useState<Record<string, boolean>>(() => {
+function useCollapsed(defaults: Record<string, boolean>, key: string) {
+  const read = () => {
     try {
-      return JSON.parse(localStorage.getItem(COLLAPSE_KEY) ?? "{}") as Record<
-        string,
-        boolean
-      >;
-    } catch {
-      return {};
-    }
-  });
+      const value = JSON.parse(localStorage.getItem(key) ?? "{}");
+      return Object.fromEntries(Object.entries(value).filter(([, v]) => typeof v === "boolean")) as Record<string, boolean>;
+    } catch { return {}; }
+  };
+  const [saved, setSaved] = useState(() => ({ key, value: read() }));
+  const stored = saved.key === key ? saved.value : read();
+  if (saved.key !== key) setSaved({ key, value: stored });
+  const setStored = useCallback((change: (current: Record<string, boolean>) => Record<string, boolean>) => {
+    setSaved((previous) => {
+      const value = change(previous.value);
+      if (value === previous.value) return previous;
+      try { localStorage.setItem(key, JSON.stringify(value)); } catch { /* Session only */ }
+      return { key, value };
+    });
+  }, [key]);
   const isCollapsed = (id: string) => stored[id] ?? defaults[id] ?? false;
   const toggle = (id: string) =>
     setStored((current) => {
@@ -59,7 +65,6 @@ function useCollapsed(defaults: Record<string, boolean>) {
         ...current,
         [id]: !(current[id] ?? defaults[id] ?? false),
       };
-      localStorage.setItem(COLLAPSE_KEY, JSON.stringify(next));
       return next;
     });
   /** Forgets subthread folds for threads that are gone, so the store doesn't grow with every fold. */
@@ -67,9 +72,8 @@ function useCollapsed(defaults: Record<string, boolean>) {
     setStored((current) => {
       const next = pruneFolds(current, exists);
       if (next === null) return current;
-      localStorage.setItem(COLLAPSE_KEY, JSON.stringify(next));
       return next;
-    }), []);
+    }), [setStored]);
   return { isCollapsed, toggle, pruneFoldsOf };
 }
 
@@ -157,13 +161,9 @@ export function TriageThreadList({
   );
 
   const filterPanelId = useId();
-  const [view, setView] = useState<SidebarView>(() => {
-    try {
-      return localStorage.getItem(VIEW_KEY) === "last-updated" ? "last-updated" : "triage";
-    } catch {
-      return "triage";
-    }
-  });
+  const [views, setViews] = useState<Record<string, SidebarView>>({});
+  const key = viewKey(selectedWorkspace);
+  const view = views[key] ?? sidebarView(selectedWorkspace);
   const lastUpdated = view === "last-updated";
   const [smart, setSmart] = useState<TriageFilter | null>(null);
   useEffect(() => { setTagFilter(null); setSmart(null); setExpanded({}); clearSelection(); }, [selectedWorkspace]);
@@ -195,11 +195,11 @@ export function TriageThreadList({
   const listRef = useRef<HTMLElement>(null);
   const switchView = (next: SidebarView) => {
     if (next === view) return;
-    clearSelection();
+    setExpanded({});
     if (listRef.current) listRef.current.scrollTop = 0;
-    setView(next);
+    setViews((current) => ({ ...current, [key]: next }));
     try {
-      localStorage.setItem(VIEW_KEY, next);
+      localStorage.setItem(key, next);
     } catch {
       // Switching still works when the browser blocks persistent storage.
     }
@@ -322,7 +322,7 @@ export function TriageThreadList({
             onSelect={() =>
               setConfirm({
                 title: `Delete "${section.name}"?`,
-                body: `The section is removed and its ${ids.length} thread${ids.length === 1 ? "" : "s"} move back to Active. Threads are not deleted.`,
+                body: `The section is removed and its ${ids.length} thread${ids.length === 1 ? "" : "s"} return to automatic sorting. Threads are not deleted.`,
                 label: "Delete section",
                 run: () => sdk.threadSections.delete({ id: section.id! }),
               })
@@ -387,7 +387,7 @@ export function TriageThreadList({
   const focusLimit = focusLimitOf(settingValues?.focusLimit);
   // Each row with everything under it. Now, the filters and their counts look at
   // subthreads too, and a match under a row brings the row along.
-  const forest = useMemo(() => triageForest(threads, createdOrder), [threads, createdOrder]);
+  const forest = useMemo(() => triageForest(threads, createdOrder, allThreads), [threads, createdOrder, allThreads]);
   const { liveThreads, liveRows, subthreads, trees, rootOf } = forest;
   // Waits and "no next step" depend on the clock, so the queue is rebuilt each minute.
   const nowMinute = Math.floor(now / 60_000);
@@ -419,24 +419,8 @@ export function TriageThreadList({
     else void setFocus(threadId, true);
   };
 
-  // Done looks at each candidate's branch PR too: bb may have opened one the agent never mentioned.
-  // Only threads with a branch and no PR of their own need the lookup.
-  const branchCandidates = useMemo(
-    () => liveThreads.filter((thread) => thread.environment?.branchName && (state?.threadPrs[thread.id] ?? []).length === 0),
-    [liveThreads, state?.threadPrs],
-  );
-  const branchCandidateIds = useMemo(() => new Set(branchCandidates.map((thread) => thread.id)), [branchCandidates]);
-  const branchPrs = useBranchPrs(branchCandidates.map((thread) => thread.environment?.id));
-  const branchPr = useCallback(
-    (thread: PluginSidebarThread) => {
-      const environmentId = thread.environment?.id;
-      if (!environmentId || !branchCandidateIds.has(thread.id)) return null;
-      return branchPrs.has(environmentId) ? branchPrs.get(environmentId) : undefined;
-    },
-    [branchPrs, branchCandidateIds],
-  );
-
-  const { groups, smartCounts, machineCounts, shown } = useMemo(() => {
+  const branchPr = useTriageBranchPr(liveThreads, state);
+  const { groups, smartCounts, machineCounts, shown, assess } = useMemo(() => {
     const sets = triageSets({ forest, state, activeThreadId: activeThreadId ?? null, branchPr, now: Date.now() });
     const model = triageGroups({
       forest,
@@ -449,6 +433,7 @@ export function TriageThreadList({
       sectionKey,
       createdOrder,
       groupByProject: workspace?.groupByProject === true,
+      view,
       projectName: (projectId) => projectById.get(projectId)?.name,
       smart,
       tagFilter,
@@ -460,7 +445,25 @@ export function TriageThreadList({
       const ids = group.threads.map((thread) => thread.id);
       switch (action) {
         case "archive-all":
-          return { ...rest, action: { label: "Archive all", run: () => void rpc.call("archive", { threadIds: ids }) } };
+          return { ...rest, action: { label: "Archive all", run: () => {
+            const roots = ids.map((threadId) => ({
+              threadId, members: (trees.get(threadId) ?? []).map(({ id, updatedAt }) =>
+                ({ id, updatedAt, hash: state?.replies?.[id]?.hash ?? "" })),
+            }));
+            setConfirm({
+              title: `Archive ${ids.length} completed thread${ids.length === 1 ? "" : "s"}?`,
+              body: "Each thread and its children will be checked again. Changed or uncertain threads stay open.",
+              label: "Archive all",
+              run: async () => {
+                try {
+                  const result = await rpc.call("archive_done", { roots });
+                  if (result.skipped.length) toast.error(`Kept ${result.skipped.length} open. ${result.skipped[0]}`);
+                } catch (error) {
+                  toast.error(errorText(error));
+                }
+              },
+            });
+          } } };
         case "nudge-all":
           return { ...rest, action: { label: "Nudge all", run: () => ids.forEach((threadId) => void rpc.call("thread_reply", { threadId, text: NUDGE })) } };
         case "make-workspace":
@@ -471,14 +474,14 @@ export function TriageThreadList({
           return rest;
       }
     });
-    return { ...model, groups };
-  }, [forest, queue, state, lanes, otherSections, sectionKeys, createdOrder, workspace, projectById, smart, tagFilter, lastUpdated, rpc, activeThreadId, branchPr, workspaceState, allThreads, projects, navigate]);
+    return { ...model, groups, assess: sets.assess };
+  }, [forest, queue, state, view, trees, nowMinute, lanes, otherSections, sectionKeys, createdOrder, workspace, projectById, smart, tagFilter, lastUpdated, rpc, activeThreadId, branchPr, workspaceState, allThreads, projects, navigate]);
 
   const defaults = useMemo(
     () => ({ ...Object.fromEntries(groups.map((group) => [group.id, group.defaultCollapsed ?? false])), filters: true }),
     [groups],
   );
-  const { isCollapsed, toggle, pruneFoldsOf } = useCollapsed(defaults);
+  const { isCollapsed, toggle, pruneFoldsOf } = useCollapsed(defaults, foldStorage(selectedWorkspace, view));
   const filtersOpen = !isCollapsed("filters");
   const smartLabel = smart?.startsWith("machine:")
     ? machineLabel(machines?.hosts.find((host) => host.id === smart.slice(8))?.name ?? "Machine")
@@ -647,7 +650,7 @@ export function TriageThreadList({
       count: under.length,
       folded: isFolded(thread.id),
       // A folded thread still says when something under it needs you or is running.
-      tone: under.some((child) => needsMe(child, state?.awaiting, state?.blockers))
+      tone: under.some((child) => attentionNeeded(assess(child)))
         ? ("needs" as const)
         : under.some((child) => child.status === "active" || child.status === "starting")
           ? ("running" as const)
@@ -683,6 +686,9 @@ export function TriageThreadList({
       watching={state?.watching[thread.id]}
       createdPrs={state?.threadPrs[thread.id]}
       running={state?.running[thread.id]}
+      assessment={assess(thread)}
+      attentionChildId={borrowed?.thread.id}
+      evidence={state?.replies?.[thread.id]}
       now={now}
       lanes={lanes}
       otherSections={otherSections}
@@ -710,7 +716,7 @@ export function TriageThreadList({
       onToggleFocus={nowEnabled ? () => latest.current.toggleFocus(thread.id) : undefined}
       due={nowEnabled ? state?.due[thread.id] : undefined}
       onSetDue={nowEnabled ? () => setDueTarget(thread.id) : undefined}
-      reason={group.id === "snoozed" ? undefined : rowReason(thread, group.id === "now" || group.id === "moving" ? (nowEntries.get(thread.id) ?? borrowed) : undefined, borrowed !== undefined && !nowEntries.has(thread.id))}
+      reason={group.id === "snoozed" ? undefined : rowReason(thread, borrowed ?? (group.id === "now" || group.id === "moving" ? nowEntries.get(thread.id) : undefined), borrowed !== undefined)}
     />
   );
 
@@ -798,10 +804,27 @@ export function TriageThreadList({
           <Icon name={filtersOpen ? "ChevronUp" : "ChevronDown"} className="size-3" />
         </button>
         {activeFilters && <button type="button" aria-label="Clear filters" onClick={() => { setSmart(null); setTagFilter(null); }}>Clear</button>}
-        <div className="jf-sidebar-view" role="group" aria-label="Thread view">
-          <button type="button" aria-pressed={!lastUpdated} onClick={() => switchView("triage")}>Triage</button>
-          <button type="button" aria-pressed={lastUpdated} onClick={() => switchView("last-updated")}>Last updated</button>
-        </div>
+        <DropdownMenuPrimitive.Root>
+          <DropdownMenuPrimitive.Trigger asChild>
+            <button type="button" className="jf-sidebar-view" aria-label={`Groups, ${VIEWS[view]}`}>
+              Groups <span>{VIEWS[view]}</span><Icon name="ChevronDown" className="size-3" />
+            </button>
+          </DropdownMenuPrimitive.Trigger>
+          <DropdownMenuPrimitive.Portal>
+            <DropdownMenuPrimitive.Content {...portalScope} align="end" sideOffset={4}
+              className="z-50 min-w-44 rounded-md border bg-popover p-1 text-popover-foreground shadow-md">
+              <DropdownMenuPrimitive.RadioGroup value={view} onValueChange={(v) => switchView(v as SidebarView)}>
+                {(Object.keys(VIEWS) as SidebarView[]).map((id) => (
+                  <DropdownMenuPrimitive.RadioItem key={id} value={id}
+                    className={cn("flex cursor-default select-none items-center gap-2 rounded-sm px-2 py-2 text-xs outline-none data-[highlighted]:bg-state-hover", id === "last-updated" && "border-t")}>
+                    <span className="flex-1">{VIEWS[id]}</span>
+                    <DropdownMenuPrimitive.ItemIndicator><Icon name="Check" className="size-3.5" /></DropdownMenuPrimitive.ItemIndicator>
+                  </DropdownMenuPrimitive.RadioItem>
+                ))}
+              </DropdownMenuPrimitive.RadioGroup>
+            </DropdownMenuPrimitive.Content>
+          </DropdownMenuPrimitive.Portal>
+        </DropdownMenuPrimitive.Root>
         <span className="jf-triage-keyboard" title={`Keys on a focused row: 1–5 move to lane · s snooze · t tag${nowEnabled ? " · f Focus · d due date" : ""} · e archive · u unread${lastUpdated ? "" : " · ←/→ fold subthreads, ← to the parent"} · j/k move · x select, Shift+J/K select more (⌘-click or Shift-click with the mouse); then e, s, t, u and 1–5 act on all selected · Esc clears`}><Icon name="Info" className="size-3" /></span>
       </div>
       )}
@@ -862,7 +885,9 @@ export function TriageThreadList({
         ) : null}
       </div>
       {/* Before the groups: a new install has no sections, so no "Your sections" divider to hang it on. */}
-      {!lastUpdated && <MissingLanesHint sections={sections} pinned={state?.laneSections ?? {}} />}
+      {view === "projects" && !groups.length && <p className="px-3 py-2 text-xs text-muted-foreground">{activeFilters ? "No matching threads." : "No threads yet."}</p>}
+      {view === "triage" && drag.dragging && <div className="jf-unfile" {...{ [DROP_ATTR]: ACTIVE_DROP }}>Unfile · automatic sections</div>}
+      {view === "triage" && <MissingLanesHint sections={sections} pinned={state?.laneSections ?? {}} />}
       {groups.map((group) => {
         if (group.id === "last-updated") {
           return group.threads.length > 0 ? group.threads.map((thread) => renderRow(thread, group, 0)) : (
@@ -874,15 +899,15 @@ export function TriageThreadList({
         const keepEmpty =
           group.id === "needs-me" || group.id === "now" || group.id.startsWith("smart:") || group.id.startsWith("section:") || group.firstUserGroup;
         if (group.threads.length === 0 && !keepEmpty) return null;
-        const collapsed = group.id.startsWith("smart:") ? false : isCollapsed(group.id);
+        const collapsed = shown || group.id.startsWith("smart:") ? false : isCollapsed(group.id);
         const limit = expanded[group.id] ? Infinity : (group.limit ?? Infinity);
         return (
           <section
             key={group.id}
-            {...(group.section ? { [DROP_ATTR]: sectionKey(group.section.id), [SECTION_ATTR]: sectionKey(group.section.id) } : group.project ? { [DROP_ATTR]: ACTIVE_DROP } : {})}
+            {...(group.section ? { [DROP_ATTR]: sectionKey(group.section.id), [SECTION_ATTR]: sectionKey(group.section.id) } : {})}
             className={cn(
               "relative rounded-md transition-colors",
-              drag.dragging && drag.dragging.over === (group.section ? sectionKey(group.section.id) : group.project ? ACTIVE_DROP : undefined) && "bg-accent/70 ring-1 ring-ring/40",
+              drag.dragging && drag.dragging.over === (group.section ? sectionKey(group.section.id) : undefined) && "bg-accent/70 ring-1 ring-ring/40",
               group.section && sectionDrag.dragging?.key === sectionKey(group.section.id) && "opacity-40",
             )}
           >
@@ -911,6 +936,7 @@ export function TriageThreadList({
             ) : null}
             <GroupHeader
               title={group.title}
+              attention={group.attention}
               count={group.count ?? group.threads.length}
               collapsed={collapsed}
               onToggle={() => toggle(group.id)}
@@ -933,7 +959,10 @@ export function TriageThreadList({
                   // A row in Now only for a subthread folded away under it says why itself,
                   // in the subthread's words (its conductor headline, if it has one).
                   const via = group.id === "now" || group.id === "moving" ? surfacedBy.get(thread.id) : undefined;
-                  const borrowed = via && !nowEntries.has(thread.id) && !under.some((row) => row.thread.id === via.thread.id) ? via : undefined;
+                  const hidden = !shown && state && !attentionNeeded(assess(thread)) && subthreads.has(thread.id)
+                    ? trees.get(thread.id)?.find((child) => attentionNeeded(assess(child)) && !under.some((r) => r.thread.id === child.id)) : undefined;
+                  const borrowed = hidden && state ? entryFor(sidebarNowThread(hidden, false), state, now)
+                    : via && !nowEntries.has(thread.id) && !under.some((row) => row.thread.id === via.thread.id) ? via : undefined;
                   return [renderRow(thread, group, 0, borrowed), ...under.map((row) => renderRow(row.thread, group, row.depth))];
                 })}
                 {group.threads.length > limit ? (

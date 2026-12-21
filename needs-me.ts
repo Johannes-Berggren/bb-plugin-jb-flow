@@ -11,19 +11,18 @@ export const needsAction = (kind: Blocker | undefined) => kind === "signIn" || k
  */
 export const replyQueued = (thread: { queuedWork?: string }) => thread.queuedWork === "waiting";
 
-/** Reading a question clears its unread flag. An explicit blocker still needs action. */
+/** Only an answer clears an ask. Reading changes its typography. */
 export function needsReply(
   thread: { id: string; status: string; queuedWork?: string },
-  unread: boolean,
   awaiting: Record<string, number> | undefined,
   blockers?: Record<string, Blocker>,
 ): boolean {
   return thread.status === "idle" && !replyQueued(thread) &&
-    (needsAction(blockers?.[thread.id]) || (unread && awaiting?.[thread.id] !== undefined));
+    (needsAction(blockers?.[thread.id]) || (awaiting?.[thread.id] !== undefined));
 }
 
 /**
- * Blocked on you (prompt, permission, failure or explicit action), or finished unread with a last
+ * Blocked on you (prompt, permission, failure or explicit action), or finished with a last
  * message that asks you something. Unread status updates don't count: they stay
  * in their section, in bold.
  */
@@ -35,7 +34,7 @@ export function needsMe(
   return (
     thread.hasPendingInteraction ||
     thread.indicator === "waiting-for-input" ||
-    thread.indicator === "unread-error" ||
-    needsReply(thread, thread.isUnread, awaiting, blockers)
+    thread.indicator === "unread-error" || thread.status === "error" || thread.queuedWork === "failed" ||
+    needsReply(thread, awaiting, blockers)
   );
 }

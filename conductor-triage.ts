@@ -1,7 +1,7 @@
 import type { BbPluginApi } from "@get-bb/plugin-sdk";
 import { z } from "zod";
-import { asksUser } from "./awaiting.ts";
-import { mergeIntent } from "./autopilot.ts";
+import { reportedBlocker, reportsCompletion } from "./awaiting.ts";
+export { reportedBlocker, reportsCompletion };
 import type { TriageGroup } from "./conductor-model.ts";
 import type { BallState, NowFlow } from "./now-model.ts";
 import type { PrStatus } from "./prs";
@@ -14,22 +14,6 @@ export const openPrs = (prs: readonly PrStatus[]) => prs.filter((pr) => pr.state
 export function currentReport(status: ThreadStatus | null): StatusReport | null {
   const report = status?.report;
   return report && report.capturedAt === status.latestAt ? report : null;
-}
-
-export function reportedBlocker(report: StatusReport | null): string | null {
-  const blocked = report?.blocked.trim();
-  return blocked && !/^(?:none|nothing|no|n\/?a|-)\.?$/i.test(blocked) ? blocked : null;
-}
-
-const COMPLETED = /^(?:nothing (?:pending|left|else|more|to do)|no (?:next steps?|further steps?|follow-?ups?)|all done)(?: (?:on my side|after that))?[.!]?$/i;
-
-export function reportsCompletion(report: StatusReport | null, reply: string, afterMerge = false): boolean {
-  const next = report?.next ?? /^\s*(?:[-*]\s+)?\*{0,2}Next:\*{0,2}\s*(.+)$/im.exec(reply)?.[1];
-  const [first, ...rest] = (next ?? "").trim().split(/\s*[;.]\s+(?=\S)/);
-  const completed = COMPLETED.test(first ?? "") && rest.every((line) => COMPLETED.test(line)) ||
-    afterMerge && rest.length === 1 && mergeIntent(first) && COMPLETED.test(rest[0]!);
-  return completed && !reportedBlocker(report) && !report?.doingNow && !report?.steps?.items.length &&
-    !asksUser(reply) && !/(?:\?\s*$|\bif you(?:['’]d)? (?:want|like|prefer)\b)/i.test(reply.slice(-900));
 }
 
 export function isSnoozed(thread: ListedThread, byId: ReadonlyMap<string, ListedThread>, sectionId: string | null): boolean {

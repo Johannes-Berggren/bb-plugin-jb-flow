@@ -19,7 +19,7 @@ import {
   useSdk,
   useSettings,
 } from "@get-bb/plugin-sdk/app";
-import { useBranchPr, useBranchPrs } from "./branch-pr";
+import { useBranchPr, useBranchPrs, useTriageBranchPr } from "./branch-pr";
 import type { BranchPr } from "./branch-pr-contract";
 import { DEV_AUTORUN, DEV_SERVERS_TAB, PRS_TAB } from "./panel-tabs";
 import type { PluginSidebarThread, PluginThreadActionEntry, PluginThreadActionTarget } from "@get-bb/plugin-sdk/app";
@@ -58,7 +58,7 @@ import {
   onlyWhere,
 } from "./palette-model";
 import { resolveLanes } from "./lanes";
-import { COLLAPSE_KEY, SMART, otherSectionsOf, paletteTriage, sectionKeysOf, triageReason, type TriageReason } from "./triage-model";
+import { foldStorage, sidebarView, SMART, otherSectionsOf, paletteTriage, sectionKeysOf, triageReason, type TriageReason } from "./triage-model";
 import { useConductorBriefs } from "./conductor-client";
 import { CATCH_UP_EVENT, buildQueue, needsYou } from "./catch-up-model";
 import { OPEN_QUEUE_EVENT, STATUS_PANES_EVENT } from "./pane-commands-model";
@@ -504,33 +504,22 @@ export function Palette({
     () => sectionKeysOf(lanes, otherSections, scopedWorkspace?.sectionOrder.length ? scopedWorkspace.sectionOrder : flow?.sectionOrder ?? []),
     [lanes, otherSections, scopedWorkspace?.sectionOrder, flow?.sectionOrder],
   );
-  // Done checks a thread's branch PR, as the sidebar does: only threads with a branch and no PR of their own.
-  const branchCandidates = useMemo(
-    () => scopedThreads.filter((thread) => !thread.isArchived && !thread.isHidden && thread.environment?.branchName && (flow?.threadPrs[thread.id] ?? []).length === 0),
-    [scopedThreads, flow?.threadPrs],
-  );
-  const candidateIds = useMemo(() => new Set(branchCandidates.map((thread) => thread.id)), [branchCandidates]);
-  const candidatePrs = useBranchPrs(branchCandidates.map((thread) => thread.environment?.id));
-  const branchPrFor = useCallback(
-    (thread: PluginSidebarThread) => {
-      const environmentId = thread.environment?.id;
-      if (!environmentId || !candidateIds.has(thread.id)) return null;
-      return candidatePrs.has(environmentId) ? candidatePrs.get(environmentId) : undefined;
-    },
-    [candidatePrs, candidateIds],
-  );
+  // Done checks a thread's branch PR, as the sidebar does: including work that followed a merge.
+  const branchPrFor = useTriageBranchPr(scopedThreads, flow);
   // Which groups you folded in the sidebar, as it was when the palette opened.
-  const [collapsedGroups] = useState(() => readJson<Record<string, boolean>>(COLLAPSE_KEY, {}));
+  const view = sidebarView(scopeWorkspace);
+  const collapsedGroups = useMemo(() => readJson<Record<string, boolean>>(foldStorage(scopeWorkspace, view), {}), [scopeWorkspace, view]);
   const createdOrder = settings?.createdRowOrder === true;
   const triage = useMemo(
     () =>
       paletteTriage({
-        threads: scopedThreads,
+        threads: scopedThreads, allThreads: threads,
         state: flow,
         lanes,
         otherSections,
         sectionKeys,
         createdOrder,
+        view,
         groupByProject: scopedWorkspace?.groupByProject === true,
         projectName: (projectId) => projectsById.get(projectId)?.name,
         nowEnabled: nowOn,
@@ -539,7 +528,7 @@ export function Palette({
         collapsed: collapsedGroups,
         now,
       }),
-    [scopedThreads, flow, lanes, otherSections, sectionKeys, createdOrder, scopedWorkspace?.groupByProject, projectsById, nowOn, currentThreadId, branchPrFor, collapsedGroups, now],
+    [scopedThreads, threads, flow, lanes, otherSections, sectionKeys, createdOrder, scopedWorkspace?.groupByProject, projectsById, nowOn, currentThreadId, branchPrFor, view, collapsedGroups, now],
   );
   const briefs = useConductorBriefs();
   /** A thread's reason line, as its sidebar row says it. */
@@ -876,6 +865,7 @@ export function Palette({
       );
     }
     entries.push(
+      { id: "dashboard", title: "Open Dashboard", keywords: "agents running waiting status stuck", icon: <Icon name="Activity" />, run: () => navigate.toPluginPanel("dashboard") },
       { id: "next-needs-me", title: "Open the next thread that needs me", keywords: "triage inbox", icon: <Glyph name="question" />, run: () => openNextNeedsMe(rpc, null) },
       { id: "open-queue-panes", title: "Open what needs me side by side", keywords: "triage inbox split panes queue now all", icon: <Glyph name="question" />, run: () => window.dispatchEvent(new CustomEvent(OPEN_QUEUE_EVENT)) },
     );

@@ -417,3 +417,39 @@
 .jb-flow-shell.jf-quiet body {
   background-color: var(--sidebar, var(--canvas, var(--background)));
 }
+
+/* Carbon keeps the prose face, with fixed-width labels and a fine active edge. */
+.jb-flow-shell.jf-carbon :is(.jf-project-chip, .jf-bulk-count, .jf-triage time, .jf-triage [data-jb-flow-section-header], code, kbd) {
+  font-family: var(--jf-mono);
+  font-variant-numeric: tabular-nums;
+}
+.jb-flow-shell.jf-carbon .jf-workspace-tabs {
+  gap: 0;
+  border-bottom: 1px solid var(--jf-line);
+}
+.jb-flow-shell.jf-carbon .jf-workspace-tabs [role="tab"] {
+  border-radius: 0;
+  border-right: 1px solid var(--jf-hairline);
+}
+.jb-flow-shell.jf-carbon .jf-workspace-tabs [aria-selected="true"] {
+  background: var(--canvas);
+  box-shadow: inset 0 -2px var(--primary);
+  color: var(--ink);
+}
+.jb-flow-shell.jf-carbon .jf-triage .jf-thread-row:is(.jf-thread-row-selected, [aria-current="page"]) {
+  background: var(--accent);
+  box-shadow: inset 2px 0 var(--primary);
+}
+.jb-flow-shell.jf-carbon [data-promptbox-editor-content] {
+  caret-color: var(--primary);
+}
+.jb-flow-shell.jf-carbon ::selection {
+  background: color-mix(in oklch, var(--primary) 36%, var(--canvas));
+  color: var(--ink);
+}
+@media (pointer: fine) and (min-width: 768px) {
+  .jb-flow-shell.jf-carbon .jf-triage .jf-thread-row {
+    min-height: 30px;
+    padding-block: 5px;
+  }
+}

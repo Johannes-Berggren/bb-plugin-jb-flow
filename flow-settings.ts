@@ -12,9 +12,9 @@ export const flowSettings = {
   skin: {
     type: "select",
     label: "Skin",
-    description: "For artwork and animation, use Glow with Koi Palace or North Pole Express (Christmas) in Settings → Appearance → Palette. Quiet keeps the colors.",
-    options: ["quiet", "glow"],
-    experimental_optionLabels: { quiet: "Quiet", glow: "Glow" },
+    description: "For artwork and animation, use Glow with Koi Palace or North Pole Express (Christmas) in Settings → Appearance → Palette. Quiet keeps the colors. Carbon is a compact dark editor skin in either BB mode.",
+    options: ["quiet", "glow", "carbon"],
+    experimental_optionLabels: { quiet: "Quiet", glow: "Glow", carbon: "Carbon" },
     default: "quiet",
   },
   workspaces: {

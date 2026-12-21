@@ -7,9 +7,9 @@ const SHELL_CLASS = "jb-flow-shell";
 const APPEARANCE_EVENT = "jb-flow-shell-appearance";
 
 /** The skins, in settings order. Quiet is the default (flow-settings.ts). */
-export const SKINS = ["quiet", "glow"] as const;
+export const SKINS = ["quiet", "glow", "carbon"] as const;
 export type Skin = (typeof SKINS)[number];
-const SKIN_CLASS: Record<Skin, string> = { quiet: "jf-quiet", glow: "jf-glow" };
+const SKIN_CLASS: Record<Skin, string> = { quiet: "jf-quiet", glow: "jf-glow", carbon: "jf-carbon" };
 /** The last skin, so a reload starts in it instead of flashing the default. */
 const SKIN_KEY = "jb-flow-skin";
 

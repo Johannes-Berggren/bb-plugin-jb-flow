@@ -28,7 +28,7 @@ import { cn } from "@/lib/utils";
 import { tone } from "./tone";
 import { replyQueued, type Blocker } from "./needs-me";
 
-export const STUCK_AFTER_MS = 15 * 60_000;
+import { QUIET_MS } from "./activity";
 
 // --- PR helpers ------------------------------------------------------------------
 
@@ -102,7 +102,7 @@ export type RunInfo = { elapsed: number; silent: number; stuck: boolean };
 export function runInfo(running: FlowState["running"][string] | undefined, now: number): RunInfo | null {
   if (!running) return null;
   const silent = now - running.lastEventAt;
-  return { elapsed: now - running.since, silent, stuck: silent > STUCK_AFTER_MS };
+  return { elapsed: now - running.since, silent, stuck: silent > QUIET_MS };
 }
 
 // --- row status icon ---------------------------------------------------------------
@@ -125,7 +125,7 @@ export function rowStatus(
     return { glyph: "alert", tone: tone("failed"), label: thread.indicatorLabel ?? "Failed" };
   }
   if (busy && run?.stuck) {
-    return { glyph: "alert", tone: tone("needs"), label: `Possibly stuck: no output for ${duration(run.silent)}` };
+    return { glyph: "alert", tone: tone("needs"), label: `Quiet for ${duration(run.silent)}` };
   }
   if (busy) return { glyph: "spinner", tone: tone("running"), label: run && run.elapsed >= 60_000 ? `Working for ${duration(run.elapsed)}` : "Working", spin: true };
   if (blocker === "signIn" || blocker === "you") return { glyph: "question", tone: tone("needs"), label: BLOCKER_LABEL[blocker] };
@@ -453,7 +453,7 @@ export function ThreadStatusStrip({
             title={`No output for ${duration(run.silent)}. Click to stop the run.`}
             onClick={() => void rpc.call("thread_stop", { threadId })}
           >
-            <Glyph name="alert" className="size-3.5" /> stuck {duration(run.silent)}
+            <Glyph name="alert" className="size-3.5" /> quiet {duration(run.silent)}
           </button>
         ) : (
           <span className={cn(chip, tone("running"), "hover:bg-transparent")} title="Running">

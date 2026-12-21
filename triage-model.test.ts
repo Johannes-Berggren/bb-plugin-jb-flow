@@ -130,8 +130,14 @@ function model(
   return { ...result, sets, queue, state, group };
 }
 
-test("a thread that never had a PR is done once you've read it", () => {
-  const { group } = model([thread("read"), thread("unread", { isUnread: true })]);
+const confirmed = (...ids: string[]) => Object.fromEntries(ids.map((id) => [id, { hash: "confirmed", at: NOW, complete: true }]));
+
+test("a read reply alone cannot prove completion", () => {
+  assert.deepEqual(model([thread("ambiguous")]).group("done"), []);
+});
+
+test("completion without a PR still needs to be read", () => {
+  const { group } = model([thread("read"), thread("unread", { isUnread: true })], { state: { replies: confirmed("read", "unread") } });
   assert.deepEqual(group("done"), ["read"]);
   // Unread: it stays in Active, bold, until you've looked.
   assert.deepEqual(group("lane:active"), ["unread"]);
@@ -139,7 +145,7 @@ test("a thread that never had a PR is done once you've read it", () => {
 
 test("a thread with PRs is done only when every one is merged or closed", () => {
   const { group } = model([thread("merged"), thread("open"), thread("closed")], {
-    state: { threadPrs: { merged: [pr(1, "merged", "merged")], open: [pr(2, "open", "review_requested")], closed: [pr(3, "closed", "closed")] } },
+    state: { replies: confirmed("merged", "open", "closed"), threadPrs: { merged: [pr(1, "merged", "merged")], open: [pr(2, "open", "review_requested")], closed: [pr(3, "closed", "closed")] } },
   });
   assert.deepEqual(group("done"), ["merged", "closed"]);
 });
@@ -153,7 +159,7 @@ test("an open branch PR keeps a thread out of Done, and so does one still loadin
   };
   const { group } = model(
     Object.keys(branches).map((id) => withBranch(id)),
-    { branchPr: (thread) => branches[thread.id] },
+    { state: { replies: confirmed(...Object.keys(branches)) }, branchPr: (thread) => branches[thread.id] },
   );
   assert.deepEqual(group("done"), ["has-merged", "has-none"]);
 });
@@ -161,7 +167,7 @@ test("an open branch PR keeps a thread out of Done, and so does one still loadin
 test("a branch PR that looks open can't undo a merge the tracker saw", () => {
   const merged = pr(4, "merged", "merged");
   const { group } = model([withBranch("stale")], {
-    state: { threadPrs: { stale: [merged] } },
+    state: { replies: confirmed("stale"), threadPrs: { stale: [merged] } },
     branchPr: () => ({ url: merged.url.toUpperCase(), state: "open" }),
   });
   assert.deepEqual(group("done"), ["stale"]);
@@ -209,10 +215,10 @@ test("Waiting takes unfiled threads that wait on others, or whose open PRs all w
       },
     },
   });
-  assert.deepEqual(group("lane:waiting"), ["told-us", "in-review"]);
-  assert.deepEqual(group("lane:active"), ["mine", "half-reviewed"]);
-  // Waiting on others with every PR merged is still Done, as before.
-  assert.deepEqual(group("done"), ["released"]);
+  assert.deepEqual(group("lane:waiting"), ["told-us", "in-review", "half-reviewed", "released"]);
+  assert.deepEqual(group("lane:active"), ["mine"]);
+  // Merging the PR cannot cancel an external wait.
+  assert.deepEqual(group("done"), []);
 });
 
 test("group order with Now on: Pinned, Now, Moving, Stalled, lanes, your sections, Done, Snoozed", () => {
@@ -238,7 +244,7 @@ test("with Now off, Needs me takes Now's place and counts subthreads", () => {
 });
 
 test("the Done filter lists rows and offers Archive all", () => {
-  const { groups, smartCounts } = model([thread("read"), thread("unread", { isUnread: true })], { smart: "done" });
+  const { groups, smartCounts } = model([thread("read"), thread("unread", { isUnread: true })], { smart: "done", state: { replies: confirmed("read", "unread") } });
   assert.equal(smartCounts.done, 1);
   assert.deepEqual(groups.map((group) => [group.id, group.threads.map((row) => row.id), group.action]), [["smart:done", ["read"], "archive-all"]]);
 });
@@ -292,6 +298,43 @@ test("sign-in takes precedence over a release watch until answered, including af
     assert.equal(reason({ status: "active" }), undefined);
     assert.equal(reason({ queuedWork: "waiting" }), undefined);
     const queued = model([thread("a", { queuedWork: "waiting" })], { state, nowEnabled });
-    assert.deepEqual(queued.group("lane:active"), ["a"]);
+    assert.deepEqual(queued.group("lane:waiting"), ["a"]);
   }
+});
+
+test("a live dependency, newer update or queued reply always vetoes old completion", () => {
+  const threads = [
+    thread("read-ask"), thread("failed", { queuedWork: "failed" }), thread("queued", { queuedWork: "waiting" }),
+    thread("promised"), thread("watch"), thread("retry", { status: "error" }), thread("wait"),
+    thread("worker", { activity: { workflows: 1, backgroundAgents: 0, backgroundCommands: 0, planMode: 0 } }),
+    thread("parent"), thread("hidden", { isHidden: true, parentThreadId: "parent" }),
+    thread("new", { latestAttentionAt: NOW }), thread("follow-up"), thread("unknown"),
+  ];
+  const state: Partial<FlowState> = {
+    replies: Object.fromEntries(threads.map((t) => [t.id, { complete: true, at: NOW - HOUR, hash: t.id }])),
+    awaiting: { "read-ask": NOW - HOUR, failed: NOW, queued: NOW },
+    waitingOthers: { wait: NOW }, promised: { promised: NOW - 2 * HOUR },
+    watching: { watch: { kind: "ci", label: "Watching checks" } },
+    readyToGo: { "follow-up": NOW }, threadPrs: { unknown: [pr(5, "open", "checks_pending")] },
+  };
+  const { group } = model(threads, { state });
+  assert.deepEqual(group("done"), []);
+  assert.deepEqual(group("now"), ["read-ask"]);
+  assert.deepEqual(group("stalled")?.sort(), ["failed", "promised", "retry"]);
+  assert.deepEqual(group("running"), ["worker"]);
+  assert.deepEqual(group("lane:waiting")?.sort(), ["queued", "unknown", "wait", "watch"]);
+  assert.deepEqual(group("ready"), ["follow-up"]);
+  assert.deepEqual(group("lane:active")?.sort(), ["new", "parent"]);
+});
+
+test("a live branch PR contributes to the same checks and filters as a tracked PR", () => {
+  const threads = ["conflicts", "ready_to_merge", "checks_pending", "review_requested"].map((id) => withBranch(id));
+  const { group, smartCounts } = model(threads, {
+    branchPr: (t) => ({ state: "open", url: t.id, attention: t.id }),
+  });
+  assert.deepEqual(group("stalled"), ["conflicts"]);
+  assert.deepEqual(group("ready"), ["ready_to_merge"]);
+  assert.deepEqual(group("lane:waiting"), ["checks_pending", "review_requested"]);
+  assert.equal(smartCounts.readyToMerge, 1);
+  assert.equal(smartCounts.prAction, 1);
 });
