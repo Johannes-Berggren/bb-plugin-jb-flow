@@ -66,6 +66,9 @@ In Sections, Running, Waiting, Stuck and Ready to go separate work in progress,
 external dependencies, failures and optional next steps. Open holds unresolved
 threads. Done needs a confirmed, read reply and a clear thread tree. Right-click
 **Why it’s here** to review a classification or correct the current reply.
+Corrections survive rule updates for that reply and clear on new work. When
+work depends on the user testing a change or verifying an account, state that
+dependency in **Next** or **Blocked** so the thread stays in Now.
 Key `2` returns a filed thread to automatic sorting.
 
 In Triage, ⌘-click, Shift-click or `x` on a row selects several threads. A bar

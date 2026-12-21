@@ -702,4 +702,32 @@ describe("Done safeguards", () => {
     await harness.emitThreadEvent("thread.active", { thread: t } as never);
     expect((await read()).replies).toEqual({});
   });
+
+  it.each(["reply", "done"])("preserves an unchanged %s correction across rule upgrades", async (value) => {
+    const { bb, harness, correct, read, send, threads, t } = await example("Ready for inspection.");
+    await correct(value);
+    const before = await read();
+    async function upgrade() {
+      await bb.storage.kv.set("awaitingVersion", 16);
+      const service = harness.runService("awaiting-backfill");
+      try {
+        await vi.waitFor(async () => expect(await bb.storage.kv.get("awaitingVersion")).not.toBe(16));
+      } finally {
+        service.controller.abort();
+        await service.done;
+      }
+    }
+    await upgrade();
+    expect((await read()).replies).toEqual(before.replies);
+    expect((await read()).awaiting).toEqual(before.awaiting);
+    // Even identical words on a later turn get a new classification.
+    threads.set(t.id, thread(t.id, { ...t, latestAttentionAt: 11 }));
+    await upgrade();
+    const after = await read();
+    expect(after.replies?.thr_a).toEqual({ at: 11, hash: before.replies!.thr_a!.hash, complete: false });
+    expect(after.awaiting).toEqual({});
+    expect(send).not.toHaveBeenCalled();
+    expect(harness.sdk.callsTo("threads.archive")).toEqual([]);
+    expect(harness.sdk.callsTo("threads.update")).toEqual([]);
+  });
 });

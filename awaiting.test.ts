@@ -245,3 +245,84 @@ test("\"Archive.\" ends a thread like \"Nothing pending.\"; \"Snooze until\" han
   const mention = report({ next: "Archive the old builds once the release ships." });
   assert.equal(reportsCompletion(parseStatusReport(mention, 0), mention), false);
 });
+
+test("an outstanding request keeps an archive verdict from confirming completion", () => {
+  for (const before of [
+    "I’ll pause changes until you’ve tested the preview.",
+    "The account requires verification. Jobs will resume after verification.",
+  ]) {
+    const reply = report({ before, next: "Archive." });
+    assert.equal(handBack(reply), "asks");
+    assert.equal(reportsCompletion(parseStatusReport(reply, 0), reply), false);
+  }
+});
+
+test("descriptions of labels and requirements do not ask for decisions", () => {
+  assert.equal(handBack(report({ before: "**Needs you** now shows approvals together.", next: "Nothing pending." })), "none");
+  assert.equal(handBack(report({ before: "The spec lists the owner and decision needed before rollout.", next: "Product review of the plan." })), "none");
+  for (const text of [
+    "The agent **needs you** to choose a format.",
+    "Decision needed before work can resume.",
+    "One decision needed to unblock the test.",
+    "A final decision needed from you.",
+    "**Needs you** lists requests. Do you approve?",
+  ]) assert.equal(handBack(text), "asks", text);
+});
+
+test("a report can assign the list to other people without hiding a real ask", () => {
+  const before = "Proposed steps\n1. Check the sample.\n2. Review the export.";
+  const next = "Alex and Sam select a file.";
+  const waiting = { hand: "waiting", blocker: "external" };
+  assert.deepEqual(classifyReply(report({ before, next })), waiting);
+  assert.deepEqual(classifyReply(report({ next: "Sam will approve the change." })), waiting);
+  assert.equal(handBack(report({ before, next: "You and Sam select a file." })), "asks");
+  assert.equal(handBack(report({ before, next: "Sam and you select a file." })), "asks");
+  assert.equal(handBack(report({ before: "Which one?\n1. CSV\n2. JSON", next })), "asks");
+  assert.equal(handBack(report({ before: "Please confirm the date.", next })), "asks");
+  assert.equal(handBack(report({ next, after: decision })), "asks");
+  assert.equal(handBack(report({ next: next + " Can you check it?" })), "asks");
+});
+
+test("short optional step lists go to Ready, with explicit requests taking priority", () => {
+  const offer = "### Next steps\n1. Write tests\n2. Update docs\n\n**Next:** Reply **go** for both.";
+  const localized = "### Neste steg\n1. Skrive tester\n2. Oppdatere guiden\n\n**Neste:** Svar **go** for begge.";
+  for (const steps of [offer, localized]) {
+    assert.equal(handBack(steps), "ready");
+    assert.equal(handBack("Please check the sample first.\n\n" + steps), "asks");
+    assert.equal(handBack("Waiting for release.\n\n" + steps), "waiting");
+  }
+  assert.equal(handBack(offer.replace("Write tests", "You must send the report")), "asks");
+  assert.equal(handBack(offer.replace("Write tests", "Please approve the change")), "asks");
+  assert.equal(handBack(offer.replace("Write tests", "Which format?")), "asks");
+  assert.equal(handBack("You can use the export directly.\n1. Open a file.\n2. Tap Download."), "none");
+  assert.equal(handBack("You can use the export directly.\n1. Open a file.\n2. Tap Download.\nTell me if the file opens."), "asks");
+  assert.equal(handBack("Two tasks for you\n1. Open a file.\n2. Tap Download."), "asks");
+});
+
+test("current verification and testing dependencies are asks, normal login behaviour is not", () => {
+  const signIn = { hand: "asks", blocker: "signIn" };
+  assert.deepEqual(classifyReply("Two accounts currently need verification. Open **Portal sign-in**."), signIn);
+  assert.deepEqual(classifyReply("The account requires verification. Jobs will resume after verification."), signIn);
+  assert.deepEqual(classifyReply("When you log in, I'll resume the import."), signIn);
+  assert.equal(handBack("Files appear when you log in. The folder syncs automatically."), "none");
+  assert.equal(handBack("Test accounts need verification in staging. Updated the docs."), "none");
+  assert.equal(handBack("The account was verified. Open sign-in is a button."), "none");
+  assert.equal(handBack("I will wait until you reply."), "asks");
+  const next = "Try the preview. I’ll pause changes until you’ve tested it.";
+  assert.equal(handBack(report({ next })), "asks");
+  assert.equal(handBack(report({ next, after: goList })), "asks");
+  assert.equal(handBack(report({ next: "I'll wait until the tests finish." })), "none");
+});
+
+test("reported retry and access waits stay distinct from active requests", () => {
+  const next = "The rollout watcher will alert us if the job fails.";
+  assert.deepEqual(classifyReply(report({ next })), { hand: "waiting", blocker: "release" });
+  assert.equal(handBack(report({ next, before: "Should I retry it?" })), "asks");
+  assert.equal(handBack(report({ next: next + " Can you review it?" })), "asks");
+  assert.equal(handBack("The rollout watcher will alert us on every new version."), "none");
+  const access = "The import remains unverified pending staging access.";
+  assert.deepEqual(classifyReply(access), { hand: "waiting", blocker: "external" });
+  assert.deepEqual(classifyReply(report({ next: access })), { hand: "waiting", blocker: "external" });
+  assert.equal(handBack(access + " Can you enable it?"), "asks");
+  assert.equal(handBack("I verified the list of pending access requests."), "none");
+});

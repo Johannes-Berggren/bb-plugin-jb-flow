@@ -200,3 +200,12 @@ test("a single step to run with go gets a Go, and an imperative 'Set' isn't read
   // A summary still isn't a choice.
   assert.deepEqual(nextMove("Summary of changes:\n1. Set up the cache\n2. Put the index back").options, []);
 });
+
+test("guides keep real choices and localized go lists keep their reply mode", () => {
+  const guide = "You can now use the editor.\n1. Open a file.\n2. Click Preview.";
+  assert.deepEqual(parseDecisionOptions(guide, { strict: false }), []);
+  assert.equal(parseDecisionOptions(guide + "\nReply with the number.").length, 2);
+  const offer = nextMove("### Neste steg\n1. Bygge\n2. Teste\n\n**Neste:** Svar **go** for begge.");
+  assert.equal(offer.mode, "go");
+  assert.equal(offer.options.length, 2);
+});

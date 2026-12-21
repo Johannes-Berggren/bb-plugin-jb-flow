@@ -55,5 +55,7 @@ export function assessThread(t: Thread, state: FlowState | null, now: number, pr
   if (t.status !== "idle" || state.running[id] || state.snoozes[id]) return result("open", "Status changing");
   if (state.focused[id] !== undefined || state.due[id]) return result("open", "In Focus or has a deadline");
   if (!evidence || evidence.at < since) return result("open", "Latest reply unverified");
-  return evidence.complete ? result("done", evidence.correction ? "Marked done" : "Completion confirmed") : result("open", "No clear next step");
+  if (evidence.complete) return result("done", evidence.correction ? "Marked done" : "Completion confirmed");
+  if (prs.length && prs.every((p) => p.state === "merged")) return result("open", "PR merged · completion unconfirmed");
+  return result("open", "No clear next step");
 }
