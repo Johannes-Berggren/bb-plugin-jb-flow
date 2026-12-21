@@ -3,7 +3,7 @@
 // go"), or is the work wrapped up? Read-but-unanswered asks otherwise look
 // like finished threads ("Done") even though the agent is waiting on you.
 import type { BbPluginApi } from "@get-bb/plugin-sdk";
-import { parseDecisionOptions } from "./decisions.ts";
+import { endsWithGoOffer, parseDecisionOptions } from "./decisions.ts";
 import { laneSections } from "./lanes.ts";
 import { listLiveThreads } from "./thread-list.ts";
 import type { Blocker } from "./needs-me.ts";
@@ -28,7 +28,8 @@ const ASKS = new RegExp(
     String.raw`\btell me\b`,
     String.raw`\bplease\b(?!\s+(note|be aware|keep in mind|feel free|ignore))`,
     String.raw`\byour (call|decision|input|answer|go-ahead)\b`,
-    String.raw`\bdecisions? (needed|for you|board)\b`,
+    String.raw`\bdecisions? (for you|board)\b|\bdecisions? needed (?:from|by) you\b`,
+    String.raw`(?:^|[.!?:\n]|\b(?:one|a|final|another) )[*>\t ]*decisions? needed\b`,
     // Addressed to you only: "Sam needs to approve it" waits on Sam.
     String.raw`\byou (decide|choose|approve)\b|\bpick (one|an option|between|which|a|the)\b(?! up)`,
     String.raw`\bpaste (it|the text|them|his|her|their)\b`,
@@ -42,7 +43,7 @@ const ASKS = new RegExp(
   "i",
 );
 
-const AWAITING_VERSION = 16;
+const AWAITING_VERSION = 17;
 
 /** Curly apostrophes as straight ones, so "I’ll" matches like "I'll". */
 const straight = (text: string) => text.replace(/[’‘]/g, "'");
@@ -52,7 +53,7 @@ const NOTHING_ASKED =
   /\b(?:no|not|without)\b[^.!?\n]{0,30}\b(?:decisions?|action|input|answer|reply|approval)\b[^.!?\n]{0,20}\b(?:needed|required|from you|for you)\b[^.!?\n]*[.!?]?|\bnothing\b[^.!?\n]{0,20}\b(?:needed|required)\b[^.!?\n]*[.!?]?/gi;
 
 /** True when the tail of free text hands the next step to the user. */
-function keywordAsks(text: string): boolean {
+function keywordAsks(text: string, requireChoice = false): boolean {
   text = straight(text);
   // Conditional fallbacks ("If it still breaks, tell me what you did") aren't
   // asks. Keep direct dependencies ("If you approve…") available to the matcher.
@@ -60,10 +61,11 @@ function keywordAsks(text: string): boolean {
     .trim()
     .slice(-900)
     .replace(NOTHING_ASKED, "")
+    // A description of a UI label, e.g. "**Needs you** lists the requests".
+    .replace(/\*\*needs you\*\*(?= (?:now )?(?:shows|groups|lists|contains|displays)\b)/gi, "")
     .replace(/(^|[.!?\n]\s*)if (?!you\b)(?:[^.!?\n]|[.!?](?=\S))*[.!?]?/gi, "$1");
-  // Trailing numbered options are a choice for you, whatever the wording.
-  // Any trailing numbered list counts here: a to-do list for you is an ask too.
-  return ASKS.test(tail) || parseDecisionOptions(text, { strict: false }).length > 0;
+  // A to-do list can be an ask too, unless the report assigns it to others.
+  return ASKS.test(tail) || PAUSED_FOR_YOU.test(tail) || parseDecisionOptions(text, { strict: requireChoice }).length > 0;
 }
 
 /**
@@ -76,6 +78,7 @@ const NOT_BLOCKED = /^(?:nothing|no\b|none\b|not blocked|n\/a|[-–—]$)/i;
 const BLOCKED_ON_YOU = /\b(?:on|for|from) you\b|\byour\b|\bneeds? you\b|\byou (?:need|must|have to|decide|choose|approve)\b/i;
 /** "You send the draft; I turn on…": the next step is addressed to you. */
 const NEXT_IS_YOURS = /^you\b/i;
+const PAUSED_FOR_YOU = /\b(?:i(?:'ll| will|'m)|we(?:'ll| will|'re)) (?:pause|wait|hold off|pausing|waiting|holding off)\b[^.!?\n]{0,90}\buntil you(?:'ve| have)?\b/i;
 /** "Reply go once you've sent it", "step 2 is yours": a go-list that still has your own work in it. */
 const YOUR_PART = /\breply \*{0,2}go\*{0,2} once you\b|\b(?:is|are) yours\b/i;
 /** "Nothing pending on my side; only the check above remains": the agent is done, you aren't. */
@@ -83,18 +86,38 @@ const LEFT_TO_YOU = /\b(?:on my side|on my end|from me)\b[^.\n]*\b(?:remains?|le
 /** The reply before a status report's first field: the agent's own words. */
 const REPORT_START = /^\s*(?:[-*]\s+)?\*\*(?:Goal|Done|Next|Blocked):\*\*/im;
 
+// Short reports sometimes only have a heading and a closing "go" prompt.
+// Inspect the text above the offer separately so an earlier ask still wins.
+function beforeOptionalSteps(text: string): string | null {
+  const heading = /^#{2,4}[ \t]+(?:Next steps?|Neste steg)[ \t]*\r?$/im.exec(text);
+  if (!heading) return null;
+  const steps = text.slice(heading.index).trim();
+  if (!endsWithGoOffer(steps)) return null;
+  const body = straight(steps.slice(0, steps.lastIndexOf("\n")));
+  if (ASKS.test(body) || PAUSED_FOR_YOU.test(body) || YOUR_PART.test(straight(steps)) || /\?|\byou must\b/i.test(body)) return null;
+  return parseDecisionOptions(steps).length ? text.slice(0, heading.index) : null;
+}
+
 // Look for an action addressed to the reader, not a mention of a login screen,
 // someone else's SSO test or a change that has already shipped.
 const SIGN_IN_ACTION = String.raw`(?:sign (?:back )?in|log (?:back )?in|re-?authenticate)\b`;
 const SIGN_IN = new RegExp(
   [
-    String.raw`\b(?:needs? you to|(?:for|on) you to|you (?:need to|must|have to|should)|(?:once|after|until|when) you|please|could you|can you) (?:${SIGN_IN_ACTION}|complete (?:a |the )?[^.\n]{0,35}(?:login|sign-in)\b)`,
+    String.raw`\b(?:needs? you to|(?:for|on) you to|you (?:need to|must|have to|should)|(?:once|after|until) you|please|could you|can you) (?:${SIGN_IN_ACTION}|complete (?:a |the )?[^.\n]{0,35}(?:login|sign-in)\b)`,
     String.raw`(?:^|[.!?]\s+|\bgo to [^.\n]{1,70} and )${SIGN_IN_ACTION}(?! (?:button|page|screen|link|flow)\b)`,
     String.raw`\b(?:waiting (?:for|on)|blocked (?:on|until)) you (?:signing|logging) (?:back )?in\b`,
     String.raw`\bopen (?:this|the) (?:new )?(?:sign-in|login) link\b`,
   ].join("|"),
   "i",
 );
+function signInRequired(text: string): boolean {
+  if (SIGN_IN.test(text)) return true;
+  // "When you log in" alone describes normal behaviour. Look for work on hold.
+  if (/\bwhen you (?:(?:sign|log) (?:back )?in|re-?authenticate|complete (?:a |the )?[^.\n]{0,35}(?:login|sign-in))\b/i.test(text) &&
+      /\b(?:will|'ll) (?:resume|continue|retry)\b/i.test(text)) return true;
+  return /\baccounts? (?:currently )?(?:needs?|requires?) verification\b/i.test(text) &&
+    /\b(?:open (?:[\w-]+ ){0,3}sign-in|resume (?:automatically )?after verification)\b/i.test(text);
+}
 // Noun phrases need the context of a Blocked field.
 const LOGIN_BLOCK = new RegExp(
   [
@@ -108,6 +131,8 @@ const RELEASE = /\b(?:release|deploy(?:ment)?|rollout)\b/i;
 // Watchers accept more hints (including a passing "next release"). Only
 // classify an unstructured reply as blocked when it states a current wait.
 const RELEASE_WAIT = /\b(?<!no longer |not |was )(?:wait(?:ing)? (?:for|on)|blocked (?:on|until|by)|awaiting) (?:the |a )?(?:next |new )?(?:prod(?:uction)? )?(?:release|deploy(?:ment)?|rollout)\b/i;
+const RELEASE_ALERT = /^(?:the )?(?:release|deployment|rollout) watcher will (?:alert|notify|ping) (?:me|us)\b/i;
+const ACCESS_WAIT = /\b(?:blocked|unverified|on hold) pending (?:[\w-]+ ){0,3}access\b/i;
 
 type Classification = { hand: HandBack; blocker?: Blocker };
 
@@ -116,26 +141,34 @@ export function classifyReply(text: string, includeRelays = false): Classificati
   const report = parseStatusReport(text, 0);
   if (!report) {
     const tail = straight(plain(text.slice(-1500)));
-    if (SIGN_IN.test(tail)) return { hand: "asks", blocker: "signIn" };
+    if (signInRequired(tail)) return { hand: "asks", blocker: "signIn" };
     if (!includeRelays && relaysOthers(text)) return { hand: "waiting" };
-    if (keywordAsks(text)) return { hand: "asks" };
+    const before = beforeOptionalSteps(text);
+    if (keywordAsks(before ?? text)) return { hand: "asks" };
     if (RELEASE_WAIT.test(tail)) return { hand: "waiting", blocker: "release" };
-    return { hand: WAITS.test(straight(text).trim().slice(-700)) ? "waiting" : "none" };
+    if (ACCESS_WAIT.test(tail)) return { hand: "waiting", blocker: "external" };
+    if (WAITS.test(straight(before ?? text).trim().slice(-700))) return { hand: "waiting" };
+    return { hand: before !== null ? "ready" : "none" };
   }
 
   // Stack and Progress describe what happened, not who needs to act.
   const prose = text.slice(0, Math.max(0, text.search(REPORT_START)));
   const next = straight(report.next);
   const blocked = NOT_BLOCKED.test(report.blocked) ? "" : straight(report.blocked);
-  if (SIGN_IN.test(blocked) || LOGIN_BLOCK.test(blocked) || SIGN_IN.test(next) || SIGN_IN.test(straight(plain(prose.slice(-900))))) {
+  if (signInRequired(blocked) || LOGIN_BLOCK.test(blocked) || signInRequired(next) || signInRequired(straight(plain(prose.slice(-1500))))) {
     return { hand: "asks", blocker: "signIn" };
   }
   if (BLOCKED_ON_YOU.test(blocked)) return { hand: "asks", blocker: "you" };
-  if (prose.trim() && keywordAsks(prose)) return { hand: "asks" };
+  const assigned = OTHER_OWNER.test(next);
+  if (prose.trim() && keywordAsks(prose, assigned)) return { hand: "asks" };
   if (/\*\*Decision needed:?\*\*/i.test(text) || /\breply with (?:the|a|one(?: or more)?) numbers?\b/i.test(text)) return { hand: "asks" };
-  if (NEXT_IS_YOURS.test(next) || YOUR_PART.test(straight(text).slice(-900))) return { hand: "asks" };
+  if (NEXT_IS_YOURS.test(next) || PAUSED_FOR_YOU.test(next) || YOUR_PART.test(straight(text).slice(-900))) return { hand: "asks" };
   if (blocked) return { hand: "waiting", blocker: RELEASE.test(blocked) ? "release" : "external" };
-  if (RELEASE_WAIT.test(next)) return { hand: "waiting", blocker: "release" };
+  const release = RELEASE_WAIT.test(next) || RELEASE_ALERT.test(next);
+  if (release || assigned || ACCESS_WAIT.test(next)) {
+    if (keywordAsks(next)) return { hand: "asks" };
+    return { hand: "waiting", blocker: release ? "release" : "external" };
+  }
   if ((report.steps?.items.length ?? 0) > 0 || /\breply \*{0,2}go\b/i.test(text)) return { hand: "ready" };
   return { hand: LEFT_TO_YOU.test(next) || keywordAsks(next) ? "asks" : "none" };
 }
@@ -172,6 +205,10 @@ export function promisesFollowUp(text: string, { hand, blocker } = classifyReply
 // The next move is someone else's: a reviewer, a customer, a colleague. Names
 // are capitalised words; "you" is excluded (that's an ask, handled above).
 const PERSON = String.raw`(?:he|she|they|(?!(?:You|It|This|That|These|Those|We|There|Then|Once|When|CI|GitHub|Vercel|Linear|Sentry|Slack)\b)\p{Lu}[\p{L}'’-]+(?: \p{Lu}[\p{L}'’-]+)?)`;
+const OTHER_OWNER = new RegExp(
+  String.raw`^${PERSON} (?:and ${PERSON} (?:will |must |need to )?|will |must |needs to )(?:select|choose|confirm|review|approve|decide|sign|send)\b`,
+  "u",
+);
 const WAITS = new RegExp(
   [
     String.raw`\b([Ww]aiting|[Ww]ait) (for|on) (?![Yy]ou\b|CI\b|ci\b|(the|that) CI\b|[Cc]hecks?\b|(the|that|it|a|its|all) (CI|build|deploy|release|certificate|run|job|result|pipeline|tests?|workflows?|suite|checks?|migration|merge|GitHub Actions)\b|release\b|deploy\b|pipeline\b|tests?\b|workflows?\b|GitHub Actions\b|[Aa]ctions\b)\w`,
@@ -271,6 +308,8 @@ export function createAwaiting(bb: BbPluginApi, changed: () => void) {
     const run = lock.then(async () => {
       const replies = await evidence();
       const previous = replies[threadId];
+      // Replaying the very same reply on upgrade must preserve a user's choice.
+      if (!edit && previous?.correction && previous.hash === hash && previous.at === at) return;
       if (edit && (previous?.hash !== edit.hash || previous.at !== edit.at || hash !== edit.hash)) {
         throw new Error("The reply changed. Check the latest update.");
       }

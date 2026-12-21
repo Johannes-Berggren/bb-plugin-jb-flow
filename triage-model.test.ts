@@ -136,6 +136,19 @@ test("a read reply alone cannot prove completion", () => {
   assert.deepEqual(model([thread("ambiguous")]).group("done"), []);
 });
 
+test("merged PRs explain why a thread without a final handoff stays Open", () => {
+  const t = thread("merged");
+  const state = {
+    replies: { merged: { hash: "reply", at: NOW, complete: false } },
+    threadPrs: { merged: [pr(1, "merged", "merged")] },
+  };
+  const { group, sets } = model([t], { state });
+  assert.deepEqual(group("lane:active"), ["merged"]);
+  assert.equal(sets.assess(t).reason, "PR merged · completion unconfirmed");
+  assert.equal(model([t], { state: { ...state, awaiting: { merged: NOW } } }).sets.assess(t).kind, "reply");
+  assert.equal(model([t], { state: { ...state, threadPrs: {} } }).sets.assess(t).reason, "No clear next step");
+});
+
 test("completion without a PR still needs to be read", () => {
   const { group } = model([thread("read"), thread("unread", { isUnread: true })], { state: { replies: confirmed("read", "unread") } });
   assert.deepEqual(group("done"), ["read"]);

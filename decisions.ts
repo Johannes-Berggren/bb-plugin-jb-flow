@@ -19,10 +19,17 @@ const CHOICE_INTRO =
 /** The last sentence of the line before a list, without markup or quote markers. */
 const lastSentence = (line: string) => plain(line.replace(/^\s*(?:>\s*)*/, "")).split(/(?<=[.!?])\s+(?=[A-Z])/).pop() ?? "";
 // "Reply go for all, or go 1,3", "Reply `go` for the next slice": the list is answered with go.
-const GO_REPLY = /\b(reply|say|write|type|send)\s+[*_`"“']*go\b|\bgo[*_`]*\s+(for all|\d)/i;
+const GO_REPLY = /\b(reply|say|write|type|send|svar)\s+[*_`"“']*go\b|\bgo[*_`]*\s+(for all|\d)/i;
 // Text after a list that asks for one of its numbers.
 const CHOICE_OUTRO =
   /\b(reply|answer|respond|write|type|say|send)\b[^.\n]{0,40}\b(numbers?|option|one of)\b|\bpick (one|a number|an option)\b|\bwhich (one|option)\b|\bgo\**\s+(for all|\d)/i;
+
+/** A short report can omit Goal and Done while retaining an explicit offer. */
+export function endsWithGoOffer(text: string): boolean {
+  const end = text.trimEnd();
+  const line = plain(end.slice(end.lastIndexOf("\n") + 1));
+  return /^(?:Next: Reply go (?:for (?:all|both)|to proceed)|Neste: Svar go for (?:alle|begge))\b[^?]*$/i.test(line);
+}
 
 /**
  * Numbered options the user can pick from, for one-click replies. A numbered
@@ -91,8 +98,11 @@ function findDecisionIn(all: readonly string[], strict: boolean, minOptions = 2)
   // "Manual fallback: 1. Finance verifies… 2. …" describes steps; no buttons.
   // A heading after the list starts a new section: the list isn't what the message ends with.
   if (/^\s*(?:>\s*)*#{1,6}\s/m.test(outro)) return none();
-  const asks = CHOICE_INTRO.test(lastSentence(intro)) || CHOICE_OUTRO.test(outro) || MULTI_REPLY.test(`${intro}\n${outro}`);
-  if (strict && !recommended && !asks) return none();
+  const asks = CHOICE_INTRO.test(lastSentence(intro)) || CHOICE_OUTRO.test(outro) || endsWithGoOffer(outro) || MULTI_REPLY.test(`${intro}\n${outro}`);
+  // Steps for using an already available feature are instructions. Keep
+  // actual choices and explicit requests for an answer even in a guide.
+  const guide = /\b(?:you can (?:now |already )?use (?:it|this|the)|how to use|to get started with)\b/i.test(plain(intro));
+  if ((strict || guide) && !recommended && !asks) return none();
   return { options, intro, outro, start: offset + (introAt >= 0 ? introAt : first) };
 }
 

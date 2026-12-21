@@ -8,7 +8,7 @@ Start in **All** to use this across projects. With **Settings → Appearance →
 
 Open **Dashboard** in navigation or the command palette for live workspace counts, the longest waits and recent activity. Select **Needs you** or **Stuck** to find the exact thread. Open it in split view. Running agents show the last three minutes of observed events. Pause the display without interrupting them.
 
-In the sidebar, choose **Groups → Projects** to see filed and unfiled threads together. **Groups → Sections** separates Running, Waiting, Stuck and optional follow-ups. Reading a question keeps it in Now. Done requires confirmed completion across the thread tree. Use **Why it’s here** in a row’s menu to review or correct the latest reply.
+In the sidebar, choose **Groups → Projects** to see filed and unfiled threads together. **Groups → Sections** separates Running, Waiting, Stuck and optional follow-ups. Questions, testing requests and sign-ins that hold up work stay in Now after you read them. Done requires confirmed completion across the thread tree. Use **Why it’s here** in a row’s menu to review or correct the latest reply.
 
 ## Other ways to catch up
 
