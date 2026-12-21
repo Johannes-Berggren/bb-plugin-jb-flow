@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { asksUser, classifyReply, handBack, promisesFollowUp, waitsOnOthers } from "./awaiting.ts";
+import { asksUser, classifyReply, handBack, promisesFollowUp, reportsCompletion, waitsOnOthers } from "./awaiting.ts";
+import { parseStatusReport } from "./thread-status.ts";
 
 test("hands-off messages count as your move", () => {
   assert.ok(asksUser("I've reopened the decision board. Use \"Copy this instead\" and paste the text here."));
@@ -232,4 +233,15 @@ test("a required choice in Next is still an ask after the report says Done", () 
   assert.equal(handBack("**Done:** Compared formats.\n\n**Next:** Choose CSV or JSON so I can continue."), "asks");
   assert.equal(handBack("**Done:** Compared formats.\n\n**Next:** I need your decision before I can continue."), "asks");
   assert.equal(handBack("**Done:** Compared formats.\n\n**Next:** Reply **go** for both."), "ready");
+});
+
+test("\"Archive.\" ends a thread like \"Nothing pending.\"; \"Snooze until\" hands nothing to you but isn't done", () => {
+  assert.equal(handBack(report({ next: "Archive." })), "none");
+  assert.equal(reportsCompletion(parseStatusReport(report({ next: "Archive." }), 0), report({ next: "Archive." })), true);
+  assert.equal(reportsCompletion(parseStatusReport(report({ next: "Archive this thread." }), 0), report({ next: "Archive this thread." })), true);
+  const snooze = report({ next: "Snooze until 2026-01-08: check the rollout numbers." });
+  assert.equal(handBack(snooze), "none");
+  assert.equal(reportsCompletion(parseStatusReport(snooze, 0), snooze), false);
+  const mention = report({ next: "Archive the old builds once the release ships." });
+  assert.equal(reportsCompletion(parseStatusReport(mention, 0), mention), false);
 });
