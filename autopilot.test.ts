@@ -133,6 +133,11 @@ test("nothing left means the worker said so", () => {
   assert.equal(nothingLeft("Nothing else; all done."), true);
   assert.equal(nothingLeft("Once a reviewer approves, check the prod deploy."), false);
   assert.equal(nothingLeft(null), false);
+  assert.equal(nothingLeft("Archive."), true);
+  assert.equal(nothingLeft("Archive this thread."), true);
+  // A snoozed thread comes back; a mention of an archive is not a verdict.
+  assert.equal(nothingLeft("Snooze until 2026-01-08: check the rollout numbers."), false);
+  assert.equal(nothingLeft("Archive the old builds once the release ships."), false);
 });
 
 test("what the worker must act on is forwarded", () => {

@@ -216,7 +216,9 @@ export function reportedBlocker(report: StatusReport | null): string | null {
   return blocked && !/^(?:none|nothing|no|n\/?a|-)\.?$/i.test(blocked) ? blocked : null;
 }
 
-const COMPLETED = /^(?:nothing (?:pending|left|else|more|to do)|no (?:next steps?|further steps?|follow-?ups?)|all done)(?: (?:on my side|after that))?[.!]?$/i;
+// "Archive." / "Archive this thread." is a finished thread's verdict, like "Nothing pending.". "Snooze until …" is not: the
+// thread comes back, so it is never archived as done.
+const COMPLETED = /^(?:nothing (?:pending|left|else|more|to do)|no (?:next steps?|further steps?|follow-?ups?)|all done|archive(?: (?:it|this(?: thread)?|the thread))?(?: now)?)(?: (?:on my side|after that))?[.!]?$/i;
 
 export function reportsCompletion(report: StatusReport | null, reply: string, afterMerge = false): boolean {
   const next = report?.next ?? /^\s*(?:[-*]\s+)?\*{0,2}Next:\*{0,2}\s*(.+)$/im.exec(reply)?.[1];

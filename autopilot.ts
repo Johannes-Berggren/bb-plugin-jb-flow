@@ -121,7 +121,7 @@ export function milestonesAfterMerge(milestones: ReadonlyArray<{ label: string; 
   return at >= 0 && milestones[at]!.percent < 100 && milestones.slice(at + 1).some((milestone) => milestone.percent < 100);
 }
 
-const NOTHING_LEFT = /\b(?:nothing (?:pending|left|else|more|to do)|no (?:next step|further steps?|follow-?ups?)|all done)\b/i;
+const NOTHING_LEFT = /\b(?:nothing (?:pending|left|else|more|to do)|no (?:next step|further steps?|follow-?ups?)|all done)\b|^\W*archive(?: (?:it|this(?: thread)?|the thread))?(?: now)?\W*$/i;
 
 /** Whether a status report's Next says the work is finished. */
 export function nothingLeft(next: string | null | undefined): boolean {
