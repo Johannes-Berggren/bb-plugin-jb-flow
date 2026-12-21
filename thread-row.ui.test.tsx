@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { cleanup, fireEvent, waitFor } from "@testing-library/react";
+import { cleanup, fireEvent, screen, waitFor } from "@testing-library/react";
 import { renderSlot } from "@get-bb/plugin-sdk/testing/app";
 import type { PluginSidebarThread } from "@get-bb/plugin-sdk/app";
 import { DragContext, DROP_ATTR, SECTION_ATTR, useSectionDrag, useThreadDrag } from "./drag";
@@ -113,6 +113,22 @@ const three = () => [thread("a"), thread("b"), thread("c")];
 
 describe("Triage pointer gestures", () => {
   afterEach(cleanup);
+
+  it("opens Thread details outside the parent menu's clipping boundary", async () => {
+    vi.stubGlobal("ResizeObserver", class { observe() {} unobserve() {} disconnect() {} });
+    try {
+      const { row } = mount([thread("a")]);
+      fireEvent.contextMenu(row("a"));
+      const parent = await screen.findByRole("menu");
+      fireEvent.keyDown(screen.getByText("Thread details"), { key: "ArrowRight" });
+      await waitFor(() => expect(screen.getAllByRole("menu")).toHaveLength(2));
+      const submenu = screen.getAllByRole("menu").find(menu => menu !== parent)!;
+      expect(parent.contains(submenu)).toBe(false);
+      expect(submenu.hasAttribute("data-bb-portaled-overlay")).toBe(true);
+    } finally {
+      vi.unstubAllGlobals();
+    }
+  });
 
   it.each([
     { pointerType: "touch", shouldDrag: false },
