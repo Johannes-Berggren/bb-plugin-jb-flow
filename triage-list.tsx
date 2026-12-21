@@ -273,7 +273,7 @@ export function TriageThreadList({
           <ContextMenuSubTrigger>
             <Icon name="Folder" className="size-4" /> Project for new threads
           </ContextMenuSubTrigger>
-          <ContextMenuSubContent className="max-h-80 w-56 overflow-y-auto">
+          <ContextMenuSubContent className="max-h-[min(20rem,var(--radix-context-menu-content-available-height))] w-56">
             <ContextMenuItem onSelect={() => setProject(null)}>
               <span className="flex-1">Whatever is selected</span>
               {!project ? <Icon name="Check" className="size-4" /> : null}
