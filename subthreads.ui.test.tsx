@@ -18,6 +18,7 @@ const state: FlowState = {
   projectShortNames: {},
   stripProjectPrefixes: [],
   awaiting: {},
+  replies: Object.fromEntries(["finished", "finished-child", "busy-parent"].map((id) => [id, { at: NOW, complete: true, hash: id }])),
   promised: {},
   waitingOthers: {},
   readyToGo: {},
@@ -94,6 +95,7 @@ async function mount(threads: PluginSidebarThread[], settings: Record<string, un
       rpc: {
         state_get: () => state,
         workspaces_get: () => ({ workspaces: [], threadWorkspaces: {} }),
+        archive_done: () => ({ archived: 1, skipped: [] }),
         archive: (input: { threadIds: string[] }) => ({ archived: input.threadIds.length, failed: [] }),
         ...rpc,
       } as never,
@@ -122,6 +124,11 @@ const chip = (root: HTMLElement, label: string) =>
 const chipCount = (root: HTMLElement, label: string) => chip(root, label)?.querySelector(".jf-filter-count")?.textContent;
 const needsInput = { hasPendingInteraction: true, isUnread: true };
 const running = { status: "active" } as const;
+
+async function chooseView(root: HTMLElement, name: string) {
+  fireEvent.keyDown(within(root).getByRole("button", { name: /^Groups,/ }), { key: "Enter" });
+  fireEvent.click(await within(document.body).findByRole("menuitemradio", { name }));
+}
 
 const family = () => [
   thread("parent", 1),
@@ -172,18 +179,18 @@ describe("Subthreads", () => {
       thread("archived", 0, { isArchived: true }),
     ];
     const slot = await mount(threads, { createdRowOrder: true });
-    expect(slot.getByRole("button", { name: "Triage", pressed: true })).toBeTruthy();
+    expect(slot.getByRole("button", { name: "Groups, Sections" })).toBeTruthy();
     await waitFor(() => expect(toggleOf(slot.container, "parent")).not.toBeNull());
     fireEvent.click(toggleOf(slot.container, "parent")!);
     expect(rows(slot.container)).toEqual(["pinned", "parent"]);
 
-    fireEvent.click(slot.getByRole("button", { name: "Last updated" }));
+    await chooseView(slot.container, "Last updated");
     expect(rows(slot.container)).toEqual(["child", "pinned", "parent"]);
     expect(row(slot.container, "child").hasAttribute("data-jb-flow-subthread")).toBe(false);
     expect(heading(slot.container, "Pinned")).toBeUndefined();
     expect(toggleOf(slot.container, "parent")).toBeNull();
 
-    fireEvent.click(slot.getByRole("button", { name: "Triage" }));
+    await chooseView(slot.container, "Sections");
     expect(rows(slot.container)).toEqual(["pinned", "parent"]);
     expect(heading(slot.container, "Pinned")).toBeDefined();
     expect(toggleOf(slot.container, "parent")?.getAttribute("aria-expanded")).toBe("false");
@@ -200,12 +207,12 @@ describe("Subthreads", () => {
     fireEvent.click(chip(slot.container, "Running")!);
     expect(rows(slot.container)).toEqual(["other", "parent", "child"]);
 
-    fireEvent.click(slot.getByRole("button", { name: "Last updated" }));
+    await chooseView(slot.container, "Last updated");
     expect(rows(slot.container)).toEqual(["other", "child"]);
     expect(chip(slot.container, "Running")?.getAttribute("aria-pressed")).toBe("true");
-    fireEvent.click(slot.getByRole("button", { name: "Triage" }));
+    await chooseView(slot.container, "Sections");
     expect(rows(slot.container)).toEqual(["other", "parent", "child"]);
-    fireEvent.click(slot.getByRole("button", { name: "Last updated" }));
+    await chooseView(slot.container, "Last updated");
 
     const updated = threads.map((item) => item.id === "child" ? { ...item, updatedAt: NOW } : item);
     const readSidebar = vi.mocked(useSidebarThreads).getMockImplementation()!;
@@ -219,7 +226,7 @@ describe("Subthreads", () => {
     sidebar.mockReset();
 
     const reloaded = await mount(updated);
-    expect(reloaded.getByRole("button", { name: "Last updated", pressed: true })).toBeTruthy();
+    expect(reloaded.getByRole("button", { name: "Groups, Last updated" })).toBeTruthy();
     expect(rows(reloaded.container)).toEqual(["child", "other", "parent"]);
   });
 
@@ -240,7 +247,7 @@ describe("Subthreads", () => {
         tags: { "sleeping-child": ["follow-up"] },
       }),
     });
-    fireEvent.click(slot.getByRole("button", { name: "Last updated" }));
+    await chooseView(slot.container, "Last updated");
     const snoozed = await slot.findByRole("button", { name: "Snoozed", expanded: false });
     expect(headerCount(slot.container, "Snoozed")).toBe("3");
     expect(rows(slot.container)).toEqual(["awake-newer", "awake-older"]);
@@ -249,9 +256,9 @@ describe("Subthreads", () => {
     expect(rows(slot.container)).toEqual(["awake-newer", "awake-older", "sleep-sooner", "sleep-later", "sleeping-child"]);
     expect(rowsUnder(slot.container, "Snoozed")).toEqual(["sleep-sooner", "sleep-later", "sleeping-child"]);
     expect(row(slot.container, "sleeping-child").hasAttribute("data-jb-flow-subthread")).toBe(false);
-    fireEvent.click(slot.getByRole("button", { name: "Triage" }));
-    expect(slot.getByRole("button", { name: "Snoozed", expanded: true })).toBeTruthy();
-    fireEvent.click(slot.getByRole("button", { name: "Last updated" }));
+    await chooseView(slot.container, "Sections");
+    expect(slot.getByRole("button", { name: "Snoozed", expanded: false })).toBeTruthy();
+    await chooseView(slot.container, "Last updated");
 
     fireEvent.click(slot.getByRole("button", { name: "Filters" }));
     fireEvent.click(slot.getByRole("button", { name: "#follow-up" }));
@@ -278,6 +285,7 @@ describe("Subthreads", () => {
     await waitFor(() => expect(toggleOf(slot.container, "parent")).not.toBeNull());
     fireEvent.click(toggleOf(slot.container, "parent")!);
     await waitFor(() => expect(row(slot.container, "parent").querySelector("[data-jb-flow-subthread-count]")?.getAttribute("title")).toBe("1 subthread, one needs you"));
+    expect(await slot.findByRole("button", { name: "Open the subthread needing attention" })).toBeTruthy();
   });
 
   it("a subthread whose parent is archived keeps a row of its own", async () => {
@@ -357,7 +365,14 @@ describe("Subthreads", () => {
     fireEvent.click(chip(slot.container, "Done")!);
     await waitFor(() => expect(rows(slot.container)).toEqual(["finished", "finished-child"]));
     fireEvent.click(within(slot.container).getByRole("button", { name: "Archive all" }));
-    await waitFor(() => expect(slot.rpcCalls.find((call) => call.method === "archive")?.input).toEqual({ threadIds: ["finished"] }));
+    expect(slot.rpcCalls.some((call) => call.method === "archive_done")).toBe(false);
+    fireEvent.click(within(await slot.findByRole("dialog")).getByRole("button", { name: "Archive all" }));
+    await waitFor(() => expect(slot.rpcCalls.find((call) => call.method === "archive_done")?.input).toEqual({
+      roots: [{ threadId: "finished", members: [
+        { id: "finished", updatedAt: NOW - 300 * 60_000, hash: "finished" },
+        { id: "finished-child", updatedAt: NOW - 301 * 60_000, hash: "finished-child" },
+      ] }],
+    }));
   });
 
   it("← on a subthread without subthreads moves to its parent", async () => {
@@ -378,5 +393,28 @@ describe("Subthreads", () => {
     const slot = await mount(family());
     await waitFor(() => expect(rows(slot.container)).toEqual(["parent", "other"]));
     await waitFor(() => expect(JSON.parse(localStorage.getItem("jb-flow:collapsed")!)).toEqual({ "subthreads:parent": true, "lane:active": false }));
+  });
+
+  it("groups pinned and filed rows under one project, with filtered children and independent folds", async () => {
+    const slot = await mount([
+      thread("filed", 1, { sectionId: "sec_x" }),
+      thread("question", 2, { parentThreadId: "filed", ...needsInput }),
+      thread("pinned", 3, { isPinned: true }),
+      thread("other", 4, { projectId: "missing", ...running }),
+    ]);
+    await chooseView(slot.container, "Projects");
+    await waitFor(() => expect(headerCount(slot.container, "web-app")).toBe("3"));
+    expect(rowsUnder(slot.container, "web-app")?.[0]).toBe("pinned");
+    expect(rowsUnder(slot.container, "Other")).toEqual(["other"]);
+    fireEvent.click(heading(slot.container, "web-app")!);
+    expect(rows(slot.container)).toEqual(["other"]);
+    fireEvent.click(chip(slot.container, "Needs me")!);
+    expect(rows(slot.container)).toEqual(["filed", "question"]);
+    await chooseView(slot.container, "Sections");
+    expect(rows(slot.container)).toEqual(["filed", "question"]);
+    fireEvent.click(chip(slot.container, "Needs me")!);
+    await chooseView(slot.container, "Projects");
+    expect(rows(slot.container)).toEqual(["other"]);
+    expect(slot.rpcCalls.some((r) => r.method === "move")).toBe(false);
   });
 });

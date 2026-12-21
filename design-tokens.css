@@ -9,6 +9,7 @@
      - .jf-quiet (the default): flat, minimal and unhurried. Solid surfaces,
        faint hairlines, a larger type scale, slow motion, one solid accent,
        no blur or glow.
+     - .jf-carbon: dark editor surfaces independent of the host palette.
      - .jf-glow: translucent surfaces, gradient accent, soft glows.
    Themes may set --jf-theme-* to tune the accent pair and the ambient light;
    any other theme gets values derived from its --primary. */
@@ -231,5 +232,80 @@
     --jf-glow-strong: 0 0 transparent;
     --jf-needs-glow: 0 0 transparent;
     --jf-highlight: 0 0 transparent;
+  }
+}
+
+/* A temporary palette on the skin class. BB keeps its saved light/dark
+   preference and theme and takes over again as soon as polish is disabled. */
+html.jb-flow-shell.jf-carbon {
+  color-scheme: dark;
+  --canvas: #0c1016;
+  --ink: #ecf1f8;
+  --background: var(--canvas);
+  --foreground: var(--ink);
+  --sidebar: #10151d;
+  --card: #131a23;
+  --popover: #19212d;
+  --card-foreground: var(--ink);
+  --popover-foreground: var(--ink);
+  --sidebar-foreground: var(--ink);
+  --surface-recessed-solid: #090d12;
+  --surface-scrim: #0c1016e8;
+  --primary: #83bdff;
+  --primary-foreground: #0c1724;
+  --sidebar-primary: var(--primary);
+  --sidebar-primary-foreground: var(--primary-foreground);
+  --timeline-accent: var(--primary);
+  --file-accent: var(--primary);
+  --ring: var(--primary);
+  --sidebar-ring: var(--ring);
+  --border: #2b3543;
+  --border-hairline: #252e39;
+  --border-seam: var(--border-hairline);
+  --sidebar-border: var(--border-seam);
+  --input: #46576d;
+  --muted: #19212d;
+  --muted-foreground: #a3b0c2;
+  --subtle-foreground: #8d9caf;
+  --readback-foreground: #c5ceda;
+  --secondary: var(--muted);
+  --secondary-foreground: var(--ink);
+  --accent: #1b3451;
+  --accent-foreground: var(--ink);
+  --sidebar-accent: var(--accent);
+  --sidebar-accent-foreground: var(--ink);
+  --state-hover: #1c2633;
+  --state-active: var(--accent);
+  --success: #61dfbe;
+  --attention: #ffc575;
+  --warning: var(--attention);
+  --warning-text: var(--attention);
+  --destructive: #b33444;
+  --destructive-foreground: #fff;
+  --destructive-text: #ff908c;
+  --diff-added: var(--success);
+  --diff-removed: var(--destructive-text);
+  --pr-merged: #b8a6ff;
+  --jf-tone-running: var(--success);
+  --jf-needs-ink: var(--attention);
+  --jf-needs-fill: color-mix(in oklch, var(--attention) 12%, transparent);
+  --jf-needs-glow: 0 0 transparent;
+  --jf-accent-2: var(--primary);
+  --radius: 0.25rem;
+  --jf-radius-xs: 2px;
+  --jf-radius-sm: 3px;
+  --jf-radius-md: 4px;
+  --jf-radius-lg: 5px;
+  --jf-radius-xl: 6px;
+  --jf-mono: ui-monospace, "SFMono-Regular", Consolas, "Liberation Mono", monospace;
+  --jf-dur: 120ms;
+  --jf-dur-fast: 80ms;
+}
+@media (prefers-contrast: more) {
+  html.jb-flow-shell.jf-carbon {
+    --border: #8190a3;
+    --border-hairline: var(--border);
+    --muted-foreground: var(--ink);
+    --subtle-foreground: var(--ink);
   }
 }

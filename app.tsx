@@ -39,6 +39,7 @@ import { LiveActivityBanner } from "./live-activity";
 import { PALETTE_EVENT, Palette, usePaletteTrigger } from "./palette";
 import { TabSwitcherHost } from "./tab-switcher";
 import { CatchUpHomeEntry, CatchUpOverlay, CatchUpPage, useCatchUpBadge, useCatchUpTrigger } from "./catch-up";
+import { Dashboard } from "./dashboard";
 import { CATCH_UP_EVENT } from "./catch-up-model";
 import { flowState, useFlowState } from "./flow-state";
 import { SnoozeDialog } from "./dialogs";
@@ -282,6 +283,13 @@ export default definePluginApp((app) => {
   app.slots.experimental_appOverlay({ id: "split-scroll-preference", component: SplitScrollPreference });
   app.slots.experimental_appOverlay({ id: "pane-edge-hints", component: PaneEdgeHints });
   app.slots.experimental_appOverlay({ id: "pane-commands", component: PaneCommandsHost });
+  app.slots.navPanel({
+    id: "dashboard",
+    title: "Dashboard",
+    icon: "Activity",
+    path: "dashboard",
+    component: Dashboard,
+  });
   app.slots.navPanel({
     id: "catch-up",
     title: "Catch up",

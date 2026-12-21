@@ -171,10 +171,10 @@ describe("Now and Focus", () => {
     };
     const slot = await mount({
       threads: [thread("promised", justRead), thread("finished", justRead), thread("fresh", { latestAttentionAt: NOW - 60_000, updatedAt: NOW })],
-      state: { promised: { promised: NOW - 3 * HOUR }, threadPrs: { finished: [mergedPr], fresh: [mergedPr] } },
+      state: { replies: { finished: { hash: "ok", at: NOW, complete: true } }, promised: { promised: NOW - 3 * HOUR }, threadPrs: { finished: [mergedPr], fresh: [mergedPr] } },
       settings: { nowQueue: false },
     });
-    await waitFor(() => expect(rowsUnder(slot.container, "Stalled")).toEqual(["promised"]));
+    await waitFor(() => expect(rowsUnder(slot.container, "Stuck")).toEqual(["promised"]));
     fireEvent.click(heading(slot.container, "Done")!);
     await waitFor(() => expect(rowsUnder(slot.container, "Done")).toEqual(["finished"]));
     expect(rowsUnder(slot.container, "Done")).not.toContain("fresh");
@@ -198,6 +198,7 @@ describe("Now and Focus", () => {
         thread("merged-branch", { ...quiet, environment: branch("env_merged") }),
       ],
       settings: { nowQueue: false },
+      state: { replies: Object.fromEntries(["read", "unread", "open-branch", "merged-branch"].map((id) => [id, { hash: "ok", at: NOW, complete: true }])) },
       rpc: {
         pullRequests: () => ({
           env_open: { outcome: "available", pullRequest: pr(1, "open") },
@@ -302,13 +303,14 @@ describe("Now and Focus", () => {
     expect(toggle.textContent).toBe("Filters");
   });
 
-  it("explains a read ask in its lane and suppresses the ask when a reply is queued", async () => {
+  it("keeps a read ask in Now and suppresses the ask when a reply is queued", async () => {
     const slot = await mount({
       threads: [thread("asked", { isUnread: false }), thread("answered", { queuedWork: "waiting" })],
       state: { awaiting: { asked: NOW, answered: NOW } },
     });
     const reason = (id: string) => slot.container.querySelector(`[data-jb-flow-row="${id}"] [data-jb-flow-reason]`);
     await waitFor(() => expect(reason("asked")?.textContent).toBe("Waiting for your answer"));
+    expect(rowsUnder(slot.container, "Now")).toContain("asked");
     expect(reason("answered")).toBeNull();
   });
 

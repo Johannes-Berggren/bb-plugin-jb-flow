@@ -4,9 +4,15 @@ Open **Now** in the Triage sidebar to see which thread needs a decision. In a th
 
 Start in **All** to use this across projects. With **Settings → Appearance → Thread list** on **Automatic**, installing JB Flow selects the Triage sidebar. You can select a thread list there yourself.
 
+## Dashboard and sidebar
+
+Open **Dashboard** in navigation or the command palette for live workspace counts, the longest waits and recent activity. Select **Needs you** or **Stuck** to find the exact thread. Open it in split view. Running agents show the last three minutes of observed events. Pause the display without interrupting them.
+
+In the sidebar, choose **Groups → Projects** to see filed and unfiled threads together. **Groups → Sections** separates Running, Waiting, Stuck and optional follow-ups. Reading a question keeps it in Now. Done requires confirmed completion across the thread tree. Use **Why it’s here** in a row’s menu to review or correct the latest reply.
+
 ## Other ways to catch up
 
-- **Last updated** lists the workspace's threads by most recent update, with a collapsible **Snoozed** section below. Switch back to **Triage** for your grouped view.
+- **Last updated** lists the workspace's threads by most recent update, with a collapsible **Snoozed** section below. Switch back with **Groups**.
 - **Catch up** shows unread threads one at a time with their live conversation. Reply, keep an update unread or snooze it until later.
 - **Workspace MCP connections** lets you choose dedicated BB gateway connections per workspace. It starts off. Shared connections and provider sign-ins keep their own settings.
 - **Workspaces** group projects, threads and tools. The command palette searches threads, messages and pull requests within the selected workspace.
@@ -15,7 +21,7 @@ Start in **All** to use this across projects. With **Settings → Appearance →
 
 ## Appearance
 
-Choose **Graphite**, **Koi Palace** or **North Pole Express** in **Settings → Appearance → Palette**. For the illustrated scenes in Koi Palace and North Pole Express, turn on **Polish the entire BB interface** and choose **Glow** in **Settings → JB Flow**. Each of the eight open threads can have its own artwork, animation and matching tab color. Quiet keeps the palette without the illustrations.
+Choose **Graphite**, **Koi Palace** or **North Pole Express** in **Settings → Appearance → Palette**. For the illustrated scenes in Koi Palace and North Pole Express, turn on **Polish the entire BB interface** and choose **Glow** in **Settings → JB Flow**. Each of the eight open threads can have its own artwork, animation and matching tab color. Quiet keeps the palette without the illustrations. Choose **Carbon** under **Skin** for a dark editor look with compact rows, monospace labels and blue selections.
 
 ## Requirements and settings
 

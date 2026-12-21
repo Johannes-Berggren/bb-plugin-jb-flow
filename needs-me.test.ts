@@ -26,8 +26,8 @@ test("an unread status update doesn't", () => {
   assert.equal(needsMe(thread({ isUnread: true }), undefined), false);
 });
 
-test("an ask you've read, or one on a thread still working, doesn't", () => {
-  assert.equal(needsMe(thread(), { t: 1 }), false);
+test("a read ask stays until work resumes", () => {
+  assert.equal(needsMe(thread(), { t: 1 }), true);
   assert.equal(needsMe(thread({ isUnread: true, status: "active" }), { t: 1 }), false);
 });
 

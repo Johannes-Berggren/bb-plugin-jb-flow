@@ -40,6 +40,9 @@ const stateSchema = z.object({
   stripProjectPrefixes: z.array(z.string()),
   /** Idle threads whose last agent message hands the next move to you (thread id → since). */
   awaiting: z.record(z.string(), z.number()),
+  replies: z.record(z.string(), z.object({
+    hash: z.string(), at: z.number(), complete: z.boolean(), correction: z.enum(["reply", "done"]).optional(),
+  })).optional(),
   /** Explicit blockers in the latest reply. Older servers omit this map. */
   blockers: z.record(z.string(), z.enum(BLOCKER_KINDS)).optional(),
   /** Idle threads whose agent promised to report back by itself (thread id → since). */
@@ -59,7 +62,7 @@ const stateSchema = z.object({
   /** Per thread: every PR it created (any repo), stack-ordered. */
   threadPrs: z.record(z.string(), z.array(prStatusSchema)),
   /** Running threads: run start and last event, for elapsed time and stuck detection. */
-  running: z.record(z.string(), z.object({ since: z.number(), lastEventAt: z.number() })),
+  running: z.record(z.string(), z.object({ since: z.number(), lastEventAt: z.number(), samples: z.array(z.object({ at: z.number(), count: z.number() })).max(36).optional() })),
   /** Per thread: what the plugin is waiting on for it (CI, release, auto-continue). */
   watching: z.record(z.string(), z.object({ kind: z.enum(["ci", "release", "continue"]), label: z.string() })),
   snoozedSectionId: z.string().nullable(),
@@ -168,6 +171,17 @@ export const rpcContract = defineRpcContract({
   workspace_save: { input: workspaceSchema.extend({ id: z.string().nullable() }), output: workspaceSchema },
   workspace_remove: { input: z.object({ id: z.string() }), output: z.object({ ok: z.boolean() }) },
   workspace_assign: { input: z.object({ threadId: z.string(), workspaceId: z.string().nullable(), automatic: z.boolean() }), output: z.object({ ok: z.boolean() }) },
+  correct_reply: {
+    input: z.object({ threadId: z.string(), hash: z.string(), at: z.number(), value: z.enum(["reply", "done"]).nullable() }),
+    output: z.object({ ok: z.boolean() }),
+  },
+  archive_done: {
+    input: z.object({ roots: z.array(z.object({
+      threadId: z.string(),
+      members: z.array(z.object({ id: z.string(), updatedAt: z.number(), hash: z.string() })),
+    })) }),
+    output: z.object({ archived: z.number(), skipped: z.array(z.string()) }),
+  },
   state_get: { input: z.null(), output: stateSchema },
   auto_continue_get: {
     input: z.object({ threadId: z.string() }),

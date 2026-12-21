@@ -68,12 +68,12 @@ export function resolveLanes(sections: readonly { id: string; name: string }[], 
   };
   const lanes: Lane[] = [
     lane("priority", "Priority", "1"),
-    { id: "active", title: "Active", sectionId: null, key: "2" },
+    { id: "active", title: "Unfile", sectionId: null, key: "2" },
     lane("waiting", "Waiting for others", "3"),
     lane("later", "Pick up later", "4"),
     lane("low", "Low priority", "5"),
   ];
-  // A lane whose section is missing is dropped; Active is the unsectioned bucket.
+  // A lane whose section is missing is dropped; key 2 returns threads to automatic sorting.
   return lanes.filter(
     (lane) => lane.id === "active" || lane.sectionId !== null,
   );

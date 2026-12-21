@@ -61,8 +61,8 @@ export function LaneSettings() {
   return (
     <div className="jf-settings space-y-3 text-sm">
       <p className="text-muted-foreground">
-        Keys 1–5 move threads between Priority, Active, Waiting for others, Pick up later and Low priority.
-        Active is built in. You can rename the other sections later.
+        Keys 1, 3, 4 and 5 file threads in Priority, Waiting for others, Pick up later and Low priority.
+        Key 2 unfiles a thread and returns it to automatic sorting. You can rename the sections later.
       </p>
       {missing.length === 0 ? (
         <p>All lanes have a section.</p>
@@ -106,7 +106,7 @@ export function MigrationSettings() {
   return (
     <div className="jf-settings space-y-3 text-sm">
       <p className="text-muted-foreground">
-        Tag threads with their section name and move them to Active. The original sections stay in place.
+        Tag threads with their section name and return them to automatic sorting. The original sections stay in place.
       </p>
       {candidates.length === 0 ? (
         <p className="text-muted-foreground">No sections outside Triage and Snoozed to convert.</p>

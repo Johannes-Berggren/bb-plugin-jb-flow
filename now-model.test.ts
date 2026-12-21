@@ -63,7 +63,7 @@ test("Now holds today's Needs me and focused threads that want you", () => {
     flow({ awaiting: { ask: 1, readAsk: 1, focusedAsk: 1 }, focused: { focusedAsk: 1 } }),
     { now: NOW },
   );
-  assert.deepEqual(ids(now).sort(), ["ask", "focusedAsk", "input"]);
+  assert.deepEqual(ids(now).sort(), ["ask", "focusedAsk", "input", "readAsk"]);
 });
 
 test("reading a focused ask changes neither its place nor its wait", () => {
@@ -213,8 +213,8 @@ test("a thread due within 48h joins Now if it wants something from you, without 
     flow({ awaiting: { asks: 1, far: 1 }, due: { asks: due(NOW + 40 * HOUR), quiet: due(NOW + 40 * HOUR), far: due(NOW + 96 * HOUR) } }),
     { now: NOW },
   );
-  // "quiet" has only just finished, so it wants nothing yet. "far" is too far off.
-  assert.deepEqual(ids(now), ["asks"]);
+  // Reading the far-off ask does not dismiss it. The nearer deadline ranks first.
+  assert.deepEqual(ids(now), ["asks", "far"]);
 });
 
 test("an imminent or overdue date alone cannot promote idle work or work held by others", () => {

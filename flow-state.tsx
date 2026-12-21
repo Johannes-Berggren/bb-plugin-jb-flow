@@ -12,7 +12,13 @@ const DAY_MS = 86_400_000;
 // tab and snooze header all used to fetch the full state on each change.
 type FlowRpc = ReturnType<typeof useRpc<typeof rpcContract>>;
 export let flowState: FlowState | null = null;
-const flowListeners = new Set<(next: FlowState) => void>();
+type Snapshot = { state: FlowState | null; syncedAt: number | null; stale: boolean };
+let snapshot: Snapshot = { state: null, syncedAt: null, stale: false };
+const flowListeners = new Set<(next: Snapshot) => void>();
+function publish(next: Snapshot) {
+  snapshot = next;
+  for (const listener of flowListeners) listener(next);
+}
 let flowScheduled = false;
 let flowInflight = false;
 let flowAgain = false;
@@ -24,6 +30,7 @@ let flowGeneration = 0;
 export function forgetFlowState() {
   flowGeneration += 1;
   flowState = null;
+  snapshot = { state: null, syncedAt: null, stale: false };
   flowScheduled = false;
   flowInflight = false;
   flowAgain = false;
@@ -55,8 +62,10 @@ function fetchFlowState(rpc: FlowRpc) {
       if (generation !== flowGeneration) return;
       projectNaming = next;
       flowState = next;
-      for (const listener of flowListeners) listener(next);
-    }, () => undefined)
+      publish({ state: next, syncedAt: Date.now(), stale: false });
+    }, () => {
+      if (generation === flowGeneration) publish({ ...snapshot, stale: true });
+    })
     .finally(() => {
       if (generation !== flowGeneration) return;
       flowInflight = false;
@@ -70,11 +79,11 @@ function fetchFlowState(rpc: FlowRpc) {
 export function useFlowState() {
   const rpc = useRpc<typeof rpcContract>();
   const connection = useRealtimeConnectionState();
-  const [state, setState] = useState<FlowState | null>(flowState);
+  const [current, setState] = useState(snapshot);
   useEffect(() => {
     flowListeners.add(setState);
     if (flowState === null) refetchFlowState(rpc);
-    else setState(flowState);
+    else setState(snapshot);
     return () => {
       flowListeners.delete(setState);
     };
@@ -83,8 +92,9 @@ export function useFlowState() {
   useRealtime("jb-flow-changed", refetch);
   useEffect(() => {
     if (connection === "connected") refetchFlowState(rpc);
+    else if (!snapshot.stale) publish({ ...snapshot, stale: true });
   }, [connection, rpc]);
-  return { rpc, state };
+  return { rpc, ...current, connection, refetch };
 }
 
 export function errorText(cause: unknown): string {

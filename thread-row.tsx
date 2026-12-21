@@ -1,4 +1,5 @@
 // One row of the Triage thread list, and the group headers between rows.
+import type { Assessment } from "./assessment";
 import type { WorkspaceColor, WorkspaceState } from "./workspaces";
 import { memo, useContext } from "react";
 import { toast } from "sonner";
@@ -66,10 +67,11 @@ export type Group = {
   firstUserGroup?: boolean;
   /** Your section, but the plugin also files matching threads into it. */
   auto?: boolean;
-  /** Your section behind this group (null = the unsectioned Active lane). */
+  /** Your section behind this group (null = return to automatic sorting). */
   section?: { id: string | null; name: string; isLane: boolean };
-  /** One project's share of the Active lane, in a workspace grouped by project. */
+  /** One project in Groups, or part of a workspace’s unfiled lane. */
   project?: { id: string; name: string };
+  attention?: number;
 };
 
 /**
@@ -116,6 +118,9 @@ function ThreadRowView({
   watching,
   createdPrs,
   running,
+  assessment,
+  attentionChildId,
+  evidence,
   now,
   lanes,
   otherSections,
@@ -143,6 +148,9 @@ function ThreadRowView({
   dragThreadIds,
 }: {
   thread: PluginSidebarThread;
+  assessment?: Assessment;
+  attentionChildId?: string;
+  evidence?: NonNullable<FlowState["replies"]>[string];
   /** Part of the list's multi-row selection. */
   selected?: boolean;
   /** How many rows are selected. With any, the row keys and a selected row's menu act on all of them. */
@@ -218,15 +226,21 @@ function ThreadRowView({
   const pullRequest = useBranchPr(thread.environment?.id);
   const prs = threadPrs(createdPrs, pullRequest);
   const run = busy ? runInfo(running, now) : null;
-  const status = rowStatus(thread, busy, watching, prs, run, reason?.blocker);
+  const status = assessment?.kind === "reply" ? { glyph: "question" as const, tone: tone("needs"), label: assessment.reason }
+    : assessment?.kind === "stuck" ? { glyph: "alert" as const, tone: tone("failed"), label: assessment.reason }
+    : rowStatus(thread, busy, watching, prs, run, reason?.blocker);
   const openPrs = prs.filter((pr) => pr.state === "open" || pr.state === "draft");
   const worst = worstPr(openPrs.length ? openPrs : prs);
   const rpc = useRpc<typeof rpcContract>();
+  const correct = (value: "reply" | "done" | null) => {
+    if (evidence) void rpc.call("correct_reply", { threadId: thread.id, hash: evidence.hash, at: evidence.at, value })
+      .catch((cause) => toast.error(cause instanceof Error ? cause.message : "Couldn’t update this reply"));
+  };
   // A pending interaction can block even a thread that still reports a running turn.
-  const blocked = thread.hasPendingInteraction || thread.indicator === "waiting-for-input" || thread.status === "error" || thread.indicator === "unread-error";
+  const blocked = thread.hasPendingInteraction || thread.indicator === "waiting-for-input" || thread.status === "error" || thread.queuedWork === "failed" || thread.indicator === "unread-error";
   const branchReason = pullRequest && ["open", "draft"].includes(pullRequest.state) && !busy && thread.status !== "stopping" &&
     !replyQueued(thread) && snoozeUntil === undefined ? sidebarPrReason(pullRequest.attention) : undefined;
-  const reasonChip = run && !blocked ? undefined : reason ??
+  const reasonChip = run && !blocked && !attentionChildId ? undefined : reason ??
     (branchReason ? { text: branchReason, urgent: false, detail: pullRequest?.title } : undefined);
   // With the detail line on, the PR moves into it with its state, unless the reason already says it.
   const prReason = worst ? sidebarPrReason(worst.attention) : undefined;
@@ -427,6 +441,20 @@ function ThreadRowView({
               </span>
             )}
           </span>
+          {attentionChildId && (
+            <button type="button" title="Open the subthread needing attention" aria-label="Open the subthread needing attention"
+              className={cn("shrink-0 rounded p-1 hover:bg-background", tone("needs"))}
+              onPointerDown={(event) => event.stopPropagation()}
+              onKeyDown={(event) => event.stopPropagation()}
+              onClick={(event) => {
+                event.stopPropagation();
+                event.preventDefault();
+                actions.open(attentionChildId);
+                onNavigate();
+              }}>
+              <Icon name="ArrowUpRight" className="size-3.5" />
+            </button>
+          )}
           {subthreads?.folded ? (
             <span
               data-jb-flow-subthread-count=""
@@ -442,7 +470,7 @@ function ThreadRowView({
           ) : null}
           {run && !reasonChip ? (
             <span className={cn("shrink-0 text-[length:var(--jf-text-2xs)] tabular-nums", run.stuck ? cn("font-medium", tone("needs")) : tone("running"))}>
-              {run.stuck ? `stuck ${duration(run.silent)}` : duration(run.elapsed)}
+              {run.stuck ? `quiet ${duration(run.silent)}` : duration(run.elapsed)}
             </span>
           ) : null}
           {due && !reasonChip ? (
@@ -524,6 +552,18 @@ function ThreadRowView({
                 </ContextMenuItem>)}
               </ContextMenuSubContent>
             </ContextMenuSub>
+            {assessment && <ContextMenuSub>
+              <ContextMenuSubTrigger><Icon name="Info" className="size-4" /> Why it’s here</ContextMenuSubTrigger>
+              <ContextMenuSubContent className="max-w-72">
+                <ContextMenuLabel>{assessment.reason}</ContextMenuLabel>
+                {evidence && thread.status === "idle" && !blocked && thread.queuedWork === "none" && <>
+                  <ContextMenuItem onSelect={() => correct("reply")}>Needs my reply</ContextMenuItem>
+                  <ContextMenuItem disabled={assessment.kind === "waiting" || !!reason?.blocker || openPrs.length > 0}
+                    onSelect={() => correct("done")}>Mark reply done</ContextMenuItem>
+                  {evidence.correction && <ContextMenuItem onSelect={() => correct(null)}>Restore automatic status</ContextMenuItem>}
+                </>}
+              </ContextMenuSubContent>
+            </ContextMenuSub>}
             {busy ? (
               <ContextMenuItem onSelect={() => void rpc.call("thread_stop", { threadId: thread.id })}>
                 <Icon name="Square" className="size-4" /> Stop run{run?.stuck ? ` (silent ${duration(run.silent)})` : ""}
@@ -652,6 +692,7 @@ function ThreadRowView({
 export function GroupHeader({
   title,
   count,
+  attention,
   collapsed,
   onToggle,
   action,
@@ -663,6 +704,7 @@ export function GroupHeader({
 }: {
   title: string;
   count: number;
+  attention?: number;
   collapsed: boolean;
   onToggle: () => void;
   action?: { label: string; run: () => void };
@@ -702,6 +744,7 @@ export function GroupHeader({
           {action.label}
         </button>
       ) : null}
+      {attention ? <span className={cn("tabular-nums", tone("needs"))} title="Needs attention">{attention} alert{attention === 1 ? "" : "s"}</span> : null}
       <span className="tabular-nums">{count}</span>
     </div>
   );

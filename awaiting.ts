@@ -7,13 +7,17 @@ import { parseDecisionOptions } from "./decisions.ts";
 import { laneSections } from "./lanes.ts";
 import { listLiveThreads } from "./thread-list.ts";
 import type { Blocker } from "./needs-me.ts";
-import { parseStatusReport, plain } from "./thread-status.ts";
+import { createHash } from "node:crypto";
+import { mergeIntent } from "./autopilot.ts";
+import { parseStatusReport, plain, type StatusReport } from "./thread-status.ts";
 
 // Phrases that hand the next step to the user. Kept specific: status reports
 // mention "decision" or "blocked" without waiting on anyone.
 const ASKS = new RegExp(
   [
     String.raw`\?\s*$`,
+    String.raw`(?:^|[.!?]\s+)(?:choose|select|confirm|approve|decide between)\b[^.!?\n]{0,160}\b(?:or|before I|so I can|to continue|which|whether)\b`,
+    String.raw`\b(?:need (?:a|your) (?:choice|decision|approval)|waiting for your (?:reply|answer|choice))\b`,
     String.raw`\b(reply|answer|write|type|send)\s+["“*]{0,2}(go|yes)\b`,
     String.raw`\bsay\s+["“*]{1,2}(go|yes)\b`, // quoted: "if they say yes" is about someone else
     String.raw`\b(want me to|should i|shall i|would you like|do you want)\b`,
@@ -38,7 +42,7 @@ const ASKS = new RegExp(
   "i",
 );
 
-const AWAITING_VERSION = 15;
+const AWAITING_VERSION = 16;
 
 /** Curly apostrophes as straight ones, so "I’ll" matches like "I'll". */
 const straight = (text: string) => text.replace(/[’‘]/g, "'");
@@ -207,6 +211,31 @@ export function waitsOnOthers(text: string): boolean {
 /** A promise counts as stalled after the thread has been idle this long. */
 export const STALLED_AFTER_MS = 60 * 60_000;
 
+export function reportedBlocker(report: StatusReport | null): string | null {
+  const blocked = report?.blocked.trim();
+  return blocked && !/^(?:none|nothing|no|n\/?a|-)\.?$/i.test(blocked) ? blocked : null;
+}
+
+const COMPLETED = /^(?:nothing (?:pending|left|else|more|to do)|no (?:next steps?|further steps?|follow-?ups?)|all done)(?: (?:on my side|after that))?[.!]?$/i;
+
+export function reportsCompletion(report: StatusReport | null, reply: string, afterMerge = false): boolean {
+  const next = report?.next ?? /^\s*(?:[-*]\s+)?\*{0,2}Next:\*{0,2}\s*(.+)$/im.exec(reply)?.[1];
+  const [first, ...rest] = (next ?? "").trim().split(/\s*[;.]\s+(?=\S)/);
+  const completed = COMPLETED.test(first ?? "") && rest.every((line) => COMPLETED.test(line)) ||
+    afterMerge && rest.length === 1 && mergeIntent(first) && COMPLETED.test(rest[0]!);
+  return completed && !reportedBlocker(report) && !report?.doingNow && !report?.steps?.items.length &&
+    !asksUser(reply) && !/(?:\?\s*$|\bif you(?:['’]d)? (?:want|like|prefer)\b)/i.test(reply.slice(-900));
+}
+
+export type ReplyEvidence = {
+  hash: string;
+  at: number;
+  complete: boolean;
+  correction?: "reply" | "done";
+};
+
+export const replyKey = (text: string) => createHash("sha256").update(text.trim()).digest("hex");
+
 export function createAwaiting(bb: BbPluginApi, changed: () => void) {
   const kv = bb.storage.kv;
   // Threads go idle together; one queue for all the maps so a write never
@@ -214,31 +243,49 @@ export function createAwaiting(bb: BbPluginApi, changed: () => void) {
   let lock: Promise<unknown> = Promise.resolve();
   const read = async (key: string) => (await kv.get<Record<string, number>>(key)) ?? {};
   const blockers = async () => (await kv.get<Record<string, Blocker>>("blockers")) ?? {};
+  const evidence = async () => (await kv.get<Record<string, ReplyEvidence>>("replies")) ?? {};
   const snapshot = async () => {
     await lock;
-    const [awaiting, promised, waitingOthers, readyToGo, kinds] = await Promise.all([
-      read("awaiting"), read("promised"), read("waitingOthers"), read("readyToGo"), blockers(),
+    const [awaiting, promised, waitingOthers, readyToGo, kinds, replies] = await Promise.all([
+      read("awaiting"), read("promised"), read("waitingOthers"), read("readyToGo"), blockers(), evidence(),
     ]);
-    return { awaiting, promised, waitingOthers, readyToGo, blockers: kinds };
+    return { awaiting, promised, waitingOthers, readyToGo, blockers: kinds, replies };
   };
 
   // A slow backfill read must not restore a blocker after a live event cleared it.
   let changedDuringBackfill: Set<string> | undefined;
-  const classify = async (threadId: string, text: string) => {
+  const classify = async (threadId: string, text: string, at = Date.now(), edit?: { hash: string; at: number; correction: ReplyEvidence["correction"] }) => {
     const { hand, blocker } = classifyReply(text);
+    const correction = edit?.correction;
+    const hash = replyKey(text);
+    const complete = correction === "done" || (!correction && hand === "none" && reportsCompletion(parseStatusReport(text, at), text));
     const flags = {
-      awaiting: hand === "asks",
-      readyToGo: hand === "ready",
+      awaiting: correction ? correction === "reply" : hand === "asks",
+      readyToGo: !correction && hand === "ready",
       promised: promisesFollowUp(text, { hand, blocker }),
       waitingOthers: hand === "waiting",
     };
     // Publish once per reply so a cleared ask and its replacement arrive together.
     const run = lock.then(async () => {
+      const replies = await evidence();
+      const previous = replies[threadId];
+      if (edit && (previous?.hash !== edit.hash || previous.at !== edit.at || hash !== edit.hash)) {
+        throw new Error("The reply changed. Check the latest update.");
+      }
+      if (correction === "done" && (blocker || flags.promised || flags.waitingOthers)) {
+        throw new Error("There is still an outstanding blocker or follow-up.");
+      }
       let dirty = false;
+      if (text.trim() || previous) {
+        if (text.trim()) replies[threadId] = { hash, at, complete, ...(correction && { correction }) };
+        else delete replies[threadId];
+        await kv.set("replies", replies);
+        dirty = true;
+      }
       for (const [key, value] of Object.entries(flags)) {
         const all = await read(key);
         if (value === (threadId in all)) continue;
-        if (value) all[threadId] = Date.now();
+        if (value) all[threadId] = at;
         else delete all[threadId];
         await kv.set(key, all);
         dirty = true;
@@ -260,8 +307,8 @@ export function createAwaiting(bb: BbPluginApi, changed: () => void) {
   bb.events.on("thread.idle", async ({ thread, lastAssistantText }) => {
     changedDuringBackfill?.add(thread.id);
     const text = lastAssistantText ?? "";
-    const hand = await classify(thread.id, text);
-    // A thread you filed under "Waiting for others" goes back to Active once a
+    const hand = await classify(thread.id, text, thread.latestAttentionAt ?? Date.now());
+    // A thread you filed under "Waiting for others" returns to automatic sorting once a
     // turn ends without waiting on anyone (it asks you, or it's done).
     if (hand === "waiting") return;
     const current = await bb.sdk.threads.get({ threadId: thread.id }).catch(() => null);
@@ -289,7 +336,7 @@ export function createAwaiting(bb: BbPluginApi, changed: () => void) {
             if (thread.status !== "idle" || changedDuringBackfill.has(thread.id)) continue;
             const output = await bb.sdk.threads.output({ threadId: thread.id, signal }).catch(() => null);
             if (signal.aborted) return;
-            if (output?.output && !changedDuringBackfill.has(thread.id)) await classify(thread.id, output.output);
+            if (output?.output && !changedDuringBackfill.has(thread.id)) await classify(thread.id, output.output, thread.latestAttentionAt ?? thread.createdAt);
           }
           if (!signal.aborted) await kv.set("awaitingVersion", AWAITING_VERSION);
         } finally {
@@ -302,7 +349,7 @@ export function createAwaiting(bb: BbPluginApi, changed: () => void) {
 
   /** Drops every thread that isn't live any more (archived ones are cleared on archive; this catches deletes). */
   async function prune(isLive: (threadId: string) => boolean) {
-    for (const key of ["awaiting", "promised", "waitingOthers", "readyToGo", "blockers"]) {
+    for (const key of ["awaiting", "promised", "waitingOthers", "readyToGo", "blockers", "replies"]) {
       const run = lock.then(async () => {
         const all = (await kv.get<Record<string, number | Blocker>>(key)) ?? {};
         const gone = Object.keys(all).filter((threadId) => !isLive(threadId));
@@ -316,5 +363,16 @@ export function createAwaiting(bb: BbPluginApi, changed: () => void) {
     }
   }
 
-  return { all: () => read("awaiting"), waitingOthers: () => read("waitingOthers"), snapshot, prune };
+  async function correct(threadId: string, hash: string, at: number, value: "reply" | "done" | null) {
+    const { output } = await bb.sdk.threads.output({ threadId });
+    const [thread] = await bb.sdk.threads.list({ threadIds: [threadId], limit: 1 });
+    if (!thread || !output || thread.status !== "idle" || thread.hasPendingInteraction || thread.queuedWork !== "none" ||
+        thread.archivedAt !== null || (thread.latestAttentionAt ?? thread.createdAt) > at) {
+      throw new Error("Only the current idle reply can be corrected.");
+    }
+    changedDuringBackfill?.add(threadId);
+    await classify(threadId, output, at, { hash, at, correction: value ?? undefined });
+  }
+
+  return { all: () => read("awaiting"), waitingOthers: () => read("waitingOthers"), snapshot, prune, correct };
 }

@@ -131,8 +131,8 @@ export function entryFor(thread: NowThread, flow: NowFlow, now: number): NowEntr
   };
 }
 
-/** Today's Needs me: blocked on you, or an ask you haven't read yet. */
-const wantsYouAnyway = (entry: NowEntry) => entry.state === "blocked" || (entry.state === "yours" && entry.thread.isUnread);
+/** Today's Needs me: blocked on you, or an unanswered ask. */
+const wantsYouAnyway = (entry: NowEntry) => entry.state === "blocked" || entry.state === "yours";
 
 const dueWithin = (entry: NowEntry, ms: number, now: number) => entry.dueAt !== null && entry.dueAt - now <= ms;
 
@@ -271,7 +271,7 @@ export function sidebarNowThread(
     blocked:
       thread.hasPendingInteraction || thread.indicator === "waiting-for-input"
         ? "input"
-        : thread.status === "error" || thread.indicator === "unread-error"
+        : thread.status === "error" || thread.queuedWork === "failed" || thread.indicator === "unread-error"
           ? "failed"
           : null,
     isUnread: thread.isUnread,
@@ -288,7 +288,7 @@ export function serverNowThread(
   return {
     id: thread.id,
     busy: thread.status === "active" || thread.status === "starting" || thread.status === "stopping" || replyQueued(thread),
-    blocked: thread.hasPendingInteraction ? "input" : thread.status === "error" ? "failed" : null,
+    blocked: thread.hasPendingInteraction ? "input" : thread.status === "error" || thread.queuedWork === "failed" ? "failed" : null,
     isUnread: thread.latestAttentionAt !== null && (thread.lastReadAt === null || thread.latestAttentionAt > thread.lastReadAt),
     snoozed,
     attentionAt: thread.latestAttentionAt ?? thread.createdAt,

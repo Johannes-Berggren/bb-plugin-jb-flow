@@ -227,3 +227,9 @@ test("a release wait is explicit even without a configured watcher", () => {
     report({ blocked: "None.", next: "Nothing pending.", after: "### Progress\nSign in to preview   done" }),
   ]) assert.equal(classifyReply(text).blocker, undefined, text);
 });
+
+test("a required choice in Next is still an ask after the report says Done", () => {
+  assert.equal(handBack("**Done:** Compared formats.\n\n**Next:** Choose CSV or JSON so I can continue."), "asks");
+  assert.equal(handBack("**Done:** Compared formats.\n\n**Next:** I need your decision before I can continue."), "asks");
+  assert.equal(handBack("**Done:** Compared formats.\n\n**Next:** Reply **go** for both."), "ready");
+});

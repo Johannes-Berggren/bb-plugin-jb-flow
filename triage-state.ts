@@ -179,5 +179,5 @@ export function createTriageState(
     },
   };
 
-  return { forgetThreads, pruneThreadData, rpc };
+  return { forgetThreads, pruneThreadData, buildState, rpc };
 }
