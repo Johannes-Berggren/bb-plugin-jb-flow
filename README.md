@@ -738,6 +738,17 @@ A conductor is a permanent agent thread that looks after one workspace. Its work
   - `bb jb-flow now` lists Now in the Triage list's order (a row's subthreads right after it), with what's Moving
 - `bb jb-flow deck` prints one JSON snapshot with all of the above, for a Stream Deck or a status bar script. With **Now and Focus** on, it also has `now`: the count and the top thread. `focused.workspace` is the focused thread's workspace: its `id`, `name`, `color` name and the same color as `hex`, for a key that should wear it (null outside a workspace; `color` and `hex` are null when the workspace has none). `focused.panes` says where the focused pane sits in a split, `{"index": 2, "total": 5}` counting left to right, so a key can show "2/5" (null without a split).
 
+### Stream Deck integration
+
+Turn on **Settings → JB Flow → Stream Deck integration** to let a companion controller operate BB. It starts off. Install and configure the hardware driver separately. Turning the setting off tells a compatible controller to release the device.
+
+- Read `bb jb-flow deck --controller`, then long-poll with `--wait <version>`. When disabled, the response contains only `version` and `enabled: false`. The plain `deck` command is unchanged.
+- Use `control` only when present. It describes one visible, focused window. With no active window or conflicting foreground windows, the value is null. The workspace badge is `count` (null if Catch up is off). `catchUp` carries the page or overlay’s progress, mode, kept and new counts, and the available snooze presets. The current card takes precedence over a pane behind it.
+- Bind the displayed `control.token` and action at key-down. Cancel if either changes before release. Send `bb jb-flow deck --press <token> <action> [value]` only for an advertised action. A press is single use. Wait for fresh state before another press. If BB cannot confirm it, check the screen. Never retry automatically or fall back to typing.
+- `catch-up` opens or resumes the session. The card exposes `keep`, `done`, `reply`, `snooze`, `open`, `split` and `archive`. Require a deliberate hold for archive. `preset` takes the visible preset’s `when`. `undo`, `fresh`, `kept` and `back` follow the current view. A sent reply cannot be undone.
+- Use `focused.decision` for a single list. With `answer`, pass one number for a choice, comma-separated numbers for a selection, or `go` for all proposed steps. For selected steps pass the numbers alone. BB formats the reply. Leave grouped questions, permissions and bulk actions on screen.
+- `next` and `panes` use the workspace queue. `your-move` and `radar` open threads across workspaces. `focus`, `snooze`, `prs`, `pane-status`, `palette` and `dashboard` use the corresponding BB controls. Pane status opens the confirmation dialog.
+
 ## Install
 
 Install **JB Flow** from the bb plugin marketplace, or from source:

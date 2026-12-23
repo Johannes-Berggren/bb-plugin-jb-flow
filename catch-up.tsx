@@ -50,6 +50,7 @@ import {
   type Session,
   type Since,
 } from "./catch-up-model";
+import { useDeckSurface, type DeckHandlers } from "./deck-surface";
 import { ago } from "./palette-model";
 import { SNOOZE_PRESETS, formatWhen, parseWhen } from "./when";
 import { useSelectedWorkspace, useWorkspaces } from "./workspace-client";
@@ -328,7 +329,17 @@ function CatchUpDeck({
   const sdk = useSdk();
   const navigate = useBbNavigate();
   const actions = useSidebarThreadActions();
-  const workspacesOn = useSettings().values?.workspaces === true;
+  const settings = useSettings().values;
+  const workspacesOn = settings?.workspaces === true;
+  const controller = settings?.streamDeck === true;
+  const [editing, setEditing] = useState(false);
+  const [dismissed, setDismissed] = useState(false);
+  useEffect(() => {
+    if (!controller || variant !== "page") return;
+    const resume = () => setDismissed(false);
+    window.addEventListener(FOCUS_PAGE_EVENT, resume);
+    return () => window.removeEventListener(FOCUS_PAGE_EVENT, resume);
+  }, [controller, variant]);
   const [everywhere, setEverywhere] = useState(false);
   const { queue, threads, projects, include, scope, selected, workspaceName, ready } = useQueue(flow, everywhere);
   const now = useNow(30_000);
@@ -439,14 +450,14 @@ function CatchUpDeck({
     if (!item || !thread) return;
     act(sentHere ? "replied" : "done");
     say(`Marked “${short(title)}” read`, !sentHere);
-    actions.setRead(thread.id, true).catch(fail);
+    return actions.setRead(thread.id, true).catch((cause) => { fail(cause); return false; });
   };
   const keep = () => {
     if (!item || !thread) return;
     act("kept");
     say(`Kept “${short(title)}” unread`, false);
     // bb marks a thread read once you use its composer; keeping it means unread.
-    if (!thread.isUnread) actions.setRead(thread.id, false).catch(fail);
+    if (!thread.isUnread) return actions.setRead(thread.id, false).catch((cause) => { fail(cause); return false; });
   };
   const snooze = async (when: string) => {
     if (!thread) return;
@@ -456,14 +467,16 @@ function CatchUpDeck({
       until = parseWhen(when);
     } catch (cause) {
       say(errorText(cause), false, true);
-      return;
+      return false;
     }
     try {
       await rpc.call("snooze", { threadId, when, note: null, until });
     } catch (cause) {
       fail(cause);
-      return;
+      return false;
     }
+    // The user can move to a different card while the request is in flight.
+    if (!session || current(session)?.threadId !== threadId) return false;
     act("snoozed");
     say(`Snoozed “${short(title)}” until ${formatWhen(until)}`);
     actions.setRead(threadId, true).catch(() => undefined);
@@ -618,6 +631,46 @@ function CatchUpDeck({
   const position = active ? progress(active) : null;
   const projectName = (projectId: string) => projects.find((project) => project.id === projectId);
   const working = stillWorking(threads, flow, include);
+  const reviewKept = () => updateSession((current) => requeueKept(current, Date.now()));
+  const kept = controller && active ? summary(active).kept : 0;
+  const controls: DeckHandlers = {
+    back: () => {
+      if (editing) rootRef.current?.focus();
+      else if (mode !== "card") setMode("card");
+      else if (variant === "overlay") onClose?.();
+      else setDismissed(true);
+    },
+  };
+  const blocked = !ready || !active || mode === "help" || mode === "confirm-all" || !!item && !thread;
+  if (controller && !blocked && !editing) {
+    if (mode === "snooze") controls.preset = snooze;
+    else {
+      if (active.undo.length && !undoBlocked(active)) controls.undo = takeBack;
+      if (fresh.length) controls.fresh = pull;
+      if (!item && kept) controls.kept = reviewKept;
+      if (item && thread) {
+        controls.done = done;
+        controls.keep = keep;
+        controls.reply = () => setFocusComposer((count) => count + 1);
+        controls.snooze = () => setMode("snooze");
+        controls.archive = archive;
+        controls.open = () => open(false);
+        controls.split = () => open(true);
+      }
+    }
+  }
+  useDeckSurface(!controller || dismissed ? null : {
+    threadId: thread?.id ?? null, workspaceId: scope,
+    catchUp: {
+      variant, at: position?.at ?? 0, of: position?.of ?? 0, fresh: fresh.length, kept,
+      mode: blocked ? "blocked" : editing ? "editing" : mode === "snooze" ? "snooze" : item ? "card" : "end",
+      presets: mode === "snooze" ? presets : [],
+    },
+    handlers: controls,
+    isCurrent: () => rootRef.current !== null && (session === active || blocked),
+    canAnswer: !blocked && !editing && mode === "card" && !sentHere,
+    answered: () => setSentHere(true),
+  });
 
   return (
     <div
@@ -626,6 +679,8 @@ function CatchUpDeck({
       className="jf-catchup"
       data-variant={variant}
       onKeyDown={onKeyDown}
+      onFocusCapture={controller ? (event) => setEditing(inChat(event.target) && event.target.matches("input, textarea, [contenteditable=true]")) : undefined}
+      onBlurCapture={controller ? () => setEditing(false) : undefined}
       aria-label="Catch up"
     >
       <header className="jf-catchup-bar">
@@ -718,7 +773,7 @@ function CatchUpDeck({
             session={active}
             working={working}
             fresh={fresh.length}
-            onKept={() => updateSession((current) => requeueKept(current, Date.now()))}
+            onKept={reviewKept}
             onFresh={pull}
             onClose={variant === "overlay" ? onClose : undefined}
           />

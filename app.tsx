@@ -39,6 +39,7 @@ import { LiveActivityBanner } from "./live-activity";
 import { PALETTE_EVENT, Palette, usePaletteTrigger } from "./palette";
 import { TabSwitcherHost } from "./tab-switcher";
 import { CatchUpHomeEntry, CatchUpOverlay, CatchUpPage, useCatchUpBadge, useCatchUpTrigger } from "./catch-up";
+import { DeckClient } from "./deck-client";
 import { Dashboard } from "./dashboard";
 import { CATCH_UP_EVENT } from "./catch-up-model";
 import { flowState, useFlowState } from "./flow-state";
@@ -200,7 +201,21 @@ let catchUpEnabled = false;
 let focusCommand: { limit: number } | null = null;
 const SNOOZE_EVENT = "jb-flow:snooze";
 
+async function toggleFocus(threadId: string) {
+  if (!commandRpc || focusCommand === null) return false;
+  const focused = flowState?.focused ?? {};
+  const inFocus = focused[threadId] !== undefined;
+  if (!inFocus && Object.keys(focused).length >= focusCommand.limit) {
+    toast.error(`Focus is full (${Object.keys(focused).length} of ${focusCommand.limit}). Press f on a row in the sidebar to choose one to drop.`);
+    return false;
+  }
+  await commandRpc.call("focus_set", { threadId, focused: !inFocus });
+  toast.success(inFocus ? "Removed from Focus" : "Added to Focus");
+  return true;
+}
+
 function FocusReporter() {
+  const controller = useSettings().values?.streamDeck === true;
   const rpc = useRpc<typeof rpcContract>();
   commandRpc = rpc;
   const { threadId: routeThreadId } = useBbContext();
@@ -266,7 +281,7 @@ function FocusReporter() {
       window.clearInterval(heartbeat);
     };
   }, [rpc, clientId, threadId, paneIndex, paneTotal]);
-  return null;
+  return controller ? <DeckClient threadId={threadId} panes={paneIndex === null ? null : { index: paneIndex, total: paneTotal }} toggleFocus={toggleFocus} /> : null;
 }
 
 export default definePluginApp((app) => {
@@ -402,15 +417,7 @@ export default definePluginApp((app) => {
     defaultShortcut: { key: "f", alt: true, shift: true },
     isAvailable: (context) => focusCommand !== null && inThread(context),
     run: async ({ threadId }) => {
-      if (!threadId || focusCommand === null) return;
-      const focused = flowState?.focused ?? {};
-      const inFocus = focused[threadId] !== undefined;
-      if (!inFocus && Object.keys(focused).length >= focusCommand.limit) {
-        toast.error(`Focus is full (${Object.keys(focused).length} of ${focusCommand.limit}). Press f on a row in the sidebar to choose one to drop.`);
-        return;
-      }
-      await commandRpc?.call("focus_set", { threadId, focused: !inFocus });
-      toast.success(inFocus ? "Removed from Focus" : "Added to Focus");
+      if (threadId) await toggleFocus(threadId);
     },
   });
   app.commands.register({

@@ -5,6 +5,7 @@ import { z } from "zod";
 import type { createAwaiting } from "./awaiting";
 import type { Conductor } from "./conductor";
 import { AFTER_GREEN } from "./conductor-routing";
+import type { createDeckControl } from "./deck-control";
 import type { createDeck } from "./deck";
 import { needsAttention, type createFocus } from "./focus";
 import { replyQueued } from "./needs-me";
@@ -29,7 +30,7 @@ type NowQueue = ReturnType<typeof createNowQueue>;
 type Deck = ReturnType<typeof createDeck>;
 
 export type CliDeps = {
-  settings: { get(): Promise<{ nowQueue: boolean }> };
+  settings: { get(): Promise<{ nowQueue: boolean; streamDeck: boolean }> };
   workspaces: ReturnType<typeof createWorkspaceStorage>;
   snooze: Snoozes["snooze"];
   unsnooze: Snoozes["unsnooze"];
@@ -48,6 +49,7 @@ export type CliDeps = {
   focus: ReturnType<typeof createFocus>;
   waitForDeckChange: (version: number, timeoutMs: number) => Promise<void>;
   deckVersion: () => number;
+  deckPress: ReturnType<typeof createDeckControl>["press"];
   deckSnapshot: Deck["deckSnapshot"];
   decisionsFor: Deck["decisionsFor"];
   /** The conductor, or null while it's loading. */
@@ -79,6 +81,7 @@ export function registerCli(bb: BbPluginApi, deps: CliDeps) {
     focus,
     waitForDeckChange,
     deckVersion,
+    deckPress,
     deckSnapshot,
     decisionsFor,
     currentConductor,
@@ -139,7 +142,7 @@ export function registerCli(bb: BbPluginApi, deps: CliDeps) {
       { name: "snoozed", summary: "List snoozed threads", usage: "bb jb-flow snoozed [--json]" },
       { name: "wake-now", summary: "Run the due-snooze check immediately", usage: "bb jb-flow wake-now" },
       { name: "leftovers", summary: "Worktree checkouts bb no longer tracks (--clean removes the merged ones)", usage: "bb jb-flow leftovers [--refresh] [--json] [--clean]" },
-      { name: "deck", summary: "One JSON snapshot for the Stream Deck: focused thread, Needs me, Your move, PRs", usage: "bb jb-flow deck [--wait <version>]" },
+      { name: "deck", summary: "One JSON snapshot for the Stream Deck: focused thread, Needs me, Your move, PRs", usage: "bb jb-flow deck [--controller] [--wait <version>] | deck --press <token> <action> [value]" },
       { name: "pr-radar", summary: "Threads with a PR to fix or merge (--open: jump to the next one)", usage: "bb jb-flow pr-radar [--json] [--open]" },
       { name: "your-move", summary: "Threads waiting on a decision from you, oldest first", usage: "bb jb-flow your-move [--json] [--open]" },
       { name: "focus-clients", summary: "Debug: the BB windows reporting focus, most recently used first", usage: "bb jb-flow focus-clients" },
@@ -350,10 +353,20 @@ export function registerCli(bb: BbPluginApi, deps: CliDeps) {
             return { exitCode: 0, stdout: lines.length ? lines.join("\n") : "No leftover worktrees." };
           }
           case "deck": {
+            if (argv[1] === "--press") {
+              if (argv.length < 4 || argv.length > 5) throw new Error("Use deck --press <token> <action> [value]");
+              await deckPress(argv[2], argv[3], argv[4]);
+              return { exitCode: 0, stdout: "OK" };
+            }
             // --wait <version>: block (max 25s) until something changes, then answer.
             const waitIndex = argv.indexOf("--wait");
             if (waitIndex !== -1) await waitForDeckChange(Number(argv[waitIndex + 1]), 25_000);
             const version = deckVersion();
+            if (argv.includes("--controller")) {
+              const enabled = (await settings.get()).streamDeck;
+              const snapshot = enabled ? await deckSnapshot(true) : {};
+              return { exitCode: 0, stdout: JSON.stringify({ version, enabled, ...snapshot }) };
+            }
             return { exitCode: 0, stdout: JSON.stringify({ version, ...(await deckSnapshot()) }) };
           }
           case "pr-radar": {

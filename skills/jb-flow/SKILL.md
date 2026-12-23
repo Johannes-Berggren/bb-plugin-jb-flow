@@ -12,6 +12,15 @@ Open Settings → JB Flow. With interface polish on, use **Find a setting** or
 Skin to Glow and choose a palette in Settings → Appearance → Palette.
 For a compact dark editor look, choose the Carbon skin. Turning off polish restores BB’s standard settings form.
 
+## Stream Deck
+
+A separate companion controller can use **Stream Deck integration** (off by default).
+`bb jb-flow deck --controller [--wait <version>]` reports the active window and Catch up card.
+Disabled controllers should release the device. When `control` is null, wait for a single
+foreground BB window. Only on an explicit key press, use
+`bb jb-flow deck --press <token> <action> [value]` with the displayed token and an advertised
+action. Check BB after an unconfirmed press. Never replay it. Plain `bb jb-flow deck` stays read-only.
+
 ## Workspaces
 
 Requires BB 0.52 or later with Plugin SDK 0.6.132 or later. The workspace navigation provider can be
