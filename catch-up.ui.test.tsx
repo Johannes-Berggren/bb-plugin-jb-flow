@@ -6,6 +6,8 @@ import type { FlowState } from "./server";
 import type { WorkspaceState } from "./workspaces";
 import { selectWorkspace, setWorkspacesEnabled } from "./workspace-client";
 import { CATCH_UP_EVENT } from "./catch-up-model";
+import { DeckClient } from "./deck-client";
+import type { DeckView } from "./deck-control";
 import { forgetCatchUp } from "./catch-up";
 
 const NOW = Date.now();
@@ -104,8 +106,15 @@ async function mount(options: MountOptions = {}) {
       ? app.navPanels.find((item) => item.id === "catch-up")!
       : app.appOverlays.find((item) => item.id === "catch-up")!;
   const state = { ...baseState, ...options.state };
+  const Surface = registration.component as React.ComponentType<{ subPath: string }>;
+  const Overlay = app.appOverlays.find((item) => item.id === "catch-up")!.component as React.ComponentType;
+  const withController = () => <>
+    <DeckClient threadId="r" panes={null} toggleFocus={async () => true} />
+    {options.slot === "panel" && <Overlay />}
+    <Surface subPath="" />
+  </>;
   return renderSlot(
-    registration as never,
+    (options.settings?.streamDeck ? { component: withController } : registration) as never,
     { subPath: "" } as never,
     {
       settings: { catchUp: true, ...options.settings },
@@ -160,6 +169,76 @@ afterEach(() => {
 });
 
 describe("Catch up", () => {
+  it.each(["panel", "overlay"] as const)("controls the visible %s and never the pane behind it", async (variant) => {
+    vi.spyOn(document, "hasFocus").mockReturnValue(true);
+    let token = "";
+    let view: DeckView | null = null;
+    const current = () => view!;
+    let action = "";
+    const ack = vi.fn(() => ({ ok: true }));
+    const slot = await mount({
+      slot: variant,
+      settings: { streamDeck: true },
+      rpc: {
+        deck_report: (report: { client: string; revision: number; view: DeckView | null }) => {
+          token = report.client + "." + report.revision;
+          view = report.view;
+          return { ok: true };
+        },
+        deck_take: () => ({ action, value: action === "preset" ? "tomorrow" : "1" }),
+        deck_ack: ack,
+      },
+    });
+    async function trigger(name: string, expected = token) {
+      action = name;
+      const before = ack.mock.calls.length;
+      await slot.behavior.emitRealtime("jb-flow-deck", { token: expected, id: String(before) });
+      if (token !== expected && ack.mock.calls.length === before) return;
+      await waitFor(() => expect(ack.mock.calls.length).toBeGreaterThan(before));
+    }
+    if (variant === "overlay") {
+      await waitFor(() => expect(current()?.count).toBe(3));
+      expect(current().threadId).toBe("r");
+      await trigger("catch-up");
+    }
+    await waitFor(() => expect(current()?.threadId).toBe("a"));
+    expect(current().actions).not.toContain("answer");
+    expect(current().catchUp).toMatchObject({ at: 1, of: 3, mode: "card" });
+    const field = document.createElement("textarea");
+    deck().querySelector(".jf-catchup-chat")!.append(field);
+    act(() => field.focus());
+    await waitFor(() => expect(current().catchUp?.mode).toBe("editing"));
+    expect(current().actions).toEqual(["back"]);
+    await trigger("back");
+    await waitFor(() => expect(current().catchUp?.mode).toBe("card"));
+    field.remove();
+    const old = token;
+    await trigger("keep");
+    await waitFor(() => expect(current().threadId).toBe("c"));
+    expect(current().actions).toContain("answer");
+    await trigger("done", old);
+    expect(marks(slot, "threads.markRead")).toEqual([]);
+    await trigger("snooze");
+    await waitFor(() => expect(current().catchUp?.mode).toBe("snooze"));
+    expect(current().catchUp?.presets.map((p) => p.when)).toContain("tomorrow");
+    await trigger("preset");
+    await waitFor(() => expect(current().threadId).toBe("d"));
+    expect(marks(slot, "threads.markRead")).toEqual(["c"]);
+    await trigger("undo");
+    await waitFor(() => expect(current().threadId).toBe("c"));
+    await trigger("answer");
+    await waitFor(() => expect(current().actions).not.toContain("answer"));
+    expect(slot.rpcCalls.filter((call) => call.method === "thread_reply").map((call) => call.input)).toEqual([{ threadId: "c", text: "1" }]);
+    await trigger("done");
+    await waitFor(() => expect(current().threadId).toBe("d"));
+    expect(current().actions).not.toContain("undo");
+    await trigger("back");
+    await waitFor(() => expect(current().catchUp).toBeNull());
+    expect(!!document.querySelector(".jf-catchup")).toBe(variant === "panel");
+    await trigger("catch-up");
+    await waitFor(() => expect(current().threadId).toBe("d"));
+  });
+
   it("does nothing while the setting is off", async () => {
     await mount({ settings: { catchUp: false } });
     act(() => {

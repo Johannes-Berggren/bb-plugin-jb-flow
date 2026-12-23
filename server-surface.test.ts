@@ -114,6 +114,9 @@ describe("server surface", () => {
         "conductor_wake",
         "correct_reply",
         "decision_options",
+        "deck_ack",
+        "deck_report",
+        "deck_take",
         "digest_keep",
         "digest_list",
         "due_set",
@@ -604,6 +607,94 @@ describe("server handlers", () => {
         },
       ]
     `);
+  });
+
+  it("keeps device handoff opt-in and wakes a waiting controller on settings changes", async () => {
+    const { bb, harness } = host();
+    await plugin(bb);
+    const read = async (...args: string[]) => JSON.parse((await harness.runCli(["deck", "--controller", ...args])).stdout);
+    const off = await read();
+    expect(off).toEqual({ version: expect.any(Number), enabled: false });
+    expect((await harness.runCli(["deck", "--press", "a.1", "done"])).exitCode).toBe(1);
+    const waiting = read("--wait", String(off.version));
+    await harness.setSettings({ streamDeck: true });
+    expect(await waiting).toMatchObject({ enabled: true, control: null });
+    await harness.setSettings({ streamDeck: false });
+    expect(await read()).toEqual({ enabled: false, version: expect.any(Number) });
+    expect(JSON.parse((await harness.runCli(["deck"])).stdout)).not.toHaveProperty("enabled");
+  });
+
+  const visibleCard = {
+    threadId: "card", updatedAt: 45, workspaceId: "billing", count: 2, inFocus: false, panes: null,
+    actions: ["answer", "done", "keep", "snooze", "preset"],
+    catchUp: { variant: "overlay", mode: "card", at: 1, of: 2, kept: 0, fresh: 0, presets: [] },
+  };
+
+  it("targets the card, rejects stale views and delivers one acknowledged press only once", async () => {
+    const { bb, harness, send } = host({
+      settings: { streamDeck: true }, threads: [thread("card", { updatedAt: 45, queuedWork: "none" }), thread("pane")],
+      output: "Pick one or more options.\n1. CSV (recommended)\n2. JSON\n3. XLSX\nReply with one or more numbers, e.g. 1,3.",
+    });
+    await plugin(bb);
+    await harness.callRpc("focus_report", { clientId: "pane", windowFocused: true, threadId: "pane" });
+    const report = (client: string, revision: number, view: typeof visibleCard | null) =>
+      harness.callRpc("deck_report", { client, revision, view });
+    const snapshot = async () => JSON.parse((await harness.runCli(["deck", "--controller"])).stdout);
+    const press = (token: string, ...args: string[]) => harness.runCli(["deck", "--press", token, ...args]);
+    await report("tab", 2, visibleCard);
+    await report("tab", 1, null);
+    const { control, focused } = await snapshot();
+    expect(control).toMatchObject({ token: "tab.2", count: 2, catchUp: { at: 1, of: 2 } });
+    expect(focused).toMatchObject({ threadId: "card", options: [], decision: { mode: "multi" } });
+    expect(JSON.parse((await harness.runCli(["deck"])).stdout).focused.threadId).toBe("pane");
+    expect((await press("tab.1", "done")).exitCode).toBe(1);
+    expect((await press("tab.2", "archive")).exitCode).toBe(1);
+    expect((await press("tab.2", "preset", "fri")).exitCode).toBe(1);
+    expect((await press("tab.2", "answer", "5")).exitCode).toBe(1);
+    await report("another", 1, visibleCard);
+    expect((await snapshot()).control).toBeNull();
+    expect((await press("tab.2", "done")).exitCode).toBe(1);
+    await report("another", 2, null);
+    const result = press("tab.2", "answer", "3,1");
+    const signal = () => harness.realtimeSignals.find(({ channel }) => channel === "jb-flow-deck");
+    await vi.waitFor(() => expect(signal()).toBeDefined());
+    const request = signal()!.payload as { token: string; id: string };
+    expect(request).toEqual({ token: "tab.2", id: expect.any(String) });
+    expect((await press("tab.2", "keep")).exitCode).toBe(1);
+    expect(await harness.callRpc("deck_take", { ...request, token: "other" })).toBeNull();
+    expect(await harness.callRpc("deck_take", request)).toEqual({ action: "answer", value: "1,3" });
+    expect(await harness.callRpc("deck_take", request)).toBeNull();
+    await harness.callRpc("deck_ack", { ...request, ok: true });
+    expect((await result).exitCode).toBe(0);
+    expect((await press("tab.2", "answer", "1")).exitCode).toBe(1);
+    expect(send).not.toHaveBeenCalled();
+  });
+
+  it("checks the actual reply and cancels in-flight keys on disable", async () => {
+    const { bb, harness, threads } = host({
+      settings: { streamDeck: true }, threads: [thread("card", { updatedAt: 45, queuedWork: "none" })],
+      output: "Next steps\n1. Inspect\n2. Test\nReply go for all, or go 1,2.",
+    });
+    await plugin(bb);
+    const report = (revision: number) => harness.callRpc("deck_report", { client: "tab", revision, view: visibleCard });
+    await report(1);
+    const run = (revision: number, action: string, ...args: string[]) =>
+      harness.runCli(["deck", "--press", "tab." + revision, action, ...args]);
+    const result = run(1, "answer", "2");
+    const signal = () => harness.realtimeSignals.filter(({ channel }) => channel === "jb-flow-deck");
+    await vi.waitFor(() => expect(signal()).toHaveLength(1));
+    const request = signal()[0].payload as { token: string; id: string };
+    expect(await harness.callRpc("deck_take", request)).toEqual({ action: "answer", value: "go 2" });
+    await harness.callRpc("deck_ack", { ...request, ok: false });
+    expect((await result).exitCode).toBe(1);
+    await report(2);
+    threads.get("card")!.updatedAt++;
+    expect((await run(2, "answer", "go")).exitCode).toBe(1);
+    const pending = run(2, "done");
+    await vi.waitFor(() => expect(signal()).toHaveLength(2));
+    await harness.setSettings({ streamDeck: false });
+    expect((await pending).exitCode).toBe(1);
+    expect(await harness.callRpc("deck_take", signal()[1].payload)).toBeNull();
   });
 
   it("the deck snapshot names the focused thread's workspace and its color", async () => {

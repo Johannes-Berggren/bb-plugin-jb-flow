@@ -17,6 +17,7 @@ import { registerCli } from "./cli";
 import { createConductor } from "./conductor";
 import { createConductorStore } from "./conductor-store";
 import { createConductorWiring } from "./conductor-wiring";
+import { createDeckControl } from "./deck-control";
 import { createDeck } from "./deck";
 import { createFocus } from "./focus";
 import { createLeftovers } from "./leftovers";
@@ -132,6 +133,17 @@ export default async function plugin(bb: BbPluginApi) {
   });
   const { currentNow, nextThread, yourMove } = nowAndNext;
 
+  const control = createDeckControl(bb, initial.streamDeck, bumpDeck, async (action, view) => {
+    if (action === "next") return nextThread(view.threadId, null, { workspaceId: view.workspaceId });
+    if (action === "your-move") {
+      const { items } = await yourMove({ withAsk: false });
+      return (items.find((item) => item.threadId !== view.threadId) ?? items[0])?.threadId ?? null;
+    }
+    const { broken, ready } = await prRadar();
+    const queue = [...broken, ...ready];
+    return (queue.find((item) => item.threadId !== view.threadId) ?? queue[0])?.threadId ?? null;
+  });
+
   const repo = createRepoCommands(bb, changed, localConfig.repoCommands);
   const leftovers = createLeftovers(bb);
 
@@ -155,6 +167,7 @@ export default async function plugin(bb: BbPluginApi) {
   // --- RPC ------------------------------------------------------------------
 
   bb.rpc.register(rpcContract, {
+    ...control.rpc,
     ...snoozes.rpc,
     ...staleDigest.rpc,
     ...wakeups.rpc,
@@ -232,6 +245,7 @@ export default async function plugin(bb: BbPluginApi) {
   // configure() must answer synchronously, so keep the settings it reads at hand.
   let agentSettings = await settings.get();
   settings.onChange((next) => {
+    control.configure(next.streamDeck);
     agentSettings = next;
   });
   registerDueTool(bb, nowStore);
@@ -280,7 +294,7 @@ export default async function plugin(bb: BbPluginApi) {
 
   // --- CLI ------------------------------------------------------------------
 
-  const { decisionsFor, deckSnapshot } = createDeck(bb, { settings, listThreadsCached, awaiting, prRadar, focus, findSnoozedSection, currentNow, workspaces });
+  const { decisionsFor, deckSnapshot } = createDeck({ control, settings, listThreadsCached, awaiting, prRadar, focus, findSnoozedSection, currentNow, workspaces });
 
   registerCli(bb, {
     settings,
@@ -302,6 +316,7 @@ export default async function plugin(bb: BbPluginApi) {
     focus,
     waitForDeckChange,
     deckVersion,
+    deckPress: control.press,
     deckSnapshot,
     decisionsFor,
     currentConductor: conductorWiring.current,

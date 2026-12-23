@@ -65,6 +65,12 @@ export const flowSettings = {
     description: "Review unread threads one at a time. Open Catch up with ⌥⇧C or from the home page.",
     default: true,
   },
+  streamDeck: {
+    type: "boolean",
+    label: "Stream Deck integration",
+    description: "Allow a companion controller to operate the active BB window, including Catch up and numbered replies. Turn off to release the device.",
+    default: false,
+  },
   nowQueue: {
     type: "boolean",
     label: "Now and Focus",

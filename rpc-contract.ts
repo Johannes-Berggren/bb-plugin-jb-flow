@@ -6,6 +6,7 @@ import { BLOCKER_KINDS } from "./needs-me";
 import { workspaceSchema, workspaceStateSchema } from "./workspaces";
 import { threadStatusSchema } from "./thread-status";
 import { leftoverSchema } from "./leftovers";
+import { deckContract } from "./deck-control";
 import { focusReportSchema } from "./focus";
 import { prStatusSchema } from "./prs";
 import { unreleasedSchema } from "./unreleased";
@@ -141,6 +142,7 @@ const conductorFeedSchema = z.object({
 export type ConductorFeed = z.infer<typeof conductorFeedSchema>;
 
 export const rpcContract = defineRpcContract({
+  ...deckContract,
   conductor_list: {
     input: z.null(),
     output: z.object({ enabled: z.boolean(), conductors: z.array(conductorStatusSchema) }),
