@@ -404,6 +404,7 @@ function CatchUpDeck({
   // A new card starts clean; a snooze sheet belonged to the last one.
   const itemKey = active ? `${active.index}:${item?.threadId ?? ""}` : "";
   const [focusComposer, setFocusComposer] = useState(0);
+  const composerVisited = useRef(false);
   // Sending from the card's composer starts the thread: Done then counts it as replied.
   const [sentHere, setSentHere] = useState(false);
   const busyAtDeal = useRef(false);
@@ -412,6 +413,8 @@ function CatchUpDeck({
     busyAtDeal.current = threadBusy;
     setSentHere(false);
     setFocusComposer(0);
+    composerVisited.current = false;
+    setEditing(false);
     if (modeRef.current === "snooze") setMode("card");
     // Only a new card resets this; threadBusy is read as of that moment.
   }, [itemKey, setMode]);
@@ -559,6 +562,7 @@ function CatchUpDeck({
 
   const onKeyDown = (event: ReactKeyboardEvent<HTMLDivElement>) => {
     if (event.nativeEvent.isComposing) return;
+    if (controller && event.key === "Tab") composerVisited.current = true;
     const target = event.target as HTMLElement;
     if (event.key === "Escape") {
       if (inChat(target)) {
@@ -679,7 +683,19 @@ function CatchUpDeck({
       className="jf-catchup"
       data-variant={variant}
       onKeyDown={onKeyDown}
-      onFocusCapture={controller ? (event) => setEditing(inChat(event.target) && event.target.matches("input, textarea, [contenteditable=true]")) : undefined}
+      onPointerDownCapture={controller ? (event) => {
+        if (inChat(event.target as Element)) composerVisited.current = true;
+      } : undefined}
+      onFocusCapture={controller ? ({ target, relatedTarget }) => {
+        if (!inChat(target) || !target.matches("input, textarea, [contenteditable=true]")) return;
+        // ThreadChat auto-focuses its empty editor on mount. Keep the card's
+        // shortcuts and controller keys until Reply, Tab or a pointer enters it.
+        const automatic = !composerVisited.current && !focusComposer && (!relatedTarget || relatedTarget === rootRef.current)
+          && target.matches("[contenteditable=true][role=textbox]") && !target.textContent;
+        composerVisited.current = true;
+        if (automatic) rootRef.current?.focus({ preventScroll: true });
+        else setEditing(true);
+      } : undefined}
       onBlurCapture={controller ? () => setEditing(false) : undefined}
       aria-label="Catch up"
     >
