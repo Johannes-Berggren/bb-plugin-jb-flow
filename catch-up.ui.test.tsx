@@ -146,6 +146,16 @@ const deck = () => document.querySelector<HTMLElement>(".jf-catchup")!;
 const press = (key: string, init: Record<string, unknown> = {}) => fireEvent.keyDown(deck(), { key, ...init });
 const title = () => document.querySelector(".jf-catchup-title")?.textContent;
 
+function addEditor(text = "") {
+  const field = document.createElement("div");
+  field.setAttribute("contenteditable", "true");
+  field.setAttribute("role", "textbox");
+  field.tabIndex = 0;
+  field.textContent = text;
+  deck().querySelector(".jf-catchup-chat")!.append(field);
+  return field;
+}
+
 async function openDeck() {
   act(() => {
     window.dispatchEvent(new CustomEvent(CATCH_UP_EVENT));
@@ -204,8 +214,15 @@ describe("Catch up", () => {
     await waitFor(() => expect(current()?.threadId).toBe("a"));
     expect(current().actions).not.toContain("answer");
     expect(current().catchUp).toMatchObject({ at: 1, of: 3, mode: "card" });
-    const field = document.createElement("textarea");
-    deck().querySelector(".jf-catchup-chat")!.append(field);
+    // The embedded BB composer focuses itself a frame after mounting.
+    const field = addEditor();
+    act(() => deck().focus());
+    act(() => field.focus());
+    expect(document.activeElement).toBe(deck());
+    expect(current().catchUp?.mode).toBe("card");
+    expect(current().actions).toContain("done");
+    await trigger("reply");
+    expect(within(deck()).getByTestId("bb-thread-chat").getAttribute("data-focus-request")).toBe("1");
     act(() => field.focus());
     await waitFor(() => expect(current().catchUp?.mode).toBe("editing"));
     expect(current().actions).toEqual(["back"]);
@@ -215,6 +232,9 @@ describe("Catch up", () => {
     const old = token;
     await trigger("keep");
     await waitFor(() => expect(current().threadId).toBe("c"));
+    const next = addEditor();
+    act(() => next.focus());
+    expect(document.activeElement).toBe(deck());
     expect(current().actions).toContain("answer");
     await trigger("done", old);
     expect(marks(slot, "threads.markRead")).toEqual([]);
@@ -224,6 +244,15 @@ describe("Catch up", () => {
     await trigger("preset");
     await waitFor(() => expect(current().threadId).toBe("d"));
     expect(marks(slot, "threads.markRead")).toEqual(["c"]);
+    const last = addEditor();
+    act(() => deck().focus());
+    if (variant === "panel") fireEvent.pointerDown(last);
+    else press("Tab");
+    act(() => last.focus());
+    await waitFor(() => expect(current().catchUp?.mode).toBe("editing"));
+    expect(document.activeElement).toBe(last);
+    await trigger("back");
+    await waitFor(() => expect(current().catchUp?.mode).toBe("card"));
     await trigger("undo");
     await waitFor(() => expect(current().threadId).toBe("c"));
     await trigger("answer");
@@ -237,6 +266,19 @@ describe("Catch up", () => {
     expect(!!document.querySelector(".jf-catchup")).toBe(variant === "panel");
     await trigger("catch-up");
     await waitFor(() => expect(current().threadId).toBe("d"));
+  });
+
+  it.each([
+    { streamDeck: true, text: "Unsent draft" },
+    { streamDeck: false, text: "" },
+  ])("preserves editor focus with a draft or the controller off ($streamDeck)", async ({ streamDeck, text }) => {
+    await mount({ settings: { streamDeck } });
+    await openDeck();
+    const field = addEditor(text);
+    act(() => deck().focus());
+    act(() => field.focus());
+    expect(document.activeElement).toBe(field);
+    expect(field.textContent).toBe(text);
   });
 
   it("does nothing while the setting is off", async () => {
