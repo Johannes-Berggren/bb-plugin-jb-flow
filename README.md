@@ -252,8 +252,9 @@ Settings → Keyboard), from ⌘K, or from the *Catch up* card above Your move o
   move under you.
 - **One continuous queue.** A thread that turns up while you work joins at the end on
   its own, and so does one you answered once its agent has finished. The count grows
-  (*3 of 7* becomes *3 of 8*) and the card on screen stays. The end screen shows only
-  when nothing is left, and says how many threads are still working and will come up.
+  (*3 of 7* becomes *3 of 8*) and the card on screen stays. **You're all caught up**
+  shows only when nothing is left; while threads are still working it says **Caught up
+  for now** and how many will come up.
 - **Each card** starts with a short summary: the thread's status, project and age,
   what happened since you last read it (turns, prompts from you, automated prompts
   such as CI results and snooze reminders, PRs merged since) and its open PRs, with

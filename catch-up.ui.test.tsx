@@ -432,7 +432,9 @@ describe("Catch up", () => {
     await waitFor(() => expect(marks(slot, "threads.markRead").sort()).toEqual(["c", "d"]));
     expect(title()).toBe("Fix billing export");
     press("ArrowRight");
-    await waitFor(() => expect(deck().textContent).toContain("You're all caught up"));
+    // One thread is still working, so this isn't the end of it yet.
+    await waitFor(() => expect(deck().textContent).toContain("Caught up for now"));
+    expect(deck().textContent).not.toContain("You're all caught up");
     expect(deck().textContent).toContain("3 read");
     expect(deck().textContent).toContain("1 thread still working");
   });
@@ -461,13 +463,21 @@ describe("Catch up", () => {
     setThreads([{ ...mail, status: "active", isUnread: false }]);
     await waitFor(() => expect(deck().textContent).toContain("Sent."));
     press("ArrowRight");
-    await waitFor(() => expect(deck().textContent).toContain("You're all caught up"));
+    await waitFor(() => expect(deck().textContent).toContain("Caught up for now"));
     expect(deck().textContent).toContain("1 replied");
     expect(deck().textContent).toContain("1 thread still working; it shows up here when it finishes.");
-    setThreads([{ ...mail, status: "idle", isUnread: true, latestAttentionAt: Date.now() + 1_000, updatedAt: Date.now() + 1_000 }]);
+    const finished = Date.now() + 1_000;
+    setThreads([{ ...mail, status: "idle", isUnread: true, latestAttentionAt: finished, updatedAt: finished }]);
     await waitFor(() => expect(title()).toBe("Mail templates"));
     expect(deck().textContent).toContain("2 of 2");
-    expect(deck().textContent).not.toContain("You're all caught up");
+    expect(deck().textContent).not.toContain("Caught up for now");
+    // You read the answer and press Done: nothing is working now, so it really is the end.
+    vi.spyOn(Date, "now").mockReturnValue(finished + 5_000);
+    press("ArrowRight");
+    await waitFor(() => expect(deck().textContent).toContain("You're all caught up"));
+    expect(deck().textContent).toContain("1 read");
+    expect(deck().textContent).not.toContain("still working");
+    expect(deck().textContent).not.toContain("of 3");
   });
 
   it("starts an empty deck as soon as something is unread", async () => {

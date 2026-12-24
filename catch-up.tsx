@@ -1056,7 +1056,7 @@ function EndScreen({
   return (
     <div className="jf-catchup-end">
       <Icon name="Check" className="jf-catchup-end-icon" />
-      <p className="jf-catchup-end-title">You're all caught up</p>
+      <p className="jf-catchup-end-title">{working > 0 ? "Caught up for now" : "You're all caught up"}</p>
       {parts.length > 0 ? <p className="jf-catchup-end-detail">{parts.map(([label, count]) => `${count} ${label}`).join(" · ")}</p> : null}
       {working > 0 ? <p className="jf-catchup-end-detail">{workingLine(working)}</p> : null}
       <div className="jf-catchup-end-actions">
