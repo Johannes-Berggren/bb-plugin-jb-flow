@@ -249,7 +249,11 @@ Settings → Keyboard), from ⌘K, or from the *Catch up* card above Your move o
 - **Order.** Threads that need you come first: a prompt or permission, a failure,
   then an agent that handed the next step to you. Then PRs to act on, then other
   updates, each group oldest first. The order is fixed when you start, so cards never
-  move under you. New arrivals wait behind an *N new* pill (or `n`).
+  move under you.
+- **One continuous queue.** A thread that turns up while you work joins at the end on
+  its own, and so does one you answered once its agent has finished. The count grows
+  (*3 of 7* becomes *3 of 8*) and the card on screen stays. The end screen shows only
+  when nothing is left, and says how many threads are still working and will come up.
 - **Each card** starts with a short summary: the thread's status, project and age,
   what happened since you last read it (turns, prompts from you, automated prompts
   such as CI results and snooze reminders, PRs merged since) and its open PRs, with
@@ -272,15 +276,20 @@ Settings → Keyboard), from ⌘K, or from the *Catch up* card above Your move o
 
   Snooze also marks the thread read. Keep unread puts back a thread you wrote in.
 - **Touch.** Swipe a card's summary right for Done and left to keep it unread; a long
-  press opens Snooze. On small screens the overlay is a bottom sheet.
+  press opens Snooze.
+- **Phones.** The thread runs edge to edge, with Keep, Snooze, Archive and Done as one
+  row of thumb-sized buttons under it. Tap the title to open the thread; reply in its
+  composer. The undo line shows above the buttons, so Done stays where your thumb is.
+  The overlay is a bottom sheet.
 - **Undo** reverses the last actions in order: read, snooze and Mark all read are
   reverted, and an archive waits 8 seconds before it happens (bb removes an archived
   thread's worktree), so undoing it in time changes nothing. A sent message can't be
   undone.
 - **Mark all read** clears the remaining updates and PR cards in one step; threads
   that need you stay in the deck.
-- **The end** shows what you did, offers the threads you kept unread again, and picks
-  up new arrivals. Reopen within 15 minutes and the deck carries on where you left off.
+- **The end** shows what you did, how many threads are still working, and offers the
+  threads you kept unread again. If a thread turns up while it's showing, its card
+  takes the screen. Reopen within 15 minutes and the deck carries on where you left off.
 
 With the setting off, the command, palette entry, home-page line and badge are gone and
 the page says it's off. bb's own navigation rail still lists the page, because a
@@ -743,9 +752,9 @@ A conductor is a permanent agent thread that looks after one workspace. Its work
 Turn on **Settings → JB Flow → Stream Deck integration** to let a companion controller operate BB. It starts off. Install and configure the hardware driver separately. Turning the setting off tells a compatible controller to release the device.
 
 - Read `bb jb-flow deck --controller`, then long-poll with `--wait <version>`. When disabled, the response contains only `version` and `enabled: false`. The plain `deck` command is unchanged.
-- Use `control` only when present. It describes one visible, focused window. With no active window or conflicting foreground windows, the value is null. The workspace badge is `count` (null if Catch up is off). `catchUp` carries the page or overlay’s progress, mode, kept and new counts, and the available snooze presets. The current card takes precedence over a pane behind it.
+- Use `control` only when present. It describes one visible, focused window. With no active window or conflicting foreground windows, the value is null. The workspace badge is `count` (null if Catch up is off). `catchUp` carries the page or overlay’s progress, mode, kept count and the available snooze presets (`fresh` is always 0: new threads join the deck on their own). The current card takes precedence over a pane behind it.
 - Bind the displayed `control.token` and action at key-down. Cancel if either changes before release. Send `bb jb-flow deck --press <token> <action> [value]` only for an advertised action. A press is single use. Wait for fresh state before another press. If BB cannot confirm it, check the screen. Never retry automatically or fall back to typing.
-- `catch-up` opens or resumes the session. The card exposes `keep`, `done`, `reply`, `snooze`, `open`, `split` and `archive`. Require a deliberate hold for archive. `preset` takes the visible preset’s `when`. `undo`, `fresh`, `kept` and `back` follow the current view. A sent reply cannot be undone.
+- `catch-up` opens or resumes the session. The card exposes `keep`, `done`, `reply`, `snooze`, `open`, `split` and `archive`. Require a deliberate hold for archive. `preset` takes the visible preset’s `when`. `undo`, `kept` and `back` follow the current view. A sent reply cannot be undone.
 - Use `focused.decision` for a single list. With `answer`, pass one number for a choice, comma-separated numbers for a selection, or `go` for all proposed steps. For selected steps pass the numbers alone. BB formats the reply. Leave grouped questions, permissions and bulk actions on screen.
 - `next` and `panes` use the workspace queue. `your-move` and `radar` open threads across workspaces. `focus`, `snooze`, `prs`, `pane-status`, `palette` and `dashboard` use the corresponding BB controls. Pane status opens the confirmation dialog.
 

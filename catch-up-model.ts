@@ -83,15 +83,21 @@ export function buildQueue<T extends CatchUpThread>(
     );
 }
 
-/** Unread threads still working: they join the deck when they finish. */
+/**
+ * Threads still working that join the deck when they finish: unread ones, and
+ * ones handled in `session` that are running again (a reply restarts the agent).
+ */
 export function stillWorking<T extends CatchUpThread>(
   threads: readonly T[],
   flow: CatchUpFlow | null,
   include: (thread: T) => boolean = () => true,
+  session: Session | null = null,
 ): number {
+  const handled = new Set<string>();
+  for (const entry of session?.items ?? []) if (entry.outcome !== null && entry.outcome !== "archived") handled.add(entry.threadId);
   return threads.filter(
     (thread) =>
-      thread.isUnread &&
+      (thread.isUnread || handled.has(thread.id)) &&
       !thread.isArchived &&
       !thread.isHidden &&
       !snoozed(thread, flow) &&
@@ -116,7 +122,8 @@ export function badgeFor(queue: readonly Queued<unknown>[]): CatchUpBadge | null
 
 // --- the session -------------------------------------------------------------------
 // A snapshot of the queue when you start, so cards never reorder under you. New
-// arrivals wait behind a "N new" pill; threads read elsewhere are skipped.
+// arrivals join at the end, so the deck runs until nothing is left; threads read
+// elsewhere are skipped.
 
 export type Outcome = "done" | "kept" | "replied" | "snoozed" | "archived" | "opened" | "elsewhere";
 export type CatchUpItem = {
@@ -259,7 +266,7 @@ export function freshIds(session: Session, queue: readonly Queued<CatchUpThread>
     .map(({ thread }) => thread.id);
 }
 
-/** Deal the new arrivals at the end, in queue order. */
+/** Deal the new arrivals at the end, in queue order; from the end screen, the first one takes the screen. */
 export function pullFresh(session: Session, queue: readonly Queued<CatchUpThread>[], now: number): Session {
   const ids = new Set(freshIds(session, queue));
   if (ids.size === 0) return session;

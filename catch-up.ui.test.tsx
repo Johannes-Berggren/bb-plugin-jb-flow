@@ -10,6 +10,34 @@ import { DeckClient } from "./deck-client";
 import type { DeckView } from "./deck-control";
 import { forgetCatchUp } from "./catch-up";
 
+// The harness serves one fixed thread list. `setThreads` swaps it while a deck is
+// mounted, as bb does when a thread finishes or is read somewhere else.
+const live = vi.hoisted(() => ({ threads: null as unknown[] | null, listeners: new Set<() => void>() }));
+vi.mock(import("@get-bb/plugin-sdk/app"), async (importOriginal) => {
+  const sdk = await importOriginal();
+  const { useMemo, useSyncExternalStore } = await import("react");
+  const subscribe = (listener: () => void) => {
+    live.listeners.add(listener);
+    return () => {
+      live.listeners.delete(listener);
+    };
+  };
+  return {
+    ...sdk,
+    experimental_useSidebarThreads: () => {
+      const base = sdk.experimental_useSidebarThreads();
+      const threads = useSyncExternalStore(subscribe, () => live.threads);
+      return useMemo(() => (threads === null ? base : { ...base, threads: threads as typeof base.threads }), [base, threads]);
+    },
+  };
+});
+function setThreads(next: PluginSidebarThread[] | null) {
+  act(() => {
+    live.threads = next;
+    for (const listener of live.listeners) listener();
+  });
+}
+
 const NOW = Date.now();
 
 const baseState: FlowState = {
@@ -172,6 +200,7 @@ beforeEach(() => {
 });
 afterEach(() => {
   cleanup();
+  live.threads = null;
   selectWorkspace(null);
   setWorkspacesEnabled(false);
   sessionStorage.clear();
@@ -406,6 +435,51 @@ describe("Catch up", () => {
     await waitFor(() => expect(deck().textContent).toContain("You're all caught up"));
     expect(deck().textContent).toContain("3 read");
     expect(deck().textContent).toContain("1 thread still working");
+  });
+
+  it("is one continuous queue: arrivals join at the end on their own", async () => {
+    await mount();
+    await openDeck();
+    expect(deck().textContent).toContain("1 of 3");
+    // The worker finishes while you read the first card.
+    setThreads(threads.map((item) => (item.id === "b" ? { ...item, status: "idle", latestAttentionAt: NOW } : item)));
+    await waitFor(() => expect(deck().textContent).toContain("1 of 4"));
+    expect(title()).toBe("Fix billing export");
+    expect(within(deck()).queryByRole("button", { name: /new$/ })).toBeNull();
+    for (const expected of ["Mail templates", "Release notes", "Deploy the worker"]) {
+      press("ArrowRight");
+      await waitFor(() => expect(title()).toBe(expected));
+    }
+    expect(deck().textContent).toContain("4 of 4");
+  });
+
+  it("brings back a thread you answered when its agent finishes, not the end screen", async () => {
+    const mail = thread("c", "Mail templates", { latestAttentionAt: NOW - 40_000 });
+    await mount({ threads: [mail] });
+    await openDeck();
+    // Sending from the card starts the agent, and bb marks the thread read.
+    setThreads([{ ...mail, status: "active", isUnread: false }]);
+    await waitFor(() => expect(deck().textContent).toContain("Sent."));
+    press("ArrowRight");
+    await waitFor(() => expect(deck().textContent).toContain("You're all caught up"));
+    expect(deck().textContent).toContain("1 replied");
+    expect(deck().textContent).toContain("1 thread still working; it shows up here when it finishes.");
+    setThreads([{ ...mail, status: "idle", isUnread: true, latestAttentionAt: Date.now() + 1_000, updatedAt: Date.now() + 1_000 }]);
+    await waitFor(() => expect(title()).toBe("Mail templates"));
+    expect(deck().textContent).toContain("2 of 2");
+    expect(deck().textContent).not.toContain("You're all caught up");
+  });
+
+  it("starts an empty deck as soon as something is unread", async () => {
+    const read = thread("r", "Already read", { isUnread: false });
+    await mount({ threads: [read] });
+    act(() => {
+      window.dispatchEvent(new CustomEvent(CATCH_UP_EVENT));
+    });
+    await waitFor(() => expect(deck().textContent).toContain("Nothing unread"));
+    setThreads([{ ...read, isUnread: true, latestAttentionAt: Date.now() }]);
+    await waitFor(() => expect(title()).toBe("Already read"));
+    expect(deck().textContent).toContain("1 of 1");
   });
 
   it("covers the selected workspace, with a chip for all of them", async () => {

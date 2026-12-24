@@ -253,3 +253,22 @@
     margin-inline: -8px;
   }
 }
+/* Catch up on a phone: the thread runs edge to edge (see catch-up.css), so the
+   page gives up its margins and the roomy spacing above. */
+@media (max-width: 640px) {
+  .jb-flow-shell.jf-quiet .jf-catchup-page {
+    padding: 4px 0 6px;
+  }
+  .jb-flow-shell.jf-quiet .jf-catchup[data-variant="page"] .jf-catchup-bar {
+    padding-bottom: 6px;
+  }
+  .jb-flow-shell.jf-quiet .jf-catchup[data-variant="page"] .jf-catchup-stage {
+    padding-block: 0;
+  }
+  .jb-flow-shell.jf-quiet .jf-catchup[data-variant="page"] .jf-catchup-summary {
+    padding: 8px 12px;
+  }
+  .jb-flow-shell.jf-quiet .jf-catchup[data-variant="page"] .jf-catchup-actions {
+    padding-top: 8px;
+  }
+}
