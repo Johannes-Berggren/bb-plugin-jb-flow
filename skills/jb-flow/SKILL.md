@@ -120,7 +120,9 @@ above *Your move* on the home page. Threads that need the user come first. Each 
 shows what happened since the user last read the thread, then the thread itself with
 its composer, so they can read and answer in place. `→` marks read, `←` keeps it
 unread, `r` writes in the thread, and `s`, `e`, `o` and `z` snooze, archive, open and
-undo.
+undo. It is one continuous queue: a thread that finishes while the user works (one they
+just answered, for example) joins at the end on its own, and the end screen shows only
+when nothing is left. On a phone the same actions are a row of buttons under the thread.
 
 When a user asks "what did I miss?" or wants to clear unread threads, point them here.
 Hand-backs that end with a status report (Goal/Done/Next/Blocked plus Next steps) read

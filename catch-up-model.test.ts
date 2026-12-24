@@ -105,6 +105,18 @@ test("stillWorking counts unread threads that will join when they finish", () =>
   assert.equal(stillWorking([thread("a", { status: "active" }), thread("b"), thread("c", { status: "active", hasPendingInteraction: true })], flow()), 1);
 });
 
+test("stillWorking counts threads you handled here that are running again", () => {
+  let session = startSession(buildQueue([thread("a"), thread("b"), thread("c"), thread("d")], flow()), null, NOW);
+  session = record(session, "replied", NOW + 1);
+  session = record(session, "done", NOW + 2);
+  session = record(session, "archived", NOW + 3);
+  const running = (id: string) => thread(id, { status: "active", isUnread: false });
+  const live = [running("a"), running("b"), running("c"), running("d"), running("other")];
+  assert.equal(stillWorking(live, flow()), 0, "read and running: not on its own");
+  assert.equal(stillWorking(live, flow(), () => true, session), 2, "replied and done come back; archived, pending and unknown don't");
+  assert.equal(stillWorking(live, flow({ snoozes: { a: {} as never } }), () => true, session), 1, "a snoozed one stays away");
+});
+
 test("badgeFor: count, tone and label", () => {
   assert.equal(badgeFor([]), null);
   const updates = buildQueue([thread("a"), thread("b")], flow());
@@ -181,6 +193,21 @@ test("freshIds and pullFresh deal new arrivals at the end without reordering", (
   assert.deepEqual(session.items.map((entry) => entry.threadId), ["a", "b", "n", "a"]);
   assert.equal(current(session)?.threadId, "b", "still on the card you were on");
   assert.deepEqual(freshIds(session, later), []);
+});
+
+test("pullFresh at the end of the deck puts the first arrival on screen, and undo still works", () => {
+  let session = deal(["a"]);
+  session = record(session, "done", NOW + 10);
+  assert.equal(current(session), null, "the end");
+  const later = buildQueue([thread("a", { isUnread: false }), thread("n", { latestAttentionAt: NOW + 20 })], flow());
+  session = pullFresh(session, later, NOW + 30);
+  assert.equal(current(session)?.threadId, "n");
+  assert.deepEqual(progress(session), { at: 2, of: 2, handled: 1 });
+  const back = undo(session, NOW + 40);
+  assert.equal(current(back!.session)?.threadId, "a", "undo returns to the card before the arrival");
+  assert.deepEqual(back!.session.items.map((entry) => entry.outcome), [null, null]);
+  const empty = pullFresh(startSession([], null, NOW), later, NOW + 30);
+  assert.equal(current(empty)?.threadId, "n", "an empty deck starts with what turns up");
 });
 
 test("kept cards come back with requeueKept, not as new", () => {

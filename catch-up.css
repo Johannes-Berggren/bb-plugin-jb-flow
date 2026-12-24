@@ -90,7 +90,6 @@
 .jf-catchup-tool,
 .jf-catchup-icon,
 .jf-catchup-chip,
-.jf-catchup-pill,
 .jf-catchup-action,
 .jf-catchup-primary {
   display: inline-flex;
@@ -134,12 +133,8 @@
   border-style: solid;
   color: var(--jf-text);
 }
-.jf-catchup-pill {
-  height: 24px;
-  border-radius: var(--jf-radius-pill);
-  background: var(--jf-accent);
-  color: var(--jf-on-accent);
-  font-weight: var(--jf-weight-strong);
+.jf-catchup-action[aria-pressed="true"] {
+  background: var(--jf-fill-selected);
 }
 .jf-catchup-primary {
   border: 1px solid var(--jf-accent);
@@ -290,6 +285,11 @@
   font: inherit;
   text-align: left;
   cursor: pointer;
+}
+.jf-catchup-title-go {
+  margin-left: 4px;
+  color: var(--jf-text-muted);
+  vertical-align: -1px;
 }
 .jf-catchup-title-open:hover {
   text-decoration: underline;
@@ -550,15 +550,25 @@
   color: var(--jf-text-muted);
 }
 
-/* --- small screens: the dialog is a bottom sheet --- */
+/* --- phones: the thread runs edge to edge, the actions are one row of
+   thumb-sized buttons and the dialog is a bottom sheet --- */
 @media (max-width: 640px) {
   .jf-catchup[data-variant="overlay"] {
     height: 92dvh;
   }
+  /* The bar, summary and actions keep a margin; the thread gets the full width. */
   .jf-catchup-page {
-    padding: 4px 8px 6px;
+    padding: 4px 0 6px;
   }
-  .jf-catchup-actions kbd,
+  .jf-catchup[data-variant] .jf-catchup-bar {
+    gap: 8px;
+    padding: 6px 12px;
+  }
+  .jf-catchup-heading {
+    flex-shrink: 0;
+  }
+  .jf-catchup-resumed,
+  .jf-catchup kbd,
   .jf-catchup-tools .jf-catchup-icon[aria-label="Keyboard shortcuts"],
   .jf-catchup-wide {
     display: none;
@@ -566,18 +576,40 @@
   .jf-catchup-narrow {
     display: inline-block;
   }
-  .jf-catchup-actions .jf-catchup-action:not(.jf-catchup-done),
-  .jf-catchup-tools .jf-catchup-tool[aria-label="Mark all read"] {
-    justify-content: center;
-    min-width: 34px;
-    padding: 0 8px;
+  .jf-catchup-tools {
+    min-width: 0;
   }
-  .jf-catchup-actions-middle {
-    flex-wrap: nowrap;
-    gap: 4px;
+  /* A long workspace name gives way before the count or Mark all read. */
+  .jf-catchup-tools .jf-catchup-chip {
+    display: block;
+    flex-shrink: 1;
+    min-width: 0;
+    overflow: hidden;
+    line-height: 22px;
+    text-overflow: ellipsis;
   }
-  .jf-catchup-summary {
+  .jf-catchup[data-variant] .jf-catchup-stage {
+    padding: 0;
+  }
+  .jf-catchup[data-variant] .jf-catchup-card {
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+  }
+  .jf-catchup[data-variant] .jf-catchup-card[data-tier="0"],
+  .jf-catchup[data-variant] .jf-catchup-card[data-tier="1"] {
+    border-left: 2px solid var(--jf-tone-needs-text);
+  }
+  .jf-catchup[data-variant] .jf-catchup-card[data-tier="1"] {
+    border-left-color: var(--jf-tone-failed);
+  }
+  .jf-catchup[data-variant] .jf-catchup-summary {
     max-height: 35%;
+    padding: 8px 12px;
+  }
+  .jf-catchup[data-variant] .jf-catchup-chat {
+    min-height: 160px;
+    border-top: 0;
   }
   /* One meta line: the project name gives way first. */
   .jf-catchup-meta {
@@ -598,22 +630,133 @@
   .jf-catchup-prs[data-closed-only] {
     display: none;
   }
-  /* Footer: ← · Archive · Done. Snooze is a long-press, Open is the title, Reply is the composer. */
+  /* Footer: Keep · Snooze · Archive · Done. Open is the title, Reply is the composer. */
+  .jf-catchup[data-variant] .jf-catchup-actions {
+    gap: 6px;
+    padding: 8px 12px 2px;
+  }
+  .jf-catchup-actions-middle {
+    display: contents;
+  }
   .jf-catchup-actions .jf-catchup-wide-only {
     display: none;
   }
-  .jf-catchup[data-variant="page"] .jf-catchup-bar {
-    padding-bottom: 4px;
+  .jf-catchup-actions .jf-catchup-action {
+    flex: 1 1 0;
+    justify-content: center;
+    min-width: 0;
+    height: 44px;
+    padding: 0 6px;
+    border-radius: var(--jf-radius-lg);
+    font-size: var(--jf-text-base);
   }
-  .jf-catchup-tools .jf-catchup-tool[aria-label="Mark all read"] {
-    height: 22px;
-    border-color: transparent;
+  .jf-catchup-actions .jf-catchup-done {
+    flex-grow: 1.4;
   }
-  .jf-catchup-chat {
-    min-height: 160px;
+  /* The undo line shows above the actions, so Done stays put under your thumb
+     (below them, a second tap on Done would land on Undo). */
+  .jf-catchup-actions {
+    order: 1;
+  }
+  .jf-catchup-strip {
+    min-height: 40px;
+    padding: 4px 12px;
+  }
+  .jf-catchup-strip button {
+    min-height: 32px;
+    padding: 0 6px;
+  }
+  /* Sheets: two columns of presets, and full-width fields and buttons. */
+  .jf-catchup-sheet,
+  .jf-catchup-confirm {
+    gap: 8px;
+    padding: 12px;
+  }
+  .jf-catchup-sheet-label {
+    width: 100%;
+  }
+  .jf-catchup-presets {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    width: 100%;
+    gap: 8px;
+  }
+  .jf-catchup-presets .jf-catchup-tool,
+  .jf-catchup-confirm :is(.jf-catchup-tool, .jf-catchup-primary) {
+    justify-content: center;
+    height: 44px;
+  }
+  .jf-catchup-presets > :last-child:nth-child(odd) {
+    grid-column: 1 / -1;
   }
   .jf-catchup-custom {
+    width: 100%;
     margin-left: 0;
+  }
+  /* The large step is 16px or more in every skin: iOS zooms the page into a
+     field with smaller text. */
+  .jf-catchup-custom input {
+    flex: 1;
+    width: auto;
+    height: 44px;
+    font-size: var(--jf-text-lg);
+  }
+  .jf-catchup-custom .jf-catchup-tool {
+    height: 44px;
+    padding: 0 14px;
+  }
+  .jf-catchup-confirm > span {
+    flex-basis: 100%;
+  }
+  .jf-catchup-confirm :is(.jf-catchup-tool, .jf-catchup-primary) {
+    flex: 1;
+  }
+  /* The end of the deck is the whole screen: larger, and a third of the way down. */
+  .jf-catchup-end {
+    gap: 8px;
+    padding: 18dvh 24px 24px;
+  }
+  .jf-catchup-end-icon {
+    width: 40px;
+    height: 40px;
+  }
+  .jf-catchup-end-title {
+    font-size: var(--jf-text-lg);
+  }
+  .jf-catchup-end-actions {
+    flex-direction: column;
+    align-self: stretch;
+  }
+  .jf-catchup-end-actions > * {
+    justify-content: center;
+    height: 44px;
+  }
+}
+/* Too narrow for four labels: the secondary actions are icons. */
+@media (max-width: 380px) {
+  .jf-catchup-actions .jf-catchup-action:not(.jf-catchup-done) .jf-catchup-short {
+    display: none;
+  }
+}
+/* Fingers anywhere, a tablet included: taller targets. */
+@media (pointer: coarse) {
+  .jf-catchup-action,
+  .jf-catchup-primary,
+  .jf-catchup-sheet .jf-catchup-tool,
+  .jf-catchup-confirm .jf-catchup-tool,
+  .jf-catchup-end-actions .jf-catchup-tool {
+    min-height: 44px;
+  }
+  .jf-catchup-tools :is(.jf-catchup-tool, .jf-catchup-chip) {
+    height: 34px;
+    padding: 0 10px;
+  }
+  .jf-catchup-tools .jf-catchup-chip {
+    line-height: 32px;
+  }
+  .jf-catchup-tools .jf-catchup-icon {
+    width: 34px;
+    height: 34px;
   }
 }
 
@@ -643,15 +786,14 @@
 }
 .jb-flow-shell .jf-catchup-primary,
 .jb-flow-shell .jf-catchup-done,
-.jb-flow-shell .jf-catchup-done:hover,
-.jb-flow-shell .jf-catchup-pill {
+.jb-flow-shell .jf-catchup-done:hover {
   border-color: transparent;
   background: var(--jf-gradient);
   color: var(--jf-on-accent);
   box-shadow: var(--jf-highlight);
 }
 /* With Glow a primary action lights up when you point at it, not before. */
-.jb-flow-shell :is(.jf-catchup-primary, .jf-catchup-done, .jf-catchup-pill):hover {
+.jb-flow-shell :is(.jf-catchup-primary, .jf-catchup-done):hover {
   box-shadow: var(--jf-highlight), var(--jf-glow);
 }
 .jb-flow-shell .jf-catchup-strip {
@@ -671,8 +813,12 @@
   font-weight: 500;
 }
 /* Below 768px bb shows dialogs as a bottom sheet that has its own corners,
-   so the content inside it stays square (sm:rounded-xl starts at 640px). */
+   so the content inside it stays square (sm:rounded-xl starts at 640px). The
+   sheet is capped at 92dvh, handle included, and shrinks for the keyboard: the
+   deck gives way instead of pushing its action bar off the screen. */
 .jf-catchup-dialog:not([data-jf-dialog]) {
+  display: flex;
+  flex-direction: column;
   border-radius: 0;
 }
 
@@ -762,17 +908,6 @@
 .jb-flow-shell.jf-quiet .jf-catchup-swipe-hint[data-side="done"] {
   color: var(--jf-tone-ready);
 }
-/* New arrivals are not a needs-you count: a plain tool button, not an accent pill. */
-.jb-flow-shell.jf-quiet .jf-catchup-pill {
-  border: 1px solid var(--jf-surface-border);
-  border-radius: var(--jf-radius-md);
-  background: transparent;
-  color: var(--jf-text);
-  font-variant-numeric: tabular-nums;
-}
-.jb-flow-shell.jf-quiet .jf-catchup-pill:hover {
-  background: var(--jf-fill-hover);
-}
 .jb-flow-shell.jf-quiet .jf-catchup-home-text strong {
   font-weight: var(--jf-weight-strong);
 }
@@ -829,4 +964,52 @@
 }
 .jb-flow-shell.jf-quiet .jf-catchup-callout:not(.jf-catchup-callout-error) {
   border-inline-start-color: var(--jf-accent);
+}
+
+/* Phones: the skins' card dressing (a stack of cards, a hairline edge) goes; the
+   thread is the page there, in the sheet too. */
+@media (max-width: 640px) {
+  .jb-flow-shell.jf-glow .jf-catchup[data-variant="overlay"] .jf-catchup-stage {
+    padding-bottom: 0;
+  }
+  .jb-flow-shell.jf-glow .jf-catchup[data-variant="overlay"] .jf-catchup-card {
+    background: transparent;
+    box-shadow: none;
+  }
+  .jb-flow-shell.jf-quiet .jf-catchup[data-variant] .jf-catchup-card[data-tier] {
+    border-left: 0;
+  }
+  .jb-flow-shell .jf-catchup[data-variant] .jf-catchup-actions {
+    background: transparent;
+  }
+}
+/* Touch: hover sticks to the last button tapped, so it would stay lit on the
+   next card. No hover fill there; a button dims while it's pressed instead. */
+@media (hover: none) {
+  .jf-catchup-tool:hover,
+  .jf-catchup-action:hover,
+  .jf-catchup-icon:hover,
+  .jf-catchup-chip:hover {
+    background: transparent;
+  }
+  .jf-catchup-action[aria-pressed="true"]:hover {
+    background: var(--jf-fill-selected);
+  }
+  .jf-catchup-done:hover {
+    background: var(--jf-accent);
+    filter: none;
+  }
+  .jf-catchup-tool:active,
+  .jf-catchup-action:active,
+  .jf-catchup-icon:active,
+  .jf-catchup-chip:active {
+    background: var(--jf-fill-hover);
+  }
+  .jf-catchup-done:active,
+  .jf-catchup-primary:active {
+    filter: brightness(0.92);
+  }
+  .jb-flow-shell :is(.jf-catchup-primary, .jf-catchup-done):hover {
+    box-shadow: var(--jf-highlight);
+  }
 }

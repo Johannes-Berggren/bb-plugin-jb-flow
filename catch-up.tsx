@@ -4,7 +4,8 @@
 // this file renders the deck and owns every side effect. Each card embeds the
 // thread itself (bb's ThreadChat, with its composer). Showing it doesn't mark
 // the thread read; Done, Snooze and using the composer do, and Keep unread
-// undoes the composer's.
+// undoes the composer's. The deck is one continuous queue: threads that turn up
+// while you work join at the end, and the end screen shows once nothing is left.
 import "./catch-up.css";
 import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import type { CSSProperties, KeyboardEvent as ReactKeyboardEvent, PointerEvent as ReactPointerEvent, RefObject } from "react";
@@ -362,11 +363,13 @@ function CatchUpDeck({
     setDealtFor({ scope });
   }, [dealtFor, queue, ready, scope]);
   const active = dealtFor !== null && shared !== null && shared.scope === dealtFor.scope ? shared : null;
-  // Nothing was dealt (or the threads arrived late): deal what's there now.
-  const emptyDeal = active !== null && active.items.length === 0;
+  // One continuous queue: a thread that turns up (or comes back after your reply)
+  // joins at the end, so the end screen only shows once nothing is left.
+  const arrivals = ready && active ? freshIds(active, queue).join(",") : "";
   useEffect(() => {
-    if (emptyDeal && queue.length > 0) setSession(startSession(queue, scope, Date.now()));
-  }, [emptyDeal, queue, scope]);
+    if (arrivals !== "") updateSession((current) => (current.scope === scope ? pullFresh(current, queue, Date.now()) : current));
+    // `arrivals` names what the queue holds that the deck doesn't.
+  }, [arrivals, queue, scope]);
 
   // Threads an undo is marking unread again: not "read elsewhere" while that lands.
   const restoring = useRef(new Set<string>());
@@ -447,7 +450,10 @@ function CatchUpDeck({
   useEffect(() => () => commitArchive(), [commitArchive]);
 
   const title = thread?.displayTitle ?? "this thread";
-  const act = (outcome: Outcome) => updateSession((current) => record(current, outcome, Date.now()));
+  const act = (outcome: Outcome) => {
+    setResumedWith(null);
+    updateSession((current) => record(current, outcome, Date.now()));
+  };
 
   const done = () => {
     if (!item || !thread) return;
@@ -540,14 +546,12 @@ function CatchUpDeck({
   const markAll = () => {
     if (!active) return;
     const threadIds = readable.map((entry) => entry.threadId);
+    setResumedWith(null);
     updateSession((current) => recordBulk(current, Date.now()));
     setMode("card");
     say(`Marked ${plural(threadIds.length, "update")} read`);
     void inChunks(threadIds, (threadId) => actions.setRead(threadId, true).catch(() => undefined));
   };
-  const fresh = active ? freshIds(active, queue) : [];
-  const pull = () => updateSession((current) => pullFresh(current, queue, Date.now()));
-
   const presets = useMemo(
     () =>
       SNOOZE_PRESETS.filter((preset) => {
@@ -601,8 +605,6 @@ function CatchUpDeck({
       markAll();
     } else if (key === "z") {
       takeBack();
-    } else if (key === "n") {
-      pull();
     } else if (key === "?") {
       setMode(mode === "help" ? "card" : "help");
     } else if (item === null) {
@@ -634,7 +636,7 @@ function CatchUpDeck({
 
   const position = active ? progress(active) : null;
   const projectName = (projectId: string) => projects.find((project) => project.id === projectId);
-  const working = stillWorking(threads, flow, include);
+  const working = stillWorking(threads, flow, include, active);
   const reviewKept = () => updateSession((current) => requeueKept(current, Date.now()));
   const kept = controller && active ? summary(active).kept : 0;
   const controls: DeckHandlers = {
@@ -650,7 +652,6 @@ function CatchUpDeck({
     if (mode === "snooze") controls.preset = snooze;
     else {
       if (active.undo.length && !undoBlocked(active)) controls.undo = takeBack;
-      if (fresh.length) controls.fresh = pull;
       if (!item && kept) controls.kept = reviewKept;
       if (item && thread) {
         controls.done = done;
@@ -666,7 +667,8 @@ function CatchUpDeck({
   useDeckSurface(!controller || dismissed ? null : {
     threadId: thread?.id ?? null, workspaceId: scope,
     catchUp: {
-      variant, at: position?.at ?? 0, of: position?.of ?? 0, fresh: fresh.length, kept,
+      // `fresh` stays in the view for controllers that read it; arrivals join on their own.
+      variant, at: position?.at ?? 0, of: position?.of ?? 0, fresh: 0, kept,
       mode: blocked ? "blocked" : editing ? "editing" : mode === "snooze" ? "snooze" : item ? "card" : "end",
       presets: mode === "snooze" ? presets : [],
     },
@@ -715,11 +717,6 @@ function CatchUpDeck({
           {resumedWith !== null && item ? <span className="jf-catchup-resumed">Resuming · {resumedWith} left</span> : null}
         </div>
         <div className="jf-catchup-tools">
-          {fresh.length > 0 ? (
-            <button type="button" className="jf-catchup-pill" onClick={pull} title="Add them at the end (N)">
-              {fresh.length} new
-            </button>
-          ) : null}
           {workspacesOn && selected !== null ? (
             <button
               type="button"
@@ -735,12 +732,10 @@ function CatchUpDeck({
             <button
               type="button"
               className="jf-catchup-tool"
-              aria-label="Mark all read"
-              title="Mark all read"
+              aria-expanded={mode === "confirm-all"}
               onClick={() => setMode(mode === "confirm-all" ? "card" : "confirm-all")}
             >
-              <Icon name="CheckCheck" fallback="Check" className="jf-catchup-narrow size-3.5" aria-hidden />
-              <span className="jf-catchup-wide">Mark all read</span>
+              Mark all read
             </button>
           ) : null}
           <button type="button" className="jf-catchup-icon" aria-label="Keyboard shortcuts" title="Keys (?)" onClick={() => setMode(mode === "help" ? "card" : "help")}>
@@ -780,17 +775,13 @@ function CatchUpDeck({
           <div className="jf-catchup-end">
             <Icon name="Check" className="jf-catchup-end-icon" />
             <p className="jf-catchup-end-title">Nothing unread</p>
-            <p className="jf-catchup-end-detail">
-              {working > 0 ? `${plural(working, "thread")} still working; they'll be here when they finish.` : "You're all caught up."}
-            </p>
+            <p className="jf-catchup-end-detail">{working > 0 ? workingLine(working) : "You're all caught up."}</p>
           </div>
         ) : item === null ? (
           <EndScreen
             session={active}
             working={working}
-            fresh={fresh.length}
             onKept={reviewKept}
-            onFresh={pull}
             onClose={variant === "overlay" ? onClose : undefined}
           />
         ) : thread === null ? (
@@ -846,14 +837,15 @@ function CatchUpDeck({
 
       {item && thread ? (
         <footer className="jf-catchup-actions">
-          <ActionButton label="Keep unread" keyHint="←" icon="ArrowLeft" fallback="RotateCcw" onClick={keep} title="Keep unread and go on (← or U)" />
+          <ActionButton label="Keep unread" short="Keep" keyHint="←" icon="ArrowLeft" fallback="RotateCcw" onClick={keep} title="Keep unread and go on (← or U)" />
           <span className="jf-catchup-actions-middle">
-            <ActionButton wideOnly label="Snooze" keyHint="S" icon="Clock" fallback="Square" onClick={() => setMode(mode === "snooze" ? "card" : "snooze")} title="Snooze (S, or long-press)" />
+            <ActionButton label="Snooze" keyHint="S" icon="Clock" fallback="Square" pressed={mode === "snooze"} onClick={() => setMode(mode === "snooze" ? "card" : "snooze")} title="Snooze (S, or long-press)" />
             <ActionButton label="Archive" keyHint="E" icon="Archive" onClick={archive} title="Archive (E)" />
             <ActionButton wideOnly label="Reply" keyHint="R" icon="CornerDownLeft" onClick={() => setFocusComposer((count) => count + 1)} title="Write in the thread (R)" />
             <ActionButton wideOnly label="Open" keyHint="O" icon="ExternalLink" fallback="PanelRight" onClick={() => open(false)} title="Open the thread (O; ⇧O in a split)" />
           </span>
-          <button type="button" className="jf-catchup-action jf-catchup-done" onClick={done} title="Mark read and go on (→ or D)">
+          <button type="button" className="jf-catchup-action jf-catchup-done" aria-label="Done" onClick={done} title="Mark read and go on (→ or D)">
+            <Icon name="Check" className="jf-catchup-narrow size-4" aria-hidden />
             Done <kbd>→</kbd>
           </button>
         </footer>
@@ -874,36 +866,56 @@ function CatchUpDeck({
 }
 
 /**
- * Text and key hint on wide screens, an icon on phones; the label stays the accessible name.
- * wideOnly buttons leave phones, which have long-press for Snooze, the title for Open and
- * the composer for Reply.
+ * A key hint and the label on wide screens; an icon and a short label on phones. The label
+ * stays the accessible name. wideOnly buttons leave phones, which have the title for Open
+ * and the composer for Reply.
  */
 function ActionButton({
   wideOnly,
   label,
+  short,
   keyHint,
   icon,
   fallback,
   title,
+  pressed,
   onClick,
 }: {
   wideOnly?: boolean;
   label: string;
+  /** The label on phones, when the full one is too long for a row of four. */
+  short?: string;
   keyHint: string;
   icon: string;
   fallback?: string;
   title: string;
+  pressed?: boolean;
   onClick: () => void;
 }) {
   return (
-    <button type="button" className={cn("jf-catchup-action", wideOnly && "jf-catchup-wide-only")} aria-label={label} title={title} onClick={onClick}>
+    <button
+      type="button"
+      className={cn("jf-catchup-action", wideOnly && "jf-catchup-wide-only")}
+      aria-label={label}
+      aria-pressed={pressed}
+      title={title}
+      onClick={onClick}
+    >
       <kbd>{keyHint}</kbd>
       <Icon name={icon} fallback={fallback} className="jf-catchup-narrow size-4" aria-hidden />
       <span className="jf-catchup-wide">{label}</span>
+      <span className="jf-catchup-narrow jf-catchup-short" aria-hidden="true">
+        {short ?? label}
+      </span>
     </button>
   );
 }
 
+/** Under an empty deck: what's still to come, so the screen isn't mistaken for the end of it. */
+const workingLine = (count: number) =>
+  count === 1
+    ? "1 thread still working; it shows up here when it finishes."
+    : `${count} threads still working; they show up here when they finish.`;
 const staysLine = (count: number) =>
   count === 0 ? "" : count === 1 ? " The thread that needs you stays." : ` The ${count} that need you stay.`;
 const pendingNeedsYou = (active: Session) => active.items.filter((entry) => entry.outcome === null && needsYou(entry.tier)).length;
@@ -982,12 +994,13 @@ function CardView({
           <h2 className="jf-catchup-title">
             <button type="button" className="jf-catchup-title-open" title="Open the thread (O)" onClick={onOpen}>
               {thread.displayTitle}
+              <Icon name="ArrowUpRight" className="jf-catchup-narrow jf-catchup-title-go size-3.5" aria-hidden />
             </button>
           </h2>
         </header>
         {sentHere ? (
           <p className="jf-catchup-notice" role="status">
-            Sent. <kbd>→</kbd> marks it read and moves on; the agent keeps working.
+            Sent. Done <kbd>→</kbd> marks it read and moves on; the agent keeps working.
           </p>
         ) : item.tier === 0 ? (
           <p className="jf-catchup-callout">{thread.indicatorLabel ?? "Waiting for your answer"}. Answer in the thread below.</p>
@@ -1020,16 +1033,12 @@ function CardView({
 function EndScreen({
   session: done,
   working,
-  fresh,
   onKept,
-  onFresh,
   onClose,
 }: {
   session: Session;
   working: number;
-  fresh: number;
   onKept: () => void;
-  onFresh: () => void;
   onClose?: () => void;
 }) {
   const counts = summary(done);
@@ -1047,15 +1056,10 @@ function EndScreen({
   return (
     <div className="jf-catchup-end">
       <Icon name="Check" className="jf-catchup-end-icon" />
-      <p className="jf-catchup-end-title">You're all caught up</p>
+      <p className="jf-catchup-end-title">{working > 0 ? "Caught up for now" : "You're all caught up"}</p>
       {parts.length > 0 ? <p className="jf-catchup-end-detail">{parts.map(([label, count]) => `${count} ${label}`).join(" · ")}</p> : null}
-      {working > 0 ? <p className="jf-catchup-muted">{plural(working, "thread")} still working; they'll join when they finish.</p> : null}
+      {working > 0 ? <p className="jf-catchup-end-detail">{workingLine(working)}</p> : null}
       <div className="jf-catchup-end-actions">
-        {fresh > 0 ? (
-          <button type="button" className="jf-catchup-primary" onClick={onFresh}>
-            Catch up on {fresh} new
-          </button>
-        ) : null}
         {counts.kept > 0 ? (
           <button type="button" className="jf-catchup-tool" onClick={onKept}>
             Go through the {counts.kept} you kept unread
@@ -1079,7 +1083,6 @@ const KEYS: ReadonlyArray<[string, string]> = [
   ["E", "Archive"],
   ["O  ↵", "Open the thread (⇧O or ⌘↵ in a split)"],
   ["Z", "Undo"],
-  ["N", "Add new arrivals"],
   ["Esc", "Back, then close"],
 ];
 
@@ -1096,7 +1099,7 @@ function KeyHelp() {
           </div>
         ))}
       </dl>
-      <p className="jf-catchup-muted">On touch screens, swipe right for Done and left to keep unread, long-press to snooze, and tap the title to open.</p>
+      <p className="jf-catchup-muted">On touch screens, swipe a card's heading right for Done and left to keep it unread, long-press it to snooze, and tap the title to open.</p>
     </div>
   );
 }
