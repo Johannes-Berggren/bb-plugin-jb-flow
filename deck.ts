@@ -81,7 +81,7 @@ export function createDeck({ control, settings, listThreadsCached, awaiting, prR
         (controller ? thread.queuedWork !== "waiting" : !needIds.has(thread.id)))
       .map((thread) => Math.min(replies.awaiting[thread.id]!, thread.updatedAt));
     const nowEnabled = (await settings.get()).nowQueue;
-    const queue = nowEnabled ? await currentNow(threads) : { now: [] };
+    const queue = nowEnabled ? await currentNow(threads, target?.createdRowOrder) : { now: [] };
     return {
       ...(controller ? { control: target } : {}),
       focused,

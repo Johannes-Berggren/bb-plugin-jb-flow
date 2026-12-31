@@ -561,11 +561,14 @@ buttons repeat** to show both.
 ### Triage sidebar
 A replacement thread list. **Installing JB Flow switches your sidebar to it**: bb uses the first installed thread-list plugin while **Settings → Appearance → Thread list** is on *Automatic*. Switch back there at any time. The list offers to create its lane sections the first time (or use **Settings → JB Flow → Triage lanes**).
 
-- **Groups** sits beside **Filters**. **Sections** combines automatic groups with your own filing.
-  **Projects** gathers every awake thread under its project, including filed threads and pins.
-  Project headers show totals and alerts. **Last updated** lists individual threads by recency.
-  Snoozed threads stay separate. Each workspace remembers its view and folds. Changing views
-  keeps filters applied and leaves section assignments alone.
+- Open **View** beside **Filters** to choose how threads are grouped and sorted. Each
+  workspace remembers both choices. Changing either keeps filters and section assignments intact.
+  - **Group by** → **Sections** combines automatic groups with your own filing. **Projects**
+    gathers filed and unfiled threads under each project, pins first, with totals and alerts.
+    **None** shows threads and subthreads as individual rows.
+  - **Sort by** → **Last updated** or **Date created** puts the newest first within each group
+    or across the flat list. Now and Moving keep their priority order. Snoozed stays separate,
+    ordered by wake time. Choose **Use default sort** to follow the global setting again.
 - **Sections** use the following rules.
   - **Now** (with **Now and Focus** on, the default; otherwise **Needs me** sits here, without the ranking): one ranked list of what to do next. It holds threads blocked on a prompt or permission, unanswered questions, threads you marked as **Focus** that want something from you, and threads with something for you to do before a deadline. Unread status updates stay in their section, in bold. A subthread that needs you brings its parent's row here, with the subthread under it saying why (its conductor headline, if it has one). While the subthread is folded away, the parent's row says it instead.
     - **Focus** is a mark on the thread, separate from its section: press `f` on a row, or use the right-click menu. A star shows on the row. Marking more than the **Focus limit** (default 7) asks you to drop one, or keep them all. The first time, threads in your Priority lane start in Focus.
@@ -578,7 +581,7 @@ A replacement thread list. **Installing JB Flow switches your sidebar to it**: b
     - The thread you have open keeps its row until you open another.
   - **Moving** (collapsed, only when there are some): Focus threads that don't need you right now: an agent is running, a watch is active, someone else has the next step, or the agent has finished with no next step for you.
   - **Sign in to continue** and **Blocked on you** stay in Now (or Needs me) after you read the thread. This includes account verification that holds up work. Questions and requests to test a change before the agent continues also stay after reading. A description of normal login behaviour or a numbered usage guide alone does not require a reply. Queuing an answer clears the request. A failed send appears in Stuck.
-  - **Waiting for release** marks a reported release or rollout wait, even with no release watcher configured, or an active release watch. These threads and other reported external blockers stay out of Done after a PR merges. Unfiled waits go to **Waiting for others** when that lane exists. The label also shows on pinned rows, in custom sections and in Last updated. A label alone never schedules a wake-up.
+  - **Waiting for release** marks a reported release or rollout wait, even with no release watcher configured, or an active release watch. These threads and other reported external blockers stay out of Done after a PR merges. Unfiled waits go to **Waiting for others** when that lane exists. The label also shows on pinned rows, in custom sections and in the flat list. A label alone never schedules a wake-up.
   - **Stuck** shows failed runs or queued sends, actionable PR failures, and idle agents that promised to report back over an hour ago with no active work or watch. **Nudge all** is offered only for stalled promises.
   - **Running** includes background work. After 15 minutes of silence, **Quiet** shows how long the agent has been quiet.
   - **Waiting** collects queued replies, watches, dependencies and review waits. It uses the Waiting for others lane when present. A waiting thread returns to automatic sorting when the wait ends.
@@ -796,7 +799,7 @@ With interface polish off, BB shows its standard settings form.
 - **Catch up**: the Catch up page, the ⌥⇧C command, its palette entry and home-page line (on by default).
 - **Now and Focus**: the ranked Now group, the Focus mark and due dates, including the `set_thread_due` agent tool (on by default). Off restores Needs me.
 - **Focus limit**: how many threads can be in Focus before marking another one asks you to drop one (default 7).
-- **Keep threads in creation order**: Triage list rows stay put, newest thread first, instead of moving to the top on new activity (off by default).
+- **Keep threads in creation order**: sets the default Triage sort to **Date created**. When off (the default), Triage uses **Last updated**. Each workspace can override this in **View**.
 - **Show details under each thread**: each Triage row gets a second line with why it's there, its project (when the list mixes projects), when it last changed, its pull request and state (e.g. *#42 checks failed*) and its tags (off by default).
 - **Status report prompt**: what *Update status* sends; empty uses the built-in report described under Persistent thread monitor.
 - **Status report at hand-back**: agents end replies that hand the thread back with the status report and end questions with numbered options, so the monitor and reply buttons stay current (on by default).

@@ -5,6 +5,7 @@ import { useComposer } from "@get-bb/plugin-sdk/app";
 import { NextInNowBanner, notifyReplyChoiceSent } from "./next-in-now";
 import type { PluginSidebarThread } from "@get-bb/plugin-sdk/app";
 import type { FlowState } from "./server";
+import { saveSidebarView } from "./sidebar-view";
 import { selectWorkspace, setWorkspacesEnabled } from "./workspace-client";
 
 const NOW = Date.now();
@@ -613,6 +614,7 @@ describe("Workspace color on rows", () => {
 describe("Continue through Now", () => {
   afterEach(() => {
     cleanup();
+    localStorage.clear();
     selectWorkspace(null);
     setWorkspacesEnabled(false);
   });
@@ -622,8 +624,8 @@ describe("Continue through Now", () => {
     return <><button onClick={() => void composer.submit()}>Send test draft</button><NextInNowBanner /></>;
   }
 
-  function mountContinuation(enabled = true) {
-    const threads = ["a", "b", "c", "other"].map((id, index) =>
+  function mountContinuation(enabled = true, customThreads?: PluginSidebarThread[]) {
+    const threads = customThreads ?? ["a", "b", "c", "other"].map((id, index) =>
       thread(id, { isUnread: true, projectId: id === "other" ? "p2" : "p1", latestAttentionAt: NOW + index - HOUR, displayTitle: `Thread ${id}` }));
     let flow = { ...baseState, awaiting: { a: NOW, b: NOW, c: NOW, other: NOW } } as FlowState;
     const slot = renderSlot({ component: Host }, {}, {
@@ -655,6 +657,20 @@ describe("Continue through Now", () => {
     expect(document.activeElement).toBe(next);
     fireEvent.click(next);
     expect(slot.inspection.navigateCalls).toEqual([expect.objectContaining({ method: "toThread", threadId: "c" })]);
+  });
+
+  it("follows the selected tab’s sibling order when it changes after submitting", async () => {
+    setWorkspacesEnabled(true);
+    selectWorkspace("w");
+    const { slot } = mountContinuation(true, [
+      thread("b"),
+      thread("a", { parentThreadId: "b", createdAt: NOW - 4 * HOUR, updatedAt: NOW }),
+      thread("c", { parentThreadId: "b", createdAt: NOW - 2 * HOUR, updatedAt: NOW - HOUR }),
+    ]);
+    fireEvent.click(slot.getByText("Send test draft"));
+    await slot.findByRole("button", { name: "Next in Now: a" });
+    act(() => saveSidebarView("w", { group: "triage", sort: "created" }));
+    await slot.findByRole("button", { name: "Next in Now: c" });
   });
 
   it("tracks the workspace after a local choice, ignores other panes and resets for a new thread", async () => {

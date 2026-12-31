@@ -86,7 +86,7 @@ export const flowSettings = {
   createdRowOrder: {
     type: "boolean",
     label: "Keep threads in creation order",
-    description: "Keep the newest threads first in Triage, even when older threads get replies.",
+    description: "Sort by creation date in Triage by default. Override the order for each workspace in the View menu.",
     default: false,
   },
   rowDetails: {

@@ -11,7 +11,7 @@ import { nextNeedsMe } from "./next-needs-me";
 import { nextAfter, nowQueue, reasonLabel, serverNowThread } from "./now-model";
 import type { createNowStore } from "./now-store";
 import type { createPrTracker } from "./prs";
-import type { FlowState, rpcContract } from "./rpc-contract";
+import type { FlowState, QueueScope, rpcContract } from "./rpc-contract";
 import { sortRows } from "./sidebar-groups";
 import { childrenByParent, descendants, forest, inRowOrder } from "./subthreads";
 import type { ListedThread, Thread } from "./thread-cache";
@@ -51,7 +51,7 @@ export function createNowQueue(
   { settings, awaiting, prTracker, nowStore, focus, findSnoozedSection, watchingByThread, listAllActiveThreads, workspaces }: NowQueueDeps,
 ) {
   /** The sidebar's Now, across every workspace. Tabs belong to each browser window, not the server. */
-  async function currentNow(threads: readonly ListedThread[]) {
+  async function currentNow(threads: readonly ListedThread[], createdRowOrder?: boolean) {
     const [replies, watching, threadPrs, focused, due, snoozedSection] = await Promise.all([
       awaiting.snapshot(),
       watchingByThread(),
@@ -65,7 +65,7 @@ export function createNowQueue(
     // As in the Triage list: subthreads are candidates too, each going with its
     // row's pin and snooze, and sit under their row in the list's order.
     const live = threads.filter((thread) => thread.archivedAt === null && thread.deletedAt === null && thread.visibility === "visible");
-    const { trees, members } = forest(sortRows(live, (await settings.get()).createdRowOrder));
+    const { trees, members } = forest(sortRows(live, createdRowOrder ?? (await settings.get()).createdRowOrder));
     const candidates = members
       .filter(({ row }) => row.pinnedAt === null)
       .map(({ thread, row }) => serverNowThread(thread, snoozedSection !== null && row.sectionId === snoozedSection));
@@ -90,12 +90,12 @@ export function createNowQueue(
    * The threads "next" walks through, most urgent first: Now, or Needs me with Now off.
    * `workspaceId`: only that workspace tab's threads ("unassigned" is No workspace); null is every workspace.
    */
-  async function queueOrder(threads?: readonly ListedThread[], workspaceId: string | null = null): Promise<string[]> {
+  async function queueOrder(threads?: readonly ListedThread[], { workspaceId = null, createdRowOrder }: QueueScope = {}): Promise<string[]> {
     const needs = await focus.needsMe();
     const live = threads ?? (await listLiveThreads(bb));
     const order = (await settings.get()).nowQueue
       ? // Pinned threads aren't in Now, but one that's blocked still needs you.
-        [...new Set([...(await currentNow(live)).now.map((entry) => entry.id), ...needs.map((thread) => thread.id)])]
+        [...new Set([...(await currentNow(live, createdRowOrder)).now.map((entry) => entry.id), ...needs.map((thread) => thread.id)])]
       : needs.map((thread) => thread.id);
     if (workspaceId === null) return order;
     const state = await workspaces();
@@ -114,13 +114,13 @@ export function createNowQueue(
   async function nextThread(
     current: string | null,
     skip: string | null,
-    { archiving = null, workspaceId = null }: { archiving?: string | null; workspaceId?: string | null } = {},
+    { archiving = null, ...scope }: QueueScope & { archiving?: string | null } = {},
   ): Promise<string | null> {
     const threads = await listLiveThreads(bb);
     const archived = threads.find((thread) => thread.id === archiving);
     // A pinned thread isn't archived (see next-needs-me.ts), so its subthreads stay.
     const gone = new Set(archived && archived.pinnedAt === null ? descendants(archived.id, childrenByParent(threads)).map((thread) => thread.id) : []);
-    const order = (await queueOrder(threads, workspaceId)).filter((id) => !gone.has(id));
+    const order = (await queueOrder(threads, scope)).filter((id) => !gone.has(id));
     if (!(await settings.get()).nowQueue) return order.find((id) => id !== skip) ?? null;
     return nextAfter(order, current);
   }
@@ -170,15 +170,15 @@ export function createNowQueue(
   const rpc: Pick<PluginRpcHandlers<typeof rpcContract>, "focus_set" | "due_set" | "next_needs_me" | "needs_me_queue" | "your_move"> = {
     focus_set: async ({ threadId, focused }) => ({ focused: await nowStore.set(threadId, focused) }),
     due_set: async ({ threadId, at, reason }) => ({ ok: (await nowStore.setDue(threadId, at, reason, "you")).applied }),
-    next_needs_me: ({ archiveThreadId, workspaceId }) =>
+    next_needs_me: ({ archiveThreadId, ...scope }) =>
       nextNeedsMe(archiveThreadId, {
-        nextThread: (current, skip) => nextThread(current, skip, { archiving: skip, workspaceId: workspaceId ?? null }),
+        nextThread: (current, skip) => nextThread(current, skip, { archiving: skip, ...scope }),
         focusedThreadId: () => focus.focusedThreadId(),
         getThread: (threadId) => bb.sdk.threads.get({ threadId }),
         archive: (threadId) => bb.sdk.threads.archive({ threadId }),
         open: (threadId) => bb.sdk.threads.open({ threadId, file: null }),
       }),
-    needs_me_queue: async (input) => ({ threadIds: (await queueOrder(undefined, input?.workspaceId ?? null)).slice(0, 40) }),
+    needs_me_queue: async (input) => ({ threadIds: (await queueOrder(undefined, input ?? undefined)).slice(0, 40) }),
     your_move: () => yourMove(),
   };
 

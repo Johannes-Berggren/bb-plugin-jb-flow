@@ -8,11 +8,12 @@ Start in **All** to use this across projects. With **Settings → Appearance →
 
 Open **Dashboard** in navigation or the command palette for live workspace counts, the longest waits and recent activity. Select **Needs you** or **Stuck** to find the exact thread. Open it in split view. Running agents show the last three minutes of observed events. Pause the display without interrupting them.
 
-In the sidebar, choose **Groups → Projects** to see filed and unfiled threads together. **Groups → Sections** separates Running, Waiting, Stuck and optional follow-ups. Questions, testing requests and sign-ins that hold up work stay in Now after you read them. Done requires confirmed completion across the thread tree. Use **Why it’s here** in a row’s menu to review or correct the latest reply.
+Open **View** in the sidebar. Under **Group by**, choose **Projects** to see filed and unfiled threads together, **Sections** to separate Running, Waiting, Stuck and optional follow-ups, or **None** for a flat list. Under **Sort by**, choose **Last updated** or **Date created** for any grouping. Each workspace remembers both choices.
+
+Questions, testing requests and sign-ins that hold up work stay in Now after you read them. Done requires confirmed completion across the thread tree. Use **Why it’s here** in a row’s menu to review or correct the latest reply.
 
 ## Other ways to catch up
 
-- **Last updated** lists the workspace's threads by most recent update, with a collapsible **Snoozed** section below. Switch back with **Groups**.
 - **Catch up** shows unread threads one at a time with their live conversation. Reply, keep an update unread or snooze it until later.
 - **Stream Deck integration** lets a separate companion controller follow the visible Catch up card, choose replies and open workspace tools. Turn it on in Settings → JB Flow. It starts off.
 - **Workspace MCP connections** lets you choose dedicated BB gateway connections per workspace. It starts off. Shared connections and provider sign-ins keep their own settings.

@@ -727,6 +727,26 @@ describe("server handlers", () => {
     expect(harness.sdk.callsTo("threads.open")).toEqual([[{ threadId: "thr_a", file: null }]]);
   });
 
+  it("uses the active tab’s sibling order for navigation and the controller, keeping urgency and the default intact", async () => {
+    const { bb, harness } = host({
+      settings: { streamDeck: true, nowQueue: true, createdRowOrder: true },
+      threads: [
+        thread("parent"),
+        thread("created", { parentThreadId: "parent", hasPendingInteraction: true, createdAt: 2, updatedAt: 3, latestAttentionAt: 3 }),
+        thread("updated", { parentThreadId: "parent", hasPendingInteraction: true, createdAt: 1, updatedAt: 5, latestAttentionAt: 5 }),
+        thread("other", { hasPendingInteraction: true, latestAttentionAt: 4 }),
+      ],
+    });
+    await plugin(bb);
+    const scope = { workspaceId: null, createdRowOrder: false };
+    expect(await harness.callRpc("needs_me_queue", scope)).toEqual({ threadIds: ["updated", "created", "other"] });
+    expect(await harness.callRpc("next_needs_me", { ...scope, archiveThreadId: null })).toEqual({ opened: "updated" });
+    const view = { ...visibleCard, ...scope, catchUp: null, actions: ["next"] };
+    await harness.callRpc("deck_report", { client: "tab", revision: 1, view });
+    expect(JSON.parse((await harness.runCli(["deck", "--controller"])).stdout).now.top.id).toBe("updated");
+    expect(await harness.callRpc("needs_me_queue", null)).toEqual({ threadIds: ["created", "updated", "other"] });
+  });
+
   it("lists the threads that need you, most urgent first", async () => {
     const { bb, harness } = host({ threads: [thread("thr_a", { status: "error" }), thread("thr_b"), thread("thr_c", { status: "error" })] });
     await plugin(bb);

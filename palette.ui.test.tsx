@@ -6,6 +6,7 @@ import type { PluginSidebarThread, PluginThreadActionEntry } from "@get-bb/plugi
 import type { FlowState } from "./server";
 import type { WorkspaceState } from "./workspaces";
 import { selectWorkspace, setWorkspacesEnabled } from "./workspace-client";
+import { saveSidebarView, sidebarView, foldStorage } from "./sidebar-view";
 import { forgetPaletteQuery } from "./palette";
 import { CATCH_UP_EVENT } from "./catch-up-model";
 
@@ -579,6 +580,49 @@ describe("palette thread actions", () => {
     const slot = await mount();
     await openPalette(slot);
     await waitFor(() => expect(options(slot)[0]).toContain("Waiting for your answer"));
+  });
+
+  it("uses the selected workspace’s grouping and sort, including a flat list sorted by creation", async () => {
+    const items = [
+      thread("older", "Older thread", { createdAt: NOW - 4000, updatedAt: NOW }),
+      thread("newer", "Newer thread", { createdAt: NOW - 2000, updatedAt: NOW - 1000 }),
+    ];
+    saveSidebarView(null, { group: "projects", sort: "created" });
+    const slot = await mount({ threads: items });
+    await openPalette(slot);
+    const project = await slot.findByRole("group", { name: "web-app" });
+    const titles = (root: HTMLElement) => within(root).getAllByRole("option").map((row) => row.textContent);
+    const newestFirst = [expect.stringContaining("Newer thread"), expect.stringContaining("Older thread")];
+    expect(titles(project)).toEqual(newestFirst);
+
+    act(() => saveSidebarView(null, { group: "flat", sort: "created" }));
+    expect(titles(await slot.findByRole("group", { name: "Date created" }))).toEqual(newestFirst);
+    act(() => saveSidebarView(null, { group: "flat", sort: "updated" }));
+    expect(titles(await slot.findByRole("group", { name: "Last updated" }))[0]).toContain("Older thread");
+  });
+
+  it("isolates workspace overrides, reads old preferences and ignores invalid values", () => {
+    localStorage.setItem("jb-flow:sidebar-view", "projects");
+    localStorage.setItem('jb-flow:sidebar-view:"a"', "last-updated");
+    expect(sidebarView("a")).toEqual({ group: "flat", sort: "updated" });
+    expect(foldStorage("a", "flat")).toBe('jb-flow:collapsed:["a","last-updated"]');
+    saveSidebarView("b", { group: "triage", sort: "created" });
+    expect(sidebarView("b")).toEqual({ group: "triage", sort: "created" });
+    expect(sidebarView(null)).toEqual({ group: "projects" });
+    expect(sidebarView("a").group).toBe("flat");
+    localStorage.setItem('jb-flow:sidebar-view:"b"', '{"group":"invalid","sort":1}');
+    expect(sidebarView("b")).toEqual({ group: "triage" });
+  });
+
+  it("shares the workspace choice for the session when storage is unavailable", () => {
+    const blocked = vi.spyOn(Storage.prototype, "setItem").mockImplementation(() => { throw new Error("Storage disabled"); });
+    try {
+      saveSidebarView("private", { group: "projects", sort: "created" });
+      expect(sidebarView("private")).toEqual({ group: "projects", sort: "created" });
+    } finally {
+      blocked.mockRestore();
+      saveSidebarView("private", { group: "triage" });
+    }
   });
 
   it("a group folded in the sidebar is one row that opens its threads; an open one lists them", async () => {

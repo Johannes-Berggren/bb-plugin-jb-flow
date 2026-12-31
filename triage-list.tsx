@@ -15,7 +15,8 @@ import { resolveLanes, sectionNames } from "./lanes";
 import { attentionNeeded } from "./assessment";
 import { entryFor, sidebarNowThread, focusLimitOf, type NowEntry } from "./now-model";
 import { useConductorBriefs } from "./conductor-client";
-import { foldStorage, viewKey, sidebarView, type SidebarView, SMART, otherSectionsOf, sectionKeysOf, threadHost, triageForest, triageGroups, triageQueue, triageReason, triageSets, type TriageFilter } from "./triage-model";
+import { foldStorage, saveSidebarView, useSidebarView, type SidebarSort, type SidebarView } from "./sidebar-view";
+import { SMART, otherSectionsOf, sectionKeysOf, threadHost, triageForest, triageGroups, triageQueue, triageReason, triageSets, type TriageFilter } from "./triage-model";
 import { ContextMenuItem, ContextMenuLabel, ContextMenuSeparator, ContextMenuShortcut, ContextMenuSub, ContextMenuSubContent, ContextMenuSubTrigger } from "@/components/ui/context-menu";
 import * as DropdownMenuPrimitive from "@radix-ui/react-dropdown-menu";
 import { usePortalScopeProps } from "@/lib/portal-scope";
@@ -38,7 +39,61 @@ const NO_ENTRIES: ReadonlyMap<string, NowEntry> = new Map();
 const NO_TAGS: readonly string[] = [];
 const NO_SELECTION: ReadonlySet<string> = new Set();
 
-const VIEWS = { triage: "Sections", projects: "Projects", "last-updated": "Last updated" } as const;
+const GROUPS = { triage: "Sections", projects: "Projects", flat: "None" } as const;
+const SORTS = { updated: "Last updated", created: "Date created" } as const;
+
+function ViewOptions<T extends string>({ label, items, value, onChange }: {
+  label: string;
+  items: Record<T, string>;
+  value: T;
+  onChange: (value: T) => void;
+}) {
+  return (
+    <DropdownMenuPrimitive.RadioGroup aria-label={label} value={value} onValueChange={(id) => onChange(id as T)}>
+      <DropdownMenuPrimitive.Label className="px-2 py-1.5 text-xs font-medium text-muted-foreground">{label}</DropdownMenuPrimitive.Label>
+      {(Object.keys(items) as T[]).map((id) => (
+        <DropdownMenuPrimitive.RadioItem key={id} value={id} onSelect={(event) => event.preventDefault()}
+          className="flex cursor-default select-none items-center gap-2 rounded-sm px-2 py-2 text-xs outline-none data-[highlighted]:bg-state-hover">
+          <span className="flex-1">{items[id]}</span>
+          <DropdownMenuPrimitive.ItemIndicator><Icon name="Check" className="size-3.5" /></DropdownMenuPrimitive.ItemIndicator>
+        </DropdownMenuPrimitive.RadioItem>
+      ))}
+    </DropdownMenuPrimitive.RadioGroup>
+  );
+}
+
+function ViewMenu({ view, sort, onChange }: {
+  view: SidebarView;
+  sort: SidebarSort;
+  onChange: (view: SidebarView) => void;
+}) {
+  const portalScope = usePortalScopeProps();
+  return (
+    <DropdownMenuPrimitive.Root>
+      <DropdownMenuPrimitive.Trigger asChild>
+        <button type="button" className="jf-sidebar-view" aria-label={`View, ${GROUPS[view.group]}, ${SORTS[sort]}`}
+          title={`Group by ${GROUPS[view.group]} · Sort by ${SORTS[sort]}`}>
+          View <span>{view.group === "flat" ? "Flat" : GROUPS[view.group]}<span> · {sort === "created" ? "Created" : "Updated"}</span></span>
+          <Icon name="ChevronDown" className="size-3" />
+        </button>
+      </DropdownMenuPrimitive.Trigger>
+      <DropdownMenuPrimitive.Portal>
+        <DropdownMenuPrimitive.Content {...portalScope} align="end" sideOffset={4}
+          className="z-50 max-h-[var(--radix-dropdown-menu-content-available-height)] min-w-44 overflow-y-auto rounded-md border bg-popover p-1 text-popover-foreground shadow-md">
+          <ViewOptions label="Group by" items={GROUPS} value={view.group} onChange={(group) => onChange({ ...view, group })} />
+          <DropdownMenuPrimitive.Separator className="my-1 h-px bg-border" />
+          <ViewOptions label="Sort by" items={SORTS} value={sort} onChange={(next) => onChange({ ...view, sort: next })} />
+          {view.sort !== undefined && (
+            <DropdownMenuPrimitive.Item onSelect={() => onChange({ group: view.group })}
+              className="cursor-default select-none rounded-sm px-2 py-2 text-xs text-muted-foreground outline-none data-[highlighted]:bg-state-hover">
+              Use default sort
+            </DropdownMenuPrimitive.Item>
+          )}
+        </DropdownMenuPrimitive.Content>
+      </DropdownMenuPrimitive.Portal>
+    </DropdownMenuPrimitive.Root>
+  );
+}
 
 function useCollapsed(defaults: Record<string, boolean>, key: string) {
   const read = () => {
@@ -161,10 +216,9 @@ export function TriageThreadList({
   );
 
   const filterPanelId = useId();
-  const [views, setViews] = useState<Record<string, SidebarView>>({});
-  const key = viewKey(selectedWorkspace);
-  const view = views[key] ?? sidebarView(selectedWorkspace);
-  const lastUpdated = view === "last-updated";
+  const view = useSidebarView(selectedWorkspace);
+  const { group: grouping } = view;
+  const flat = grouping === "flat";
   const [smart, setSmart] = useState<TriageFilter | null>(null);
   useEffect(() => { setTagFilter(null); setSmart(null); setExpanded({}); clearSelection(); }, [selectedWorkspace]);
   // A filter hides rows: don't act on ones you can't see.
@@ -188,21 +242,16 @@ export function TriageThreadList({
   );
   const drag = useThreadDrag(onDrop);
   const navigate = useBbNavigate();
-  const listSettings = useSettings().values;
-  const swipeOn = listSettings?.workspaceSwipe === true;
-  const workspacesOn = listSettings?.workspaces === true;
+  const settingValues = useSettings().values;
+  const swipeOn = settingValues?.workspaceSwipe === true;
+  const workspacesOn = settingValues?.workspaces === true;
   const onSwipe = useWorkspaceSwipe();
   const listRef = useRef<HTMLElement>(null);
   const switchView = (next: SidebarView) => {
-    if (next === view) return;
-    setExpanded({});
+    if (next.group === grouping && next.sort === view.sort) return;
+    if (next.group !== grouping) setExpanded({});
     if (listRef.current) listRef.current.scrollTop = 0;
-    setViews((current) => ({ ...current, [key]: next }));
-    try {
-      localStorage.setItem(key, next);
-    } catch {
-      // Switching still works when the browser blocks persistent storage.
-    }
+    saveSidebarView(selectedWorkspace, next);
   };
   // Whatever switched the workspace (a swipe or a tab click), slide the new one in.
   const shownWorkspace = useRef(selectedWorkspace);
@@ -380,8 +429,8 @@ export function TriageThreadList({
       </>
     ) : null;
 
-  const settingValues = useSettings().values;
-  const createdOrder = settingValues?.createdRowOrder === true;
+  const sort = view.sort ?? (settingValues?.createdRowOrder === true ? "created" : "updated");
+  const createdOrder = sort === "created";
   const rowDetails = settingValues?.rowDetails === true;
   const nowEnabled = settingValues?.nowQueue === true;
   const focusLimit = focusLimitOf(settingValues?.focusLimit);
@@ -433,11 +482,10 @@ export function TriageThreadList({
       sectionKey,
       createdOrder,
       groupByProject: workspace?.groupByProject === true,
-      view,
+      group: grouping,
       projectName: (projectId) => projectById.get(projectId)?.name,
       smart,
       tagFilter,
-      lastUpdated,
     });
     // The model says which header action a group has; here is what it runs.
     const groups = model.groups.map((group): Group => {
@@ -475,13 +523,13 @@ export function TriageThreadList({
       }
     });
     return { ...model, groups, assess: sets.assess };
-  }, [forest, queue, state, view, trees, nowMinute, lanes, otherSections, sectionKeys, createdOrder, workspace, projectById, smart, tagFilter, lastUpdated, rpc, activeThreadId, branchPr, workspaceState, allThreads, projects, navigate]);
+  }, [forest, queue, state, grouping, trees, nowMinute, lanes, otherSections, sectionKeys, createdOrder, workspace, projectById, smart, tagFilter, rpc, activeThreadId, branchPr, workspaceState, allThreads, projects, navigate]);
 
   const defaults = useMemo(
     () => ({ ...Object.fromEntries(groups.map((group) => [group.id, group.defaultCollapsed ?? false])), filters: true }),
     [groups],
   );
-  const { isCollapsed, toggle, pruneFoldsOf } = useCollapsed(defaults, foldStorage(selectedWorkspace, view));
+  const { isCollapsed, toggle, pruneFoldsOf } = useCollapsed(defaults, foldStorage(selectedWorkspace, grouping));
   const filtersOpen = !isCollapsed("filters");
   const smartLabel = smart?.startsWith("machine:")
     ? machineLabel(machines?.hosts.find((host) => host.id === smart.slice(8))?.name ?? "Machine")
@@ -500,8 +548,10 @@ export function TriageThreadList({
   useEffect(() => setSelected((current) => pruned(current, (id) => liveById.has(id))), [liveById]);
   // Every row the list shows, subthreads included, in its order: a selection keeps this order.
   const listOrder = useMemo(
-    () => [...new Set(groups.flatMap((group) => group.threads.flatMap((thread) => [thread.id, ...descendants(thread.id, subthreads).map((child) => child.id)])))],
-    [groups, subthreads],
+    () => flat
+      ? groups.flatMap((group) => group.threads.map((thread) => thread.id))
+      : [...new Set(groups.flatMap((group) => group.threads.flatMap((thread) => [thread.id, ...descendants(thread.id, subthreads).map((child) => child.id)])))],
+    [groups, subthreads, flat],
   );
   const selectedIds = useMemo(() => {
     if (selected.size === 0) return NO_TAGS;
@@ -643,7 +693,7 @@ export function TriageThreadList({
   // With a filter on, its matches show whatever is folded, as its sections do.
   const isFolded = (threadId: string) => isCollapsed(foldKey(threadId));
   const subthreadToggle = (thread: PluginSidebarThread) => {
-    if (lastUpdated || shown) return undefined;
+    if (flat || shown) return undefined;
     const under = descendants(thread.id, subthreads);
     if (under.length === 0) return undefined;
     return {
@@ -731,7 +781,7 @@ export function TriageThreadList({
   return (
     <DragContext.Provider value={drag}>
     <nav
-      aria-label={lastUpdated ? "Threads by last update" : "Triage"}
+      aria-label={flat ? (createdOrder ? "Threads by creation date" : "Threads by last update") : "Triage"}
       data-jf-color={workspacesOn ? workspace?.color : undefined}
       ref={listRef}
       onWheel={swipeOn ? onSwipe : undefined}
@@ -796,7 +846,7 @@ export function TriageThreadList({
           </button>
         </div>
       ) : (
-      <div className={cn("jf-triage-heading", lastUpdated && "jf-triage-heading-sticky")}>
+      <div className={cn("jf-triage-heading", flat && "jf-triage-heading-sticky")}>
         <button type="button" className="jf-filter-toggle" aria-expanded={filtersOpen} aria-controls={filterPanelId}
           onClick={() => toggle("filters")}>
           <Icon name="Filter" className="size-3.5" />
@@ -804,28 +854,8 @@ export function TriageThreadList({
           <Icon name={filtersOpen ? "ChevronUp" : "ChevronDown"} className="size-3" />
         </button>
         {activeFilters && <button type="button" aria-label="Clear filters" onClick={() => { setSmart(null); setTagFilter(null); }}>Clear</button>}
-        <DropdownMenuPrimitive.Root>
-          <DropdownMenuPrimitive.Trigger asChild>
-            <button type="button" className="jf-sidebar-view" aria-label={`Groups, ${VIEWS[view]}`}>
-              Groups <span>{VIEWS[view]}</span><Icon name="ChevronDown" className="size-3" />
-            </button>
-          </DropdownMenuPrimitive.Trigger>
-          <DropdownMenuPrimitive.Portal>
-            <DropdownMenuPrimitive.Content {...portalScope} align="end" sideOffset={4}
-              className="z-50 min-w-44 rounded-md border bg-popover p-1 text-popover-foreground shadow-md">
-              <DropdownMenuPrimitive.RadioGroup value={view} onValueChange={(v) => switchView(v as SidebarView)}>
-                {(Object.keys(VIEWS) as SidebarView[]).map((id) => (
-                  <DropdownMenuPrimitive.RadioItem key={id} value={id}
-                    className={cn("flex cursor-default select-none items-center gap-2 rounded-sm px-2 py-2 text-xs outline-none data-[highlighted]:bg-state-hover", id === "last-updated" && "border-t")}>
-                    <span className="flex-1">{VIEWS[id]}</span>
-                    <DropdownMenuPrimitive.ItemIndicator><Icon name="Check" className="size-3.5" /></DropdownMenuPrimitive.ItemIndicator>
-                  </DropdownMenuPrimitive.RadioItem>
-                ))}
-              </DropdownMenuPrimitive.RadioGroup>
-            </DropdownMenuPrimitive.Content>
-          </DropdownMenuPrimitive.Portal>
-        </DropdownMenuPrimitive.Root>
-        <span className="jf-triage-keyboard" title={`Keys on a focused row: 1–5 move to lane · s snooze · t tag${nowEnabled ? " · f Focus · d due date" : ""} · e archive · u unread${lastUpdated ? "" : " · ←/→ fold subthreads, ← to the parent"} · j/k move · x select, Shift+J/K select more (⌘-click or Shift-click with the mouse); then e, s, t, u and 1–5 act on all selected · Esc clears`}><Icon name="Info" className="size-3" /></span>
+        <ViewMenu view={view} sort={sort} onChange={switchView} />
+        <span className="jf-triage-keyboard" title={`Keys on a focused row: 1–5 move to lane · s snooze · t tag${nowEnabled ? " · f Focus · d due date" : ""} · e archive · u unread${flat ? "" : " · ←/→ fold subthreads, ← to the parent"} · j/k move · x select, Shift+J/K select more (⌘-click or Shift-click with the mouse); then e, s, t, u and 1–5 act on all selected · Esc clears`}><Icon name="Info" className="size-3" /></span>
       </div>
       )}
       <div id={filterPanelId} hidden={!filtersOpen}>
@@ -885,11 +915,11 @@ export function TriageThreadList({
         ) : null}
       </div>
       {/* Before the groups: a new install has no sections, so no "Your sections" divider to hang it on. */}
-      {view === "projects" && !groups.length && <p className="px-3 py-2 text-xs text-muted-foreground">{activeFilters ? "No matching threads." : "No threads yet."}</p>}
-      {view === "triage" && drag.dragging && <div className="jf-unfile" {...{ [DROP_ATTR]: ACTIVE_DROP }}>Unfile · automatic sections</div>}
-      {view === "triage" && <MissingLanesHint sections={sections} pinned={state?.laneSections ?? {}} />}
+      {grouping === "projects" && !groups.length && <p className="px-3 py-2 text-xs text-muted-foreground">{activeFilters ? "No matching threads." : "No threads yet."}</p>}
+      {grouping === "triage" && drag.dragging && <div className="jf-unfile" {...{ [DROP_ATTR]: ACTIVE_DROP }}>Unfile · automatic sections</div>}
+      {grouping === "triage" && <MissingLanesHint sections={sections} pinned={state?.laneSections ?? {}} />}
       {groups.map((group) => {
-        if (group.id === "last-updated") {
+        if (group.id === "flat") {
           return group.threads.length > 0 ? group.threads.map((thread) => renderRow(thread, group, 0)) : (
             <p key={group.id} className="px-3 py-2 text-xs text-muted-foreground">
               {activeFilters ? "No matching threads." : "No threads yet."}
@@ -954,7 +984,7 @@ export function TriageThreadList({
             ) : (
               <>
                 {group.threads.slice(0, limit).flatMap((thread) => {
-                  if (lastUpdated) return [renderRow(thread, group, 0)];
+                  if (flat) return [renderRow(thread, group, 0)];
                   const under = shown ? subthreadRows(thread.id, subthreads, () => false, shown) : subthreadRows(thread.id, subthreads, isFolded);
                   // A row in Now only for a subthread folded away under it says why itself,
                   // in the subthread's words (its conductor headline, if it has one).

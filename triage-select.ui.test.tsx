@@ -2,6 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { act, cleanup, fireEvent, waitFor, within } from "@testing-library/react";
 import { loadPluginApp, renderSlot } from "@get-bb/plugin-sdk/testing/app";
 import type { PluginSidebarThread } from "@get-bb/plugin-sdk/app";
+import { saveSidebarView } from "./sidebar-view";
 import type { FlowState } from "./server";
 
 vi.mock("sonner", async (importOriginal) => ({ ...(await importOriginal<typeof import("sonner")>()), toast: Object.assign(vi.fn(), { error: vi.fn(), success: vi.fn() }) }));
@@ -163,6 +164,20 @@ describe("selecting several rows", () => {
     const undo = (vi.mocked(toast).mock.calls.at(-1)![1] as { action: { onClick: () => void } }).action;
     act(() => undo.onClick());
     await waitFor(() => expect(calls(slot, "threads.unarchive").map((call) => call.threadId).sort()).toEqual(["c", "d"]));
+  });
+
+  it("applies bulk actions in flat sort order when a parent and child are separated", async () => {
+    saveSidebarView(null, { group: "flat", sort: "created" });
+    const slot = await mount([
+      thread("parent", 2, { createdAt: NOW - 3 * HOUR }),
+      thread("other", 1, { createdAt: NOW - 4 * HOUR }),
+      thread("child", 0, { parentThreadId: "parent", createdAt: NOW - 5 * HOUR }),
+    ]);
+    fireEvent.click(row(slot.container, "parent"), { metaKey: true });
+    fireEvent.click(row(slot.container, "child"), { shiftKey: true });
+    expect(selectedIds(slot.container)).toEqual(["parent", "other", "child"]);
+    fireEvent.keyDown(row(slot.container, "child"), { key: "1" });
+    await waitFor(() => expect(calls(slot, "threads.update").map((call) => call.threadId)).toEqual(["parent", "other", "child"]));
   });
 
   it("a lane key moves the selection, the bar marks it read, and Esc clears it", async () => {
