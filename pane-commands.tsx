@@ -15,7 +15,7 @@ import { MAX_PANES, OPEN_QUEUE_EVENT, queuePicks, STATUS_PANES_EVENT } from "./p
 import { paneOrder, paneState } from "./pane-strip-model";
 import { STATUS_AGE_LABEL, statusAge, type StatusAge } from "./status-age";
 import { statusPrompt } from "./status-prompt";
-import { currentWorkspaceTab } from "./workspace-client";
+import { currentQueueScope } from "./workspace-client";
 import "./pane-commands.css";
 
 /** For the commands' availability checks, which run outside React. */
@@ -49,7 +49,7 @@ export function PaneCommandsHost() {
       busy = true;
       try {
         // The workspace tab you're in, as "next" does.
-        const { threadIds } = await live.current.rpc.call("needs_me_queue", { workspaceId: currentWorkspaceTab() });
+        const { threadIds } = await live.current.rpc.call("needs_me_queue", currentQueueScope());
         const { split: layout, routeThreadId: current } = live.current;
         const open = layout ? layout.panes.map((pane) => pane.threadId) : [current];
         const paneCount = layout?.panes.length ?? 1;

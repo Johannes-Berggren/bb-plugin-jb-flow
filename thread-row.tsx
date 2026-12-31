@@ -69,7 +69,7 @@ export type Group = {
   auto?: boolean;
   /** Your section behind this group (null = return to automatic sorting). */
   section?: { id: string | null; name: string; isLane: boolean };
-  /** One project in Groups, or part of a workspace’s unfiled lane. */
+  /** A project header for the whole workspace or just its unfiled threads. */
   project?: { id: string; name: string };
   attention?: number;
 };

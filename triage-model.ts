@@ -6,6 +6,7 @@ import type { PluginSidebarThread } from "@get-bb/plugin-sdk/app";
 import type { GlyphName } from "@/components/ui/glyph";
 import type { ConductorBrief } from "./rpc-contract";
 import type { FlowState } from "./server";
+import type { SidebarGroup } from "./sidebar-view.ts";
 import type { Lane } from "./lanes";
 import { headlineOf } from "./conductor-model.ts";
 import { assessThread, attentionNeeded, runningTurn, backgroundWork, type Assessment, type ThreadKind } from "./assessment.ts";
@@ -245,7 +246,7 @@ export type TriageGroup = {
   auto?: boolean;
   /** Your section behind this group (null = return to automatic sorting). */
   section?: { id: string | null; name: string; isLane: boolean };
-  /** One project in Groups, or part of a workspace’s unfiled lane. */
+  /** A project header for the whole workspace or just its unfiled threads. */
   project?: { id: string; name: string };
   attention?: number;
 };
@@ -263,11 +264,10 @@ export type TriageGroupsInput = {
   createdOrder: boolean;
   /** The workspace splits its unfiled threads by project. */
   groupByProject: boolean;
-  view?: SidebarView;
+  group: SidebarGroup;
   projectName: (projectId: string) => string | undefined;
   smart: TriageFilter | null;
   tagFilter: string | null;
-  lastUpdated: boolean;
 };
 
 export type TriageGroups = {
@@ -279,7 +279,7 @@ export type TriageGroups = {
 };
 
 export function triageGroups(input: TriageGroupsInput): TriageGroups {
-  const { forest, queue, sets: triage, state, lanes, otherSections, sectionKeys, sectionKey, createdOrder, smart, tagFilter, lastUpdated } = input;
+  const { forest, queue, sets: triage, state, lanes, otherSections, sectionKeys, sectionKey, createdOrder, smart, tagFilter } = input;
   const { trees, rootOf, liveRows, liveThreads } = forest;
   const { sets, needs, isStalled, doneRow, assess } = triage;
   const machines = state?.machines;
@@ -318,24 +318,24 @@ export function triageGroups(input: TriageGroupsInput): TriageGroups {
   const machineId = smart?.startsWith("machine:") ? smart.slice("machine:".length) : null;
   const onMachine = (thread: PluginSidebarThread) => threadHost(thread, machines) === machineId;
 
-  if (lastUpdated) {
+  if (input.group === "flat") {
     // Smart and machine filters use the same candidates as their counts.
     // Tag-only and unfiltered views also include snoozed threads.
     const matches = smart === null ? liveThreads.filter(tagged) : counted.filter(machineId === null ? sets[smart as SmartId] : onMachine);
-    const updated: PluginSidebarThread[] = [];
+    const active: PluginSidebarThread[] = [];
     const sleeping: PluginSidebarThread[] = [];
     const snoozedRootIds = new Set(snoozed.map((thread) => thread.id));
-    for (const thread of sortRows(matches, false)) {
+    for (const thread of sortRows(matches, createdOrder)) {
       // A snoozed top-level row parks its subthreads, even in the flat view.
       if (isSnoozed(thread) || snoozedRootIds.has(rootOf.get(thread.id) ?? "")) sleeping.push(thread);
-      else updated.push(thread);
+      else active.push(thread);
     }
     return {
       smartCounts,
       machineCounts,
       shown: null,
       groups: [
-        ...(updated.length > 0 || sleeping.length === 0 ? [{ id: "last-updated", title: "Last updated", threads: updated }] : []),
+        ...(active.length > 0 || sleeping.length === 0 ? [{ id: "flat", title: createdOrder ? "Date created" : "Last updated", threads: active }] : []),
         snoozedGroup(sleeping, (thread) => wakeAt(isSnoozed(thread) ? thread.id : (rootOf.get(thread.id) ?? thread.id))),
       ],
     };
@@ -349,7 +349,7 @@ export function triageGroups(input: TriageGroupsInput): TriageGroups {
     return { shown, rows: awake.filter((row) => shown.has(row.id)), count: (rows: readonly PluginSidebarThread[]) => rows.flatMap(treeOf).filter(match).length };
   };
 
-  if (input.view === "projects") {
+  if (input.group === "projects") {
     const predicate = smart === null ? () => true : machineId !== null ? onMachine : sets[smart as SmartId];
     const filter = smart ? filterOf(predicate) : null;
     const shown = filter?.shown ?? tagShown;
@@ -622,21 +622,6 @@ export function triageReason(
 
 // --- section layout --------------------------------------------------------------------
 
-/** Where the sidebar keeps which groups you folded; the palette reads it to match. */
-export type SidebarView = "triage" | "projects" | "last-updated";
-const VIEW_KEY = "jb-flow:sidebar-view";
-export const viewKey = (workspace: string | null) => `${VIEW_KEY}:${JSON.stringify(workspace)}`;
-export function sidebarView(workspace: string | null): SidebarView {
-  try {
-    const value = localStorage.getItem(viewKey(workspace)) ?? localStorage.getItem(VIEW_KEY);
-    return value === "last-updated" || value === "projects" ? value : "triage";
-  } catch { return "triage"; }
-}
-export const COLLAPSE_KEY = "jb-flow:collapsed";
-
-export const foldStorage = (workspace: string | null, view: SidebarView) =>
-  workspace === null && view === "triage" ? COLLAPSE_KEY : `${COLLAPSE_KEY}:${JSON.stringify([workspace, view])}`;
-
 /** Order key for a section; the unfiled lane has no id. */
 export const ACTIVE_DROP = "__active";
 export const sectionKey = (id: string | null) => id ?? ACTIVE_DROP;
@@ -727,7 +712,7 @@ export function paletteTriage(input: {
   sectionKeys: readonly string[];
   createdOrder: boolean;
   groupByProject: boolean;
-  view?: SidebarView;
+  group: SidebarGroup;
   projectName: (projectId: string) => string | undefined;
   nowEnabled: boolean;
   activeThreadId: string | null;
@@ -749,11 +734,10 @@ export function paletteTriage(input: {
     sectionKey,
     createdOrder: input.createdOrder,
     groupByProject: input.groupByProject,
-    view: input.view,
+    group: input.group,
     projectName: input.projectName,
     smart: null,
     tagFilter: null,
-    lastUpdated: input.view === "last-updated",
   });
   const groups = model.groups
     .filter((group) => group.threads.length > 0)

@@ -15,6 +15,7 @@ export const deckViewSchema = z.object({
   threadId: id.nullable(),
   updatedAt: z.number().nullable(),
   workspaceId: id.nullable(),
+  createdRowOrder: z.boolean().optional(),
   count: count.nullable(),
   inFocus: z.boolean(),
   panes: z.object({ index: count, total: count }).nullable(),

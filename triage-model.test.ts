@@ -124,7 +124,7 @@ function model(
     projectName: () => undefined,
     smart,
     tagFilter: null,
-    lastUpdated: false,
+    group: "triage",
   });
   const group = (id: string) => result.groups.find((candidate) => candidate.id === id)?.threads.map((row) => row.id);
   return { ...result, sets, queue, state, group };

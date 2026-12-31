@@ -14,6 +14,7 @@ import { notifyReplyChoiceSent } from "./next-in-now";
 import { MODAL_OPEN, PALETTE_EVENT } from "./palette";
 import { PRS_TAB } from "./panel-tabs";
 import { OPEN_QUEUE_EVENT, STATUS_PANES_EVENT } from "./pane-commands-model";
+import { sortOverride, useSidebarView } from "./sidebar-view";
 import { useSelectedWorkspace } from "./workspace-client";
 
 const visible = () => document.visibilityState === "visible" && document.hasFocus();
@@ -32,6 +33,8 @@ export function DeckClient({ threadId: paneId, panes, toggleFocus }: Props) {
   const panel = useAppPanel();
   const surface = useActiveSurface();
   const selected = useSelectedWorkspace();
+  const workspaceId = surface ? surface.workspaceId : selected;
+  const createdRowOrder = sortOverride(useSidebarView(workspaceId).sort);
   const badge = useCatchUpBadge(state, values?.catchUp === true);
   const { threads } = useSidebarThreads();
   const threadId = surface ? surface.threadId : paneId;
@@ -71,7 +74,8 @@ export function DeckClient({ threadId: paneId, panes, toggleFocus }: Props) {
   }
   const view: DeckView = {
     threadId, updatedAt: thread?.updatedAt ?? null,
-    workspaceId: surface ? surface.workspaceId : selected,
+    workspaceId,
+    ...(createdRowOrder === undefined ? {} : { createdRowOrder }),
     count: values?.catchUp ? badge?.count ?? 0 : null,
     catchUp: surface?.catchUp ?? null,
     inFocus: !!threadId && state?.focused[threadId] !== undefined,

@@ -4,6 +4,7 @@ import { Icon } from "@/components/ui/icon";
 import { useFlowState } from "./flow-state";
 import { nextAfter, nowQueue, sidebarNowThread } from "./now-model";
 import { sortRows } from "./sidebar-groups";
+import { sortOverride, useSidebarView } from "./sidebar-view";
 import { forest, inRowOrder } from "./subthreads";
 import { useNow } from "./ui-extras";
 import { useSelectedWorkspace, useWorkspaces } from "./workspace-client";
@@ -21,9 +22,10 @@ export function NextInNowBanner() {
   const { values } = useSettings();
   const selected = useSelectedWorkspace();
   const workspaceId = values?.workspaces === true ? selected : null;
+  const byCreation = sortOverride(useSidebarView(workspaceId).sort) ?? (values?.createdRowOrder === true);
   if (scope.kind !== "thread" || values?.nowQueue !== true) return null;
   return <Continuation key={JSON.stringify([scope.threadId, workspaceId])}
-    threadId={scope.threadId} workspaceId={workspaceId} byCreation={values.createdRowOrder === true} />;
+    threadId={scope.threadId} workspaceId={workspaceId} byCreation={byCreation} />;
 }
 
 function Continuation({ threadId, workspaceId, byCreation }: { threadId: string; workspaceId: string | null; byCreation: boolean }) {

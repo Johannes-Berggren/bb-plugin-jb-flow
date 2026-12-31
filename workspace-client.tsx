@@ -3,6 +3,7 @@ import { toast } from "sonner";
 import { useRealtime, useRealtimeConnectionState, useRpc } from "@get-bb/plugin-sdk/app";
 import type { BbNavigate, PluginSidebarProject, PluginSidebarThread } from "@get-bb/plugin-sdk/app";
 import type { rpcContract } from "./server";
+import { sidebarView, sortOverride } from "./sidebar-view";
 import { EMPTY_WORKSPACES, inWorkspace, type WorkspaceState } from "./workspaces";
 
 type Snapshot = { state: WorkspaceState; ready: boolean; error: string | null };
@@ -120,6 +121,13 @@ export function currentWorkspaceTab(): string | null {
   return snapshot.state.workspaces.some((workspace) => workspace.id === selected) ? selected : null;
 }
 
+/** Which tab to walk and, if set, its order for sibling subthreads in Now. */
+export function currentQueueScope() {
+  const workspaceId = currentWorkspaceTab();
+  const createdRowOrder = sortOverride(sidebarView(workspaceId).sort);
+  return createdRowOrder === undefined ? { workspaceId } : { workspaceId, createdRowOrder };
+}
+
 /**
  * "Open the next thread that needs me", in the workspace tab you're in, as the
  * composer's Next in Now does. Says so when that tab has nothing left.
@@ -128,9 +136,10 @@ export async function openNextNeedsMe(
   rpc: Pick<ReturnType<typeof useRpc<typeof rpcContract>>, "call">,
   archiveThreadId: string | null,
 ): Promise<string | null> {
-  const workspaceId = currentWorkspaceTab();
-  const { opened } = await rpc.call("next_needs_me", { archiveThreadId, workspaceId });
+  const scope = currentQueueScope();
+  const { opened } = await rpc.call("next_needs_me", { archiveThreadId, ...scope });
   if (opened === null) {
+    const { workspaceId } = scope;
     const name =
       workspaceId === "unassigned"
         ? "No workspace"

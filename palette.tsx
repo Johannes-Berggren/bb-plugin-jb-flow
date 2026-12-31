@@ -58,7 +58,8 @@ import {
   onlyWhere,
 } from "./palette-model";
 import { resolveLanes } from "./lanes";
-import { foldStorage, sidebarView, SMART, otherSectionsOf, paletteTriage, sectionKeysOf, triageReason, type TriageReason } from "./triage-model";
+import { foldStorage, sortOverride, useSidebarView } from "./sidebar-view";
+import { SMART, otherSectionsOf, paletteTriage, sectionKeysOf, triageReason, type TriageReason } from "./triage-model";
 import { useConductorBriefs } from "./conductor-client";
 import { CATCH_UP_EVENT, buildQueue, needsYou } from "./catch-up-model";
 import { OPEN_QUEUE_EVENT, STATUS_PANES_EVENT } from "./pane-commands-model";
@@ -507,9 +508,9 @@ export function Palette({
   // Done checks a thread's branch PR, as the sidebar does: including work that followed a merge.
   const branchPrFor = useTriageBranchPr(scopedThreads, flow);
   // Which groups you folded in the sidebar, as it was when the palette opened.
-  const view = sidebarView(scopeWorkspace);
-  const collapsedGroups = useMemo(() => readJson<Record<string, boolean>>(foldStorage(scopeWorkspace, view), {}), [scopeWorkspace, view]);
-  const createdOrder = settings?.createdRowOrder === true;
+  const { group, sort } = useSidebarView(scopeWorkspace);
+  const collapsedGroups = useMemo(() => readJson<Record<string, boolean>>(foldStorage(scopeWorkspace, group), {}), [scopeWorkspace, group]);
+  const createdOrder = sortOverride(sort) ?? (settings?.createdRowOrder === true);
   const triage = useMemo(
     () =>
       paletteTriage({
@@ -519,7 +520,7 @@ export function Palette({
         otherSections,
         sectionKeys,
         createdOrder,
-        view,
+        group,
         groupByProject: scopedWorkspace?.groupByProject === true,
         projectName: (projectId) => projectsById.get(projectId)?.name,
         nowEnabled: nowOn,
@@ -528,7 +529,7 @@ export function Palette({
         collapsed: collapsedGroups,
         now,
       }),
-    [scopedThreads, threads, flow, lanes, otherSections, sectionKeys, createdOrder, scopedWorkspace?.groupByProject, projectsById, nowOn, currentThreadId, branchPrFor, view, collapsedGroups, now],
+    [scopedThreads, threads, flow, lanes, otherSections, sectionKeys, createdOrder, scopedWorkspace?.groupByProject, projectsById, nowOn, currentThreadId, branchPrFor, group, collapsedGroups, now],
   );
   const briefs = useConductorBriefs();
   /** A thread's reason line, as its sidebar row says it. */

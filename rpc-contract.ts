@@ -14,6 +14,10 @@ import { machinesSchema } from "./machines";
 import { devRunSchema, repoCommandSchema, repoScriptSchema } from "./repo-commands";
 import { briefingItemSchema, TRIAGE_GROUP_KEYS } from "./conductor-model";
 
+/** The selected tab and its optional sibling order. A missing or null workspace covers all tabs. */
+const queueScope = z.object({ workspaceId: z.string().nullable().optional(), createdRowOrder: z.boolean().optional() });
+export type QueueScope = z.infer<typeof queueScope>;
+
 const snoozeSchema = z.object({
   until: z.number(),
   note: z.string().nullable(),
@@ -292,13 +296,12 @@ export const rpcContract = defineRpcContract({
     output: z.object({ queued: z.boolean() }),
   },
   next_needs_me: {
-    /** `workspaceId`: stay in this workspace tab ("unassigned" is No workspace); null or absent walks every workspace. */
-    input: z.object({ archiveThreadId: z.string().nullable(), workspaceId: z.string().nullable().optional() }),
+    input: queueScope.extend({ archiveThreadId: z.string().nullable() }),
     output: z.object({ opened: z.string().nullable() }),
   },
   /** The threads that need you, most urgent first: what "next" walks through. */
   needs_me_queue: {
-    input: z.object({ workspaceId: z.string().nullable().optional() }).nullable(),
+    input: queueScope.nullable(),
     output: z.object({ threadIds: z.array(z.string()) }),
   },
   plan_models: {

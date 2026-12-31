@@ -58,6 +58,9 @@
 }
 .jf-sidebar-view span { color: var(--jf-accent); }
 .jf-triage { container-type: inline-size; }
+@container (max-width: 310px) {
+  .jf-sidebar-view span span { display: none; }
+}
 @container (max-width: 255px) {
   .jf-triage-heading .jf-sidebar-view span, .jf-triage-keyboard { display: none; }
 }

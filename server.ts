@@ -134,7 +134,7 @@ export default async function plugin(bb: BbPluginApi) {
   const { currentNow, nextThread, yourMove } = nowAndNext;
 
   const control = createDeckControl(bb, initial.streamDeck, bumpDeck, async (action, view) => {
-    if (action === "next") return nextThread(view.threadId, null, { workspaceId: view.workspaceId });
+    if (action === "next") return nextThread(view.threadId, null, { workspaceId: view.workspaceId, createdRowOrder: view.createdRowOrder });
     if (action === "your-move") {
       const { items } = await yourMove({ withAsk: false });
       return (items.find((item) => item.threadId !== view.threadId) ?? items[0])?.threadId ?? null;

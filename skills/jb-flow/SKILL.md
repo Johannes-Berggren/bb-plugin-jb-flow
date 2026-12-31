@@ -62,9 +62,11 @@ before disabling or removing the plugin to clear grants.
 
 ## Sidebar views
 
-In the Triage sidebar, **Groups** beside **Filters** switches between **Sections**,
-**Projects** across the whole workspace, and **Last updated**. Filters survive
-the switch. Each workspace remembers its own view and folds.
+In the Triage sidebar, open **View** beside **Filters**. **Group by** offers
+**Sections**, **Projects** and **None** (a flat list). **Sort by** offers
+**Last updated** and **Date created** for any grouping, newest first.
+**Use default sort** restores the global setting. Each workspace remembers both
+choices and its folds. Changing either choice keeps filters applied.
 
 **Dashboard** opens from navigation or the palette. Choose a workspace, filter
 by **Needs you** or **Stuck** and open a thread in split view. Activity bars
