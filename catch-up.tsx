@@ -579,12 +579,14 @@ function CatchUpDeck({
   const draft = useComposers().some(
     ({ scope, isEmpty, isSubmitting }) => scope.kind === "thread" && scope.threadId === thread?.id && (!isEmpty || isSubmitting),
   );
-  // The one question the thread's last reply asks, while a key can answer it:
-  // the thread is idle with nothing queued, and nothing is half-written in its composer.
-  const asked = thread !== null && !sentHere && !thread.hasPendingInteraction ? (card?.move ?? null) : null;
+  // The one question the thread's last reply asks, while it still stands: the
+  // thread is idle with nothing queued and no prompt open.
+  const standing = thread !== null && !sentHere && thread.status === "idle" && thread.queuedWork === "none" && !thread.hasPendingInteraction;
+  const asked = standing ? (card?.move ?? null) : null;
   // "Several can go together" takes ticking: that stays with the thread's own buttons.
   const move: CardMove | null = asked !== null && keyAnswerable(asked) ? asked : null;
-  const answerable = move !== null && fresh && thread !== null && thread.status === "idle" && thread.queuedWork === "none" && !draft;
+  // A key can answer it once the card is up to date and nothing is half-written in the composer.
+  const answerable = move !== null && fresh && !draft;
   /** Answer the card's question and move on; the reply goes out when the undo line does. */
   const answer = (pick: number | "go") => {
     if (!item || !thread || move === null || !answerable) return false;
@@ -1217,11 +1219,13 @@ function ReportLine({ label, text }: { label: string; text: string }) {
  */
 function AnswerOptions({ move, enabled, onAnswer }: { move: CardMove; enabled: boolean; onAnswer: (pick: number | "go") => unknown }) {
   const go = move.mode === "go";
+  // One step to run: Go is the whole answer, so it carries the step's text.
+  const oneStep = go && move.options.length === 1 ? move.options[0]! : null;
   return (
     <div className="jf-catchup-answer" role="group" aria-label={go ? "Next steps" : "Your answer"}>
       {move.title ? <p className="jf-catchup-ask">{move.title}</p> : null}
       <div className="jf-catchup-options">
-        {move.options.map((option) => (
+        {(oneStep ? [] : move.options).map((option) => (
           <button
             key={option.n}
             type="button"
@@ -1242,12 +1246,12 @@ function AnswerOptions({ move, enabled, onAnswer }: { move: CardMove; enabled: b
             type="button"
             className="jf-catchup-option jf-catchup-option-go"
             disabled={!enabled}
-            aria-label={move.options.length === 1 ? "Go" : `Go: run all ${move.options.length} steps`}
+            aria-label={oneStep ? `Go: ${oneStep.text}` : `Go: run all ${move.options.length} steps`}
             title="Reply go and go on (G)"
             onClick={() => onAnswer("go")}
           >
             <span className="jf-catchup-option-n" aria-hidden="true">G</span>
-            <span className="jf-catchup-option-text">{move.options.length === 1 ? "Go" : `Go: all ${move.options.length} steps`}</span>
+            <span className="jf-catchup-option-text">{oneStep ? `Go: ${oneStep.text}` : `Go: all ${move.options.length} steps`}</span>
           </button>
         ) : null}
       </div>
