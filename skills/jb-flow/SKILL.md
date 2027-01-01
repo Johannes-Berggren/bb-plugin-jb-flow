@@ -116,9 +116,11 @@ BB's own search stays in the quick palette under *Search threads…*.
 ## Catch up
 
 A UI feature, with no CLI, on while the **Catch up** setting is (the default). It goes
-through unread threads one card at a time: the **Catch up** page in the navigation,
+through unread threads one card at a time. The **Catch up** page in the navigation
+uses the full pane for the thread and composer. To open the compact overlay, use
 ⌥⇧C (*Catch up on unread threads*), ⌘K → *Catch up on unread threads*, or the line
-above *Your move* on the home page. Threads that need the user come first. Each card
+above *Your move* on the home page. If the page is already open, the shortcut focuses
+it. Threads that need the user come first. Each card
 shows what happened since the user last read the thread, then the thread itself with
 its composer, so they can read and answer in place. `→` marks read, `←` keeps it
 unread, `r` writes in the thread, and `s`, `e`, `o` and `z` snooze, archive, open and

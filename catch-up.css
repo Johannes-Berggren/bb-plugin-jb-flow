@@ -20,8 +20,6 @@
 .jf-catchup-page {
   width: 100%;
   height: 100%;
-  max-width: 900px;
-  margin: 0 auto;
   padding: 6px 12px 8px;
 }
 .jf-catchup-page > .jf-catchup-empty {
@@ -204,6 +202,11 @@
 }
 .jf-catchup[data-variant="page"] .jf-catchup-chat {
   border-top: 0;
+}
+/* BB's contained ThreadChat caps the transcript and sticky composer separately,
+   even in the full variant. Let just those columns fill the Catch up page. */
+.jf-catchup-page .jf-catchup-chat :is([data-page-scroll-viewport], [data-scroll-footer]) > * > .mx-auto.w-full {
+  max-width: none;
 }
 .jf-catchup-card[data-swiping] {
   transition: none;
