@@ -1,6 +1,6 @@
 {
   "name": "bb-plugin-jb-flow",
-  "version": "0.8.2",
+  "version": "0.9.0",
   "type": "module",
   "engines": {
     "bb": ">=0.52",
@@ -8,7 +8,7 @@
   },
   "bb": {
     "name": "JB Flow",
-    "description": "See which agent needs your answer. Pick a numbered reply and jump to the next waiting thread.",
+    "description": "Clear your agent inbox one card at a time: read, answer and move on.",
     "branding": {
       "icon": "TimeSchedule"
     },
@@ -37,14 +37,14 @@
   },
   "keywords": [
     "bb-plugin",
+    "catch-up",
+    "inbox",
     "triage",
     "workspaces",
     "command-palette",
     "snooze",
-    "sidebar",
     "keyboard-shortcuts",
     "pull-requests",
-    "ci",
     "github",
     "dev-servers"
   ],
@@ -54,12 +54,12 @@
       "tasks-and-workflows"
     ],
     "screenshots": [
+      "./media/catch-up.png",
       "./media/decision.png",
       "./media/triage.png",
       "./media/palette.png",
       "./media/workspaces.png",
-      "./media/home.png",
-      "./media/settings.png"
+      "./media/home.png"
     ]
   },
   "dependencies": {
