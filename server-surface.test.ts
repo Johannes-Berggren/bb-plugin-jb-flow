@@ -564,6 +564,12 @@ describe("server handlers", () => {
     `);
     expect(await harness.callRpc("catch_up_card", { threadId: "thr_a", since: null })).toMatchInlineSnapshot(`
       {
+        "move": null,
+        "report": {
+          "blocked": "",
+          "done": "Opened the PR",
+          "next": "Merge it",
+        },
         "since": {
           "firstAt": null,
           "more": false,
@@ -573,6 +579,29 @@ describe("server handlers", () => {
         },
       }
     `);
+  });
+
+  it("gives the Catch up card the one question a reply asks, and none when it asks several", async () => {
+    const one = host({ output: "Two ways to ship this.\n\n**Decision needed:** Which rollout?\n1. Behind a flag (recommended)\n2. To everyone\n\nReply with the number." });
+    await plugin(one.bb);
+    expect(await one.harness.callRpc("catch_up_card", { threadId: "thr_a", since: null })).toMatchObject({
+      move: {
+        mode: "choice",
+        title: "Decision needed: Which rollout?",
+        options: [
+          { n: 1, text: "Behind a flag", recommended: true },
+          { n: 2, text: "To everyone", recommended: false },
+        ],
+      },
+    });
+    const steps = host({ output: "Two ways forward:\n1. Run it on staging\n2. Add a dashboard\n\nReply **go** for all, or **go 2**." });
+    await plugin(steps.bb);
+    expect(await steps.harness.callRpc("catch_up_card", { threadId: "thr_a", since: null })).toMatchObject({
+      move: { mode: "go", options: [{ n: 1, text: "Run it on staging" }, { n: 2, text: "Add a dashboard" }] },
+    });
+    const none = host({ output: "All done. Nothing needs you." });
+    await plugin(none.bb);
+    expect(await none.harness.callRpc("catch_up_card", { threadId: "thr_a", since: null })).toMatchObject({ move: null, report: null });
   });
 
   it("answers the read-only CLI commands", async () => {

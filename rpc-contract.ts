@@ -275,6 +275,17 @@ export const rpcContract = defineRpcContract({
         more: z.boolean(),
         firstAt: z.number().nullable(),
       }),
+      /** The one list the last reply asks you to answer. Null when it asks nothing, or asks several at once. */
+      move: z
+        .object({
+          mode: z.enum(["go", "choice", "multi"]),
+          title: z.string(),
+          options: z.array(z.object({ n: z.number(), text: z.string(), recommended: z.boolean() })),
+        })
+        .nullable()
+        .optional(),
+      /** The last reply's status report, when it is one. */
+      report: z.object({ done: z.string(), next: z.string(), blocked: z.string() }).nullable().optional(),
     }),
   },
   thread_stop: { input: z.object({ threadId: z.string() }), output: z.object({ ok: z.boolean() }) },

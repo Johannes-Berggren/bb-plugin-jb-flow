@@ -412,6 +412,127 @@ describe("Catch up", () => {
     await waitFor(() => expect(slot.rpcCalls.find((call) => call.method === "archive")?.input).toEqual({ threadIds: ["a"] }));
   });
 
+  it("answers the card's question with a key, moves on, and sends once the undo window is over", async () => {
+    const asked = thread("q", "Pick an export format", { isUnread: false, latestAttentionAt: NOW - 90_000 });
+    const update = thread("c", "Mail templates", { latestAttentionAt: NOW - 40_000 });
+    const decision = {
+      ...card(),
+      move: {
+        mode: "choice" as const,
+        title: "Which format should the export use?",
+        options: [
+          { n: 1, text: "CSV · opens anywhere", recommended: true },
+          { n: 2, text: "Parquet · smaller files", recommended: false },
+        ],
+      },
+      report: { done: "Compared both formats on last month's data.", next: "Pick a format.", blocked: "" },
+    };
+    const slot = await mount({
+      threads: [asked, update],
+      state: { awaiting: { q: NOW - 90_000 } },
+      rpc: { catch_up_card: ((input: { threadId: string }) => (input.threadId === "q" ? decision : card())) as never },
+    });
+    await openDeck();
+    expect(title()).toBe("Pick an export format");
+    // The card leads with what was done, the question and its options.
+    const answers = await waitFor(() => within(deck()).getByRole("group", { name: "Your answer" }));
+    expect(answers.textContent).toContain("Which format should the export use?");
+    expect(within(answers).getAllByRole("button").map((button) => button.textContent)).toEqual(["1CSV · opens anywhereRecommended", "2Parquet · smaller files"]);
+    expect(deck().querySelector(".jf-catchup-report")!.textContent).toBe("DoneCompared both formats on last month's data.");
+    const replies = () => slot.rpcCalls.filter((call) => call.method === "thread_reply").map((call) => call.input);
+    // A key with no option behind it does nothing.
+    press("3");
+    press("g");
+    expect(title()).toBe("Pick an export format");
+    vi.useFakeTimers({ shouldAdvanceTime: true });
+    try {
+      press("2");
+      await waitFor(() => expect(title()).toBe("Mail templates"));
+      expect(deck().textContent).toContain("Answering “Pick an export format”: 2 · Parquet · smaller files");
+      // Nothing is sent inside the undo window, and Undo brings the card back.
+      expect(replies()).toEqual([]);
+      press("z");
+      await waitFor(() => expect(title()).toBe("Pick an export format"));
+      await act(() => vi.advanceTimersByTimeAsync(9_000));
+      expect(replies()).toEqual([]);
+      // A click answers too. Once the window is over the reply goes out and can't be undone.
+      fireEvent.click(within(deck()).getByRole("button", { name: "Answer 1: CSV · opens anywhere" }));
+      await waitFor(() => expect(title()).toBe("Mail templates"));
+      await act(() => vi.advanceTimersByTimeAsync(9_000));
+      expect(replies()).toEqual([{ threadId: "q", text: "1" }]);
+      press("z");
+      await waitFor(() => expect(deck().textContent).toContain("A sent reply can't be undone."));
+      // An update card shows the report's lines and takes no answer keys.
+      expect(within(deck()).queryByRole("group", { name: "Your answer" })).toBeNull();
+      press("1");
+      expect(title()).toBe("Mail templates");
+      expect(replies()).toHaveLength(1);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it("runs a go-list with G, sends it when the deck closes, and leaves the keys alone while a draft is open", async () => {
+    const offer = thread("g", "Migrate the invoices table", { latestAttentionAt: NOW - 90_000 });
+    const steps = {
+      ...card(),
+      move: {
+        mode: "go" as const,
+        title: "Path forward: staging first.",
+        options: [
+          { n: 1, text: "Run it on staging", recommended: false },
+          { n: 2, text: "Add a dashboard", recommended: false },
+        ],
+      },
+      report: { done: "Wrote the plan.", next: "Run step 1.", blocked: "" },
+    };
+    const slot = await mount({ threads: [offer], rpc: { catch_up_card: (() => steps) as never } });
+    await openDeck();
+    const list = await waitFor(() => within(deck()).getByRole("group", { name: "Next steps" }));
+    expect(within(list).getByRole("button", { name: "Go: run all 2 steps" })).toBeTruthy();
+    // Typing in the thread's composer keeps its own keys.
+    const editor = addEditor("dra");
+    act(() => editor.focus());
+    fireEvent.keyDown(editor, { key: "g" });
+    expect(title()).toBe("Migrate the invoices table");
+    editor.remove();
+    act(() => deck().focus());
+    press("g");
+    await waitFor(() => expect(deck().textContent).toContain("You're all caught up"));
+    expect(deck().textContent).toContain("1 replied");
+    expect(slot.rpcCalls.some((call) => call.method === "thread_reply")).toBe(false);
+    fireEvent.click(within(deck()).getAllByRole("button", { name: "Close" })[0]!);
+    await waitFor(() =>
+      expect(slot.rpcCalls.filter((call) => call.method === "thread_reply").map((call) => call.input)).toEqual([{ threadId: "g", text: "go" }]),
+    );
+    expect(marks(slot, "threads.markRead")).toEqual(["g"]);
+  });
+
+  it("doesn't send an answer to a thread that moved on, and deals the card again", async () => {
+    const asked = thread("q", "Pick an export format", { isUnread: false, latestAttentionAt: NOW - 90_000 });
+    const choice = {
+      ...card(),
+      move: { mode: "choice" as const, title: "Which format?", options: [{ n: 1, text: "CSV", recommended: false }, { n: 2, text: "Parquet", recommended: false }] },
+      report: null,
+    };
+    const slot = await mount({ threads: [asked], state: { awaiting: { q: NOW - 90_000 } }, rpc: { catch_up_card: (() => choice) as never } });
+    await openDeck();
+    await waitFor(() => within(deck()).getByRole("group", { name: "Your answer" }));
+    vi.useFakeTimers({ shouldAdvanceTime: true });
+    try {
+      press("1");
+      await waitFor(() => expect(deck().textContent).toContain("Answering “Pick an export format”: 1 · CSV"));
+      // The agent wrote again before the reply went out: the question is another one now.
+      setThreads([{ ...asked, latestAttentionAt: NOW, updatedAt: NOW }]);
+      await act(() => vi.advanceTimersByTimeAsync(9_000));
+      expect(slot.rpcCalls.some((call) => call.method === "thread_reply")).toBe(false);
+      await waitFor(() => expect(deck().textContent).toContain("changed before your answer went out. Nothing was sent."));
+      expect(title()).toBe("Pick an export format");
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
   it("snoozes from the sheet and opens a thread with o", async () => {
     const slot = await mount();
     await openDeck();

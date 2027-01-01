@@ -321,6 +321,100 @@
   color: var(--jf-text-muted);
   font-size: var(--jf-text-sm);
 }
+/* What the last reply reports: a label and a line or two each. */
+.jf-catchup-report {
+  display: grid;
+  gap: 2px;
+  margin: 6px 0 0;
+  font-size: var(--jf-text-sm);
+}
+.jf-catchup-report-line {
+  display: flex;
+  gap: 8px;
+  min-width: 0;
+}
+.jf-catchup-report dt {
+  flex-shrink: 0;
+  width: 52px;
+  color: var(--jf-text-muted);
+}
+.jf-catchup-report dd {
+  display: -webkit-box;
+  min-width: 0;
+  margin: 0;
+  overflow: hidden;
+  overflow-wrap: anywhere;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+}
+/* The question the last reply asks: one row per option, with the key that sends it. */
+.jf-catchup-answer {
+  margin: 6px 0 0;
+}
+.jf-catchup-ask {
+  margin: 0 0 4px;
+  font-size: var(--jf-text-sm);
+  font-weight: var(--jf-weight-strong);
+  overflow-wrap: anywhere;
+}
+/* As wide as the longest option, so a short list doesn't stretch across a wide pane. */
+.jf-catchup-options {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 3px;
+  width: fit-content;
+  max-width: 100%;
+}
+.jf-catchup-option {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  min-height: 26px;
+  padding: 2px 8px 2px 4px;
+  border: 1px solid var(--jf-surface-border);
+  border-radius: var(--jf-radius-md);
+  background: transparent;
+  color: var(--jf-text);
+  font-size: var(--jf-text-sm);
+  text-align: left;
+  cursor: pointer;
+}
+.jf-catchup-option:hover:not(:disabled) {
+  background: var(--jf-fill-hover);
+}
+.jf-catchup-option:disabled {
+  cursor: default;
+  opacity: 0.6;
+}
+.jf-catchup-option-n {
+  flex-shrink: 0;
+  min-width: 18px;
+  padding: 0 4px;
+  border: 1px solid var(--jf-surface-border);
+  border-radius: var(--jf-radius-xs);
+  color: var(--jf-text-muted);
+  font-size: var(--jf-text-2xs);
+  line-height: 1.5;
+  text-align: center;
+}
+.jf-catchup-option-text {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.jf-catchup-option-tag {
+  flex-shrink: 0;
+  color: var(--jf-tone-needs-text);
+  font-size: var(--jf-text-2xs);
+}
+.jf-catchup-option[data-recommended],
+.jf-catchup-option-go {
+  border-color: color-mix(in oklch, var(--jf-tone-needs-text) 45%, var(--jf-surface-border));
+}
 
 
 
@@ -628,6 +722,13 @@
   }
   .jf-catchup-project {
     flex-shrink: 2;
+  }
+  /* Option rows are tapped here, not keyed, and a question gets the room to show them. */
+  .jf-catchup-option {
+    min-height: 40px;
+  }
+  .jf-catchup[data-variant] .jf-catchup-summary:has(.jf-catchup-answer) {
+    max-height: 55%;
   }
   /* Merges still show in the meta line; a lone "+2 closed" is noise here. */
   .jf-catchup-prs[data-closed-only] {

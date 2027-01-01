@@ -272,14 +272,26 @@ the home page. If the page is already open, the shortcut focuses it.
   age, what happened since you last read it (turns, prompts from you, automated prompts
   such as CI results and snooze reminders, PRs merged since) and its open PRs, with
   merged and closed ones folded away. A thread you've already read says how long it has
-  waited, and a subthread names the thread it runs under. Below it is the thread itself, live, with its
+  waited, and a subthread names the thread it runs under. When the last reply is a
+  status report, its **Done** line follows (and **Next** or **Blocked**), so an update
+  reads at a glance. Below it is the thread itself, live, with its
   composer where you can read the conversation, answer a prompt or permission, pick from *Your
   next move*, or write a reply, as in the thread view. Showing a card doesn't mark
   the thread read; writing in its composer does, as anywhere in bb.
+- **Answer on the card.** When the last reply asks one question, the card leads with it:
+  the question and one row per option, each with its key. `1`–`9` answers with that
+  option and moves on; for steps offered with *Reply go*, `g` runs them all and a number
+  runs only that step. A click on a row does the same. The reply waits 8 seconds before
+  it is sent, so **Undo** takes it back; closing the deck sends it right away. If the
+  thread moves on in the meantime nothing is sent and the card comes back. A reply that
+  asks several questions at once, or wants several options together, is answered with
+  the buttons in the thread below. The keys are off while you have a draft in the
+  card's composer.
 - **Keys:**
 
   | Key | Action |
   | --- | --- |
+  | `1`–`9`, `g` | Answer the card's question with that option, or Go, and go on |
   | `→` or `d` | Done: mark read and go on (Later on a thread that still waits on you) |
   | `←` or `u` | Keep unread and go on |
   | `r` | Write in the thread's composer (Esc comes back to these keys) |
@@ -298,8 +310,8 @@ the home page. If the page is already open, the shortcut focuses it.
   The overlay is a bottom sheet.
 - **Undo** reverses the last actions in order: read, Later, snooze and Mark all read
   are reverted, and an archive waits 8 seconds before it happens (bb removes an archived
-  thread's worktree), so undoing it in time changes nothing. A sent message can't be
-  undone.
+  thread's worktree), so undoing it in time changes nothing. An answer from a key waits
+  the same 8 seconds. A sent message can't be undone.
 - **Mark all read** clears the remaining updates and PR cards in one step; threads
   that need you stay in the deck.
 - **The end** shows what you did, how many threads are still working, and offers the
