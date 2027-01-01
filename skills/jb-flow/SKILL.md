@@ -125,7 +125,10 @@ the shortcut focuses it. New asks come first, then the ones already read and lef
 waiting, in Now's order, then updates. Each card says why the thread is there and what
 happened since the user last read it, then shows the thread itself with its composer,
 so they can read and answer in place. `→` marks read, `←` keeps it unread, `r` writes
-in the thread, and `s`, `e`, `o` and `z` snooze, archive, open and undo. On a thread
+in the thread, and `s`, `e`, `o` and `z` snooze, archive, open and undo. When the last
+reply asks one question, the card leads with it and its options: `1`–`9` answers with
+that option and moves on, and `g` runs the steps offered with *Reply go* (a number runs
+only that step). The answer is sent after 8 seconds, so undo takes it back. On a thread
 that still waits on the user `→` is **Later**: the card stays out until the next
 morning or until the thread moves, and the end screen offers **Go through the N still
 waiting on you**. Only an answer, a snooze or an archive settles such a card. It is one
@@ -135,8 +138,9 @@ when nothing is left. On a phone the same actions are a row of buttons under the
 
 When a user asks "what did I miss?", "what's waiting on me?" or wants to clear unread threads, point them here.
 Hand-backs that end with a status report (Goal/Done/Next/Blocked plus Next steps) read
-well in Catch up: the latest reply is at the bottom of the card's thread, and its next
-steps show under *Your next move* in the composer.
+well in Catch up: the card shows the report's Done line and the question with its
+numbered options at the top, ready for a one-key answer, and the latest reply is at the
+bottom of the card's thread.
 
 ## Model reminders
 

@@ -1,6 +1,8 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import {
+  answerKey,
+  answerText,
   badgeFor,
   buildQueue,
   bulkReadable,
@@ -14,8 +16,10 @@ import {
   pullFresh,
   record,
   recordBulk,
+  reopenAnswer,
   requeueKept,
   resumable,
+  sealAnswer,
   settle,
   splitLater,
   startSession,
@@ -280,6 +284,45 @@ test("a sent reply is an undo barrier", () => {
   assert.equal(undo(session, NOW + 2), null);
 });
 
+test("answer keys: a number for that option, G for every step of a go-list", () => {
+  assert.deepEqual(["1", "9", "g", "G", "0", "a", "10"].map(answerKey), [1, 9, "go", "go", null, null, null]);
+  const options = [1, 2, 3].map((n) => ({ n, text: `Option ${n}`, recommended: n === 1 }));
+  assert.equal(answerText({ mode: "choice", options }, 2), "2");
+  assert.equal(answerText({ mode: "choice", options }, 4), null, "no such option");
+  assert.equal(answerText({ mode: "choice", options }, "go"), null, "a decision has no go");
+  assert.equal(answerText({ mode: "multi", options }, 3), null, "several can go together: not one key's answer");
+  assert.equal(answerText({ mode: "go", options }, "go"), "go");
+  assert.equal(answerText({ mode: "go", options }, 2), "go 2", "only that step");
+  assert.equal(answerText({ mode: "go", options: options.slice(0, 1) }, 1), "go", "the one step is all of them");
+  assert.equal(answerText({ mode: "go", options: [] }, "go"), null);
+});
+
+test("an answer can be taken back until it's sent, and comes round again when it isn't", () => {
+  const dealt = deal(["a", "b", "c"]);
+  const answered = record(dealt, "answered", NOW + 1);
+  assert.equal(current(answered)?.threadId, "b");
+  assert.equal(undoBlocked(answered), false, "still inside the undo window");
+  assert.equal(current(undo(answered, NOW + 2)!.session)?.threadId, "a");
+  // Sent: the card counts as replied and undo stops there.
+  const sent = sealAnswer(answered, "a");
+  assert.equal(sent.items[0]!.outcome, "replied");
+  assert.equal(undoBlocked(sent), true);
+  assert.equal(sealAnswer(sent, "a"), sent, "nothing left to seal");
+  assert.equal(summary(answered).answered, 1);
+  // Not sent after all: pending again without an undo entry, and it comes round after the rest.
+  const later = record(answered, "done", NOW + 3);
+  const reopened = reopenAnswer(later, "a", NOW + 4);
+  assert.equal(reopened.items[0]!.outcome, null);
+  assert.deepEqual(reopened.undo, [{ kind: "one", index: 1, outcome: "done" }]);
+  assert.equal(current(reopened)?.threadId, "c");
+  assert.equal(current(record(reopened, "done", NOW + 5))?.threadId, "a");
+  // From the end screen it takes the screen; a failed send reopens a sealed card too.
+  const finished = record(record(sent, "done", NOW + 6), "done", NOW + 7);
+  assert.equal(current(finished), null);
+  assert.equal(current(reopenAnswer(finished, "a", NOW + 8))?.threadId, "a");
+  assert.equal(reopenAnswer(dealt, "a", NOW), dealt, "nothing was answered");
+});
+
 test("upcoming lists the next pending cards", () => {
   let session = deal(["a", "b", "c", "d"]);
   session = record(session, "done", NOW + 1);
@@ -355,7 +398,7 @@ test("Mark all read clears updates only and undoes in one step", () => {
   assert.deepEqual(bulkReadable(session).map((entry) => entry.threadId), ["u1", "u2"]);
   session = recordBulk(session, NOW + 1);
   assert.equal(current(session)?.threadId, "i");
-  assert.deepEqual(summary(session), { done: 2, later: 0, kept: 0, replied: 0, snoozed: 0, archived: 0, opened: 0, elsewhere: 0, pending: 1, total: 3 });
+  assert.deepEqual(summary(session), { done: 2, later: 0, kept: 0, answered: 0, replied: 0, snoozed: 0, archived: 0, opened: 0, elsewhere: 0, pending: 1, total: 3 });
   const back = undo(session, NOW + 2)!;
   assert.equal(back.entry.kind, "bulk");
   assert.equal(summary(back.session).pending, 3);

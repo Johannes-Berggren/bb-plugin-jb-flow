@@ -5,6 +5,7 @@ import type { BbPluginApi, PluginRpcHandlers } from "@get-bb/plugin-sdk";
 import { countSince } from "./catch-up-model";
 import { nextMove, nextMoves } from "./decisions";
 import type { rpcContract } from "./rpc-contract";
+import { parseStatusReport } from "./thread-status";
 
 export function threadPreviewRpc(bb: BbPluginApi): Pick<PluginRpcHandlers<typeof rpcContract>, "thread_preview" | "catch_up_card" | "decision_options"> {
   return {
@@ -44,11 +45,22 @@ export function threadPreviewRpc(bb: BbPluginApi): Pick<PluginRpcHandlers<typeof
       };
     },
     catch_up_card: async ({ threadId, since }) => {
-      // The card embeds the thread itself; this adds what happened since you last read it.
-      const timeline = await bb.sdk.threads
-        .timeline({ threadId, segmentLimit: "8", deferContent: "true", includeNestedRows: "false" })
-        .catch(() => null);
-      return { since: countSince(timeline?.rows ?? [], since, (timeline?.timelinePage.olderCursor ?? null) !== null) };
+      // The card embeds the thread itself; this adds what happened since you last
+      // read it, and what its last reply reports and asks, for the top of the card.
+      const [timeline, output] = await Promise.all([
+        bb.sdk.threads.timeline({ threadId, segmentLimit: "8", deferContent: "true", includeNestedRows: "false" }).catch(() => null),
+        bb.sdk.threads.output({ threadId }).catch(() => null),
+      ]);
+      const reply = output?.output ?? "";
+      const groups = nextMoves(reply);
+      const report = parseStatusReport(reply, 0);
+      const [group] = groups;
+      return {
+        since: countSince(timeline?.rows ?? [], since, (timeline?.timelinePage.olderCursor ?? null) !== null),
+        // Several lists take a combined reply: that stays with the thread's own buttons.
+        move: groups.length === 1 && group ? { mode: group.mode, title: group.title, options: group.options } : null,
+        report: report ? { done: report.done, next: report.next, blocked: report.blocked } : null,
+      };
     },
     decision_options: async ({ threadId }) => {
       const output = await bb.sdk.threads.output({ threadId }).catch(() => ({ output: null }));

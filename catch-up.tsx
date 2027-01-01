@@ -16,6 +16,7 @@ import {
   ThreadChat,
   experimental_useSidebarThreads as useSidebarThreads,
   useBbNavigate,
+  useComposers,
   useRpc,
   useSdk,
   useSettings,
@@ -26,20 +27,25 @@ import type { FlowState, rpcContract } from "./server";
 import {
   CATCH_UP_EVENT,
   TIER_LABEL,
+  answerKey,
+  answerText,
   badgeFor,
   buildQueue,
   bulkReadable,
   current,
   freshIds,
   isBusy,
+  keyAnswerable,
   laterUntil,
   progress,
   pullFresh,
   queueLine,
   record,
   recordBulk,
+  reopenAnswer,
   requeueKept,
   resumable,
+  sealAnswer,
   settle,
   splitLater,
   startSession,
@@ -49,6 +55,7 @@ import {
   undo,
   undoBlocked,
   upcoming,
+  type CardMove,
   type CatchUpBadge,
   type CatchUpItem,
   type Outcome,
@@ -57,6 +64,7 @@ import {
 } from "./catch-up-model";
 import { endLater, forgetLater, passLater, useLater } from "./catch-up-later";
 import { useDeckSurface, type DeckHandlers } from "./deck-surface";
+import { notifyReplyChoiceSent } from "./next-in-now";
 import { entryFor, sidebarNowThread, waited } from "./now-model";
 import { ago } from "./palette-model";
 import { triageReason } from "./triage-model";
@@ -167,7 +175,8 @@ function loadCard(rpc: Rpc, threadId: string, updatedAt: number, since: number |
   return request;
 }
 
-function useCard(threadId: string | null, updatedAt: number, since: number | null): { card: CardData | null } {
+/** `fresh`: the card is for this version of the thread, not an older one shown while the new one loads. */
+function useCard(threadId: string | null, updatedAt: number, since: number | null): { card: CardData | null; fresh: boolean } {
   const rpc = useRpc<typeof rpcContract>();
   const key = threadId === null ? null : cardKey(threadId, updatedAt, since);
   const [loaded, setLoaded] = useState<{ key: string; card: CardData | null } | null>(null);
@@ -186,12 +195,12 @@ function useCard(threadId: string | null, updatedAt: number, since: number | nul
       live = false;
     };
   }, [key, rpc, since, threadId, updatedAt]);
-  if (threadId === null || key === null) return { card: null };
+  if (threadId === null || key === null) return { card: null, fresh: false };
   const cached = cards.get(key);
-  if (cached) return { card: cached };
-  if (loaded?.key === key) return { card: loaded.card };
+  if (cached) return { card: cached, fresh: true };
+  if (loaded?.key === key) return { card: loaded.card, fresh: loaded.card !== null };
   // A newer version is loading: keep the one on screen meanwhile.
-  return { card: latestCards.get(threadId) ?? null };
+  return { card: latestCards.get(threadId) ?? null, fresh: false };
 }
 
 // --- scope, queue and badge ---------------------------------------------------------------
@@ -398,7 +407,7 @@ function CatchUpDeck({
 
   const item = active ? current(active) : null;
   const thread = item ? (liveById.get(item.threadId) ?? null) : null;
-  const { card } = useCard(thread?.id ?? null, thread?.updatedAt ?? 0, item?.since ?? null);
+  const { card, fresh } = useCard(thread?.id ?? null, thread?.updatedAt ?? 0, item?.since ?? null);
 
   const ahead = active ? upcoming(active, 2) : [];
   const aheadKey = ahead.map((entry) => entry.threadId).join(",");
@@ -468,6 +477,43 @@ function CatchUpDeck({
   }, [fail, rpc]);
   useEffect(() => () => commitArchive(), [commitArchive]);
 
+  // An answer key's reply waits out the undo window too: a sent reply can't be taken back.
+  const latest = useRef({ liveById, actions });
+  latest.current = { liveById, actions };
+  const pendingAnswer = useRef<{ threadId: string; title: string; text: string; attentionAt: number; timer: number } | null>(null);
+  const commitAnswer = useCallback(() => {
+    const due = pendingAnswer.current;
+    if (due === null) return;
+    window.clearTimeout(due.timer);
+    pendingAnswer.current = null;
+    const target = latest.current.liveById.get(due.threadId);
+    // The question may be gone by now: another window answered it, or the thread was woken.
+    if (!target || target.status !== "idle" || target.hasPendingInteraction || target.queuedWork !== "none" || target.latestAttentionAt !== due.attentionAt) {
+      updateSession((current) => reopenAnswer(current, due.threadId, Date.now()));
+      say(`“${short(due.title)}” changed before your answer went out. Nothing was sent.`, false, true);
+      return;
+    }
+    updateSession((current) => sealAnswer(current, due.threadId));
+    rpc.call("thread_reply", { threadId: due.threadId, text: due.text }).then(
+      () => {
+        notifyReplyChoiceSent(due.threadId);
+        if (target.isUnread) void latest.current.actions.setRead(due.threadId, true).catch(() => undefined);
+      },
+      () => {
+        updateSession((current) => reopenAnswer(current, due.threadId, Date.now()));
+        say(`Your answer to “${short(due.title)}” could not be sent. Its card is back in the deck.`, false, true);
+      },
+    );
+  }, [rpc, say]);
+  useEffect(() => {
+    // Leaving the page or closing the deck sends what's waiting.
+    window.addEventListener("pagehide", commitAnswer);
+    return () => {
+      window.removeEventListener("pagehide", commitAnswer);
+      commitAnswer();
+    };
+  }, [commitAnswer]);
+
   const title = thread?.displayTitle ?? "this thread";
   const act = (outcome: Outcome) => {
     setResumedWith(null);
@@ -530,11 +576,34 @@ function CatchUpDeck({
     act("archived");
     say(`Archived “${short(title)}”`);
   };
+  const draft = useComposers().some(
+    ({ scope, isEmpty, isSubmitting }) => scope.kind === "thread" && scope.threadId === thread?.id && (!isEmpty || isSubmitting),
+  );
+  // The one question the thread's last reply asks, while a key can answer it:
+  // the thread is idle with nothing queued, and nothing is half-written in its composer.
+  const asked = thread !== null && !sentHere && !thread.hasPendingInteraction ? (card?.move ?? null) : null;
+  // "Several can go together" takes ticking: that stays with the thread's own buttons.
+  const move: CardMove | null = asked !== null && keyAnswerable(asked) ? asked : null;
+  const answerable = move !== null && fresh && thread !== null && thread.status === "idle" && thread.queuedWork === "none" && !draft;
+  /** Answer the card's question and move on; the reply goes out when the undo line does. */
+  const answer = (pick: number | "go") => {
+    if (!item || !thread || move === null || !answerable) return false;
+    const text = answerText(move, pick);
+    if (text === null) return false;
+    commitArchive();
+    commitAnswer();
+    pendingAnswer.current = { threadId: thread.id, title, text, attentionAt: thread.latestAttentionAt, timer: window.setTimeout(commitAnswer, UNDO_MS) };
+    act("answered");
+    const option = pick === "go" ? null : move.options.find((candidate) => candidate.n === pick);
+    say(`Answering “${short(title)}”: ${text}${option ? ` · ${short(option.text)}` : ""}`);
+    return true;
+  };
   const open = (split: boolean) => {
     if (!thread) return;
     const threadId = thread.id;
     act("opened");
     commitArchive();
+    commitAnswer();
     const go = () => navigate.toThread(threadId, split ? { split: true } : undefined);
     if (variant === "overlay") {
       onClose?.();
@@ -567,6 +636,11 @@ function CatchUpDeck({
     }
     const threadId = active.items[entry.index]!.threadId;
     if (entry.outcome === "done") restore([threadId], (id) => actions.setRead(id, false));
+    if (entry.outcome === "answered" && pendingAnswer.current?.threadId === threadId) {
+      // Still inside the undo window: nothing has been sent.
+      window.clearTimeout(pendingAnswer.current.timer);
+      pendingAnswer.current = null;
+    }
     if (entry.outcome === "later") {
       endLater([threadId]);
       if (readByLater.current.delete(threadId)) restore([threadId], (id) => actions.setRead(id, false));
@@ -646,6 +720,9 @@ function CatchUpDeck({
       setMode(mode === "help" ? "card" : "help");
     } else if (item === null) {
       handled = false;
+    } else if (mode === "card" && answerKey(key) !== null) {
+      // A number or G answers the card's question; on a card without one they do nothing.
+      handled = answer(answerKey(key)!);
     } else if (key === "ArrowRight" || key === "d") {
       done();
     } else if (key === "ArrowLeft" || key === "u") {
@@ -850,6 +927,10 @@ function CatchUpDeck({
             project={projectName(thread.projectId)?.name ?? null}
             parent={thread.parentThreadId === null ? null : (liveById.get(thread.parentThreadId)?.displayTitle ?? null)}
             sentHere={sentHere}
+            move={move}
+            answerable={answerable}
+            report={card?.report ?? null}
+            onAnswer={answer}
             later={staysWaiting}
             focusComposer={focusComposer}
             swipe={swipe}
@@ -1006,6 +1087,10 @@ function CardView({
   project,
   parent,
   sentHere,
+  move,
+  answerable,
+  report,
+  onAnswer,
   later,
   focusComposer,
   swipe,
@@ -1022,6 +1107,13 @@ function CardView({
   /** The thread this one runs under, for a subthread's card. */
   parent: string | null;
   sentHere: boolean;
+  /** The one question the last reply asks, with its options. */
+  move: CardMove | null;
+  /** A key or a click can answer it now. */
+  answerable: boolean;
+  /** The last reply's status report. */
+  report: CardData["report"];
+  onAnswer: (pick: number | "go") => unknown;
   /** Done would leave it waiting: the swipe says Later. */
   later: boolean;
   focusComposer: number;
@@ -1077,6 +1169,15 @@ function CardView({
         ) : item.tier === 1 ? (
           <p className="jf-catchup-callout jf-catchup-callout-error">{thread.indicatorLabel ?? "The last turn failed"}. Retry from the thread below.</p>
         ) : null}
+        {/* What the last reply reports. Next gives way to the question when there is one. */}
+        {report && !sentHere && (report.done || report.blocked || (move === null && report.next)) ? (
+          <dl className="jf-catchup-report">
+            {report.done ? <ReportLine label="Done" text={report.done} /> : null}
+            {report.blocked ? <ReportLine label="Blocked" text={report.blocked} /> : null}
+            {move === null && report.next ? <ReportLine label="Next" text={report.next} /> : null}
+          </dl>
+        ) : null}
+        {move ? <AnswerOptions move={move} enabled={answerable} onAnswer={onAnswer} /> : null}
         {prs.length > 0 ? (
           <div className="jf-catchup-prs" data-closed-only={open.length === 0 || undefined}>
             {shownPrs.length > 0 ? <PrList prs={shownPrs} compact /> : null}
@@ -1097,6 +1198,60 @@ function CardView({
         <ThreadChat threadId={thread.id} variant={chatVariant} layout="contained" focusRequest={focusComposer || undefined} />
       </div>
     </article>
+  );
+}
+
+function ReportLine({ label, text }: { label: string; text: string }) {
+  return (
+    <div className="jf-catchup-report-line">
+      <dt>{label}</dt>
+      <dd title={text}>{text}</dd>
+    </div>
+  );
+}
+
+/**
+ * The question the thread's last reply asks, at the top of the card: one button
+ * per option, with the key that sends it. A number answers with that option
+ * (or runs only that step), G runs every step of a go-list.
+ */
+function AnswerOptions({ move, enabled, onAnswer }: { move: CardMove; enabled: boolean; onAnswer: (pick: number | "go") => unknown }) {
+  const go = move.mode === "go";
+  return (
+    <div className="jf-catchup-answer" role="group" aria-label={go ? "Next steps" : "Your answer"}>
+      {move.title ? <p className="jf-catchup-ask">{move.title}</p> : null}
+      <div className="jf-catchup-options">
+        {move.options.map((option) => (
+          <button
+            key={option.n}
+            type="button"
+            className="jf-catchup-option"
+            disabled={!enabled}
+            data-recommended={option.recommended || undefined}
+            aria-label={`${go ? "Run only step" : "Answer"} ${option.n}: ${option.text}`}
+            title={`${go ? `Run only this step (go ${option.n})` : `Answer ${option.n}`} and go on${option.n <= 9 ? ` (${option.n})` : ""}: ${option.text}`}
+            onClick={() => onAnswer(option.n)}
+          >
+            <span className="jf-catchup-option-n" aria-hidden="true">{option.n}</span>
+            <span className="jf-catchup-option-text">{option.text}</span>
+            {option.recommended ? <span className="jf-catchup-option-tag">Recommended</span> : null}
+          </button>
+        ))}
+        {go ? (
+          <button
+            type="button"
+            className="jf-catchup-option jf-catchup-option-go"
+            disabled={!enabled}
+            aria-label={move.options.length === 1 ? "Go" : `Go: run all ${move.options.length} steps`}
+            title="Reply go and go on (G)"
+            onClick={() => onAnswer("go")}
+          >
+            <span className="jf-catchup-option-n" aria-hidden="true">G</span>
+            <span className="jf-catchup-option-text">{move.options.length === 1 ? "Go" : `Go: all ${move.options.length} steps`}</span>
+          </button>
+        ) : null}
+      </div>
+    </div>
   );
 }
 
@@ -1129,7 +1284,7 @@ function EndScreen({
   const parts = (
     [
       ["read", counts.done],
-      ["replied", counts.replied],
+      ["replied", counts.replied + counts.answered],
       ["left waiting", counts.later],
       ["kept unread", counts.kept],
       ["snoozed", counts.snoozed],
@@ -1164,6 +1319,7 @@ function EndScreen({
 const KEYS: ReadonlyArray<[string, string]> = [
   ["→  D", "Done: mark read, next. Later on a thread that still waits on you"],
   ["←  U", "Keep unread, next"],
+  ["1–9  G", "Answer the card's question with that option, or Go, and move on"],
   ["R", "Write in the thread (Esc returns to these keys)"],
   ["S", "Snooze (or long-press a card)"],
   ["E", "Archive"],

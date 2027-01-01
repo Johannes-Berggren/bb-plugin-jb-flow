@@ -242,8 +242,12 @@ export function badgeFor(queue: readonly Queued<unknown>[]): CatchUpBadge | null
 // arrivals join at the end, so the deck runs until nothing is left; threads read
 // elsewhere are skipped.
 
-/** "later": passed on a thread that still waits on you (see Later). */
-export type Outcome = "done" | "later" | "kept" | "replied" | "snoozed" | "archived" | "opened" | "elsewhere";
+/**
+ * "later": passed on a thread that still waits on you (see Later). "answered":
+ * an answer key's reply that is still inside its undo window; once it's sent
+ * the card is "replied".
+ */
+export type Outcome = "done" | "later" | "kept" | "answered" | "replied" | "snoozed" | "archived" | "opened" | "elsewhere";
 export type CatchUpItem = {
   threadId: string;
   tier: Tier;
@@ -405,6 +409,66 @@ export function pullFresh(session: Session, queue: readonly Queued<CatchUpThread
   return { ...session, items, index: atEnd ? session.items.length : session.index, touchedAt: now };
 }
 
+// --- answering from the card ---------------------------------------------------------
+// A card whose last reply asks one question takes the answer as a key: a number
+// for that option, G to run a list of steps. The reply waits out the undo window
+// before it's sent ("answered"), since a sent reply can't be taken back.
+
+export type CardMove = {
+  /** "go": steps to run. "choice": one number. "multi": several can go together, which one key can't say. */
+  mode: "go" | "choice" | "multi";
+  /** The line that asks: "Decision needed: which rollout?" */
+  title: string;
+  options: { n: number; text: string; recommended: boolean }[];
+};
+
+/** The answer a key stands for: 1 to 9 for that option, G to run every step. */
+export const answerKey = (key: string): number | "go" | null => (/^[1-9]$/.test(key) ? Number(key) : key === "g" || key === "G" ? "go" : null);
+
+/** One pick answers it: a decision with one number, or steps to run. */
+export const keyAnswerable = (move: Pick<CardMove, "mode" | "options">) => move.mode !== "multi" && move.options.length > 0;
+
+/**
+ * The reply for a pick: a number answers with that option (or runs only that
+ * step of a go-list), "go" runs every step. Null when the question has no
+ * such answer.
+ */
+export function answerText(move: Pick<CardMove, "mode" | "options">, pick: number | "go"): string | null {
+  if (!keyAnswerable(move)) return null;
+  if (pick === "go") return move.mode === "go" ? "go" : null;
+  if (!move.options.some((option) => option.n === pick)) return null;
+  if (move.mode !== "go") return String(pick);
+  return move.options.length === 1 ? "go" : `go ${pick}`;
+}
+
+/** The answer has been sent: the card is replied to, and undo stops there. */
+export function sealAnswer(session: Session, threadId: string): Session {
+  const sealed = new Set(session.items.flatMap((entry, index) => (entry.threadId === threadId && entry.outcome === "answered" ? [index] : [])));
+  if (sealed.size === 0) return session;
+  return {
+    ...session,
+    items: session.items.map((entry, index) => (sealed.has(index) ? { ...entry, outcome: "replied" as const } : entry)),
+    undo: session.undo.map((entry) => (entry.kind === "one" && sealed.has(entry.index) ? { ...entry, outcome: "replied" as const } : entry)),
+  };
+}
+
+/** The answer wasn't sent after all (the thread moved on, or sending failed): its card is pending again and comes round. */
+export function reopenAnswer(session: Session, threadId: string, now: number): Session {
+  let at = -1;
+  session.items.forEach((entry, index) => {
+    if (entry.threadId === threadId && (entry.outcome === "answered" || entry.outcome === "replied")) at = index;
+  });
+  if (at === -1) return session;
+  const items = session.items.map((entry, index) => (index === at ? { ...entry, outcome: null, actedAt: null } : entry));
+  return {
+    ...session,
+    items,
+    index: session.index >= items.length ? at : session.index,
+    undo: session.undo.filter((entry) => entry.kind !== "one" || entry.index !== at),
+    touchedAt: now,
+  };
+}
+
 /** Go through the cards you kept unread again. */
 export function requeueKept(session: Session, now: number): Session {
   const items = session.items.map((candidate) => (candidate.outcome === "kept" ? { ...candidate, outcome: null, actedAt: null } : candidate));
@@ -434,7 +498,7 @@ export function recordBulk(session: Session, now: number): Session {
 export type Summary = Record<Outcome, number> & { pending: number; total: number };
 
 export function summary(session: Session): Summary {
-  const counts: Summary = { done: 0, later: 0, kept: 0, replied: 0, snoozed: 0, archived: 0, opened: 0, elsewhere: 0, pending: 0, total: session.items.length };
+  const counts: Summary = { done: 0, later: 0, kept: 0, answered: 0, replied: 0, snoozed: 0, archived: 0, opened: 0, elsewhere: 0, pending: 0, total: session.items.length };
   for (const entry of session.items) {
     if (entry.outcome === null) counts.pending += 1;
     else counts[entry.outcome] += 1;
