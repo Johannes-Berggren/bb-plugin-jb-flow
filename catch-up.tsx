@@ -85,6 +85,8 @@ type Strip = { id: number; text: string; undoable: boolean; error?: boolean };
 
 /** How long the undo line stays, and how long an archive waits for an undo before it happens. */
 const UNDO_MS = 8_000;
+/** How long a card's composer may keep focusing itself after the first time it is sent back. */
+const SETTLE_MS = 600;
 
 const errorText = (cause: unknown) => (cause instanceof Error ? cause.message : String(cause));
 const plural = (count: number, word: string) => `${count} ${word}${count === 1 ? "" : "s"}`;
@@ -287,6 +289,16 @@ export function CatchUpOverlay({ flow, onClose }: { flow: FlowState | null; onCl
   const onModeChange = useCallback((next: Mode) => {
     mode.current = next;
   }, []);
+  // The page behind the dialog can focus itself after the deck opens: bb's home composer
+  // does when a workspace tab navigates there. That would take the card's keys out of sight.
+  useEffect(() => {
+    const keep = ({ target }: FocusEvent) => {
+      if (!(target instanceof Element) || root.current === null || root.current.contains(target)) return;
+      if (target.closest('[aria-hidden="true"]')) root.current.focus({ preventScroll: true });
+    };
+    document.addEventListener("focusin", keep);
+    return () => document.removeEventListener("focusin", keep);
+  }, []);
   return (
     <Dialog open onOpenChange={(open) => (open ? undefined : onClose())}>
       <DialogContent
@@ -437,6 +449,8 @@ function CatchUpDeck({
   const itemKey = active ? `${active.index}:${item?.threadId ?? ""}` : "";
   const [focusComposer, setFocusComposer] = useState(0);
   const composerVisited = useRef(false);
+  /** When this card's composer was first sent back for focusing itself. */
+  const bouncedAt = useRef<number | null>(null);
   // Sending from the card's composer starts the thread: Done then counts it as replied.
   const [sentHere, setSentHere] = useState(false);
   const busyAtDeal = useRef(false);
@@ -446,6 +460,7 @@ function CatchUpDeck({
     setSentHere(false);
     setFocusComposer(0);
     composerVisited.current = false;
+    bouncedAt.current = null;
     setEditing(false);
     if (modeRef.current === "snooze") setMode("card");
     // Only a new card resets this; threadBusy is read as of that moment.
@@ -810,14 +825,20 @@ function CatchUpDeck({
       }}
       onFocusCapture={({ target, relatedTarget }) => {
         if (!inChat(target) || !target.matches("input, textarea, [contenteditable=true]")) return;
-        // ThreadChat auto-focuses its empty editor on mount, which would take the
-        // card's keys (and mark the thread read, as using a composer does). Keep
-        // them on the card until Reply, Tab or a pointer enters the composer.
-        const automatic = !composerVisited.current && !focusComposer && (!relatedTarget || relatedTarget === rootRef.current)
+        // ThreadChat focuses its empty editor by itself as it mounts, sometimes twice,
+        // which would take the card's keys (and mark the thread read, as using a
+        // composer does). Keep them on the card until Reply, Tab or a pointer enters
+        // the composer; past the settling time, a focus is someone's choice again.
+        const settling = bouncedAt.current === null || performance.now() - bouncedAt.current < SETTLE_MS;
+        const automatic = !composerVisited.current && !focusComposer && settling && !inChat(relatedTarget)
           && target.matches("[contenteditable=true][role=textbox]") && !target.textContent;
-        composerVisited.current = true;
-        if (automatic) rootRef.current?.focus({ preventScroll: true });
-        else setEditing(true);
+        if (automatic) {
+          bouncedAt.current ??= performance.now();
+          rootRef.current?.focus({ preventScroll: true });
+        } else {
+          composerVisited.current = true;
+          setEditing(true);
+        }
       }}
       onBlurCapture={() => setEditing(false)}
       aria-label="Catch up"

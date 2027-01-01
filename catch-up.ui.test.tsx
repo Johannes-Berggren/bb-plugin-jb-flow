@@ -338,6 +338,51 @@ describe("Catch up", () => {
     expect(document.activeElement).toBe(last);
   });
 
+  it("keeps the card's keys when the page behind the dialog focuses itself", async () => {
+    await mount();
+    await openDeck();
+    // bb's home composer focuses itself when a workspace tab opens its page under the deck.
+    const behind = document.createElement("div");
+    behind.setAttribute("aria-hidden", "true");
+    const pageField = behind.appendChild(document.createElement("input"));
+    document.body.append(behind);
+    try {
+      act(() => pageField.focus());
+      expect(document.activeElement).toBe(deck());
+      // The card's composer then focuses itself, whatever had focus, and again as it settles.
+      const field = addEditor();
+      const button = deck().querySelector<HTMLElement>(".jf-catchup-done")!;
+      act(() => button.focus());
+      expect(document.activeElement).toBe(button);
+      act(() => field.focus());
+      expect(document.activeElement).toBe(deck());
+      act(() => field.focus());
+      expect(document.activeElement).toBe(deck());
+      press("ArrowRight");
+      await waitFor(() => expect(title()).not.toBe("Fix billing export"));
+    } finally {
+      behind.remove();
+    }
+  });
+
+  it("lets a focus into the composer stay once the card has settled", async () => {
+    await mount();
+    await openDeck();
+    const field = addEditor();
+    act(() => deck().focus());
+    const clock = vi.spyOn(performance, "now");
+    try {
+      clock.mockReturnValue(1_000);
+      act(() => field.focus());
+      expect(document.activeElement).toBe(deck());
+      clock.mockReturnValue(1_700);
+      act(() => field.focus());
+      expect(document.activeElement).toBe(field);
+    } finally {
+      clock.mockRestore();
+    }
+  });
+
   it("does nothing while the setting is off", async () => {
     await mount({ settings: { catchUp: false } });
     act(() => {
