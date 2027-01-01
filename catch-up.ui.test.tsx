@@ -299,16 +299,43 @@ describe("Catch up", () => {
   });
 
   it.each([
-    { streamDeck: true, text: "Unsent draft" },
-    { streamDeck: false, text: "" },
-  ])("preserves editor focus with a draft or the controller off ($streamDeck)", async ({ streamDeck, text }) => {
+    { streamDeck: true },
+    { streamDeck: false },
+  ])("preserves editor focus with a draft (controller $streamDeck)", async ({ streamDeck }) => {
     await mount({ settings: { streamDeck } });
     await openDeck();
-    const field = addEditor(text);
+    const field = addEditor("Unsent draft");
     act(() => deck().focus());
     act(() => field.focus());
     expect(document.activeElement).toBe(field);
-    expect(field.textContent).toBe(text);
+    expect(field.textContent).toBe("Unsent draft");
+  });
+
+  it("keeps the card's keys when the thread's composer focuses itself, with no controller", async () => {
+    await mount();
+    await openDeck();
+    expect(title()).toBe("Fix billing export");
+    // The embedded BB composer focuses itself a frame after mounting.
+    const field = addEditor();
+    act(() => deck().focus());
+    act(() => field.focus());
+    expect(document.activeElement).toBe(deck());
+    press("ArrowRight");
+    await waitFor(() => expect(title()).not.toBe("Fix billing export"));
+    // A pointer or Tab into the composer is the user's own choice, and stays.
+    const second = title();
+    const next = addEditor();
+    act(() => deck().focus());
+    fireEvent.pointerDown(next);
+    act(() => next.focus());
+    expect(document.activeElement).toBe(next);
+    press("ArrowLeft");
+    await waitFor(() => expect(title()).not.toBe(second));
+    const last = addEditor();
+    act(() => deck().focus());
+    press("Tab");
+    act(() => last.focus());
+    expect(document.activeElement).toBe(last);
   });
 
   it("does nothing while the setting is off", async () => {

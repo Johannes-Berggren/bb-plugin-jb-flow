@@ -3,8 +3,8 @@
 // (the command, the palette and the home page open it). Which threads and in
 // what order lives in catch-up-model.ts; this file renders the deck and owns
 // every side effect. Each card embeds the thread itself (bb's ThreadChat, with
-// its composer). Showing it doesn't mark the thread read; Done, Snooze and using
-// the composer do, and Keep unread undoes the composer's. On a thread that still
+// its composer). bb marks a thread read while its ThreadChat is on screen, and so
+// do Done and Snooze; Keep unread puts it back. On a thread that still
 // waits on you Done is Later: the card stays out until the next morning or until
 // the thread moves. The deck is one continuous queue: threads that turn up while
 // you work join at the end, and the end screen shows once nothing is left.
@@ -680,7 +680,7 @@ function CatchUpDeck({
 
   const onKeyDown = (event: ReactKeyboardEvent<HTMLDivElement>) => {
     if (event.nativeEvent.isComposing) return;
-    if (controller && event.key === "Tab") composerVisited.current = true;
+    if (event.key === "Tab") composerVisited.current = true;
     const target = event.target as HTMLElement;
     if (event.key === "Escape") {
       if (inChat(target)) {
@@ -805,20 +805,21 @@ function CatchUpDeck({
       className="jf-catchup"
       data-variant={variant}
       onKeyDown={onKeyDown}
-      onPointerDownCapture={controller ? (event) => {
+      onPointerDownCapture={(event) => {
         if (inChat(event.target as Element)) composerVisited.current = true;
-      } : undefined}
-      onFocusCapture={controller ? ({ target, relatedTarget }) => {
+      }}
+      onFocusCapture={({ target, relatedTarget }) => {
         if (!inChat(target) || !target.matches("input, textarea, [contenteditable=true]")) return;
-        // ThreadChat auto-focuses its empty editor on mount. Keep the card's
-        // shortcuts and controller keys until Reply, Tab or a pointer enters it.
+        // ThreadChat auto-focuses its empty editor on mount, which would take the
+        // card's keys (and mark the thread read, as using a composer does). Keep
+        // them on the card until Reply, Tab or a pointer enters the composer.
         const automatic = !composerVisited.current && !focusComposer && (!relatedTarget || relatedTarget === rootRef.current)
           && target.matches("[contenteditable=true][role=textbox]") && !target.textContent;
         composerVisited.current = true;
         if (automatic) rootRef.current?.focus({ preventScroll: true });
         else setEditing(true);
-      } : undefined}
-      onBlurCapture={controller ? () => setEditing(false) : undefined}
+      }}
+      onBlurCapture={() => setEditing(false)}
       aria-label="Catch up"
     >
       <header className="jf-catchup-bar">

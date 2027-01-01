@@ -289,8 +289,9 @@ the home page. If the page is already open, the shortcut focuses it.
   status report, its **Done** line follows (and **Next** or **Blocked**), so an update
   reads at a glance. Below it is the thread itself, live, with its
   composer where you can read the conversation, answer a prompt or permission, pick from *Your
-  next move*, or write a reply, as in the thread view. Showing a card doesn't mark
-  the thread read; writing in its composer does, as anywhere in bb.
+  next move*, or write a reply, as in the thread view. bb marks a thread read while
+  its conversation is on screen, here as in the thread view, so **Keep unread** is how
+  you hold on to one.
 - **Answer on the card.** When the last reply asks one question, the card leads with it:
   the question and one row per option, each with its key. `1`–`9` answers with that
   option and moves on; for steps offered with *Reply go*, `g` runs them all and a number
@@ -314,6 +315,8 @@ the home page. If the page is already open, the shortcut focuses it.
   | `z` or ⌘Z | Undo |
   | `?` | List the keys |
 
+  Every card starts on these keys. The thread's composer takes over once you press
+  `r` or Tab or click into it, and Esc gives the keys back.
   Snooze also marks the thread read. Keep unread puts back a thread you wrote in.
 - **Touch.** Swipe a card's summary right for Done (or Later) and left to keep it
   unread; a long press opens Snooze.
