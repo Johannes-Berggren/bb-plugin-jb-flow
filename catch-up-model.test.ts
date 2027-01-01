@@ -6,14 +6,22 @@ import {
   badgeFor,
   buildQueue,
   bulkReadable,
+  countCard,
   countSince,
+  countsOver,
   current,
+  dayOf,
+  deckPace,
   eligible,
   freshIds,
   laterUntil,
+  paceLine,
+  parseSession,
   progress,
+  pruneCounts,
   pruneLater,
   pullFresh,
+  reconcile,
   record,
   recordBulk,
   reopenAnswer,
@@ -24,6 +32,7 @@ import {
   splitLater,
   startSession,
   stillWorking,
+  storable,
   summary,
   swipeOutcome,
   tier,
@@ -419,6 +428,98 @@ test("resumable within the window, for the same scope, with cards left", () => {
   assert.equal(resumable(session, null, NOW + 16 * 60_000), false);
   assert.equal(resumable(record(session, "done", NOW), null, NOW + 1), false);
   assert.equal(resumable(null, null, NOW), false);
+});
+
+test("a stored session keeps the cards and your place, not undo", () => {
+  let session = deal(["a", "b", "c"]);
+  session = record(session, "done", NOW + 1, 4_000);
+  session = record(session, "answered", NOW + 2, 6_000);
+  const kept = parseSession(JSON.parse(JSON.stringify(storable(session))))!;
+  assert.deepEqual(kept.items, session.items);
+  assert.equal(current(kept)?.threadId, "c", "the card on screen stays");
+  assert.deepEqual(kept.undo, []);
+  assert.equal(kept.scope, null);
+  // An answer still inside its undo window was never sent: its card is to handle again.
+  const back = reconcile(kept, new Map(), new Set());
+  assert.deepEqual(back.session.items.map((entry) => entry.outcome), ["done", null, null]);
+  assert.deepEqual(back.reopened.map((entry) => [entry.threadId, entry.outcome, entry.ms]), [["b", "answered", 6_000]]);
+  assert.equal(current(back.session)?.threadId, "c");
+  // At the end of the deck, that card takes the screen again.
+  const ended = parseSession(JSON.parse(JSON.stringify(storable(record(session, "done", NOW + 3, 1_000)))))!;
+  assert.equal(current(ended), null);
+  assert.equal(current(reconcile(ended, new Map(), new Set()).session)?.threadId, "b");
+  // A session stored before time was kept per card still reads.
+  const older = { ...storable(session), items: storable(session).items.map(({ ms: _ms, ...entry }) => entry) };
+  assert.equal(parseSession(JSON.parse(JSON.stringify(older)))!.items[0]!.ms, null);
+});
+
+test("parseSession turns down what isn't a session", () => {
+  const stored = JSON.parse(JSON.stringify(deal(["a"])));
+  assert.equal(parseSession(null), null);
+  assert.equal(parseSession("[]"), null);
+  assert.equal(parseSession({ ...stored, items: "a" }), null);
+  assert.equal(parseSession({ ...stored, scope: 4 }), null);
+  assert.equal(parseSession({ ...stored, items: [{ ...stored.items[0], outcome: "lost" }] }), null);
+  assert.equal(parseSession({ ...stored, items: [{ ...stored.items[0], tier: 9 }] }), null);
+  assert.equal(parseSession({ ...stored, index: 40 })!.index, 0, "a stray index falls back to the first card to handle");
+});
+
+test("reconcile: an archive or a reply a reload cut short comes back as a card", () => {
+  let session = deal(["a", "b", "c", "d"]);
+  session = record(session, "archived", NOW + 1);
+  session = record(session, "replied", NOW + 2);
+  session = record(session, "replied", NOW + 3);
+  const live = new Map([
+    ["a", thread("a")],
+    ["b", thread("b", { latestAttentionAt: NOW })],
+    ["c", thread("c", { status: "active" })],
+    ["d", thread("d")],
+  ]);
+  const back = reconcile(session, live, new Set(["b", "c"]));
+  assert.deepEqual(back.session.items.map((entry) => entry.outcome), [null, null, "replied", null], "a is still there, b still waits with nothing new, c is working");
+  assert.deepEqual(back.reopened.map((entry) => entry.outcome), ["archived", "replied"]);
+  assert.equal(current(back.session)?.threadId, "d", "the card on screen stays");
+  // Archived for real, and a reply the thread has answered: nothing to bring back.
+  const settled = new Map([["a", thread("a", { isArchived: true })], ["b", thread("b", { latestAttentionAt: NOW + 60_000 })], ["c", thread("c")]]);
+  assert.deepEqual(reconcile(session, settled, new Set(["b"])), { session, reopened: [] });
+  assert.equal(reconcile(session, new Map(), new Set()).session, session, "a thread that's gone stays handled");
+});
+
+test("counts: cards a day by outcome, with the time capped and undo taking one back", () => {
+  let counts = countCard({}, NOW, "done", 8_000);
+  counts = countCard(counts, NOW, "answered", 4_000);
+  counts = countCard(counts, NOW, "done", null, 3);
+  counts = countCard(counts, NOW, "elsewhere", 2_000);
+  counts = countCard(counts, NOW, "kept", 20 * 60_000);
+  const day = dayOf(NOW);
+  assert.deepEqual(counts[day], { cards: 3, ms: 8_000 + 4_000 + 5 * 60_000, outcomes: { done: 4, answered: 1, kept: 1 } });
+  counts = countCard(counts, NOW, "kept", 20 * 60_000, -1);
+  counts = countCard(counts, NOW, "done", null, -3);
+  assert.deepEqual(counts[day], { cards: 2, ms: 12_000, outcomes: { done: 1, answered: 1, kept: 0 } });
+  // The week adds up its days; three months back is dropped.
+  const DAY = 86_400_000;
+  counts = countCard(counts, NOW - 6 * DAY, "later", 3_000);
+  counts = countCard(counts, NOW - 8 * DAY, "done", 50_000);
+  counts = countCard(counts, NOW - 120 * DAY, "done", 1_000);
+  assert.deepEqual(countsOver(counts, NOW, 7), { cards: 3, ms: 15_000, outcomes: { done: 1, answered: 1, kept: 0, later: 1 } });
+  const pruned = pruneCounts(counts, NOW);
+  assert.deepEqual(Object.keys(pruned).sort(), [dayOf(NOW - 8 * DAY), dayOf(NOW - 6 * DAY), day].sort());
+  assert.equal(pruneCounts(pruned, NOW), pruned);
+});
+
+test("the pace line: this deck, and the week once it holds more", () => {
+  let session = deal(["a", "b", "c", "d"]);
+  session = record(session, "done", NOW + 1, 30_000);
+  session = record(session, "answered", NOW + 2, 8_400);
+  session = record(session, "elsewhere", NOW + 3);
+  assert.deepEqual(deckPace(session), { cards: 2, ms: 38_400 });
+  assert.equal(paceLine(deckPace(session), { cards: 2, ms: 38_400 }), "2 cards in 38 s");
+  assert.equal(paceLine(deckPace(session), { cards: 41, ms: 41 * 11_000 }), "2 cards in 38 s · Last 7 days: 41 cards, 11 s a card");
+  assert.equal(paceLine({ cards: 1, ms: 75_000 }, { cards: 1, ms: 75_000 }), "1 card in 1 min 15 s");
+  assert.equal(paceLine({ cards: 0, ms: 0 }, { cards: 0, ms: 0 }), null);
+  assert.equal(paceLine({ cards: 0, ms: 0 }, { cards: 12, ms: 12 * 120_000 }), "Last 7 days: 12 cards, 2 min a card");
+  // Undo forgets how long the card took.
+  assert.deepEqual(deckPace(undo(record(deal(["a"]), "done", NOW, 5_000), NOW)!.session), { cards: 0, ms: 0 });
 });
 
 test("countSince counts turns and prompts after your last read", () => {

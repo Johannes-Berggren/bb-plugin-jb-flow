@@ -29,7 +29,10 @@ morning or until the thread moves, and the end screen offers **Go through the N 
 waiting on you**. Only an answer, a snooze or an archive settles such a card. It is one
 continuous queue: a thread that finishes while the user works (one they
 just answered, for example) joins at the end on its own, and the end screen shows only
-when nothing is left; it names the threads still working, which come back as cards. On a phone the same actions are a row of buttons under the thread.
+when nothing is left; it names the threads still working, which come back as cards. The deck
+keeps its place across a reload for 15 minutes. The end screen also says how long the
+deck took and the pace of the last 7 days, counted in the browser and sent nowhere.
+On a phone the same actions are a row of buttons under the thread.
 
 When a user asks "what did I miss?", "what's waiting on me?" or wants to clear unread threads, point them here.
 Hand-backs that end with a status report (Goal/Done/Next/Blocked plus Next steps) read

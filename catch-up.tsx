@@ -32,14 +32,19 @@ import {
   badgeFor,
   buildQueue,
   bulkReadable,
+  countsOver,
   current,
+  deckPace,
   freshIds,
   isBusy,
   keyAnswerable,
   laterUntil,
+  paceLine,
+  parseSession,
   progress,
   pullFresh,
   queueLine,
+  reconcile,
   record,
   recordBulk,
   reopenAnswer,
@@ -49,6 +54,7 @@ import {
   settle,
   splitLater,
   startSession,
+  storable,
   workingLine,
   workingThreads,
   summary,
@@ -63,6 +69,7 @@ import {
   type Session,
   type Since,
 } from "./catch-up-model";
+import { addCount, forgetCounts, useCounts } from "./catch-up-counts";
 import { endLater, forgetLater, passLater, useLater } from "./catch-up-later";
 import { useDeckSurface, type DeckHandlers } from "./deck-surface";
 import { notifyReplyChoiceSent } from "./next-in-now";
@@ -124,17 +131,40 @@ export function useCatchUpTrigger(enabled: boolean) {
 }
 
 // --- one session per window, shared by the page and the overlay -------------------------
+// A copy in the window's session storage carries it across a reload of the window or the plugin.
 
-let session: Session | null = null;
+const SESSION_KEY = "jb-flow:catch-up-session";
+function storedSession(): Session | null {
+  try {
+    return parseSession(JSON.parse(sessionStorage.getItem(SESSION_KEY) ?? "null"));
+  } catch {
+    return null;
+  }
+}
+let session: Session | null = storedSession();
+/** The session is from before a reload and hasn't been checked against the threads yet. */
+let unchecked = session !== null;
 const sessionListeners = new Set<() => void>();
 function setSession(next: Session | null) {
   if (next === session) return;
   session = next;
+  try {
+    if (next === null) sessionStorage.removeItem(SESSION_KEY);
+    else sessionStorage.setItem(SESSION_KEY, JSON.stringify(storable(next)));
+  } catch {
+    /* The session still holds until a reload. */
+  }
   for (const listener of sessionListeners) listener();
 }
 const updateSession = (change: (current: Session) => Session) => {
   if (session !== null) setSession(change(session));
 };
+/** An answer that didn't go out: its card is to handle again, so it isn't counted. */
+function reopenCard(threadId: string) {
+  const entry = [...(session?.items ?? [])].reverse().find((candidate) => candidate.threadId === threadId && (candidate.outcome === "answered" || candidate.outcome === "replied"));
+  if (entry) addCount("answered", entry.ms, -1);
+  updateSession((current) => reopenAnswer(current, threadId, Date.now()));
+}
 const subscribeSession = (listener: () => void) => {
   sessionListeners.add(listener);
   return () => {
@@ -150,9 +180,20 @@ const latestCards = new Map<string, CardData>();
 const loading = new Map<string, Promise<CardData>>();
 const cardKey = (threadId: string, updatedAt: number, since: number | null) => `${threadId}:${updatedAt}:${since ?? "new"}`;
 
-/** Forget the session and loaded cards (tests, so one case doesn't resume the last). */
+/** Drop what's in memory and read the session back, as a reload does (tests). */
+export function reloadCatchUp() {
+  session = storedSession();
+  unchecked = session !== null;
+  cards.clear();
+  latestCards.clear();
+  loading.clear();
+}
+
+/** Forget the session, the counts and loaded cards (tests, so one case doesn't resume the last). */
 export function forgetCatchUp() {
-  session = null;
+  setSession(null);
+  unchecked = false;
+  forgetCounts();
   forgetLater();
   cards.clear();
   latestCards.clear();
@@ -394,14 +435,24 @@ function CatchUpDeck({
   useEffect(() => {
     if (!ready || (dealtFor !== null && dealtFor.scope === scope)) return;
     const at = Date.now();
-    if (dealtFor === null && resumable(session, scope, at)) {
-      setResumedWith(session.items.filter((entry) => entry.outcome === null).length);
-      setSession({ ...session, touchedAt: at });
+    // What a reload may have cut short is checked against the threads first.
+    let carried = session;
+    if (unchecked && session !== null) {
+      const checked = reconcile(session, liveById, needs);
+      carried = checked.session;
+      // Those cards are to handle again, so they aren't counted. A key's answer was counted as answered.
+      for (const entry of checked.reopened) if (entry.outcome !== null) addCount(entry.outcome === "replied" ? "answered" : entry.outcome, entry.ms, -1);
+    }
+    unchecked = false;
+    if (dealtFor === null && resumable(carried, scope, at)) {
+      setResumedWith(carried.items.filter((entry) => entry.outcome === null).length);
+      setSession({ ...carried, touchedAt: at });
     } else {
       setResumedWith(null);
       setSession(startSession(queue, scope, at));
     }
     setDealtFor({ scope });
+    // liveById and needs are read as of the deal.
   }, [dealtFor, queue, ready, scope]);
   const active = dealtFor !== null && shared !== null && shared.scope === dealtFor.scope ? shared : null;
   // One continuous queue: a thread that turns up (or comes back after your reply)
@@ -469,6 +520,23 @@ function CatchUpDeck({
     if (threadBusy && !busyAtDeal.current) setSentHere(true);
   }, [threadBusy]);
 
+  // How long the card has been on screen, for the counts: the time the window was hidden doesn't count.
+  const clock = useRef({ since: 0, ms: 0 });
+  useEffect(() => {
+    const watch = clock.current;
+    watch.ms = 0;
+    watch.since = document.visibilityState === "hidden" ? 0 : Date.now();
+    const toggle = () => {
+      if (document.visibilityState !== "hidden") watch.since = Date.now();
+      else if (watch.since !== 0) {
+        watch.ms += Date.now() - watch.since;
+        watch.since = 0;
+      }
+    };
+    document.addEventListener("visibilitychange", toggle);
+    return () => document.removeEventListener("visibilitychange", toggle);
+  }, [itemKey]);
+
   useEffect(() => {
     rootRef.current?.focus({ preventScroll: true });
   }, [rootRef]);
@@ -505,7 +573,7 @@ function CatchUpDeck({
     const target = latest.current.liveById.get(due.threadId);
     // The question may be gone by now: another window answered it, or the thread was woken.
     if (!target || target.status !== "idle" || target.hasPendingInteraction || target.queuedWork !== "none" || target.latestAttentionAt !== due.attentionAt) {
-      updateSession((current) => reopenAnswer(current, due.threadId, Date.now()));
+      reopenCard(due.threadId);
       say(`“${short(due.title)}” changed before your answer went out. Nothing was sent.`, false, true);
       return;
     }
@@ -516,7 +584,7 @@ function CatchUpDeck({
         if (target.isUnread) void latest.current.actions.setRead(due.threadId, true).catch(() => undefined);
       },
       () => {
-        updateSession((current) => reopenAnswer(current, due.threadId, Date.now()));
+        reopenCard(due.threadId);
         say(`Your answer to “${short(due.title)}” could not be sent. Its card is back in the deck.`, false, true);
       },
     );
@@ -533,8 +601,13 @@ function CatchUpDeck({
   const title = thread?.displayTitle ?? "this thread";
   const act = (outcome: Outcome) => {
     setResumedWith(null);
-    updateSession((current) => record(current, outcome, Date.now()));
+    const watch = clock.current;
+    // A card the deck only steps past ("This thread is gone") wasn't handled.
+    const ms = outcome === "elsewhere" ? null : watch.ms + (watch.since === 0 ? 0 : Date.now() - watch.since);
+    updateSession((current) => record(current, outcome, Date.now(), ms));
+    addCount(outcome, ms);
   };
+
 
   // Done can't settle a thread that still waits on you: it's passed until later instead.
   const staysWaiting = thread !== null && needs.has(thread.id) && !sentHere;
@@ -649,10 +722,12 @@ function CatchUpDeck({
     setStrip(null);
     const { entry } = result;
     if (entry.kind === "bulk") {
+      addCount("done", null, -entry.indices.length);
       restore(entry.indices.map((index) => active.items[index]!.threadId), (threadId) => actions.setRead(threadId, false));
       return;
     }
     const threadId = active.items[entry.index]!.threadId;
+    addCount(entry.outcome, active.items[entry.index]!.ms, -1);
     if (entry.outcome === "done") restore([threadId], (id) => actions.setRead(id, false));
     if (entry.outcome === "answered" && pendingAnswer.current?.threadId === threadId) {
       // Still inside the undo window: nothing has been sent.
@@ -677,6 +752,7 @@ function CatchUpDeck({
     const threadIds = readable.map((entry) => entry.threadId);
     setResumedWith(null);
     updateSession((current) => recordBulk(current, Date.now()));
+    addCount("done", null, threadIds.length);
     setMode("card");
     say(`Marked ${plural(threadIds.length, "update")} read`);
     void inChunks(threadIds, (threadId) => actions.setRead(threadId, true).catch(() => undefined));
@@ -1306,6 +1382,7 @@ function EndScreen({
   onClose?: () => void;
 }) {
   const counts = summary(done);
+  const pace = paceLine(deckPace(done), countsOver(useCounts(), Date.now(), 7));
   const parts = (
     [
       ["read", counts.done],
@@ -1324,6 +1401,11 @@ function EndScreen({
       <p className="jf-catchup-end-title">{working.length > 0 || waiting > 0 ? "Caught up for now" : "You're all caught up"}</p>
       {parts.length > 0 ? <p className="jf-catchup-end-detail">{parts.map(([label, count]) => `${count} ${label}`).join(" · ")}</p> : null}
       {working.length > 0 ? <p className="jf-catchup-end-detail">{workingLine(working)}</p> : null}
+      {pace ? (
+        <p className="jf-catchup-end-pace" title="Counted in this browser only">
+          {pace}
+        </p>
+      ) : null}
       <div className="jf-catchup-end-actions">
         <StillWaiting count={waiting} onReview={onWaiting} />
         {counts.kept > 0 ? (

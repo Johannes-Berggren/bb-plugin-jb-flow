@@ -6,10 +6,11 @@ import type { PluginSidebarThread } from "@get-bb/plugin-sdk/app";
 import type { FlowState } from "./server";
 import type { WorkspaceState } from "./workspaces";
 import { selectWorkspace, setWorkspacesEnabled } from "./workspace-client";
-import { CATCH_UP_EVENT } from "./catch-up-model";
+import { COUNTS_KEY } from "./catch-up-counts";
+import { CATCH_UP_EVENT, dayOf } from "./catch-up-model";
 import { DeckClient } from "./deck-client";
 import type { DeckView } from "./deck-control";
-import { forgetCatchUp } from "./catch-up";
+import { forgetCatchUp, reloadCatchUp } from "./catch-up";
 
 // The harness serves one fixed thread list. `setThreads` swaps it while a deck is
 // mounted, as bb does when a thread finishes or is read somewhere else.
@@ -635,6 +636,65 @@ describe("Catch up", () => {
     expect(deck().textContent).toContain("2 read · 1 left waiting");
     expect(deck().textContent).toContain("“Deploy the worker” is still working; it shows up here when it finishes.");
     expect(marks(slot, "threads.markRead").sort()).toEqual(["a", "c", "d"]);
+  });
+
+  it("carries on where you were after a reload, and deals an archive the reload cut short again", async () => {
+    await mount();
+    await openDeck();
+    expect(title()).toBe("Fix billing export");
+    press("ArrowLeft");
+    await waitFor(() => expect(title()).toBe("Mail templates"));
+    // An archive waits out its undo window, which the reload doesn't.
+    press("e");
+    await waitFor(() => expect(title()).toBe("Release notes"));
+    expect(sessionStorage.getItem("jb-flow:catch-up-session")).toContain('"kept"');
+    const counted = () => (JSON.parse(localStorage.getItem(COUNTS_KEY)!)[dayOf(Date.now())] as { outcomes: Record<string, number> }).outcomes;
+    expect(counted()).toEqual({ kept: 1, archived: 1 });
+    cleanup();
+    reloadCatchUp();
+    await mount();
+    await openDeck();
+    expect(title()).toBe("Release notes");
+    expect(deck().textContent).toContain("Resuming · 2 left");
+    // Its card is to handle again, so the archive isn't counted.
+    expect(counted()).toEqual({ kept: 1, archived: 0 });
+    // The thread was never archived, so its card comes round; the one kept unread doesn't.
+    press("ArrowRight");
+    await waitFor(() => expect(title()).toBe("Mail templates"));
+    press("ArrowRight");
+    await waitFor(() => expect(deck().textContent).toContain("2 read · 1 kept unread"));
+  });
+
+  it("starts a new deck when the stored one is for another workspace or unreadable", async () => {
+    sessionStorage.setItem("jb-flow:catch-up-session", "{not json");
+    reloadCatchUp();
+    await mount();
+    await openDeck();
+    expect(title()).toBe("Fix billing export");
+    expect(deck().textContent).not.toContain("Resuming");
+  });
+
+  it("counts the cards you handle in this browser, and an undo takes one back", async () => {
+    const yesterday = dayOf(Date.now() - 86_400_000);
+    localStorage.setItem(COUNTS_KEY, JSON.stringify({ [yesterday]: { cards: 40, ms: 400_000, outcomes: { done: 40 } } }));
+    window.dispatchEvent(new StorageEvent("storage", { key: COUNTS_KEY }));
+    await mount();
+    await openDeck();
+    press("ArrowRight");
+    await waitFor(() => expect(title()).toBe("Mail templates"));
+    press("ArrowRight");
+    await waitFor(() => expect(title()).toBe("Release notes"));
+    press("ArrowRight");
+    await waitFor(() => expect(deck().textContent).toMatch(/3 cards in \d+ s · Last 7 days: 43 cards, \d+ s a card/));
+    const today = () => JSON.parse(localStorage.getItem(COUNTS_KEY)!)[dayOf(Date.now())] as { cards: number; outcomes: Record<string, number> };
+    expect(today()).toMatchObject({ cards: 3, outcomes: { later: 1, done: 2 } });
+    press("z");
+    await waitFor(() => expect(title()).toBe("Release notes"));
+    expect(today()).toMatchObject({ cards: 2, outcomes: { later: 1, done: 1 } });
+    // Mark all read counts its cards without a time.
+    fireEvent.click(within(deck()).getByRole("button", { name: "Mark all read" }));
+    press("Enter");
+    await waitFor(() => expect(today()).toMatchObject({ cards: 2, outcomes: { later: 1, done: 2 } }));
   });
 
   it("gives a thread you've read a card while it still waits on you, and Later passes it", async () => {
