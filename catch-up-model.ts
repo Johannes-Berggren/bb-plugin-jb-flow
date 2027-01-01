@@ -277,6 +277,8 @@ export type CatchUpItem = {
   since: number | null;
   outcome: Outcome | null;
   actedAt: number | null;
+  /** How long its card was on screen before you handled it (null: handled unseen, as Mark all read does). */
+  ms: number | null;
 };
 export type UndoEntry = { kind: "one"; index: number; outcome: Outcome } | { kind: "bulk"; indices: number[] };
 export type Session = {
@@ -300,6 +302,7 @@ const item = (queued: Queued<CatchUpThread>): CatchUpItem => ({
   since: queued.thread.lastReadAt,
   outcome: null,
   actedAt: null,
+  ms: null,
 });
 
 export function startSession(queue: readonly Queued<CatchUpThread>[], scope: string | null, now: number): Session {
@@ -340,12 +343,12 @@ export function upcoming(session: Session, count: number): CatchUpItem[] {
   return ahead;
 }
 
-/** Handle the current card and move on. */
-export function record(session: Session, outcome: Outcome, now: number): Session {
+/** Handle the current card and move on. `ms` is how long the card was on screen. */
+export function record(session: Session, outcome: Outcome, now: number, ms: number | null = null): Session {
   const at = session.index;
   const entry = session.items[at];
   if (entry === undefined || entry.outcome !== null) return session;
-  const items = session.items.map((candidate, index) => (index === at ? { ...candidate, outcome, actedAt: now } : candidate));
+  const items = session.items.map((candidate, index) => (index === at ? { ...candidate, outcome, actedAt: now, ms } : candidate));
   return { ...session, items, index: nextPending(items, at), undo: [...session.undo, { kind: "one", index: at, outcome }], touchedAt: now };
 }
 
@@ -361,7 +364,7 @@ export function undo(session: Session, now: number): { session: Session; entry: 
   if (entry === undefined || undoBlocked(session)) return null;
   const indices = entry.kind === "one" ? [entry.index] : entry.indices;
   const items = session.items.map((candidate, index) =>
-    indices.includes(index) ? { ...candidate, outcome: null, actedAt: null } : candidate,
+    indices.includes(index) ? { ...candidate, outcome: null, actedAt: null, ms: null } : candidate,
   );
   return {
     session: { ...session, items, index: entry.kind === "one" ? entry.index : session.index, undo: session.undo.slice(0, -1), touchedAt: now },
@@ -477,7 +480,7 @@ export function reopenAnswer(session: Session, threadId: string, now: number): S
     if (entry.threadId === threadId && (entry.outcome === "answered" || entry.outcome === "replied")) at = index;
   });
   if (at === -1) return session;
-  const items = session.items.map((entry, index) => (index === at ? { ...entry, outcome: null, actedAt: null } : entry));
+  const items = session.items.map((entry, index) => (index === at ? { ...entry, outcome: null, actedAt: null, ms: null } : entry));
   return {
     ...session,
     items,
@@ -489,7 +492,7 @@ export function reopenAnswer(session: Session, threadId: string, now: number): S
 
 /** Go through the cards you kept unread again. */
 export function requeueKept(session: Session, now: number): Session {
-  const items = session.items.map((candidate) => (candidate.outcome === "kept" ? { ...candidate, outcome: null, actedAt: null } : candidate));
+  const items = session.items.map((candidate) => (candidate.outcome === "kept" ? { ...candidate, outcome: null, actedAt: null, ms: null } : candidate));
   const first = items.findIndex((candidate) => candidate.outcome === null);
   return { ...session, items, index: first === -1 ? items.length : first, undo: [], touchedAt: now };
 }
@@ -528,6 +531,156 @@ export function summary(session: Session): Summary {
 export function progress(session: Session): { at: number; of: number; handled: number } {
   const handled = session.items.filter((entry) => entry.outcome !== null).length;
   return { at: Math.min(handled + 1, session.items.length), of: session.items.length, handled };
+}
+
+// --- across a reload ---------------------------------------------------------------
+// The session lives in the window's memory, which a reload (of the window, or of the
+// plugin) empties. A copy in the window's session storage carries the cards and your
+// place across. Undo doesn't carry over: what it would take back has been sent.
+
+const OUTCOMES: ReadonlySet<string> = new Set<Outcome>(["done", "later", "kept", "answered", "replied", "snoozed", "archived", "opened", "elsewhere"]);
+const firstPending = (items: readonly CatchUpItem[]) => {
+  const at = items.findIndex((entry) => entry.outcome === null);
+  return at === -1 ? items.length : at;
+};
+const pendingAgain = (entry: CatchUpItem): CatchUpItem => ({ ...entry, outcome: null, actedAt: null, ms: null });
+/** The same session with `items`; the card on screen stays if it's still to handle. */
+const withItems = (session: Session, items: CatchUpItem[]): Session => ({
+  ...session,
+  items,
+  index: items[session.index]?.outcome === null ? session.index : firstPending(items),
+});
+
+/** What to store: the cards and your place. */
+export const storable = (session: Session): Session => ({ ...session, undo: [] });
+
+const numberOrNull = (value: unknown): value is number | null => value === null || typeof value === "number";
+
+/** Read a stored session back; null when it isn't one. */
+export function parseSession(stored: unknown): Session | null {
+  if (stored === null || typeof stored !== "object") return null;
+  const { items, index, scope, touchedAt } = stored as Record<string, unknown>;
+  if (!Array.isArray(items) || typeof index !== "number" || typeof touchedAt !== "number" || (scope !== null && typeof scope !== "string")) return null;
+  const parsed: CatchUpItem[] = [];
+  for (const raw of items as unknown[]) {
+    if (raw === null || typeof raw !== "object") return null;
+    const { threadId, tier, needs, unread, since, outcome, actedAt, ms } = raw as Record<string, unknown>;
+    if (typeof threadId !== "string" || typeof tier !== "number" || !(tier in TIER_LABEL) || typeof needs !== "boolean" || typeof unread !== "boolean") return null;
+    if (!numberOrNull(since) || !numberOrNull(actedAt) || !numberOrNull(ms ?? null)) return null;
+    if (outcome !== null && (typeof outcome !== "string" || !OUTCOMES.has(outcome))) return null;
+    parsed.push({ threadId, tier: tier as Tier, needs, unread, since, outcome: outcome as Outcome | null, actedAt, ms: (ms as number | null | undefined) ?? null });
+  }
+  return withItems({ items: parsed, index: Math.max(0, Math.min(Math.trunc(index), parsed.length)), undo: [], scope, touchedAt }, parsed);
+}
+
+/**
+ * A reload can cut an answer or an archive short: both wait out their undo
+ * window, and a reply leaves as the page goes. An answer still inside its window
+ * was never sent. For a reply or an archive, the thread tells: where it shows no
+ * sign of it (still waiting with nothing new, or still there), its card is to
+ * handle again. `reopened` lists those cards as they were, to take their counts back.
+ */
+export function reconcile(
+  session: Session,
+  live: ReadonlyMap<string, CatchUpThread>,
+  waiting: ReadonlySet<string>,
+): { session: Session; reopened: CatchUpItem[] } {
+  const reopened: CatchUpItem[] = [];
+  const items = session.items.map((entry) => {
+    const thread = live.get(entry.threadId);
+    const lost =
+      entry.outcome === "answered" ||
+      (thread !== undefined &&
+        entry.actedAt !== null &&
+        (entry.outcome === "archived"
+          ? !thread.isArchived
+          : entry.outcome === "replied" && waiting.has(thread.id) && !isBusy(thread) && thread.latestAttentionAt <= entry.actedAt));
+    if (!lost) return entry;
+    reopened.push(entry);
+    return pendingAgain(entry);
+  });
+  return { session: reopened.length > 0 ? withItems(session, items) : session, reopened };
+}
+
+// --- counts ------------------------------------------------------------------------
+// How many cards you handled each day, what you did with them and how long they
+// took. Kept in this browser and sent nowhere: they're for seeing whether the deck
+// gets you through your threads faster than it did.
+
+export type DayCount = { cards: number; ms: number; outcomes: Partial<Record<Outcome, number>> };
+/** By local day, as 2027-01-31. */
+export type Counts = Record<string, DayCount>;
+/** A card left on screen longer than this wasn't being read the whole time. */
+export const CARD_CAP_MS = 5 * 60_000;
+const COUNT_DAYS = 90;
+const DAY_MS = 86_400_000;
+
+export function dayOf(now: number): string {
+  const date = new Date(now);
+  const two = (value: number) => String(value).padStart(2, "0");
+  return `${date.getFullYear()}-${two(date.getMonth() + 1)}-${two(date.getDate())}`;
+}
+
+/** Count handled cards (`by` 1, or how many Mark all read cleared), or take them back after an undo (negative). Cards the deck skipped don't count. */
+export function countCard(counts: Counts, now: number, outcome: Outcome, ms: number | null, by = 1): Counts {
+  if (outcome === "elsewhere") return counts;
+  const day = dayOf(now);
+  const before = counts[day] ?? { cards: 0, ms: 0, outcomes: {} };
+  const timed = ms !== null;
+  const after: DayCount = {
+    cards: Math.max(0, before.cards + (timed ? by : 0)),
+    ms: Math.max(0, before.ms + (timed ? by * Math.min(ms, CARD_CAP_MS) : 0)),
+    outcomes: { ...before.outcomes, [outcome]: Math.max(0, (before.outcomes[outcome] ?? 0) + by) },
+  };
+  return { ...counts, [day]: after };
+}
+
+/** Drop days older than three months. */
+export function pruneCounts(counts: Counts, now: number): Counts {
+  const oldest = dayOf(now - COUNT_DAYS * DAY_MS);
+  const kept = Object.entries(counts).filter(([day]) => day >= oldest);
+  return kept.length === Object.keys(counts).length ? counts : Object.fromEntries(kept);
+}
+
+/** The last `days` days together, today included. */
+export function countsOver(counts: Counts, now: number, days: number): DayCount {
+  const total: DayCount = { cards: 0, ms: 0, outcomes: {} };
+  const date = new Date(now);
+  for (let back = 0; back < days; back += 1) {
+    const day = counts[dayOf(new Date(date.getFullYear(), date.getMonth(), date.getDate() - back).getTime())];
+    if (day === undefined) continue;
+    total.cards += day.cards;
+    total.ms += day.ms;
+    for (const [outcome, count] of Object.entries(day.outcomes) as [Outcome, number][]) total.outcomes[outcome] = (total.outcomes[outcome] ?? 0) + count;
+  }
+  return total;
+}
+
+/** The cards of this deck you looked at, and how long they took together. */
+export function deckPace(session: Session): { cards: number; ms: number } {
+  let cards = 0;
+  let ms = 0;
+  for (const entry of session.items) {
+    if (entry.outcome === null || entry.outcome === "elsewhere" || entry.ms === null) continue;
+    cards += 1;
+    ms += Math.min(entry.ms, CARD_CAP_MS);
+  }
+  return { cards, ms };
+}
+
+const span = (ms: number) => {
+  const seconds = Math.max(1, Math.round(ms / 1000));
+  if (seconds < 60) return `${seconds} s`;
+  const rest = seconds % 60;
+  return `${Math.floor(seconds / 60)} min${rest === 0 ? "" : ` ${rest} s`}`;
+};
+
+/** "3 cards in 38 s · Last 7 days: 41 cards, 11 s a card". The week shows once it holds more than this deck. */
+export function paceLine(deck: { cards: number; ms: number }, week: Pick<DayCount, "cards" | "ms">): string | null {
+  const parts: string[] = [];
+  if (deck.cards > 0) parts.push(`${deck.cards} ${deck.cards === 1 ? "card" : "cards"} in ${span(deck.ms)}`);
+  if (week.cards > deck.cards) parts.push(`Last 7 days: ${week.cards} cards, ${span(week.ms / week.cards)} a card`);
+  return parts.length > 0 ? parts.join(" · ") : null;
 }
 
 // --- "since you looked" ------------------------------------------------------------
