@@ -1,25 +1,26 @@
-## Work through the threads waiting on you
+## Go through what waits on you
 
-Open **Now** in the Triage sidebar to see which thread needs a decision. In a thread with a numbered question, **Your next move** shows the answers. Click one to send it. **Next in Now** takes you straight to the next thread waiting in the same workspace. Once there are no more, the composer says **You’re all caught up.**
+Open **Catch up** in the navigation. It deals one card per thread: first the threads waiting on you, read or not, then your unread updates. A card says why the thread is there, shows the agent's **Done** line and its question, and has the live conversation with its composer below.
 
-Start in **All** to use this across projects. With **Settings → Appearance → Thread list** on **Automatic**, installing JB Flow selects the Triage sidebar. You can select a thread list there yourself.
+Press `1`–`9` to answer with that option, or `g` to run the steps an agent offers with *Reply go*. `→` marks an update read and `←` keeps it unread. An answer waits 8 seconds before it is sent, so **Undo** takes it back. A waiting thread you pass with **Later** returns the next morning, or sooner if it moves. On a phone the same actions are buttons under the thread.
 
-## Dashboard and sidebar
+The deck also opens with ⌥⇧C, and from the home page, the count on a workspace tab, the **Now** header in the sidebar and the Dashboard.
 
-Open **Dashboard** in navigation or the command palette for live workspace counts, the longest waits and recent activity. Select **Needs you** or **Stuck** to find the exact thread. Open it in split view. Running agents show the last three minutes of observed events. Pause the display without interrupting them.
+## Sidebar and Dashboard
 
-Open **View** in the sidebar. Under **Group by**, choose **Projects** to see filed and unfiled threads together, **Sections** to separate Running, Waiting, Stuck and optional follow-ups, or **None** for a flat list. Under **Sort by**, choose **Last updated** or **Date created** for any grouping. Each workspace remembers both choices.
+**Now** in the Triage sidebar lists the same waiting threads. In a thread with a numbered question, **Your next move** shows the answers, and **Next in Now** takes you to the next thread waiting in the same workspace. Questions, testing requests and sign-ins stay in Now after you read them. Done requires confirmed completion across the thread tree.
 
-Questions, testing requests and sign-ins that hold up work stay in Now after you read them. Done requires confirmed completion across the thread tree. Use **Why it’s here** in a row’s menu to review or correct the latest reply.
+Open **View** in the sidebar to group by **Projects**, **Sections** or **None**. Each workspace remembers the choice. With **Settings → Appearance → Thread list** on **Automatic**, installing JB Flow selects the Triage sidebar.
 
-## Other ways to catch up
+Open **Dashboard** for live workspace counts, the longest waits and recent activity. Select **Needs you** or **Stuck** to find the exact thread.
 
-- **Catch up** shows the threads waiting on you and your unread threads one at a time with their live conversation. Answer an agent's question with one key, reply, pass a waiting thread until the morning, keep an update unread or snooze it. Open it from the navigation, the count on a workspace tab, the **Now** header or the Dashboard.
-- **Stream Deck integration** lets a separate companion controller follow the visible Catch up card, choose replies and open workspace tools. Turn it on in Settings → JB Flow. It starts off.
-- **Workspace MCP connections** lets you choose dedicated BB gateway connections per workspace. It starts off. Shared connections and provider sign-ins keep their own settings.
+## Also included
+
 - **Workspaces** group projects, threads and tools. The command palette searches threads, messages and pull requests within the selected workspace.
 - **Focus and due dates** keep a time-sensitive thread in Now. The agent can call `set_thread_due` or use `snooze_thread` for a reminder.
 - **PR and CI watches** let an agent call `wait_for_ci` and finish its turn. When checks finish or a review arrives, the thread gets an update.
+- **Stream Deck integration** lets a separate companion controller follow the visible Catch up card and choose replies. It starts off.
+- **Workspace MCP connections** lets you choose dedicated BB gateway connections per workspace. It starts off.
 
 ## Appearance
 

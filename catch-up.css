@@ -203,6 +203,13 @@
 .jf-catchup[data-variant="page"] .jf-catchup-chat {
   border-top: 0;
 }
+/* The answer rows end flush with the conversation: a hairline makes its scroll edge read as one. */
+.jf-catchup[data-variant="page"] .jf-catchup-summary:has(.jf-catchup-answer) {
+  padding-bottom: 12px;
+}
+.jf-catchup[data-variant="page"] .jf-catchup-summary:has(.jf-catchup-answer) + .jf-catchup-chat {
+  border-top: 1px solid var(--jf-surface-border);
+}
 /* BB's contained ThreadChat caps the transcript and sticky composer separately,
    even in the full variant. Let just those columns fill the Catch up page. */
 .jf-catchup-page .jf-catchup-chat :is([data-page-scroll-viewport], [data-scroll-footer]) > * > .mx-auto.w-full {

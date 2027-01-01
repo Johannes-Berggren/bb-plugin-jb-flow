@@ -1,10 +1,10 @@
 # JB Flow
 
-See which agent needs your answer. Open its thread in **Now**, pick a numbered reply, then follow **Next in Now** to the next thread waiting in your workspace.
+Clear your agent inbox one card at a time. **Catch up** deals the threads that wait on you, then your unread updates: read what the agent did, answer its question with one key and move on.
 
 <picture>
-  <source media="(prefers-reduced-motion: reduce)" srcset="media/decision.png">
-  <img src="media/answer-threads.webp" alt="Two threads need decisions. Choose CSV for the invoice export, then open the help search question with Next in Now.">
+  <source media="(prefers-reduced-motion: reduce)" srcset="media/catch-up.png">
+  <img src="media/catch-up.webp" alt="Three threads have news. Open Catch up from the home page, answer two agents' questions with the 1 key, mark an update read with the right arrow, and the deck says you're all caught up.">
 </picture>
 
 Install from the [BB marketplace](https://getbb.app/marketplace/jb-flow) or use the CLI.
@@ -13,7 +13,7 @@ Install from the [BB marketplace](https://getbb.app/marketplace/jb-flow) or use 
 bb plugin install jb-flow
 ```
 
-Start in **All** to see decisions across projects. If you've selected another sidebar, choose **Triage** under **Settings → Appearance → Thread list**. The decision workflow works without configuring workspaces or connecting GitHub.
+Open **Catch up** in the navigation or press ⌥⇧C. It works without configuring workspaces or connecting GitHub. The same threads are listed under **Now** in the Triage sidebar, where **Next in Now** takes you from one waiting thread to the next. If you've selected another sidebar, choose **Triage** under **Settings → Appearance → Thread list**.
 
 ## Requirements
 
@@ -22,6 +22,108 @@ Start in **All** to see decisions across projects. If you've selected another si
 - Auto-continue after usage limits recognises Claude Code's limit message only. Everything else works with any provider.
 
 ## Features
+
+### Catch up
+
+On by default (turn off under Settings → JB Flow → **Catch up**). Goes through the
+threads that wait on you and your unread threads one card at a time, each with the
+thread itself, so you can read and answer them without opening each one.
+Open **Catch up** in the navigation to use the full pane for the conversation and
+composer. Its badge counts the cards in the current workspace; hover for *8 to catch
+up · 3 waiting on you*, where the second number is the workspace tab's, less the cards
+you passed until later. For a compact overlay, use ⌥⇧C (*Catch up on unread threads*,
+rebindable under Settings → Keyboard), ⌘K, or the *Catch up* card above Your move on
+the home page. If the page is already open, the shortcut focuses it.
+
+- **Ways in.** Catch up is the first of JB Flow's pages in the navigation; bb's
+  **Customise navigation** moves it like any other page. The deck also opens from
+  wherever you see what waits on you: click the count on a workspace tab to switch
+  to that workspace and go through its cards, use **Catch up** on the **Now** header
+  in the sidebar (**Needs me** with Now and Focus off; it shows on hover), or
+  **Catch up** beside **Needs attention** on the Dashboard while it shows the selected
+  workspace. Each opens the deck over what you're on. On the Catch up page, a tab's
+  count switches the deck to that workspace instead. **Next in Now** under the
+  composer and ⌥⇧N walk the same waiting threads one thread view at a time.
+- **What's in it.** Every thread that waits on you in the current workspace tab, read
+  or not: the threads in **Now** in the Triage sidebar (**Needs me** with Now and Focus
+  off), subthreads included. Then unread top-level threads (and forks). The chip in
+  the header switches to all workspaces. Snoozed, archived and hidden threads stay
+  out, and so do threads still working, unless they're waiting on you. They join
+  when they finish.
+- **Order.** What waits on you comes first: new asks, then the ones you've read and
+  left waiting, each in Now's order (deadlines and Focus first, then the longest
+  wait). Then PRs to act on, then other updates, oldest first. The order is fixed
+  when you start, so cards never move under you.
+- **Later.** Reading a thread doesn't answer it, so on a card that still waits on you
+  Done is **Later**: the card stays out of the deck until the next morning (08:00, at
+  least four hours away) or until the thread moves, whichever comes first. The thread
+  keeps its place in Now and in the workspace tab's count. The end screen offers
+  **Go through the N still waiting on you** to deal those cards again right away.
+  Answering, snoozing or archiving settles a card for good. Passes are kept in this
+  browser.
+- **One continuous queue.** A thread that turns up while you work joins at the end on
+  its own, and so does one you answered once its agent has finished. The count grows
+  (*3 of 7* becomes *3 of 8*) and the card on screen stays. **You're all caught up**
+  shows only when nothing is left; while threads are still working or cards are left
+  waiting it says **Caught up for now** and names what is on its way (*“Deploy the
+  worker” is still working; it shows up here when it finishes.*).
+- **Each card** starts with a short summary: why the thread is here, in the sidebar's
+  words (*Waiting for your answer*, *Sign in to continue*, *due today · Waiting for your answer*), its project and
+  age, what happened since you last read it (turns, prompts from you, automated prompts
+  such as CI results and snooze reminders, PRs merged since) and its open PRs, with
+  merged and closed ones folded away. A thread you've already read says how long it has
+  waited, and a subthread names the thread it runs under. When the last reply is a
+  status report, its **Done** line follows (and **Next** or **Blocked**), so an update
+  reads at a glance. Below it is the thread itself, live, with its
+  composer where you can read the conversation, answer a prompt or permission, pick from *Your
+  next move*, or write a reply, as in the thread view. bb marks a thread read while
+  its conversation is on screen, here as in the thread view, so **Keep unread** is how
+  you hold on to one.
+- **Answer on the card.** When the last reply asks one question, the card leads with it:
+  the question and one row per option, each with its key. `1`–`9` answers with that
+  option and moves on; for steps offered with *Reply go*, `g` runs them all and a number
+  runs only that step. A click on a row does the same. The reply waits 8 seconds before
+  it is sent, so **Undo** takes it back; closing the deck sends it right away. If the
+  thread moves on in the meantime nothing is sent and the card comes back. A reply that
+  asks several questions at once, or wants several options together, is answered with
+  the buttons in the thread below. The keys are off while you have a draft in the
+  card's composer.
+- **Keys:**
+
+  | Key | Action |
+  | --- | --- |
+  | `1`–`9`, `g` | Answer the card's question with that option, or Go, and go on |
+  | `→` or `d` | Done: mark read and go on (Later on a thread that still waits on you) |
+  | `←` or `u` | Keep unread and go on |
+  | `r` | Write in the thread's composer (Esc comes back to these keys) |
+  | `s` | Snooze (`1`–`5` for a preset, or type `3d`, `fri`) |
+  | `e` | Archive |
+  | `o` or Enter | Open the thread (`⇧O` or ⌘Enter opens it in a split) |
+  | `z` or ⌘Z | Undo |
+  | `?` | List the keys |
+
+  Every card starts on these keys. The thread's composer takes over once you press
+  `r` or Tab or click into it, and Esc gives the keys back.
+  Snooze also marks the thread read. Keep unread puts back a thread you wrote in.
+- **Touch.** Swipe a card's summary right for Done (or Later) and left to keep it
+  unread; a long press opens Snooze.
+- **Phones.** The thread runs edge to edge, with Keep, Snooze, Archive and Done as one
+  row of thumb-sized buttons under it. Tap the title to open the thread; reply in its
+  composer. The undo line shows above the buttons, so Done stays where your thumb is.
+  The overlay is a bottom sheet.
+- **Undo** reverses the last actions in order: read, Later, snooze and Mark all read
+  are reverted, and an archive waits 8 seconds before it happens (bb removes an archived
+  thread's worktree), so undoing it in time changes nothing. An answer from a key waits
+  the same 8 seconds. A sent message can't be undone.
+- **Mark all read** clears the remaining updates and PR cards in one step; threads
+  that need you stay in the deck.
+- **The end** shows what you did, how many threads are still working, and offers the
+  threads you passed with Later and the ones you kept unread again. If a thread turns up while it's showing, its card
+  takes the screen. Reopen within 15 minutes and the deck carries on where you left off.
+
+With the setting off, the command, palette entry, home-page line and badge are gone and
+the page says it's off. bb's own navigation rail still lists the page, because a
+plugin page can't hide itself yet; JB Flow's workspace navigation hides it.
 
 ### Dashboard
 
@@ -235,108 +337,6 @@ thread without showing the card. With workspaces on, Ctrl+` (or ↑ from the top
 moves to a row of workspace tabs, most recently used first; letting go switches workspace.
 Escape cancels, and clicking a row opens it. BB's desktop app only: in a web browser,
 Ctrl+Tab switches browser tabs. Visit history is stored in this browser only.
-
-### Catch up
-
-On by default (turn off under Settings → JB Flow → **Catch up**). Goes through the
-threads that wait on you and your unread threads one card at a time, each with the
-thread itself, so you can read and answer them without opening each one.
-Open **Catch up** in the navigation to use the full pane for the conversation and
-composer. Its badge counts the cards in the current workspace; hover for *8 to catch
-up · 3 waiting on you*, where the second number is the workspace tab's, less the cards
-you passed until later. For a compact overlay, use ⌥⇧C (*Catch up on unread threads*,
-rebindable under Settings → Keyboard), ⌘K, or the *Catch up* card above Your move on
-the home page. If the page is already open, the shortcut focuses it.
-
-- **Ways in.** Catch up is the first of JB Flow's pages in the navigation; bb's
-  **Customise navigation** moves it like any other page. The deck also opens from
-  wherever you see what waits on you: click the count on a workspace tab to switch
-  to that workspace and go through its cards, use **Catch up** on the **Now** header
-  in the sidebar (**Needs me** with Now and Focus off; it shows on hover), or
-  **Catch up** beside **Needs attention** on the Dashboard while it shows the selected
-  workspace. Each opens the deck over what you're on. On the Catch up page, a tab's
-  count switches the deck to that workspace instead. **Next in Now** under the
-  composer and ⌥⇧N walk the same waiting threads one thread view at a time.
-- **What's in it.** Every thread that waits on you in the current workspace tab, read
-  or not: the threads in **Now** in the Triage sidebar (**Needs me** with Now and Focus
-  off), subthreads included. Then unread top-level threads (and forks). The chip in
-  the header switches to all workspaces. Snoozed, archived and hidden threads stay
-  out, and so do threads still working, unless they're waiting on you. They join
-  when they finish.
-- **Order.** What waits on you comes first: new asks, then the ones you've read and
-  left waiting, each in Now's order (deadlines and Focus first, then the longest
-  wait). Then PRs to act on, then other updates, oldest first. The order is fixed
-  when you start, so cards never move under you.
-- **Later.** Reading a thread doesn't answer it, so on a card that still waits on you
-  Done is **Later**: the card stays out of the deck until the next morning (08:00, at
-  least four hours away) or until the thread moves, whichever comes first. The thread
-  keeps its place in Now and in the workspace tab's count. The end screen offers
-  **Go through the N still waiting on you** to deal those cards again right away.
-  Answering, snoozing or archiving settles a card for good. Passes are kept in this
-  browser.
-- **One continuous queue.** A thread that turns up while you work joins at the end on
-  its own, and so does one you answered once its agent has finished. The count grows
-  (*3 of 7* becomes *3 of 8*) and the card on screen stays. **You're all caught up**
-  shows only when nothing is left; while threads are still working or cards are left
-  waiting it says **Caught up for now** and names what is on its way (*“Deploy the
-  worker” is still working; it shows up here when it finishes.*).
-- **Each card** starts with a short summary: why the thread is here, in the sidebar's
-  words (*Waiting for your answer*, *Sign in to continue*, *due today · Waiting for your answer*), its project and
-  age, what happened since you last read it (turns, prompts from you, automated prompts
-  such as CI results and snooze reminders, PRs merged since) and its open PRs, with
-  merged and closed ones folded away. A thread you've already read says how long it has
-  waited, and a subthread names the thread it runs under. When the last reply is a
-  status report, its **Done** line follows (and **Next** or **Blocked**), so an update
-  reads at a glance. Below it is the thread itself, live, with its
-  composer where you can read the conversation, answer a prompt or permission, pick from *Your
-  next move*, or write a reply, as in the thread view. bb marks a thread read while
-  its conversation is on screen, here as in the thread view, so **Keep unread** is how
-  you hold on to one.
-- **Answer on the card.** When the last reply asks one question, the card leads with it:
-  the question and one row per option, each with its key. `1`–`9` answers with that
-  option and moves on; for steps offered with *Reply go*, `g` runs them all and a number
-  runs only that step. A click on a row does the same. The reply waits 8 seconds before
-  it is sent, so **Undo** takes it back; closing the deck sends it right away. If the
-  thread moves on in the meantime nothing is sent and the card comes back. A reply that
-  asks several questions at once, or wants several options together, is answered with
-  the buttons in the thread below. The keys are off while you have a draft in the
-  card's composer.
-- **Keys:**
-
-  | Key | Action |
-  | --- | --- |
-  | `1`–`9`, `g` | Answer the card's question with that option, or Go, and go on |
-  | `→` or `d` | Done: mark read and go on (Later on a thread that still waits on you) |
-  | `←` or `u` | Keep unread and go on |
-  | `r` | Write in the thread's composer (Esc comes back to these keys) |
-  | `s` | Snooze (`1`–`5` for a preset, or type `3d`, `fri`) |
-  | `e` | Archive |
-  | `o` or Enter | Open the thread (`⇧O` or ⌘Enter opens it in a split) |
-  | `z` or ⌘Z | Undo |
-  | `?` | List the keys |
-
-  Every card starts on these keys. The thread's composer takes over once you press
-  `r` or Tab or click into it, and Esc gives the keys back.
-  Snooze also marks the thread read. Keep unread puts back a thread you wrote in.
-- **Touch.** Swipe a card's summary right for Done (or Later) and left to keep it
-  unread; a long press opens Snooze.
-- **Phones.** The thread runs edge to edge, with Keep, Snooze, Archive and Done as one
-  row of thumb-sized buttons under it. Tap the title to open the thread; reply in its
-  composer. The undo line shows above the buttons, so Done stays where your thumb is.
-  The overlay is a bottom sheet.
-- **Undo** reverses the last actions in order: read, Later, snooze and Mark all read
-  are reverted, and an archive waits 8 seconds before it happens (bb removes an archived
-  thread's worktree), so undoing it in time changes nothing. An answer from a key waits
-  the same 8 seconds. A sent message can't be undone.
-- **Mark all read** clears the remaining updates and PR cards in one step; threads
-  that need you stay in the deck.
-- **The end** shows what you did, how many threads are still working, and offers the
-  threads you passed with Later and the ones you kept unread again. If a thread turns up while it's showing, its card
-  takes the screen. Reopen within 15 minutes and the deck carries on where you left off.
-
-With the setting off, the command, palette entry, home-page line and badge are gone and
-the page says it's off. bb's own navigation rail still lists the page, because a
-plugin page can't hide itself yet; JB Flow's workspace navigation hides it.
 
 ### Split panes
 

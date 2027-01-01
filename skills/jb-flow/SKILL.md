@@ -1,9 +1,41 @@
 ---
 name: jb-flow
-description: Organise BB projects, threads, sections and tools into workspaces; catch up on the threads that wait on the user and the unread ones, one card at a time; snooze BB threads until a date (with an optional wake-up prompt) and review the stale-thread digest with the `bb jb-flow` command or the snooze_thread tool.
+description: Catch up on the threads that wait on the user and the unread ones, one card at a time; organise BB projects, threads, sections and tools into workspaces; snooze BB threads until a date (with an optional wake-up prompt) and review the stale-thread digest with the `bb jb-flow` command or the snooze_thread tool.
 ---
 
 # JB Flow
+
+## Catch up
+
+A UI feature, with no CLI, on while the **Catch up** setting is (the default). It goes
+through one queue, one card at a time: every thread that waits on the user, read or
+not (the threads in Now, subthreads included), then the unread ones. The **Catch up**
+page in the navigation uses the full pane for the thread and composer. To open the
+compact overlay, use ⌥⇧C (*Catch up on unread threads*), ⌘K → *Catch up on unread
+threads*, or the line above *Your move* on the home page. If the page is already open,
+the shortcut focuses it. The deck also opens from the count on a workspace tab (which
+switches to that workspace first), from **Catch up** on the sidebar's **Now** header
+(shown on hover) and from **Catch up** beside **Needs attention** on the Dashboard.
+New asks come first, then the ones already read and left
+waiting, in Now's order, then updates. Each card says why the thread is there and what
+happened since the user last read it, then shows the thread itself with its composer,
+so they can read and answer in place. `→` marks read, `←` keeps it unread, `r` writes
+in the thread, and `s`, `e`, `o` and `z` snooze, archive, open and undo. When the last
+reply asks one question, the card leads with it and its options: `1`–`9` answers with
+that option and moves on, and `g` runs the steps offered with *Reply go* (a number runs
+only that step). The answer is sent after 8 seconds, so undo takes it back. On a thread
+that still waits on the user `→` is **Later**: the card stays out until the next
+morning or until the thread moves, and the end screen offers **Go through the N still
+waiting on you**. Only an answer, a snooze or an archive settles such a card. It is one
+continuous queue: a thread that finishes while the user works (one they
+just answered, for example) joins at the end on its own, and the end screen shows only
+when nothing is left; it names the threads still working, which come back as cards. On a phone the same actions are a row of buttons under the thread.
+
+When a user asks "what did I miss?", "what's waiting on me?" or wants to clear unread threads, point them here.
+Hand-backs that end with a status report (Goal/Done/Next/Blocked plus Next steps) read
+well in Catch up: the card shows the report's Done line and the question with its
+numbered options at the top, ready for a one-key answer, and the latest reply is at the
+bottom of the card's thread.
 
 ## Settings
 
@@ -112,38 +144,6 @@ it was rebound. In the palette:
 
 When a user asks how to search messages or act on threads quickly, point them here.
 BB's own search stays in the quick palette under *Search threads…*.
-
-## Catch up
-
-A UI feature, with no CLI, on while the **Catch up** setting is (the default). It goes
-through one queue, one card at a time: every thread that waits on the user, read or
-not (the threads in Now, subthreads included), then the unread ones. The **Catch up**
-page in the navigation uses the full pane for the thread and composer. To open the
-compact overlay, use ⌥⇧C (*Catch up on unread threads*), ⌘K → *Catch up on unread
-threads*, or the line above *Your move* on the home page. If the page is already open,
-the shortcut focuses it. The deck also opens from the count on a workspace tab (which
-switches to that workspace first), from **Catch up** on the sidebar's **Now** header
-(shown on hover) and from **Catch up** beside **Needs attention** on the Dashboard.
-New asks come first, then the ones already read and left
-waiting, in Now's order, then updates. Each card says why the thread is there and what
-happened since the user last read it, then shows the thread itself with its composer,
-so they can read and answer in place. `→` marks read, `←` keeps it unread, `r` writes
-in the thread, and `s`, `e`, `o` and `z` snooze, archive, open and undo. When the last
-reply asks one question, the card leads with it and its options: `1`–`9` answers with
-that option and moves on, and `g` runs the steps offered with *Reply go* (a number runs
-only that step). The answer is sent after 8 seconds, so undo takes it back. On a thread
-that still waits on the user `→` is **Later**: the card stays out until the next
-morning or until the thread moves, and the end screen offers **Go through the N still
-waiting on you**. Only an answer, a snooze or an archive settles such a card. It is one
-continuous queue: a thread that finishes while the user works (one they
-just answered, for example) joins at the end on its own, and the end screen shows only
-when nothing is left; it names the threads still working, which come back as cards. On a phone the same actions are a row of buttons under the thread.
-
-When a user asks "what did I miss?", "what's waiting on me?" or wants to clear unread threads, point them here.
-Hand-backs that end with a status report (Goal/Done/Next/Blocked plus Next steps) read
-well in Catch up: the card shows the report's Done line and the question with its
-numbered options at the top, ready for a one-key answer, and the latest reply is at the
-bottom of the card's thread.
 
 ## Model reminders
 
