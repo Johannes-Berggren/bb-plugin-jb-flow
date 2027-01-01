@@ -1,9 +1,14 @@
-// Catch up's model: which unread threads are in the deck, their order, and the
-// session behind it (each card's outcome, undo, new arrivals). Pure (no React,
-// no SDK at runtime) so node:test covers it; catch-up.tsx renders it and owns
-// every side effect. server.ts uses countSince for the "since you looked" line.
+// Catch up's model: which threads are in the deck, their order, and the session
+// behind it (each card's outcome, undo, new arrivals). The deck is one queue:
+// every thread that waits on you, read or not, as Now ranks them, then what's
+// unread. Pure (no React, no SDK at runtime) so node:test covers it;
+// catch-up.tsx renders it and owns every side effect. server.ts uses countSince
+// for the "since you looked" line.
 import type { PluginSidebarThread } from "@get-bb/plugin-sdk/app";
 import type { FlowState } from "./server";
+import { needsMe } from "./needs-me.ts";
+import { needsYouNow, nowQueue, sidebarNowThread, type NowEntry } from "./now-model.ts";
+import { forest } from "./subthreads.ts";
 
 /** Opens Catch up; the command, the palette and the home page dispatch it. */
 export const CATCH_UP_EVENT = "jb-flow:catch-up";
@@ -17,13 +22,18 @@ export type CatchUpThread = Pick<
   | "isUnread"
   | "isArchived"
   | "isHidden"
+  | "isPinned"
+  | "queuedWork"
   | "parentThreadId"
   | "originKind"
   | "sectionId"
   | "latestAttentionAt"
   | "lastReadAt"
 >;
-export type CatchUpFlow = Pick<FlowState, "awaiting" | "snoozes" | "snoozedSectionId" | "threadPrs">;
+export type CatchUpFlow = Pick<
+  FlowState,
+  "awaiting" | "blockers" | "promised" | "waitingOthers" | "readyToGo" | "watching" | "focused" | "due" | "snoozes" | "snoozedSectionId" | "threadPrs"
+>;
 
 const ACTIONABLE_PRS = new Set(["conflicts", "checks_failed", "changes_requested", "ready_to_merge"]);
 
@@ -35,8 +45,9 @@ const snoozed = (thread: Pick<CatchUpThread, "id" | "sectionId">, flow: CatchUpF
   flow?.snoozes[thread.id] !== undefined || (flow?.snoozedSectionId != null && thread.sectionId === flow.snoozedSectionId);
 
 /**
- * Unread, visible, awake and top-level (forks count: you made them). A running
- * thread joins when it finishes, unless it's already waiting on you.
+ * An update worth a card: unread, visible, awake and top-level (forks count: you
+ * made them). A running thread joins when it finishes, unless it's already
+ * waiting on you. Threads that wait on you are in the deck whatever this says.
  */
 export function eligible(thread: CatchUpThread, flow: CatchUpFlow | null): boolean {
   if (!thread.isUnread || thread.isArchived || thread.isHidden || snoozed(thread, flow)) return false;
@@ -44,7 +55,7 @@ export function eligible(thread: CatchUpThread, flow: CatchUpFlow | null): boole
   return !isBusy(thread) || waitsOnYou(thread);
 }
 
-/** 0 needs your input · 1 failed · 2 your move · 3 a PR to act on · 4 an update. */
+/** What kind of card: 0 needs your input · 1 failed · 2 your move · 3 a PR to act on · 4 an update. */
 export type Tier = 0 | 1 | 2 | 3 | 4;
 export const TIER_LABEL: Record<Tier, string> = {
   0: "Needs your input",
@@ -53,7 +64,6 @@ export const TIER_LABEL: Record<Tier, string> = {
   3: "PR to act on",
   4: "Update",
 };
-export const needsYou = (tier: Tier) => tier <= 2;
 
 export function tier(thread: CatchUpThread, flow: CatchUpFlow | null): Tier {
   if (waitsOnYou(thread)) return 0;
@@ -64,23 +74,124 @@ export function tier(thread: CatchUpThread, flow: CatchUpFlow | null): Tier {
   return 4;
 }
 
-export type Queued<T> = { thread: T; tier: Tier };
+export type Queued<T> = {
+  thread: T;
+  tier: Tier;
+  /** It waits on you, read or not: in Now, or in Needs me. Only an answer, a snooze or an archive settles it. */
+  needs: boolean;
+  /** Counted as waiting on you, the way a workspace tab counts: blocked, your answer, or a date that has passed. */
+  onYou: boolean;
+};
 
-/** The deck's order: what needs you first, then oldest first, like Your move and the palette. */
+export type QueueOptions = {
+  now?: number;
+  /** The Now and Focus setting: with it off, what waits on you is Needs me. */
+  nowEnabled?: boolean;
+};
+
+const oldestFirst = (a: Queued<CatchUpThread>, b: Queued<CatchUpThread>) =>
+  a.thread.latestAttentionAt - b.thread.latestAttentionAt || (a.thread.id < b.thread.id ? -1 : a.thread.id > b.thread.id ? 1 : 0);
+
+const entryTier = (entry: NowEntry): Tier =>
+  entry.thread.blocked === "input" ? 0 : entry.thread.blocked === "failed" ? 1 : entry.state === "pr" ? 3 : 2;
+
+/**
+ * The threads that wait on you, as the sidebar ranks them: Now's entries in its
+ * order (subthreads too, each with its row's pin and snooze), then what Needs me
+ * holds besides, longest wait first. Now leaves pinned rows out, but a pinned
+ * thread that's blocked still needs you. With Now off, Needs me is the whole of it.
+ */
+function waitingOnYou<T extends CatchUpThread>(live: readonly T[], flow: CatchUpFlow, now: number, nowEnabled: boolean): Queued<T>[] {
+  const { members } = forest(live);
+  const byId = new Map(live.map((thread) => [thread.id, thread]));
+  const asleep = new Set(members.filter(({ row }) => snoozed(row, flow)).map(({ thread }) => thread.id));
+  const waiting: Queued<T>[] = [];
+  const ranked = new Set<string>();
+  if (nowEnabled) {
+    const candidates = members.filter(({ row }) => !row.isPinned).map(({ thread }) => sidebarNowThread(thread, asleep.has(thread.id)));
+    for (const entry of nowQueue(candidates, flow, { now }).now) {
+      const thread = byId.get(entry.thread.id);
+      if (thread === undefined) continue;
+      ranked.add(thread.id);
+      waiting.push({ thread, tier: entryTier(entry), needs: true, onYou: needsYouNow([entry], now) > 0 });
+    }
+  }
+  const besides = members
+    .filter(({ thread }) => !ranked.has(thread.id) && !asleep.has(thread.id) && needsMe(thread, flow.awaiting, flow.blockers))
+    .map(({ thread }): Queued<T> => ({ thread, tier: Math.min(tier(thread, flow), 2) as Tier, needs: true, onYou: true }))
+    .sort(oldestFirst);
+  return [...waiting, ...besides];
+}
+
+/**
+ * The deck's order. What waits on you comes first: new asks, then the ones
+ * you've read and left waiting, each as Now ranks them. Then PRs to act on, then
+ * other updates, oldest first.
+ */
 export function buildQueue<T extends CatchUpThread>(
   threads: readonly T[],
   flow: CatchUpFlow | null,
   include: (thread: T) => boolean = () => true,
+  { now = Date.now(), nowEnabled = true }: QueueOptions = {},
 ): Queued<T>[] {
-  return threads
-    .filter((thread) => eligible(thread, flow) && include(thread))
-    .map((thread) => ({ thread, tier: tier(thread, flow) }))
-    .sort(
-      (a, b) =>
-        a.tier - b.tier ||
-        a.thread.latestAttentionAt - b.thread.latestAttentionAt ||
-        (a.thread.id < b.thread.id ? -1 : a.thread.id > b.thread.id ? 1 : 0),
-    );
+  const live = threads.filter((thread) => !thread.isArchived && !thread.isHidden && include(thread));
+  const waiting = flow ? waitingOnYou(live, flow, now, nowEnabled) : [];
+  const claimed = new Set(waiting.map((entry) => entry.thread.id));
+  const unread = live
+    .filter((thread) => !claimed.has(thread.id) && eligible(thread, flow))
+    .map((thread): Queued<T> => {
+      const kind = tier(thread, flow);
+      return { thread, tier: kind, needs: kind <= 2, onYou: kind <= 2 };
+    })
+    .sort((a, b) => a.tier - b.tier || oldestFirst(a, b));
+  return [
+    ...waiting.filter((entry) => entry.thread.isUnread),
+    ...unread.filter((entry) => entry.needs),
+    ...waiting.filter((entry) => !entry.thread.isUnread),
+    ...unread.filter((entry) => !entry.needs),
+  ];
+}
+
+// --- later -------------------------------------------------------------------------
+// Done on a thread that still waits on you can't settle it, so it's "Later": the
+// card stays out of the deck until a time (the next morning), or until the thread
+// moves. It keeps its place in Now and in the tab's count all along.
+
+export type Later = Record<string, { until: number; attentionAt: number }>;
+
+const MORNING_HOUR = 8;
+const LATER_AT_LEAST_MS = 4 * 3_600_000;
+
+/** When a card passed now comes back: the next 08:00 that's at least four hours away. */
+export function laterUntil(now: number): number {
+  const morning = new Date(now);
+  morning.setHours(MORNING_HOUR, 0, 0, 0);
+  while (morning.getTime() - now < LATER_AT_LEAST_MS) morning.setDate(morning.getDate() + 1);
+  return morning.getTime();
+}
+
+// Not by the unread flag: marking a passed card read takes a moment to land.
+const passed = (thread: CatchUpThread, later: Later, now: number) => {
+  const pass = later[thread.id];
+  return pass !== undefined && pass.until > now && thread.latestAttentionAt <= pass.attentionAt;
+};
+
+/** The cards to deal, and the ones you've passed that still wait on you. */
+export function splitLater<T extends CatchUpThread>(
+  queue: readonly Queued<T>[],
+  later: Later,
+  now: number,
+): { deck: Queued<T>[]; waiting: Queued<T>[] } {
+  const deck: Queued<T>[] = [];
+  const waiting: Queued<T>[] = [];
+  for (const entry of queue) (passed(entry.thread, later, now) ? waiting : deck).push(entry);
+  return { deck, waiting };
+}
+
+/** The passes still worth keeping, or the same object when none has run out. */
+export function pruneLater(later: Later, now: number): Later {
+  const kept = Object.entries(later).filter(([, pass]) => pass.until > now);
+  return kept.length === Object.keys(later).length ? later : Object.fromEntries(kept);
 }
 
 /**
@@ -110,13 +221,19 @@ export function stillWorking<T extends CatchUpThread>(
 
 export type CatchUpBadge = { count: number; tone: "critical" | "warning" | "neutral"; label: string };
 
+/** "8 to catch up · 3 waiting on you": the second number is the workspace tab's, less the cards passed until later. */
+export function queueLine(queue: readonly Queued<unknown>[]): string {
+  const need = queue.filter((item) => item.onYou).length;
+  return `${queue.length} to catch up${need > 0 ? ` · ${need} waiting on you` : ""}`;
+}
+
+/** The cards the deck would deal now: the count falls as you clear them. */
 export function badgeFor(queue: readonly Queued<unknown>[]): CatchUpBadge | null {
   if (queue.length === 0) return null;
-  const need = queue.filter((item) => needsYou(item.tier)).length;
   return {
     count: queue.length,
-    tone: queue.some((item) => item.tier <= 1) ? "critical" : need > 0 ? "warning" : "neutral",
-    label: `${queue.length} unread thread${queue.length === 1 ? "" : "s"}${need > 0 ? ` · ${need} need${need === 1 ? "s" : ""} you` : ""}`,
+    tone: queue.some((item) => item.onYou && item.tier <= 1) ? "critical" : queue.some((item) => item.onYou) ? "warning" : "neutral",
+    label: queueLine(queue),
   };
 }
 
@@ -125,10 +242,15 @@ export function badgeFor(queue: readonly Queued<unknown>[]): CatchUpBadge | null
 // arrivals join at the end, so the deck runs until nothing is left; threads read
 // elsewhere are skipped.
 
-export type Outcome = "done" | "kept" | "replied" | "snoozed" | "archived" | "opened" | "elsewhere";
+/** "later": passed on a thread that still waits on you (see Later). */
+export type Outcome = "done" | "later" | "kept" | "replied" | "snoozed" | "archived" | "opened" | "elsewhere";
 export type CatchUpItem = {
   threadId: string;
   tier: Tier;
+  /** It waited on you when it was dealt. */
+  needs: boolean;
+  /** It was unread when it was dealt. */
+  unread: boolean;
   /** When you last read it (null: never), for "since you looked". */
   since: number | null;
   outcome: Outcome | null;
@@ -151,6 +273,8 @@ export const RESUME_MS = 15 * 60_000;
 const item = (queued: Queued<CatchUpThread>): CatchUpItem => ({
   threadId: queued.thread.id,
   tier: queued.tier,
+  needs: queued.needs,
+  unread: queued.thread.isUnread,
   since: queued.thread.lastReadAt,
   outcome: null,
   actedAt: null,
@@ -224,9 +348,11 @@ export function undo(session: Session, now: number): { session: Session; entry: 
 }
 
 /**
- * Cards still to come whose thread was read, archived or snoozed somewhere else
- * are skipped. The card on screen stays, so nothing vanishes while you read it,
- * and so do `ignore`d threads (an undo still marking them unread).
+ * Cards still to come whose thread left the queue somewhere else (read,
+ * answered, archived or snoozed) are skipped. A thread in `waiting` still waits
+ * on you, so reading it doesn't take its card. The card on screen stays, so
+ * nothing vanishes while you read it, and so do `ignore`d threads (an undo
+ * still marking them unread).
  */
 export function settle(
   session: Session,
@@ -234,12 +360,14 @@ export function settle(
   flow: CatchUpFlow | null,
   now: number,
   ignore: ReadonlySet<string> = new Set(),
+  waiting: ReadonlySet<string> = new Set(),
 ): Session {
   let changed = false;
   const items = session.items.map((candidate, index) => {
     if (candidate.outcome !== null || index === session.index || ignore.has(candidate.threadId)) return candidate;
     const thread = live.get(candidate.threadId);
-    const gone = thread === undefined || !thread.isUnread || thread.isArchived || thread.isHidden || snoozed(thread, flow);
+    const gone =
+      thread === undefined || thread.isArchived || thread.isHidden || (!waiting.has(thread.id) && (!thread.isUnread || snoozed(thread, flow)));
     if (!gone) return candidate;
     changed = true;
     return { ...candidate, outcome: "elsewhere" as const, actedAt: now };
@@ -250,8 +378,9 @@ export function settle(
 }
 
 /**
- * Threads that became worth a card since the deck was dealt: new unread ones,
- * and ones you handled here that have had new activity since.
+ * Threads that became worth a card since the deck was dealt: new ones, ones
+ * you handled here that have had new activity since, and ones you passed
+ * whose pass is over (`queue` is what's left after splitLater).
  */
 export function freshIds(session: Session, queue: readonly Queued<CatchUpThread>[]): string[] {
   const latest = new Map<string, CatchUpItem>();
@@ -261,6 +390,7 @@ export function freshIds(session: Session, queue: readonly Queued<CatchUpThread>
       const known = latest.get(thread.id);
       if (known === undefined) return true;
       if (known.outcome === null || known.outcome === "kept") return false;
+      if (known.outcome === "later") return true;
       return known.actedAt !== null && thread.latestAttentionAt > known.actedAt;
     })
     .map(({ thread }) => thread.id);
@@ -282,13 +412,13 @@ export function requeueKept(session: Session, now: number): Session {
   return { ...session, items, index: first === -1 ? items.length : first, undo: [], touchedAt: now };
 }
 
-/** Cards Mark all read may clear: updates and PRs. Anything that needs you stays. */
+/** Cards Mark all read may clear: updates and PRs. Anything that waits on you stays. */
 export function bulkReadable(session: Session): CatchUpItem[] {
-  return session.items.filter((candidate) => candidate.outcome === null && !needsYou(candidate.tier));
+  return session.items.filter((candidate) => candidate.outcome === null && !candidate.needs);
 }
 
 export function recordBulk(session: Session, now: number): Session {
-  const indices = session.items.flatMap((candidate, index) => (candidate.outcome === null && !needsYou(candidate.tier) ? [index] : []));
+  const indices = session.items.flatMap((candidate, index) => (candidate.outcome === null && !candidate.needs ? [index] : []));
   if (indices.length === 0) return session;
   const items = session.items.map((candidate, index) => (indices.includes(index) ? { ...candidate, outcome: "done" as const, actedAt: now } : candidate));
   const stays = items[session.index]?.outcome === null;
@@ -304,7 +434,7 @@ export function recordBulk(session: Session, now: number): Session {
 export type Summary = Record<Outcome, number> & { pending: number; total: number };
 
 export function summary(session: Session): Summary {
-  const counts: Summary = { done: 0, kept: 0, replied: 0, snoozed: 0, archived: 0, opened: 0, elsewhere: 0, pending: 0, total: session.items.length };
+  const counts: Summary = { done: 0, later: 0, kept: 0, replied: 0, snoozed: 0, archived: 0, opened: 0, elsewhere: 0, pending: 0, total: session.items.length };
   for (const entry of session.items) {
     if (entry.outcome === null) counts.pending += 1;
     else counts[entry.outcome] += 1;

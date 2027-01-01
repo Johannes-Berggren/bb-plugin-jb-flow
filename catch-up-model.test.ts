@@ -8,13 +8,16 @@ import {
   current,
   eligible,
   freshIds,
+  laterUntil,
   progress,
+  pruneLater,
   pullFresh,
   record,
   recordBulk,
   requeueKept,
   resumable,
   settle,
+  splitLater,
   startSession,
   stillWorking,
   summary,
@@ -38,6 +41,8 @@ function thread(id: string, overrides: Partial<CatchUpThread> = {}): CatchUpThre
     isUnread: true,
     isArchived: false,
     isHidden: false,
+    isPinned: false,
+    queuedWork: "none",
     parentThreadId: null,
     originKind: null,
     sectionId: null,
@@ -49,6 +54,12 @@ function thread(id: string, overrides: Partial<CatchUpThread> = {}): CatchUpThre
 
 const flow = (overrides: Partial<CatchUpFlow> = {}): CatchUpFlow => ({
   awaiting: {},
+  promised: {},
+  waitingOthers: {},
+  readyToGo: {},
+  watching: {},
+  focused: {},
+  due: {},
   snoozes: {},
   snoozedSectionId: null,
   threadPrs: {},
@@ -83,6 +94,9 @@ test("tier: input, failed, your move, PR to act on, update", () => {
   assert.equal(tier(thread("u"), f), 4);
 });
 
+// The deck as of NOW, like the sidebar's Now at that moment.
+const at = { now: NOW };
+
 test("buildQueue: needs-you first, then oldest first, stable on ties", () => {
   const f = flow({ awaiting: { m: NOW } });
   const queue = buildQueue(
@@ -95,10 +109,122 @@ test("buildQueue: needs-you first, then oldest first, stable on ties", () => {
       thread("read", { isUnread: false }),
     ],
     f,
+    undefined,
+    at,
   );
   assert.deepEqual(queue.map((entry) => entry.thread.id), ["i", "m", "b", "u1", "u2"]);
-  const scoped = buildQueue([thread("x"), thread("y")], f, (candidate) => candidate.id === "y");
+  assert.deepEqual(queue.map((entry) => entry.needs), [true, true, false, false, false]);
+  const scoped = buildQueue([thread("x"), thread("y")], f, (candidate) => candidate.id === "y", at);
   assert.deepEqual(scoped.map((entry) => entry.thread.id), ["y"]);
+});
+
+test("buildQueue: a thread that waits on you keeps its card once it's read", () => {
+  const f = flow({ awaiting: { asked: NOW - 5_000, old: NOW - 90_000 }, blockers: { signin: "signIn", theirs: "external" } });
+  const read = (id: string, overrides: Partial<CatchUpThread> = {}) => thread(id, { isUnread: false, indicator: "none" as never, ...overrides });
+  const queue = buildQueue(
+    [
+      thread("update"),
+      read("old", { latestAttentionAt: NOW - 90_000 }),
+      read("signin", { latestAttentionAt: NOW - 80_000 }),
+      read("theirs"),
+      read("quiet"),
+      thread("asked", { latestAttentionAt: NOW - 5_000 }),
+      read("prompt", { hasPendingInteraction: true, status: "active", latestAttentionAt: NOW - 70_000 }),
+    ],
+    f,
+    undefined,
+    at,
+  );
+  // The new ask first, then the ones already read, longest wait first, then the update.
+  assert.deepEqual(queue.map((entry) => entry.thread.id), ["asked", "old", "signin", "prompt", "update"]);
+  assert.deepEqual(queue.map((entry) => entry.tier), [2, 2, 2, 0, 4]);
+  assert.deepEqual(queue.map((entry) => entry.needs), [true, true, true, true, false]);
+});
+
+test("buildQueue: a subthread that waits on you gets a card; its updates don't", () => {
+  const queue = buildQueue(
+    [
+      thread("parent", { isUnread: false }),
+      thread("child", { parentThreadId: "parent", hasPendingInteraction: true, status: "active" }),
+      thread("chatty", { parentThreadId: "parent" }),
+      thread("asleep", { isUnread: false, sectionId: "zz" }),
+      thread("under", { parentThreadId: "asleep", hasPendingInteraction: true }),
+    ],
+    flow({ snoozedSectionId: "zz" }),
+    undefined,
+    at,
+  );
+  assert.deepEqual(queue.map((entry) => entry.thread.id), ["child"], "a snoozed row parks what's under it");
+});
+
+test("buildQueue: pinned threads and Now being off fall back to Needs me", () => {
+  const f = flow({ awaiting: { pinned: NOW - 10, b: NOW - 30, a: NOW - 20 } });
+  const threads = [
+    thread("pinned", { isPinned: true, isUnread: false, latestAttentionAt: NOW - 10 }),
+    thread("a", { isUnread: false, latestAttentionAt: NOW - 20 }),
+    thread("b", { isUnread: false, latestAttentionAt: NOW - 30 }),
+    thread("focus", { isUnread: false }),
+  ];
+  assert.deepEqual(buildQueue(threads, f, undefined, at).map((entry) => entry.thread.id), ["b", "a", "pinned"], "Now leaves pinned rows out");
+  assert.deepEqual(buildQueue(threads, f, undefined, { now: NOW, nowEnabled: false }).map((entry) => entry.thread.id), ["b", "a", "pinned"]);
+  // Focus brings a thread with a go-ahead lined up into Now, and so into the deck.
+  const focused = flow({ readyToGo: { focus: NOW - 5 }, focused: { focus: NOW } });
+  const lined = buildQueue(threads, focused, undefined, at);
+  assert.deepEqual(lined.map((entry) => entry.thread.id), ["focus"]);
+  // It keeps its card like the rest of Now, but a workspace tab doesn't count a go-ahead, so the line doesn't either.
+  assert.deepEqual(lined.map((entry) => [entry.needs, entry.onYou]), [[true, false]]);
+  assert.deepEqual(badgeFor(lined), { count: 1, tone: "neutral", label: "1 to catch up" });
+  assert.deepEqual(buildQueue(threads, focused, undefined, { now: NOW, nowEnabled: false }), []);
+  // Once its date has passed, the tab counts it and so does the line.
+  const overdue = flow({ ...focused, due: { focus: { at: NOW - 1, reason: "Launch", source: "you", setAt: NOW - 10 } } });
+  assert.equal(badgeFor(buildQueue(threads, overdue, undefined, at))?.label, "1 to catch up · 1 waiting on you");
+});
+
+test("Later passes a card until the morning, or until the thread moves", () => {
+  const f = flow({ awaiting: { a: NOW - 50, b: NOW - 40 } });
+  const threads = [thread("a", { latestAttentionAt: NOW - 50 }), thread("b", { isUnread: false, latestAttentionAt: NOW - 40 }), thread("u")];
+  const queue = buildQueue(threads, f, undefined, at);
+  const later = { a: { until: NOW + 1_000, attentionAt: NOW - 50 }, b: { until: NOW + 1_000, attentionAt: NOW - 41 } };
+  const split = splitLater(queue, later, NOW);
+  // "a" is still unread for a moment after it's passed: the pass holds anyway.
+  assert.deepEqual(split.waiting.map((entry) => entry.thread.id), ["a"]);
+  assert.deepEqual(split.deck.map((entry) => entry.thread.id), ["b", "u"], "b moved after its pass");
+  assert.deepEqual(splitLater(queue, later, NOW + 1_000).waiting, [], "the pass ran out");
+  assert.equal(pruneLater(later, NOW), later);
+  assert.deepEqual(pruneLater({ ...later, gone: { until: NOW, attentionAt: 0 } }, NOW), later);
+  const evening = new Date(2026, 4, 4, 21, 30).getTime();
+  assert.equal(laterUntil(evening), new Date(2026, 4, 5, 8).getTime());
+  const small = new Date(2026, 4, 5, 2, 0).getTime();
+  assert.equal(laterUntil(small), new Date(2026, 4, 5, 8).getTime(), "in the small hours it's this morning");
+  const early = new Date(2026, 4, 5, 6, 30).getTime();
+  assert.equal(laterUntil(early), new Date(2026, 4, 6, 8).getTime(), "less than four hours away is too soon");
+});
+
+test("a card passed until later comes back when its pass ends, not before", () => {
+  const f = flow({ awaiting: { a: NOW - 50 } });
+  const threads = [thread("a", { isUnread: false, latestAttentionAt: NOW - 50 }), thread("u")];
+  const queue = buildQueue(threads, f, undefined, at);
+  let session = startSession(queue, null, NOW);
+  assert.deepEqual(session.items.map((entry) => [entry.threadId, entry.needs, entry.unread]), [["a", true, false], ["u", false, true]]);
+  session = record(session, "later", NOW + 1);
+  const later = { a: { until: NOW + 1_000, attentionAt: NOW - 50 } };
+  assert.deepEqual(freshIds(session, splitLater(queue, later, NOW + 2).deck), []);
+  assert.deepEqual(freshIds(session, splitLater(queue, {}, NOW + 2).deck), ["a"], "Go through them ends the pass");
+  session = pullFresh(session, queue, NOW + 3);
+  assert.deepEqual(session.items.map((entry) => entry.threadId), ["a", "u", "a"]);
+  assert.equal(summary(session).later, 1);
+});
+
+test("settle leaves a read thread's card while it still waits on you", () => {
+  const session = deal(["a", "b", "c"]);
+  const live = new Map([
+    ["a", thread("a")],
+    ["b", thread("b", { isUnread: false })],
+    ["c", thread("c", { isUnread: false, sectionId: "zz" })],
+  ]);
+  const f = flow({ snoozedSectionId: "zz" });
+  assert.equal(settle(session, live, f, NOW + 1, new Set(), new Set(["b", "c"])), session, "a deadline can keep a snoozed thread in Now");
+  assert.deepEqual(settle(session, live, f, NOW + 1, new Set(), new Set(["b"])).items.map((entry) => entry.outcome), [null, null, "elsewhere"]);
 });
 
 test("stillWorking counts unread threads that will join when they finish", () => {
@@ -119,11 +245,11 @@ test("stillWorking counts threads you handled here that are running again", () =
 
 test("badgeFor: count, tone and label", () => {
   assert.equal(badgeFor([]), null);
-  const updates = buildQueue([thread("a"), thread("b")], flow());
-  assert.deepEqual(badgeFor(updates), { count: 2, tone: "neutral", label: "2 unread threads" });
-  const mine = buildQueue([thread("a"), thread("m")], flow({ awaiting: { m: NOW } }));
-  assert.deepEqual(badgeFor(mine), { count: 2, tone: "warning", label: "2 unread threads · 1 needs you" });
-  const urgent = buildQueue([thread("e", { status: "error" })], flow());
+  const updates = buildQueue([thread("a"), thread("b")], flow(), undefined, at);
+  assert.deepEqual(badgeFor(updates), { count: 2, tone: "neutral", label: "2 to catch up" });
+  const mine = buildQueue([thread("a"), thread("m", { isUnread: false })], flow({ awaiting: { m: NOW } }), undefined, at);
+  assert.deepEqual(badgeFor(mine), { count: 2, tone: "warning", label: "2 to catch up · 1 waiting on you" });
+  const urgent = buildQueue([thread("e", { status: "error" })], flow(), undefined, at);
   assert.equal(badgeFor(urgent)?.tone, "critical");
 });
 
@@ -229,7 +355,7 @@ test("Mark all read clears updates only and undoes in one step", () => {
   assert.deepEqual(bulkReadable(session).map((entry) => entry.threadId), ["u1", "u2"]);
   session = recordBulk(session, NOW + 1);
   assert.equal(current(session)?.threadId, "i");
-  assert.deepEqual(summary(session), { done: 2, kept: 0, replied: 0, snoozed: 0, archived: 0, opened: 0, elsewhere: 0, pending: 1, total: 3 });
+  assert.deepEqual(summary(session), { done: 2, later: 0, kept: 0, replied: 0, snoozed: 0, archived: 0, opened: 0, elsewhere: 0, pending: 1, total: 3 });
   const back = undo(session, NOW + 2)!;
   assert.equal(back.entry.kind, "bulk");
   assert.equal(summary(back.session).pending, 3);

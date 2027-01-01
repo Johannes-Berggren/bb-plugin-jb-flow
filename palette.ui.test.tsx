@@ -837,7 +837,7 @@ describe("palette preview", () => {
       expect(found).toBeTruthy();
       return found!;
     });
-    expect(row.textContent).toContain("2 unread · 1 needs you");
+    expect(row.textContent).toContain("2 to catch up · 1 waiting on you");
     const opened = vi.fn();
     window.addEventListener(CATCH_UP_EVENT, opened);
     fireEvent.click(row);

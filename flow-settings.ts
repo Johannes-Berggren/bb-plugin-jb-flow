@@ -62,7 +62,7 @@ export const flowSettings = {
   catchUp: {
     type: "boolean",
     label: "Catch up",
-    description: "Review unread threads one at a time. Open Catch up with ⌥⇧C or from the home page.",
+    description: "Go through the threads waiting on you and your unread threads one at a time. Open Catch up with ⌥⇧C or from the home page.",
     default: true,
   },
   streamDeck: {

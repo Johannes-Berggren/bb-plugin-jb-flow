@@ -61,7 +61,8 @@ import { resolveLanes } from "./lanes";
 import { foldStorage, sortOverride, useSidebarView } from "./sidebar-view";
 import { SMART, otherSectionsOf, paletteTriage, sectionKeysOf, triageReason, type TriageReason } from "./triage-model";
 import { useConductorBriefs } from "./conductor-client";
-import { CATCH_UP_EVENT, buildQueue, needsYou } from "./catch-up-model";
+import { CATCH_UP_EVENT, buildQueue, queueLine, splitLater } from "./catch-up-model";
+import { useLater } from "./catch-up-later";
 import { OPEN_QUEUE_EVENT, STATUS_PANES_EVENT } from "./pane-commands-model";
 import { DUE_PRESETS, formatDue, parseDue, SNOOZE_PRESETS, formatWhen, parseWhen } from "./when";
 import { focusLimitOf } from "./now-model";
@@ -401,6 +402,7 @@ export function Palette({
   const settings = useSettings().values;
   const workspacesOn = settings?.workspaces === true;
   const catchUpOn = settings?.catchUp === true;
+  const passes = useLater();
   const monitorOn = settings?.threadMonitor === true;
   const nowOn = settings?.nowQueue === true;
   const focusLimit = focusLimitOf(settings?.focusLimit);
@@ -873,12 +875,17 @@ export function Palette({
     if (monitorOn)
       entries.push({ id: "status-open-panes", title: "Update status in every open pane…", keywords: "status report refresh split panes all stale", icon: <Icon name="RefreshCw" />, run: () => window.dispatchEvent(new CustomEvent(STATUS_PANES_EVENT)) });
     if (catchUpOn) {
-      const unread = buildQueue(threads, flow, (thread) => inWorkspace(thread, selectedWorkspace, workspaceState, threads));
-      const need = unread.filter((entry) => needsYou(entry.tier)).length;
+      // The cards the deck would deal, as its badge counts them.
+      const at = Date.now();
+      const { deck } = splitLater(
+        buildQueue(threads, flow, (thread) => inWorkspace(thread, selectedWorkspace, workspaceState, threads), { now: at, nowEnabled: nowOn }),
+        passes,
+        at,
+      );
       entries.push({
         id: "catch-up",
         title: "Catch up on unread threads",
-        detail: unread.length ? `${unread.length} unread${need ? ` · ${need} need${need === 1 ? "s" : ""} you` : ""}` : "All caught up",
+        detail: deck.length ? queueLine(deck) : "All caught up",
         keywords: "unread inbox read cards triage swipe",
         icon: <Icon name="MailOpen" />,
         run: () => window.dispatchEvent(new CustomEvent(CATCH_UP_EVENT)),
@@ -918,7 +925,7 @@ export function Palette({
     );
     return entries;
     // projectName reads projectsById, a dependency here.
-  }, [currentInfo, currentReplies, flow, rpc, navigate, composeProject, projectsById, catchUpOn, monitorOn, nowOn, focusLimit, threads, selectedWorkspace, workspaceState, workspacesOn, current, workspaceOf]);
+  }, [currentInfo, currentReplies, flow, rpc, navigate, composeProject, projectsById, catchUpOn, monitorOn, nowOn, focusLimit, threads, selectedWorkspace, workspaceState, workspacesOn, current, workspaceOf, passes]);
 
   // --- what to list ---
   const levelEntries: readonly Entry[] | null =

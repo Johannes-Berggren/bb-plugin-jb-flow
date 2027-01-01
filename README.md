@@ -235,32 +235,44 @@ Ctrl+Tab switches browser tabs. Visit history is stored in this browser only.
 
 ### Catch up
 
-On by default (turn off under Settings → JB Flow → **Catch up**). Goes through your
-unread threads one card at a time, each with the thread itself, so you can read and
-answer them without opening each one.
+On by default (turn off under Settings → JB Flow → **Catch up**). Goes through the
+threads that wait on you and your unread threads one card at a time, each with the
+thread itself, so you can read and answer them without opening each one.
 Open **Catch up** in the navigation to use the full pane for the conversation and
-composer. Its badge counts unread threads in the current workspace. For a compact
-overlay, use ⌥⇧C (*Catch up on unread threads*, rebindable under Settings → Keyboard),
-⌘K, or the *Catch up* card above Your move on the home page. If the page is already
-open, the shortcut focuses it.
+composer. Its badge counts the cards in the current workspace; hover for *8 to catch
+up · 3 waiting on you*, where the second number is the workspace tab's, less the cards
+you passed until later. For a compact overlay, use ⌥⇧C (*Catch up on unread threads*,
+rebindable under Settings → Keyboard), ⌘K, or the *Catch up* card above Your move on
+the home page. If the page is already open, the shortcut focuses it.
 
-- **What's in it.** Unread top-level threads (and forks) in the current workspace tab;
-  the chip in the header switches to all workspaces. Snoozed, archived and hidden
-  threads stay out, and so do threads still working, unless they're waiting on you.
-  They join when they finish.
-- **Order.** Threads that need you come first: a prompt or permission, a failure,
-  then an agent that handed the next step to you. Then PRs to act on, then other
-  updates, each group oldest first. The order is fixed when you start, so cards never
-  move under you.
+- **What's in it.** Every thread that waits on you in the current workspace tab, read
+  or not: the threads in **Now** in the Triage sidebar (**Needs me** with Now and Focus
+  off), subthreads included. Then unread top-level threads (and forks). The chip in
+  the header switches to all workspaces. Snoozed, archived and hidden threads stay
+  out, and so do threads still working, unless they're waiting on you. They join
+  when they finish.
+- **Order.** What waits on you comes first: new asks, then the ones you've read and
+  left waiting, each in Now's order (deadlines and Focus first, then the longest
+  wait). Then PRs to act on, then other updates, oldest first. The order is fixed
+  when you start, so cards never move under you.
+- **Later.** Reading a thread doesn't answer it, so on a card that still waits on you
+  Done is **Later**: the card stays out of the deck until the next morning (08:00, at
+  least four hours away) or until the thread moves, whichever comes first. The thread
+  keeps its place in Now and in the workspace tab's count. The end screen offers
+  **Go through the N still waiting on you** to deal those cards again right away.
+  Answering, snoozing or archiving settles a card for good. Passes are kept in this
+  browser.
 - **One continuous queue.** A thread that turns up while you work joins at the end on
   its own, and so does one you answered once its agent has finished. The count grows
   (*3 of 7* becomes *3 of 8*) and the card on screen stays. **You're all caught up**
-  shows only when nothing is left; while threads are still working it says **Caught up
-  for now** and how many will come up.
-- **Each card** starts with a short summary: the thread's status, project and age,
-  what happened since you last read it (turns, prompts from you, automated prompts
+  shows only when nothing is left; while threads are still working or cards are left
+  waiting it says **Caught up for now** and how many will come up.
+- **Each card** starts with a short summary: why the thread is here, in the sidebar's
+  words (*Waiting for your answer*, *Sign in to continue*, *due today · Waiting for your answer*), its project and
+  age, what happened since you last read it (turns, prompts from you, automated prompts
   such as CI results and snooze reminders, PRs merged since) and its open PRs, with
-  merged and closed ones folded away. Below it is the thread itself, live, with its
+  merged and closed ones folded away. A thread you've already read says how long it has
+  waited, and a subthread names the thread it runs under. Below it is the thread itself, live, with its
   composer where you can read the conversation, answer a prompt or permission, pick from *Your
   next move*, or write a reply, as in the thread view. Showing a card doesn't mark
   the thread read; writing in its composer does, as anywhere in bb.
@@ -268,7 +280,7 @@ open, the shortcut focuses it.
 
   | Key | Action |
   | --- | --- |
-  | `→` or `d` | Done: mark read and go on |
+  | `→` or `d` | Done: mark read and go on (Later on a thread that still waits on you) |
   | `←` or `u` | Keep unread and go on |
   | `r` | Write in the thread's composer (Esc comes back to these keys) |
   | `s` | Snooze (`1`–`5` for a preset, or type `3d`, `fri`) |
@@ -278,20 +290,20 @@ open, the shortcut focuses it.
   | `?` | List the keys |
 
   Snooze also marks the thread read. Keep unread puts back a thread you wrote in.
-- **Touch.** Swipe a card's summary right for Done and left to keep it unread; a long
-  press opens Snooze.
+- **Touch.** Swipe a card's summary right for Done (or Later) and left to keep it
+  unread; a long press opens Snooze.
 - **Phones.** The thread runs edge to edge, with Keep, Snooze, Archive and Done as one
   row of thumb-sized buttons under it. Tap the title to open the thread; reply in its
   composer. The undo line shows above the buttons, so Done stays where your thumb is.
   The overlay is a bottom sheet.
-- **Undo** reverses the last actions in order: read, snooze and Mark all read are
-  reverted, and an archive waits 8 seconds before it happens (bb removes an archived
+- **Undo** reverses the last actions in order: read, Later, snooze and Mark all read
+  are reverted, and an archive waits 8 seconds before it happens (bb removes an archived
   thread's worktree), so undoing it in time changes nothing. A sent message can't be
   undone.
 - **Mark all read** clears the remaining updates and PR cards in one step; threads
   that need you stay in the deck.
 - **The end** shows what you did, how many threads are still working, and offers the
-  threads you kept unread again. If a thread turns up while it's showing, its card
+  threads you passed with Later and the ones you kept unread again. If a thread turns up while it's showing, its card
   takes the screen. Reopen within 15 minutes and the deck carries on where you left off.
 
 With the setting off, the command, palette entry, home-page line and badge are gone and
@@ -674,7 +686,7 @@ Add model IDs to **Highlight high-cost models** in the JB Flow settings, one per
 - **Decision buttons:** when an agent's last message ends with numbered options, open **Your next move** above the composer to answer. The recommended one is highlighted. A decision sends the option's number in one click; **Pick several** (or ⌘-click) ticks several and sends `1,3`. A decision that asks for several numbers opens ticked to the recommended ones. A list of steps to run with go (a status report's **Next steps**, or a list ending "Reply go for all, or go 1,3") lets you tick steps, then **Go** sends `go`, or `go 1,3` with steps ticked.
 - **Leftover worktrees:** bb removes a thread's worktree when it's archived, but extra checkouts an agent adds next to it (cross-repo work) and failed teardowns stay on disk. A weekly scan (Mondays 08:00) lists them under the stale digest with their PR state, uncommitted changes and node_modules, plus a button that deletes the merged, clean ones. Also `bb jb-flow leftovers`.
 - **Ready to go:** a status report that only offers steps with **Reply go** means nothing is stuck on you, so these threads aren't in Needs me or Your move. A **Ready to go** filter above the list collects them, and they stay out of Done.
-- **Your move:** a home-page section lists threads whose agent handed the next step to you, oldest first. With Catch up on, a *Catch up* card above it shows the unread count and opens the deck. Threads waiting 3+ days are flagged, and each has Snooze 3d and Archive. Also `bb jb-flow your-move`.
+- **Your move:** a home-page section lists threads whose agent handed the next step to you, oldest first. With Catch up on, a *Catch up* card above it shows how many cards are in the deck and how many of them wait on you, and opens it. Threads waiting 3+ days are flagged, and each has Snooze 3d and Archive. Also `bb jb-flow your-move`.
 - **Unreleased:** a home-page section (above Your move) lists the PRs merged into the selected project's default branch that haven't been released yet, newest first, with author, age and a compare link. If the repo has a `main` branch next to its default branch (`dev`), unreleased means on `dev` but not yet on `main`; otherwise it means merged since the latest release or `v*` tag. Cached for 5 minutes; Refresh reads GitHub again. With no project picked in the composer, a workspace tab reports on the first of its projects with a GitHub repo and names that repo. Where there is none (on **All**, or a project without a GitHub repo), the section is hidden, title included.
 - **`pr_status` agent tool:** all of a thread's PRs in one call, so agents stop running `gh pr view` / `gh pr checks` loops.
 
