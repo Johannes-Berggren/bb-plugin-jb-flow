@@ -236,8 +236,8 @@ export type TriageGroup = {
   count?: number;
   defaultCollapsed?: boolean;
   limit?: number;
-  /** The header's action: Archive all, Nudge all, or Make workspace for a project group. */
-  action?: "archive-all" | "nudge-all" | "make-workspace";
+  /** The header's action: Archive all, Nudge all, Make workspace for a project group, or Catch up for what waits on you. */
+  action?: "archive-all" | "nudge-all" | "make-workspace" | "catch-up";
   hint?: string;
   dynamic?: { glyph: GlyphName; tone: string };
   /** First of your own sections: draws the "Your sections" divider above it. */
@@ -467,7 +467,9 @@ export function triageGroups(input: TriageGroupsInput): TriageGroups {
         placed.add(row.id);
         return [row];
       });
-    result.push({ id: "now", title: "Now", threads: rows(queue.now), limit: NOW_ROWS, dynamic: { glyph: "star", tone: tone("accent") } });
+    const nowRows = rows(queue.now);
+    result.push({ id: "now", title: "Now", threads: nowRows, limit: NOW_ROWS, dynamic: { glyph: "star", tone: tone("accent") },
+      ...(nowRows.length > 0 ? { action: "catch-up" as const } : {}) });
     result.push({ id: "moving", title: "Moving", threads: rows(queue.moving), defaultCollapsed: true, dynamic: { glyph: "hourglass", tone: tone("muted") } });
   } else {
     result.push({
@@ -476,6 +478,7 @@ export function triageGroups(input: TriageGroupsInput): TriageGroups {
       threads: attention,
       count: attention.reduce((sum, row) => sum + needing(row), 0),
       dynamic: { glyph: "question", tone: tone("needs") },
+      ...(attention.length > 0 ? { action: "catch-up" as const } : {}),
     });
   }
   if (stuck.length) {

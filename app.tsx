@@ -298,13 +298,7 @@ export default definePluginApp((app) => {
   app.slots.experimental_appOverlay({ id: "split-scroll-preference", component: SplitScrollPreference });
   app.slots.experimental_appOverlay({ id: "pane-edge-hints", component: PaneEdgeHints });
   app.slots.experimental_appOverlay({ id: "pane-commands", component: PaneCommandsHost });
-  app.slots.navPanel({
-    id: "dashboard",
-    title: "Dashboard",
-    icon: "Activity",
-    path: "dashboard",
-    component: Dashboard,
-  });
+  // Catch up comes first: it is where the day's work starts.
   app.slots.navPanel({
     id: "catch-up",
     title: "Catch up",
@@ -318,6 +312,13 @@ export default definePluginApp((app) => {
       const { state } = useFlowState();
       return useCatchUpBadge(state, useSettings().values?.catchUp === true);
     },
+  });
+  app.slots.navPanel({
+    id: "dashboard",
+    title: "Dashboard",
+    icon: "Activity",
+    path: "dashboard",
+    component: Dashboard,
   });
   app.slots.navPanel({
     id: CONDUCTOR_PANEL,

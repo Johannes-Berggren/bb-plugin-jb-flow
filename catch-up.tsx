@@ -49,7 +49,8 @@ import {
   settle,
   splitLater,
   startSession,
-  stillWorking,
+  workingLine,
+  workingThreads,
   summary,
   swipeOutcome,
   undo,
@@ -752,7 +753,8 @@ function CatchUpDeck({
 
   const position = active ? progress(active) : null;
   const projectName = (projectId: string) => projects.find((project) => project.id === projectId);
-  const working = stillWorking(threads, flow, include, active);
+  // What's still on its way, by name, for the end screen.
+  const working = workingThreads(threads, flow, include, active).map((candidate) => short(candidate.displayTitle));
   const reviewKept = () => updateSession((current) => requeueKept(current, Date.now()));
   // Their passes end, so the cards join the deck like any arrival.
   const reviewWaiting = () => endLater(waiting.map((entry) => entry.thread.id));
@@ -893,7 +895,7 @@ function CatchUpDeck({
           <div className="jf-catchup-end">
             <Icon name="Check" className="jf-catchup-end-icon" />
             <p className="jf-catchup-end-title">{waiting.length > 0 ? "Nothing new" : "Nothing unread"}</p>
-            <p className="jf-catchup-end-detail">{working > 0 ? workingLine(working) : waiting.length > 0 ? "Nothing has moved since you last looked." : "You're all caught up."}</p>
+            <p className="jf-catchup-end-detail">{working.length > 0 ? workingLine(working) : waiting.length > 0 ? "Nothing has moved since you last looked." : "You're all caught up."}</p>
             {waiting.length > 0 ? (
               <div className="jf-catchup-end-actions">
                 <StillWaiting count={waiting.length} onReview={reviewWaiting} />
@@ -1051,10 +1053,6 @@ function ActionButton({
 }
 
 /** Under an empty deck: what's still to come, so the screen isn't mistaken for the end of it. */
-const workingLine = (count: number) =>
-  count === 1
-    ? "1 thread still working; it shows up here when it finishes."
-    : `${count} threads still working; they show up here when they finish.`;
 const staysLine = (count: number) =>
   count === 0 ? "" : count === 1 ? " The thread that needs you stays." : ` The ${count} that need you stay.`;
 const pendingNeedsYou = (active: Session) => active.items.filter((entry) => entry.outcome === null && entry.needs).length;
@@ -1277,7 +1275,8 @@ function EndScreen({
   onClose,
 }: {
   session: Session;
-  working: number;
+  /** Titles of the threads still working, which join the deck when they finish. */
+  working: readonly string[];
   /** Threads passed until later that still wait on you. */
   waiting: number;
   onKept: () => void;
@@ -1300,9 +1299,9 @@ function EndScreen({
   return (
     <div className="jf-catchup-end">
       <Icon name="Check" className="jf-catchup-end-icon" />
-      <p className="jf-catchup-end-title">{working > 0 || waiting > 0 ? "Caught up for now" : "You're all caught up"}</p>
+      <p className="jf-catchup-end-title">{working.length > 0 || waiting > 0 ? "Caught up for now" : "You're all caught up"}</p>
       {parts.length > 0 ? <p className="jf-catchup-end-detail">{parts.map(([label, count]) => `${count} ${label}`).join(" · ")}</p> : null}
-      {working > 0 ? <p className="jf-catchup-end-detail">{workingLine(working)}</p> : null}
+      {working.length > 0 ? <p className="jf-catchup-end-detail">{workingLine(working)}</p> : null}
       <div className="jf-catchup-end-actions">
         <StillWaiting count={waiting} onReview={onWaiting} />
         {counts.kept > 0 ? (

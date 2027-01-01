@@ -7,6 +7,7 @@ import type { PluginSidebarThread } from "@get-bb/plugin-sdk/app";
 import type { FlowState } from "./server";
 import { saveSidebarView } from "./sidebar-view";
 import { selectWorkspace, setWorkspacesEnabled } from "./workspace-client";
+import { CATCH_UP_EVENT } from "./catch-up-model";
 
 const NOW = Date.now();
 const HOUR = 3_600_000;
@@ -508,6 +509,85 @@ describe("Now and Focus", () => {
     await waitFor(() => expect(tab.querySelector(".jf-workspace-attention")).not.toBeNull());
     expect(tab.querySelector(".jf-workspace-needs-you")).toBeNull();
     expect(tab.getAttribute("aria-description")).not.toContain("waiting on you");
+  });
+
+  it("a tab's waiting-on-you count opens that workspace's Catch up deck, and the rest of the tab only switches", async () => {
+    const opened = vi.fn();
+    window.addEventListener(CATCH_UP_EVENT, opened);
+    try {
+      const slot = await mountBar({ nowQueue: true, catchUp: true }, [thread("blocked", { hasPendingInteraction: true })], {});
+      const tab = await slot.findByRole("tab", { name: "Acme" });
+      await waitFor(() => expect(tab.querySelector(".jf-workspace-needs-you")?.textContent).toBe("1"));
+      const count = tab.querySelector(".jf-workspace-needs-you")!;
+      expect(count.getAttribute("title")).toBe("1 waiting on you now. Click to open it in Catch up");
+      fireEvent.click(tab);
+      expect(tab.getAttribute("aria-selected")).toBe("true");
+      expect(opened).not.toHaveBeenCalled();
+      fireEvent.click(slot.getByRole("tab", { name: "All" }));
+      fireEvent.click(count);
+      expect(tab.getAttribute("aria-selected")).toBe("true");
+      expect(opened).toHaveBeenCalledTimes(1);
+      // On the Catch up page the deck follows the tab, so nothing navigates away from it.
+      const page = document.body.appendChild(document.createElement("div"));
+      page.className = "jf-catchup";
+      page.dataset.variant = "page";
+      act(() => selectWorkspace(null));
+      const before = slot.inspection.navigateCalls.length;
+      expect(before).toBeGreaterThan(0);
+      fireEvent.click(count);
+      expect(tab.getAttribute("aria-selected")).toBe("true");
+      expect(slot.inspection.navigateCalls.length).toBe(before);
+      expect(opened).toHaveBeenCalledTimes(2);
+      page.remove();
+    } finally {
+      window.removeEventListener(CATCH_UP_EVENT, opened);
+      selectWorkspace(null);
+      setWorkspacesEnabled(false);
+      sessionStorage.clear();
+    }
+  });
+
+  it("without Catch up the count is only a count", async () => {
+    const opened = vi.fn();
+    window.addEventListener(CATCH_UP_EVENT, opened);
+    try {
+      const slot = await mountBar({ nowQueue: true }, [thread("blocked", { hasPendingInteraction: true })], {});
+      const tab = await slot.findByRole("tab", { name: "Acme" });
+      await waitFor(() => expect(tab.querySelector(".jf-workspace-needs-you")?.textContent).toBe("1"));
+      const count = tab.querySelector(".jf-workspace-needs-you")!;
+      expect(count.hasAttribute("title")).toBe(false);
+      fireEvent.click(count);
+      expect(tab.getAttribute("aria-selected")).toBe("true");
+      expect(opened).not.toHaveBeenCalled();
+    } finally {
+      window.removeEventListener(CATCH_UP_EVENT, opened);
+      selectWorkspace(null);
+      setWorkspacesEnabled(false);
+      sessionStorage.clear();
+    }
+  });
+
+  it("the Now header opens the same threads as Catch up cards, only with Catch up on", async () => {
+    const opened = vi.fn();
+    window.addEventListener(CATCH_UP_EVENT, opened);
+    try {
+      const on = await mount({ threads: [thread("blocked", { hasPendingInteraction: true })], settings: { catchUp: true } });
+      await waitFor(() => expect(rowsUnder(on.container, "Now")).toEqual(["blocked"]));
+      fireEvent.click(within(on.container).getByRole("button", { name: "Catch up" }));
+      expect(opened).toHaveBeenCalledTimes(1);
+      on.lifecycle.unmount();
+      const off = await mount({ threads: [thread("blocked", { hasPendingInteraction: true })] });
+      await waitFor(() => expect(rowsUnder(off.container, "Now")).toEqual(["blocked"]));
+      expect(within(off.container).queryByRole("button", { name: "Catch up" })).toBeNull();
+      off.lifecycle.unmount();
+      // Without the Now queue, Needs me carries the same shortcut.
+      const needs = await mount({ threads: [thread("blocked", { hasPendingInteraction: true })], settings: { nowQueue: false, catchUp: true } });
+      await waitFor(() => expect(rowsUnder(needs.container, "Needs me")).toEqual(["blocked"]));
+      fireEvent.click(within(needs.container).getByRole("button", { name: "Catch up" }));
+      expect(opened).toHaveBeenCalledTimes(2);
+    } finally {
+      window.removeEventListener(CATCH_UP_EVENT, opened);
+    }
   });
 
   it("a workspace tab counts a subthread that's waiting on you, as Now does, but not as a thread of its own", async () => {

@@ -27,6 +27,7 @@ import {
   switchWorkspace,
   rememberWorkspaceThread,
 } from "./workspace-client";
+import { CATCH_UP_EVENT } from "./catch-up-model";
 import { needsYouNow, nowQueue, sidebarNowThread, type NowFlow } from "./now-model";
 import { forest } from "./subthreads";
 import { Button } from "./components/ui/button";
@@ -106,7 +107,7 @@ export function WorkspaceTopBar({ flow = null }: { flow?: (NowFlow & SnoozeInfo)
   useEffect(() => {
     if (!isLoading) setWorkspacesEnabled(enabled);
   }, [enabled, isLoading]);
-  return enabled ? <WorkspaceTopBarInner flow={values?.nowQueue === true ? flow : null} snoozeInfo={values?.countSnoozedInTabs === true ? null : flow} showTotals={values?.tabBadgeTotals !== false} search={values?.palette === true} /> : null;
+  return enabled ? <WorkspaceTopBarInner flow={values?.nowQueue === true ? flow : null} snoozeInfo={values?.countSnoozedInTabs === true ? null : flow} showTotals={values?.tabBadgeTotals !== false} search={values?.palette === true} catchUpOn={values?.catchUp === true} /> : null;
 }
 
 function WorkspaceTopBarInner({
@@ -114,6 +115,7 @@ function WorkspaceTopBarInner({
   snoozeInfo,
   showTotals,
   search,
+  catchUpOn,
 }: {
   flow: (NowFlow & SnoozeInfo) | null;
   snoozeInfo: SnoozeInfo | null;
@@ -121,6 +123,8 @@ function WorkspaceTopBarInner({
   showTotals: boolean;
   /** A button that opens the JB Flow palette: the way in where there's no keyboard. */
   search: boolean;
+  /** The Catch up setting: a tab's waiting-on-you count then opens its deck. */
+  catchUpOn: boolean;
 }) {
   const { state, ready, error, refresh } = useWorkspaces();
   const selected = useSelectedWorkspace();
@@ -285,7 +289,14 @@ function WorkspaceTopBarInner({
                 tab.id === null ? "jf-workspace-global-tab" : undefined
               }
               data-jf-color={tab.color}
-              onClick={() => choose(tab.id)}
+              onClick={(event) => {
+                // The count of what waits on you opens that workspace's Catch up deck.
+                const deck = catchUpOn && (event.target as Element).closest("[data-jf-catch-up]") !== null;
+                // On the Catch up page the deck follows the tab; anywhere else the tab opens as usual, with the deck over it.
+                if (deck && document.querySelector('.jf-catchup[data-variant="page"]')) selectWorkspace(tab.id);
+                else choose(tab.id);
+                if (deck) window.dispatchEvent(new CustomEvent(CATCH_UP_EVENT));
+              }}
             >
               {tab.color ? <i className="jf-workspace-color-dot" aria-hidden="true" /> : null}
               {tab.name}
@@ -295,7 +306,11 @@ function WorkspaceTopBarInner({
                 </span>
               ) : null}
               {counts.needsYou > 0 ? (
-                <span className="jf-workspace-needs-you" aria-hidden="true">
+                <span
+                  className="jf-workspace-needs-you"
+                  aria-hidden="true"
+                  {...(catchUpOn ? { "data-jf-catch-up": "", title: `${counts.needsYou} waiting on you now. Click to ${counts.needsYou === 1 ? "open it" : "go through them"} in Catch up` } : {})}
+                >
                   {counts.needsYou}
                 </span>
               ) : counts.attention > 0 ? (

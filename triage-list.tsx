@@ -31,6 +31,7 @@ import { bulkResult, neighbourId, pruned, rangeIds, toggled } from "./selection"
 import { Group, ThreadRow, GroupHeader, machineLabel } from "./thread-row";
 import { ACTIVE_DROP, DROP_ATTR, DragContext, useThreadDrag, SECTION_ATTR, sectionKey, useSectionDrag } from "./drag";
 import { MissingLanesHint } from "./settings-panels";
+import { CATCH_UP_EVENT } from "./catch-up-model";
 /** Sent by "Nudge" on a stalled thread. */
 const NUDGE =
   "You said you'd report back, but this thread went idle and nothing is running. Check the current state now, then continue or tell me what's blocking.";
@@ -245,6 +246,7 @@ export function TriageThreadList({
   const settingValues = useSettings().values;
   const swipeOn = settingValues?.workspaceSwipe === true;
   const workspacesOn = settingValues?.workspaces === true;
+  const catchUpOn = settingValues?.catchUp === true;
   const onSwipe = useWorkspaceSwipe();
   const listRef = useRef<HTMLElement>(null);
   const switchView = (next: SidebarView) => {
@@ -514,6 +516,11 @@ export function TriageThreadList({
           } } };
         case "nudge-all":
           return { ...rest, action: { label: "Nudge all", run: () => ids.forEach((threadId) => void rpc.call("thread_reply", { threadId, text: NUDGE })) } };
+        case "catch-up":
+          // The same threads, one card at a time. Without Catch up the header has no action.
+          return catchUpOn
+            ? { ...rest, action: { label: "Catch up", run: () => window.dispatchEvent(new CustomEvent(CATCH_UP_EVENT)) } }
+            : rest;
         case "make-workspace":
           return group.project && canMakeWorkspace(group.project.id)
             ? { ...rest, action: { label: "Make workspace", run: () => makeWorkspace(group.project!) } }
@@ -523,7 +530,7 @@ export function TriageThreadList({
       }
     });
     return { ...model, groups, assess: sets.assess };
-  }, [forest, queue, state, grouping, trees, nowMinute, lanes, otherSections, sectionKeys, createdOrder, workspace, projectById, smart, tagFilter, rpc, activeThreadId, branchPr, workspaceState, allThreads, projects, navigate]);
+  }, [forest, queue, state, grouping, trees, nowMinute, lanes, otherSections, sectionKeys, createdOrder, workspace, projectById, smart, tagFilter, rpc, activeThreadId, branchPr, workspaceState, allThreads, projects, navigate, catchUpOn]);
 
   const defaults = useMemo(
     () => ({ ...Object.fromEntries(groups.map((group) => [group.id, group.defaultCollapsed ?? false])), filters: true }),

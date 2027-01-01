@@ -561,7 +561,7 @@ describe("Catch up", () => {
     await waitFor(() => expect(deck().textContent).toContain("Caught up for now"));
     expect(deck().textContent).not.toContain("You're all caught up");
     expect(deck().textContent).toContain("2 read · 1 left waiting");
-    expect(deck().textContent).toContain("1 thread still working");
+    expect(deck().textContent).toContain("“Deploy the worker” is still working; it shows up here when it finishes.");
     expect(marks(slot, "threads.markRead").sort()).toEqual(["a", "c", "d"]);
   });
 
@@ -648,7 +648,7 @@ describe("Catch up", () => {
     press("ArrowRight");
     await waitFor(() => expect(deck().textContent).toContain("Caught up for now"));
     expect(deck().textContent).toContain("1 replied");
-    expect(deck().textContent).toContain("1 thread still working; it shows up here when it finishes.");
+    expect(deck().textContent).toContain("“Mail templates” is still working; it shows up here when it finishes.");
     const finished = Date.now() + 1_000;
     setThreads([{ ...mail, status: "idle", isUnread: true, latestAttentionAt: finished, updatedAt: finished }]);
     await waitFor(() => expect(title()).toBe("Mail templates"));

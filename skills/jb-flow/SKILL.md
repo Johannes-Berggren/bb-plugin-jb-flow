@@ -121,7 +121,10 @@ not (the threads in Now, subthreads included), then the unread ones. The **Catch
 page in the navigation uses the full pane for the thread and composer. To open the
 compact overlay, use ⌥⇧C (*Catch up on unread threads*), ⌘K → *Catch up on unread
 threads*, or the line above *Your move* on the home page. If the page is already open,
-the shortcut focuses it. New asks come first, then the ones already read and left
+the shortcut focuses it. The deck also opens from the count on a workspace tab (which
+switches to that workspace first), from **Catch up** on the sidebar's **Now** header
+(shown on hover) and from **Catch up** beside **Needs attention** on the Dashboard.
+New asks come first, then the ones already read and left
 waiting, in Now's order, then updates. Each card says why the thread is there and what
 happened since the user last read it, then shows the thread itself with its composer,
 so they can read and answer in place. `→` marks read, `←` keeps it unread, `r` writes
@@ -134,7 +137,7 @@ morning or until the thread moves, and the end screen offers **Go through the N 
 waiting on you**. Only an answer, a snooze or an archive settles such a card. It is one
 continuous queue: a thread that finishes while the user works (one they
 just answered, for example) joins at the end on its own, and the end screen shows only
-when nothing is left. On a phone the same actions are a row of buttons under the thread.
+when nothing is left; it names the threads still working, which come back as cards. On a phone the same actions are a row of buttons under the thread.
 
 When a user asks "what did I miss?", "what's waiting on me?" or wants to clear unread threads, point them here.
 Hand-backs that end with a status report (Goal/Done/Next/Blocked plus Next steps) read

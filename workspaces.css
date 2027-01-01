@@ -154,6 +154,13 @@
   line-height: 14px;
   text-align: center;
 }
+/* With Catch up on, the count is the way into that workspace's deck. */
+.jf-workspace-needs-you[data-jf-catch-up] {
+  cursor: pointer;
+}
+.jf-workspace-needs-you[data-jf-catch-up]:hover {
+  box-shadow: 0 0 0 2px color-mix(in oklch, var(--jf-needs-color) 35%, transparent);
+}
 .jf-workspace-attention {
   width: 5px;
   height: 5px;

@@ -247,6 +247,14 @@ test("group order with Now on: Pinned, Now, Moving, Stalled, lanes, your section
   );
   assert.equal(groups.find((group) => group.id === "lane:priority")?.firstUserGroup, true);
   assert.equal(groups.find((group) => group.id === "stalled")?.action, "nudge-all");
+  // Now offers its threads as Catch up cards; an empty Moving has nothing to offer.
+  assert.equal(groups.find((group) => group.id === "now")?.action, "catch-up");
+  assert.equal(groups.find((group) => group.id === "moving")?.action, undefined);
+});
+
+test("an empty Now has no Catch up to offer", () => {
+  const { groups } = model([thread("quiet")]);
+  assert.equal(groups.find((group) => group.id === "now")?.action, undefined);
 });
 
 test("with Now off, Needs me takes Now's place and counts subthreads", () => {
@@ -254,6 +262,7 @@ test("with Now off, Needs me takes Now's place and counts subthreads", () => {
   assert.deepEqual(groups.slice(0, 1).map((entry) => entry.id), ["needs-me"]);
   assert.deepEqual(group("needs-me"), ["parent"]);
   assert.equal(groups[0]!.count, 1);
+  assert.equal(groups[0]!.action, "catch-up");
 });
 
 test("the Done filter lists rows and offers Archive all", () => {
