@@ -1,11 +1,13 @@
-// Catch up: unread threads one card at a time, like Slack's. The same deck runs
-// in the Catch up page and in an overlay (the command, the palette and the home
-// page open it). Which threads and in what order lives in catch-up-model.ts;
-// this file renders the deck and owns every side effect. Each card embeds the
-// thread itself (bb's ThreadChat, with its composer). Showing it doesn't mark
-// the thread read; Done, Snooze and using the composer do, and Keep unread
-// undoes the composer's. The deck is one continuous queue: threads that turn up
-// while you work join at the end, and the end screen shows once nothing is left.
+// Catch up: the threads that wait on you and the unread ones, one card at a
+// time, like Slack's. The same deck runs in the Catch up page and in an overlay
+// (the command, the palette and the home page open it). Which threads and in
+// what order lives in catch-up-model.ts; this file renders the deck and owns
+// every side effect. Each card embeds the thread itself (bb's ThreadChat, with
+// its composer). Showing it doesn't mark the thread read; Done, Snooze and using
+// the composer do, and Keep unread undoes the composer's. On a thread that still
+// waits on you Done is Later: the card stays out until the next morning or until
+// the thread moves. The deck is one continuous queue: threads that turn up while
+// you work join at the end, and the end screen shows once nothing is left.
 import "./catch-up.css";
 import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import type { CSSProperties, KeyboardEvent as ReactKeyboardEvent, PointerEvent as ReactPointerEvent, RefObject } from "react";
@@ -30,14 +32,16 @@ import {
   current,
   freshIds,
   isBusy,
-  needsYou,
+  laterUntil,
   progress,
   pullFresh,
+  queueLine,
   record,
   recordBulk,
   requeueKept,
   resumable,
   settle,
+  splitLater,
   startSession,
   stillWorking,
   summary,
@@ -51,8 +55,11 @@ import {
   type Session,
   type Since,
 } from "./catch-up-model";
+import { endLater, forgetLater, passLater, useLater } from "./catch-up-later";
 import { useDeckSurface, type DeckHandlers } from "./deck-surface";
+import { entryFor, sidebarNowThread, waited } from "./now-model";
 import { ago } from "./palette-model";
+import { triageReason } from "./triage-model";
 import { SNOOZE_PRESETS, formatWhen, parseWhen } from "./when";
 import { useSelectedWorkspace, useWorkspaces } from "./workspace-client";
 import { inWorkspace } from "./workspaces";
@@ -135,6 +142,7 @@ const cardKey = (threadId: string, updatedAt: number, since: number | null) => `
 /** Forget the session and loaded cards (tests, so one case doesn't resume the last). */
 export function forgetCatchUp() {
   session = null;
+  forgetLater();
   cards.clear();
   latestCards.clear();
   loading.clear();
@@ -192,19 +200,31 @@ function useQueue(flow: FlowState | null, everywhere: boolean) {
   const { status, threads, projects } = useSidebarThreads();
   const { state: workspaceState, ready: workspacesReady } = useWorkspaces();
   const selected = useSelectedWorkspace();
+  const nowEnabled = useSettings().values?.nowQueue === true;
+  const now = useNow(30_000);
+  const passes = useLater();
   const scope = everywhere ? null : selected;
   const include = useCallback(
     (thread: PluginSidebarThread) => inWorkspace(thread, scope, workspaceState, threads),
     [scope, threads, workspaceState],
   );
-  const queue = useMemo(() => buildQueue(threads, flow, include), [flow, include, threads]);
+  // Everything the deck could hold, then without the cards passed until later.
+  const all = useMemo(() => buildQueue(threads, flow, include, { now, nowEnabled }), [flow, include, now, nowEnabled, threads]);
+  const { deck: queue, waiting } = useMemo(() => splitLater(all, passes, now), [all, now, passes]);
+  const needs = useMemo(() => new Set(all.filter((entry) => entry.needs).map((entry) => entry.thread.id)), [all]);
   return {
     queue,
+    /** Passed until later, and still waiting on you. */
+    waiting,
+    /** Every thread that waits on you, passed or not. */
+    needs,
     threads,
     projects,
     include,
     scope,
     selected,
+    nowEnabled,
+    now,
     workspaceName: workspaceState.workspaces.find((workspace) => workspace.id === selected)?.name ?? (selected === "unassigned" ? "No workspace" : null),
     ready: status === "ready" && flow !== null && (scope === null || workspacesReady),
   };
@@ -216,17 +236,17 @@ export function useCatchUpBadge(flow: FlowState | null, enabled: boolean): Catch
   return enabled && ready ? badgeFor(queue) : null;
 }
 
-/** "Catch up: 9 unread · 2 need you" above Your move on the home page. */
+/** "Catch up: 9 to catch up · 2 waiting on you" above Your move on the home page. */
 export function CatchUpHomeEntry({ flow }: { flow: FlowState | null }) {
   const enabled = useSettings().values?.catchUp === true;
   const { queue, ready } = useQueue(flow, false);
   if (!enabled || !ready || queue.length === 0) return null;
-  const need = queue.filter((entry) => needsYou(entry.tier)).length;
+  const [total, need] = queueLine(queue).split(" · ");
   return (
     <button
       type="button"
       className="jf-catchup-home"
-      data-needs={need > 0 || undefined}
+      data-needs={need !== undefined || undefined}
       onClick={() => window.dispatchEvent(new CustomEvent(CATCH_UP_EVENT))}
     >
       <span className="jf-catchup-home-icon" aria-hidden="true">
@@ -235,11 +255,11 @@ export function CatchUpHomeEntry({ flow }: { flow: FlowState | null }) {
       <span className="jf-catchup-home-text">
         <strong>Catch up</strong>
         <span className="jf-catchup-home-detail">
-          {queue.length} unread
-          {need > 0 ? (
+          {total}
+          {need !== undefined ? (
             <>
               {" · "}
-              <span className="jf-catchup-home-needs">{`${need} need${need === 1 ? "s" : ""} you`}</span>
+              <span className="jf-catchup-home-needs">{need}</span>
             </>
           ) : null}
         </span>
@@ -342,8 +362,7 @@ function CatchUpDeck({
     return () => window.removeEventListener(FOCUS_PAGE_EVENT, resume);
   }, [controller, variant]);
   const [everywhere, setEverywhere] = useState(false);
-  const { queue, threads, projects, include, scope, selected, workspaceName, ready } = useQueue(flow, everywhere);
-  const now = useNow(30_000);
+  const { queue, waiting, needs, threads, projects, include, scope, selected, nowEnabled, now, workspaceName, ready } = useQueue(flow, everywhere);
   const shared = useSession();
   const liveById = useMemo(() => new Map(threads.map((thread) => [thread.id, thread])), [threads]);
 
@@ -374,8 +393,8 @@ function CatchUpDeck({
   // Threads an undo is marking unread again: not "read elsewhere" while that lands.
   const restoring = useRef(new Set<string>());
   useEffect(() => {
-    if (ready) updateSession((current) => settle(current, liveById, flow, Date.now(), restoring.current));
-  }, [flow, liveById, ready]);
+    if (ready) updateSession((current) => settle(current, liveById, flow, Date.now(), restoring.current, needs));
+  }, [flow, liveById, needs, ready]);
 
   const item = active ? current(active) : null;
   const thread = item ? (liveById.get(item.threadId) ?? null) : null;
@@ -455,10 +474,24 @@ function CatchUpDeck({
     updateSession((current) => record(current, outcome, Date.now()));
   };
 
+  // Done can't settle a thread that still waits on you: it's passed until later instead.
+  const staysWaiting = thread !== null && needs.has(thread.id) && !sentHere;
+  // Threads a pass marked read, so its undo knows to mark them unread again.
+  const readByLater = useRef(new Set<string>());
   const done = () => {
     if (!item || !thread) return;
-    act(sentHere ? "replied" : "done");
-    say(`Marked “${short(title)}” read`, !sentHere);
+    if (staysWaiting) {
+      const until = laterUntil(Date.now());
+      passLater(thread.id, until, thread.latestAttentionAt);
+      if (thread.isUnread) readByLater.current.add(thread.id);
+      else readByLater.current.delete(thread.id);
+      act("later");
+      say(`“${short(title)}” still waits on you. Back ${formatWhen(until)}`);
+    } else {
+      act(sentHere ? "replied" : "done");
+      say(`Marked “${short(title)}” read`, !sentHere);
+    }
+    if (!thread.isUnread) return;
     return actions.setRead(thread.id, true).catch((cause) => { fail(cause); return false; });
   };
   const keep = () => {
@@ -534,6 +567,10 @@ function CatchUpDeck({
     }
     const threadId = active.items[entry.index]!.threadId;
     if (entry.outcome === "done") restore([threadId], (id) => actions.setRead(id, false));
+    if (entry.outcome === "later") {
+      endLater([threadId]);
+      if (readByLater.current.delete(threadId)) restore([threadId], (id) => actions.setRead(id, false));
+    }
     if (entry.outcome === "snoozed") restore([threadId], (id) => rpc.call("unsnooze", { threadId: id }).then(() => actions.setRead(id, false)));
     if (entry.outcome === "archived") {
       if (pendingArchive.current?.threadId === threadId) {
@@ -638,6 +675,8 @@ function CatchUpDeck({
   const projectName = (projectId: string) => projects.find((project) => project.id === projectId);
   const working = stillWorking(threads, flow, include, active);
   const reviewKept = () => updateSession((current) => requeueKept(current, Date.now()));
+  // Their passes end, so the cards join the deck like any arrival.
+  const reviewWaiting = () => endLater(waiting.map((entry) => entry.thread.id));
   const kept = controller && active ? summary(active).kept : 0;
   const controls: DeckHandlers = {
     back: () => {
@@ -774,14 +813,21 @@ function CatchUpDeck({
         ) : active.items.length === 0 ? (
           <div className="jf-catchup-end">
             <Icon name="Check" className="jf-catchup-end-icon" />
-            <p className="jf-catchup-end-title">Nothing unread</p>
-            <p className="jf-catchup-end-detail">{working > 0 ? workingLine(working) : "You're all caught up."}</p>
+            <p className="jf-catchup-end-title">{waiting.length > 0 ? "Nothing new" : "Nothing unread"}</p>
+            <p className="jf-catchup-end-detail">{working > 0 ? workingLine(working) : waiting.length > 0 ? "Nothing has moved since you last looked." : "You're all caught up."}</p>
+            {waiting.length > 0 ? (
+              <div className="jf-catchup-end-actions">
+                <StillWaiting count={waiting.length} onReview={reviewWaiting} />
+              </div>
+            ) : null}
           </div>
         ) : item === null ? (
           <EndScreen
             session={active}
             working={working}
+            waiting={waiting.length}
             onKept={reviewKept}
+            onWaiting={reviewWaiting}
             onClose={variant === "overlay" ? onClose : undefined}
           />
         ) : thread === null ? (
@@ -799,8 +845,11 @@ function CatchUpDeck({
             since={card?.since}
             flow={flow}
             now={now}
+            nowEnabled={nowEnabled}
             project={projectName(thread.projectId)?.name ?? null}
+            parent={thread.parentThreadId === null ? null : (liveById.get(thread.parentThreadId)?.displayTitle ?? null)}
             sentHere={sentHere}
+            later={staysWaiting}
             focusComposer={focusComposer}
             swipe={swipe}
             onOpen={() => open(false)}
@@ -844,9 +893,15 @@ function CatchUpDeck({
             <ActionButton wideOnly label="Reply" keyHint="R" icon="CornerDownLeft" onClick={() => setFocusComposer((count) => count + 1)} title="Write in the thread (R)" />
             <ActionButton wideOnly label="Open" keyHint="O" icon="ExternalLink" fallback="PanelRight" onClick={() => open(false)} title="Open the thread (O; ⇧O in a split)" />
           </span>
-          <button type="button" className="jf-catchup-action jf-catchup-done" aria-label="Done" onClick={done} title="Mark read and go on (→ or D)">
-            <Icon name="Check" className="jf-catchup-narrow size-4" aria-hidden />
-            Done <kbd>→</kbd>
+          <button
+            type="button"
+            className="jf-catchup-action jf-catchup-done"
+            aria-label={staysWaiting ? "Later" : "Done"}
+            onClick={done}
+            title={staysWaiting ? "Leave it waiting and go on: it comes back in the morning, or when the thread moves (→ or D)" : "Mark read and go on (→ or D)"}
+          >
+            <Icon name={staysWaiting ? "Clock" : "Check"} fallback="Check" className="jf-catchup-narrow size-4" aria-hidden />
+            {staysWaiting ? "Later" : "Done"} <kbd>→</kbd>
           </button>
         </footer>
       ) : null}
@@ -918,7 +973,7 @@ const workingLine = (count: number) =>
     : `${count} threads still working; they show up here when they finish.`;
 const staysLine = (count: number) =>
   count === 0 ? "" : count === 1 ? " The thread that needs you stays." : ` The ${count} that need you stay.`;
-const pendingNeedsYou = (active: Session) => active.items.filter((entry) => entry.outcome === null && needsYou(entry.tier)).length;
+const pendingNeedsYou = (active: Session) => active.items.filter((entry) => entry.outcome === null && entry.needs).length;
 
 async function inChunks(ids: readonly string[], run: (id: string) => Promise<unknown>) {
   for (let index = 0; index < ids.length; index += 8) await Promise.allSettled(ids.slice(index, index + 8).map(run));
@@ -945,8 +1000,11 @@ function CardView({
   since,
   flow,
   now,
+  nowEnabled,
   project,
+  parent,
   sentHere,
+  later,
   focusComposer,
   swipe,
   onOpen,
@@ -956,8 +1014,13 @@ function CardView({
   since: Since | undefined;
   flow: FlowState | null;
   now: number;
+  nowEnabled: boolean;
   project: string | null;
+  /** The thread this one runs under, for a subthread's card. */
+  parent: string | null;
   sentHere: boolean;
+  /** Done would leave it waiting: the swipe says Later. */
+  later: boolean;
   focusComposer: number;
   swipe: Swipe;
   onOpen: () => void;
@@ -972,11 +1035,14 @@ function CardView({
   const open = prs.filter((pr) => pr.state === "open" || pr.state === "draft");
   const [allPrs, setAllPrs] = useState(false);
   const shownPrs = allPrs ? prs : open;
+  // The sidebar's own words for why it waits: "Sign in to continue", "Due today · Waiting for your answer".
+  const reason = triageReason(thread, undefined, false, { state: flow, nowEnabled, now });
+  const waitedFor = item.needs && flow ? waited(now - entryFor(sidebarNowThread(thread, false), flow, now).since) : null;
   return (
     <article className="jf-catchup-card" data-tier={item.tier} style={swipe.style} data-swiping={swipe.dx !== 0 || undefined}>
       {swipe.dx !== 0 ? (
         <span className="jf-catchup-swipe-hint" data-side={swipe.dx > 0 ? "done" : "kept"} aria-hidden="true">
-          {swipe.dx > 0 ? "Read" : "Keep unread"}
+          {swipe.dx > 0 ? (later ? "Later" : "Read") : "Keep unread"}
         </span>
       ) : null}
       {/* Swipes start on the summary; the thread below scrolls and selects as usual. */}
@@ -984,10 +1050,11 @@ function CardView({
         <header className="jf-catchup-card-head">
           <div className="jf-catchup-meta">
             <StatusIcon status={status} />
-            <span className={cn("jf-catchup-tier", needsYou(item.tier) && "jf-catchup-tier-needs")}>{TIER_LABEL[item.tier]}</span>
+            <span className={cn("jf-catchup-tier", item.needs && "jf-catchup-tier-needs")}>{reason?.text ?? TIER_LABEL[item.tier]}</span>
             {project ? <span className="jf-catchup-project">{project}</span> : null}
+            {parent ? <span className="jf-catchup-project" title="The thread this one runs under">in {parent}</span> : null}
             <span className="jf-catchup-since" title={item.since === null ? undefined : `Last read ${ago(item.since, now)}`}>
-              {sinceLine(item, since, thread.latestAttentionAt, now)}
+              {item.unread || waitedFor === null ? sinceLine(item, since, thread.latestAttentionAt, now) : `You've read this · waiting ${waitedFor}`}
               {merged.length > 0 ? ` · ${merged.map((pr) => `#${pr.number} merged`).join(" · ")}` : ""}
             </span>
           </div>
@@ -1030,15 +1097,29 @@ function CardView({
   );
 }
 
+/** The cards passed until later, with the way to go through them now. */
+function StillWaiting({ count, onReview }: { count: number; onReview: () => void }) {
+  return count === 0 ? null : (
+    <button type="button" className="jf-catchup-tool" onClick={onReview}>
+      Go through the {count} still waiting on you
+    </button>
+  );
+}
+
 function EndScreen({
   session: done,
   working,
+  waiting,
   onKept,
+  onWaiting,
   onClose,
 }: {
   session: Session;
   working: number;
+  /** Threads passed until later that still wait on you. */
+  waiting: number;
   onKept: () => void;
+  onWaiting: () => void;
   onClose?: () => void;
 }) {
   const counts = summary(done);
@@ -1046,6 +1127,7 @@ function EndScreen({
     [
       ["read", counts.done],
       ["replied", counts.replied],
+      ["left waiting", counts.later],
       ["kept unread", counts.kept],
       ["snoozed", counts.snoozed],
       ["archived", counts.archived],
@@ -1056,10 +1138,11 @@ function EndScreen({
   return (
     <div className="jf-catchup-end">
       <Icon name="Check" className="jf-catchup-end-icon" />
-      <p className="jf-catchup-end-title">{working > 0 ? "Caught up for now" : "You're all caught up"}</p>
+      <p className="jf-catchup-end-title">{working > 0 || waiting > 0 ? "Caught up for now" : "You're all caught up"}</p>
       {parts.length > 0 ? <p className="jf-catchup-end-detail">{parts.map(([label, count]) => `${count} ${label}`).join(" · ")}</p> : null}
       {working > 0 ? <p className="jf-catchup-end-detail">{workingLine(working)}</p> : null}
       <div className="jf-catchup-end-actions">
+        <StillWaiting count={waiting} onReview={onWaiting} />
         {counts.kept > 0 ? (
           <button type="button" className="jf-catchup-tool" onClick={onKept}>
             Go through the {counts.kept} you kept unread
@@ -1076,7 +1159,7 @@ function EndScreen({
 }
 
 const KEYS: ReadonlyArray<[string, string]> = [
-  ["→  D", "Done: mark read, next"],
+  ["→  D", "Done: mark read, next. Later on a thread that still waits on you"],
   ["←  U", "Keep unread, next"],
   ["R", "Write in the thread (Esc returns to these keys)"],
   ["S", "Snooze (or long-press a card)"],

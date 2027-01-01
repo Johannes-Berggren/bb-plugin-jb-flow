@@ -324,7 +324,8 @@ describe("Catch up", () => {
     await openDeck();
     expect(title()).toBe("Fix billing export");
     expect(deck().textContent).toContain("1 of 3");
-    expect(deck().textContent).toContain("Needs your input");
+    // The sidebar's words for why it waits.
+    expect(deck().querySelector(".jf-catchup-tier")!.textContent).toBe("Waiting for your answer");
     // The card's meta line loads after the card: wait for it.
     await waitFor(() => expect(deck().textContent).toContain("2 new turns"));
     // One time on the meta line, not "1h ago … since 1h ago".
@@ -431,12 +432,72 @@ describe("Catch up", () => {
     press("Enter");
     await waitFor(() => expect(marks(slot, "threads.markRead").sort()).toEqual(["c", "d"]));
     expect(title()).toBe("Fix billing export");
+    // It still waits on an answer, so the button is Later.
+    expect(within(deck()).getByRole("button", { name: "Later" })).toBeTruthy();
     press("ArrowRight");
     // One thread is still working, so this isn't the end of it yet.
     await waitFor(() => expect(deck().textContent).toContain("Caught up for now"));
     expect(deck().textContent).not.toContain("You're all caught up");
-    expect(deck().textContent).toContain("3 read");
+    expect(deck().textContent).toContain("2 read · 1 left waiting");
     expect(deck().textContent).toContain("1 thread still working");
+    expect(marks(slot, "threads.markRead").sort()).toEqual(["a", "c", "d"]);
+  });
+
+  it("gives a thread you've read a card while it still waits on you, and Later passes it", async () => {
+    const asked = thread("q", "Pick an export format", { isUnread: false, indicator: "none", latestAttentionAt: NOW - 3 * 86_400_000, lastReadAt: NOW - 86_400_000 });
+    const update = thread("c", "Mail templates", { latestAttentionAt: NOW - 40_000 });
+    const slot = await mount({ threads: [update, asked], state: { awaiting: { q: NOW - 3 * 86_400_000 } } });
+    await openDeck();
+    expect(title()).toBe("Pick an export format");
+    expect(deck().textContent).toContain("1 of 2");
+    expect(deck().querySelector(".jf-catchup-tier")!.textContent).toBe("Waiting for your answer");
+    expect(deck().textContent).toContain("You've read this · waiting 3d");
+    // Mark all read never takes a thread that waits on you.
+    fireEvent.click(within(deck()).getByRole("button", { name: "Mark all read" }));
+    expect(deck().textContent).toContain("Mark 1 update read? The thread that needs you stays.");
+    press("Escape");
+    press("ArrowRight");
+    await waitFor(() => expect(title()).toBe("Mail templates"));
+    expect(deck().textContent).toContain("still waits on you. Back ");
+    // It was read already: nothing to mark.
+    expect(marks(slot, "threads.markRead")).toEqual([]);
+    press("z");
+    await waitFor(() => expect(title()).toBe("Pick an export format"));
+    expect(marks(slot, "threads.markUnread")).toEqual([]);
+    press("ArrowRight");
+    await waitFor(() => expect(title()).toBe("Mail templates"));
+    press("ArrowRight");
+    // A card is left waiting, so this isn't "all caught up".
+    await waitFor(() => expect(deck().textContent).toContain("Caught up for now"));
+    expect(deck().textContent).toContain("1 read · 1 left waiting");
+    // The pass holds for the next deck: only what's new is dealt.
+    fireEvent.click(within(deck()).getAllByRole("button", { name: "Close" })[0]!);
+    await waitFor(() => expect(document.querySelector(".jf-catchup")).toBeNull());
+    // bb has marked the update read by now.
+    setThreads([{ ...update, isUnread: false }, asked]);
+    act(() => {
+      window.dispatchEvent(new CustomEvent(CATCH_UP_EVENT));
+    });
+    await waitFor(() => expect(deck().textContent).toContain("Nothing new"));
+    fireEvent.click(within(deck()).getByRole("button", { name: "Go through the 1 still waiting on you" }));
+    await waitFor(() => expect(title()).toBe("Pick an export format"));
+    expect(deck().textContent).toContain("1 of 1");
+    // New activity ends a pass by itself.
+    press("ArrowRight");
+    await waitFor(() => expect(deck().textContent).toContain("Caught up for now"));
+    setThreads([{ ...update, isUnread: false }, { ...asked, isUnread: true, latestAttentionAt: Date.now() + 1_000 }]);
+    await waitFor(() => expect(title()).toBe("Pick an export format"));
+    expect(deck().textContent).toContain("2 of 2");
+  });
+
+  it("deals a subthread that waits on you, under its parent's name", async () => {
+    const parent = thread("p", "Migrate the invoices", { isUnread: false, indicator: "none" });
+    const child = thread("k", "Check the totals", { parentThreadId: "p", hasPendingInteraction: true, indicator: "waiting-for-input", status: "active" });
+    await mount({ threads: [parent, child] });
+    await openDeck();
+    expect(title()).toBe("Check the totals");
+    expect(deck().textContent).toContain("in Migrate the invoices");
+    expect(deck().textContent).toContain("1 of 1");
   });
 
   it("is one continuous queue: arrivals join at the end on their own", async () => {
@@ -523,7 +584,7 @@ describe("Catch up", () => {
       realtimeConnectionState: "connected",
     });
     await waitFor(() =>
-      expect(JSON.parse(badge.getByTestId("badge").textContent!)).toEqual({ count: 3, tone: "critical", label: "3 unread threads · 1 needs you" }),
+      expect(JSON.parse(badge.getByTestId("badge").textContent!)).toEqual({ count: 3, tone: "critical", label: "3 to catch up · 1 waiting on you" }),
     );
   });
 
