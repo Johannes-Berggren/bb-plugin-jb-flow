@@ -198,12 +198,12 @@ export function pruneLater(later: Later, now: number): Later {
  * Threads still working that join the deck when they finish: unread ones, and
  * ones handled in `session` that are running again (a reply restarts the agent).
  */
-export function stillWorking<T extends CatchUpThread>(
+export function workingThreads<T extends CatchUpThread>(
   threads: readonly T[],
   flow: CatchUpFlow | null,
   include: (thread: T) => boolean = () => true,
   session: Session | null = null,
-): number {
+): T[] {
   const handled = new Set<string>();
   for (const entry of session?.items ?? []) if (entry.outcome !== null && entry.outcome !== "archived") handled.add(entry.threadId);
   return threads.filter(
@@ -216,7 +216,25 @@ export function stillWorking<T extends CatchUpThread>(
       isBusy(thread) &&
       !waitsOnYou(thread) &&
       include(thread),
-  ).length;
+  );
+}
+
+/** How many threads are still working and will join the deck. */
+export const stillWorking = <T extends CatchUpThread>(
+  threads: readonly T[],
+  flow: CatchUpFlow | null,
+  include: (thread: T) => boolean = () => true,
+  session: Session | null = null,
+): number => workingThreads(threads, flow, include, session).length;
+
+/** "“Fix billing export” and 2 more are still working; they show up here when they finish." */
+export function workingLine(titles: readonly string[]): string {
+  const [first, second] = titles;
+  if (first === undefined) return "";
+  const quoted = (title: string) => `“${title}”`;
+  if (titles.length === 1) return `${quoted(first)} is still working; it shows up here when it finishes.`;
+  const names = titles.length === 2 ? `${quoted(first)} and ${quoted(second!)}` : `${quoted(first)}, ${quoted(second!)} and ${titles.length - 2} more`;
+  return `${names} are still working; they show up here when they finish.`;
 }
 
 export type CatchUpBadge = { count: number; tone: "critical" | "warning" | "neutral"; label: string };

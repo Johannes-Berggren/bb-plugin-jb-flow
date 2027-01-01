@@ -1,9 +1,10 @@
-import { afterEach, describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { act, cleanup, fireEvent, waitFor } from "@testing-library/react";
 import { loadPluginApp, renderSlot } from "@get-bb/plugin-sdk/testing/app";
 import type { PluginSidebarThread } from "@get-bb/plugin-sdk/app";
 import type { FlowState } from "./rpc-contract";
 import { recordEvent, type Running } from "./activity";
+import { CATCH_UP_EVENT } from "./catch-up-model";
 import { eventStrip } from "./dashboard";
 
 const now = Date.now();
@@ -15,7 +16,7 @@ const thread = (id: string, props: Partial<PluginSidebarThread> = {}) => ({
 const run = { since: now - 150_000, lastEventAt: now - 2000,
   samples: [{ at: Math.floor(now / 5000) * 5000 - 10_000, count: 3 }] };
 
-async function mount(threads: PluginSidebarThread[], flow: Partial<FlowState> = {}, offline = false) {
+async function mount(threads: PluginSidebarThread[], flow: Partial<FlowState> = {}, offline = false, settings: Record<string, boolean> = {}) {
   const app = await loadPluginApp(() => import("./app"));
   const panel = app.navPanels.find((p) => p.id === "dashboard")!;
   const state = {
@@ -36,6 +37,7 @@ async function mount(threads: PluginSidebarThread[], flow: Partial<FlowState> = 
       workspaces_get: () => ({ workspaces: [{ id: "api", name: "API", projectIds: ["api"], sectionIds: [] }], threadWorkspaces: {} }),
     } as never,
     realtimeConnectionState: offline ? "reconnecting" : "connected",
+    settings,
   });
   return { slot, state, fail: (value: boolean) => { unavailable = value; } };
 }
@@ -64,6 +66,28 @@ describe("Dashboard", () => {
     await slot.findByText("All clear");
     expect(slot.getByText("Build")).toBeTruthy();
     expect(slot.queryByText("Job failed")).toBeNull();
+  });
+
+  it("offers Catch up on what needs attention, while the board shows the workspace the deck goes through", async () => {
+    const opened = vi.fn();
+    window.addEventListener(CATCH_UP_EVENT, opened);
+    try {
+      const threads = [thread("Job failed", { queuedWork: "failed" }), thread("Build failed", { queuedWork: "failed", projectId: "api" })];
+      const { slot } = await mount(threads, {}, false, { catchUp: true });
+      await slot.findByText("2 threads need attention");
+      fireEvent.click(slot.getByRole("button", { name: "Catch up" }));
+      expect(opened).toHaveBeenCalledTimes(1);
+      // The deck deals the selected workspace; a board on another one would promise other cards.
+      fireEvent.change(slot.getByRole("combobox", { name: "Dashboard workspace" }), { target: { value: "api" } });
+      await slot.findByText("1 thread needs attention");
+      expect(slot.queryByRole("button", { name: "Catch up" })).toBeNull();
+      slot.lifecycle.unmount();
+      const off = await mount(threads);
+      await off.slot.findByText("2 threads need attention");
+      expect(off.slot.queryByRole("button", { name: "Catch up" })).toBeNull();
+    } finally {
+      window.removeEventListener(CATCH_UP_EVENT, opened);
+    }
   });
 
   it("freezes a snapshot, resumes on current data and warns on silent runs", async () => {

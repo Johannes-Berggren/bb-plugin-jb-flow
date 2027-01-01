@@ -29,6 +29,9 @@ Open **Dashboard** in navigation or search for **Open Dashboard** in the command
 Start with all projects or pick a workspace. **Needs you** and **Stuck** show the longest waits
 first. Select a count to filter, then select a thread to open it beside the dashboard.
 A child goes straight to its own conversation, even when the parent is folded in the sidebar.
+With **Catch up** on, **Catch up** beside **Needs attention** goes through those threads
+one card at a time. It shows while the dashboard is on the selected workspace, the one
+the deck deals.
 
 Running rows show elapsed time and three minutes of observed activity. Each bar counts
 BB event notifications received over five seconds. Gaps stay blank. The history lives in
@@ -44,7 +47,7 @@ On by default (turn off under Settings → JB Flow → **Workspaces**). Choose *
 if another navigation provider is pinned. A new install has no workspaces yet: the bar shows **Create your first workspace**, which
 opens a form to name it and pick its projects. After that your workspaces, plus **All** and
 **No workspace**, appear as tabs (**+** adds another, the gear manages them) across the top of the BB window and filter its threads, sections
-and home-page follow-ups. Tab badges show the total number of top-level threads, muted; a small dot marks attention. With **Now and Focus** on, a filled pill in the workspace's color replaces the dot when threads in that tab's Now are waiting on you right now: blocked, your answer, or overdue. **Thread counts on workspace tabs** off leaves only that pill. So work in another tab stays visible. A subthread that needs you counts on its own for the dot and the number, as in the Triage list's chips, but isn't added to the total. It goes with its row: not counted while the row is snoozed, and out of Now while the row is pinned.
+and home-page follow-ups. Tab badges show the total number of top-level threads, muted; a small dot marks attention. With **Now and Focus** on, a filled pill in the workspace's color replaces the dot when threads in that tab's Now are waiting on you right now: blocked, your answer, or overdue. **Thread counts on workspace tabs** off leaves only that pill. So work in another tab stays visible. With **Catch up** on, clicking the pill switches to that workspace and opens its Catch up deck. A subthread that needs you counts on its own for the dot and the number, as in the Triage list's chips, but isn't added to the total. It goes with its row: not counted while the row is snoozed, and out of Now while the row is pinned.
 Hover a tab for both counts. Switching restores
 the last thread for that workspace in this browser tab; a new-thread button
 uses its first available project. Opening a thread from another workspace
@@ -245,6 +248,15 @@ you passed until later. For a compact overlay, use ⌥⇧C (*Catch up on unread 
 rebindable under Settings → Keyboard), ⌘K, or the *Catch up* card above Your move on
 the home page. If the page is already open, the shortcut focuses it.
 
+- **Ways in.** Catch up is the first of JB Flow's pages in the navigation; bb's
+  **Customise navigation** moves it like any other page. The deck also opens from
+  wherever you see what waits on you: click the count on a workspace tab to switch
+  to that workspace and go through its cards, use **Catch up** on the **Now** header
+  in the sidebar (**Needs me** with Now and Focus off; it shows on hover), or
+  **Catch up** beside **Needs attention** on the Dashboard while it shows the selected
+  workspace. Each opens the deck over what you're on. On the Catch up page, a tab's
+  count switches the deck to that workspace instead. **Next in Now** under the
+  composer and ⌥⇧N walk the same waiting threads one thread view at a time.
 - **What's in it.** Every thread that waits on you in the current workspace tab, read
   or not: the threads in **Now** in the Triage sidebar (**Needs me** with Now and Focus
   off), subthreads included. Then unread top-level threads (and forks). The chip in
@@ -266,7 +278,8 @@ the home page. If the page is already open, the shortcut focuses it.
   its own, and so does one you answered once its agent has finished. The count grows
   (*3 of 7* becomes *3 of 8*) and the card on screen stays. **You're all caught up**
   shows only when nothing is left; while threads are still working or cards are left
-  waiting it says **Caught up for now** and how many will come up.
+  waiting it says **Caught up for now** and names what is on its way (*“Deploy the
+  worker” is still working; it shows up here when it finishes.*).
 - **Each card** starts with a short summary: why the thread is here, in the sidebar's
   words (*Waiting for your answer*, *Sign in to continue*, *due today · Waiting for your answer*), its project and
   age, what happened since you last read it (turns, prompts from you, automated prompts

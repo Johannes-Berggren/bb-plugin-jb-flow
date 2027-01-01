@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import {
-  experimental_useSidebarThreads as useSidebarThreads, useBbNavigate,
+  experimental_useSidebarThreads as useSidebarThreads, useBbNavigate, useSettings,
   type PluginSidebarProject, type PluginSidebarThread as Thread,
 } from "@get-bb/plugin-sdk/app";
 import { Glyph, type GlyphName } from "@/components/ui/glyph";
@@ -8,6 +8,7 @@ import { Icon } from "@/components/ui/icon";
 import { INTERVAL_MS, INTERVALS } from "./activity";
 import { attentionNeeded, type Assessment, type ThreadKind } from "./assessment";
 import { useTriageBranchPr } from "./branch-pr";
+import { CATCH_UP_EVENT } from "./catch-up-model";
 import { useFlowState } from "./flow-state";
 import { waited } from "./now-model";
 import type { FlowState } from "./rpc-contract";
@@ -126,8 +127,10 @@ function useWatchChanges(frame: Frame, live: boolean) {
   return changes;
 }
 
-function Board({ current, problem, retry, open }: {
+function Board({ current, problem, retry, open, catchUp }: {
   current: Frame; problem: string | null; retry: () => void; open: (id: string) => void;
+  /** Opens the Catch up deck on what this board shows; null when the deck is off or would show another workspace. */
+  catchUp: (() => void) | null;
 }) {
   const [paused, pause] = useState<Frame | null>(null);
   const [wide, setWide] = useState(false);
@@ -158,11 +161,12 @@ function Board({ current, problem, retry, open }: {
       </button>
     );
   };
-  const list = (title: string, items: Row[], bars = false) => (
+  const list = (title: string, items: Row[], bars = false, deck = false) => (
     <section key={title}>
       <div className="jf-dash-section">
         <h2>{title}</h2><span>{items.length}</span>
         {bars && <span className="jf-dash-legend">Events · 3 min</span>}
+        {deck && catchUp && items.length > 0 && <button type="button" onClick={catchUp} title="Go through these one card at a time">Catch up</button>}
         {filter && <button type="button" onClick={() => setFilter(null)}>Show all</button>}
       </div>
       {items.map((row, index) => <ThreadLine key={title === "Recent activity" ? index : row.id} row={row} now={now} open={open} />)}
@@ -192,9 +196,9 @@ function Board({ current, problem, retry, open }: {
         <div className="jf-dash-stats">{primary.map(stat)}</div>
         <div className="jf-dash-other">{secondary.map(stat)}</div>
         {filter ? list(categories[filter].name, filter === "running" ? running :
-          rows.filter((r) => r.kind === filter).sort(filter === "done" || filter === "open" ? latestFirst : oldestFirst), filter === "running")
+          rows.filter((r) => r.kind === filter).sort(filter === "done" || filter === "open" ? latestFirst : oldestFirst), filter === "running", filter === "reply")
           : <>
-            {!!alerts.length && list("Needs attention", alerts)}
+            {!!alerts.length && list("Needs attention", alerts, false, true)}
             {!!running.length && list("Running", running, true)}
             {!!waiting.length && list("Waiting", waiting)}
             {!alerts.length && !!recent.length && list("Recent activity", recent)}
@@ -215,6 +219,8 @@ export function Dashboard() {
   const scope = chosen && chosen !== "unassigned" && workspaces.ready &&
     !workspaces.state.workspaces.some((w) => w.id === chosen) ? null : chosen;
   const navigate = useBbNavigate();
+  // The deck goes through the selected workspace, so the board offers it only while it shows that one.
+  const deckOn = useSettings().values?.catchUp === true && scope === selected;
   const now = useNow(INTERVAL_MS);
   const forest = useMemo(() => triageForest(threads.filter((t) =>
     inWorkspace(t, scope, workspaces.state, threads)), false, threads), [threads, scope, workspaces.state]);
@@ -235,7 +241,8 @@ export function Dashboard() {
         </select>
       </div>
       <Board key={scope ?? ""} current={frame} problem={problem}
-        retry={() => { refetch(); void workspaces.refresh(); }} open={(id) => navigate.toThread(id, { split: true })} />
+        retry={() => { refetch(); void workspaces.refresh(); }} open={(id) => navigate.toThread(id, { split: true })}
+        catchUp={deckOn ? () => window.dispatchEvent(new CustomEvent(CATCH_UP_EVENT)) : null} />
     </div>
   );
 }

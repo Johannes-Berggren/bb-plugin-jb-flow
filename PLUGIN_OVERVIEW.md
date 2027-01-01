@@ -14,7 +14,7 @@ Questions, testing requests and sign-ins that hold up work stay in Now after you
 
 ## Other ways to catch up
 
-- **Catch up** shows the threads waiting on you and your unread threads one at a time with their live conversation. Answer an agent's question with one key, reply, pass a waiting thread until the morning, keep an update unread or snooze it.
+- **Catch up** shows the threads waiting on you and your unread threads one at a time with their live conversation. Answer an agent's question with one key, reply, pass a waiting thread until the morning, keep an update unread or snooze it. Open it from the navigation, the count on a workspace tab, the **Now** header or the Dashboard.
 - **Stream Deck integration** lets a separate companion controller follow the visible Catch up card, choose replies and open workspace tools. Turn it on in Settings → JB Flow. It starts off.
 - **Workspace MCP connections** lets you choose dedicated BB gateway connections per workspace. It starts off. Shared connections and provider sign-ins keep their own settings.
 - **Workspaces** group projects, threads and tools. The command palette searches threads, messages and pull requests within the selected workspace.

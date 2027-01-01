@@ -30,6 +30,7 @@ import {
   undo,
   undoBlocked,
   upcoming,
+  workingLine,
   type CatchUpFlow,
   type CatchUpThread,
 } from "./catch-up-model.ts";
@@ -245,6 +246,13 @@ test("stillWorking counts threads you handled here that are running again", () =
   assert.equal(stillWorking(live, flow()), 0, "read and running: not on its own");
   assert.equal(stillWorking(live, flow(), () => true, session), 2, "replied and done come back; archived, pending and unknown don't");
   assert.equal(stillWorking(live, flow({ snoozes: { a: {} as never } }), () => true, session), 1, "a snoozed one stays away");
+});
+
+test("workingLine names what is still on its way", () => {
+  assert.equal(workingLine([]), "");
+  assert.equal(workingLine(["Deploy the worker"]), "“Deploy the worker” is still working; it shows up here when it finishes.");
+  assert.equal(workingLine(["A", "B"]), "“A” and “B” are still working; they show up here when they finish.");
+  assert.equal(workingLine(["A", "B", "C", "D"]), "“A”, “B” and 2 more are still working; they show up here when they finish.");
 });
 
 test("badgeFor: count, tone and label", () => {
