@@ -1,3 +1,4 @@
+import { readFileSync } from "node:fs";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { act, cleanup, fireEvent, waitFor, within } from "@testing-library/react";
 import { loadPluginApp, renderSlot } from "@get-bb/plugin-sdk/testing/app";
@@ -569,6 +570,27 @@ describe("Catch up", () => {
     fireEvent.click(within(deck()).getByRole("button", { name: "Billing" }));
     await waitFor(() => expect(title()).toBe("Fix billing export"));
     expect(deck().textContent).toContain("1 of 3");
+  });
+
+  it.each(["panel", "overlay"] as const)("widens the thread and composer only on the page (%s)", async (slot) => {
+    await mount({ slot });
+    if (slot === "overlay") await openDeck();
+    const chat = await within(deck()).findByTestId("bb-thread-chat");
+    const page = chat.closest(".jf-catchup-page");
+    expect(chat.dataset.variant).toBe(slot === "panel" ? "full" : "compact");
+    expect(chat.dataset.layout).toBe("contained");
+
+    // The SDK stub stops at ThreadChat. Supply BB's two centered columns without
+    // data-scroll-attached, which goes away when you scroll up to read.
+    chat.innerHTML = `
+      <style>[class~="max-w-[760px]"] { max-width: 760px; } ${readFileSync("catch-up.css", "utf8")}</style>
+      <div data-page-scroll-viewport><div>
+        <div class="mx-auto w-full max-w-[760px]"></div>
+        <div data-scroll-footer><div><div class="mx-auto w-full max-w-[760px]"></div></div></div>
+      </div></div>`;
+    if (page) expect(getComputedStyle(page).maxWidth || "none").toBe("none");
+    const widths = Array.from(chat.querySelectorAll(".mx-auto"), (column) => getComputedStyle(column).maxWidth);
+    expect(widths).toEqual(slot === "panel" ? ["none", "none"] : ["760px", "760px"]);
   });
 
   it("runs as the Catch up page, with a badge for the nav entry", async () => {

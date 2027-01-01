@@ -238,10 +238,12 @@ Ctrl+Tab switches browser tabs. Visit history is stored in this browser only.
 On by default (turn off under Settings → JB Flow → **Catch up**). Goes through the
 threads that wait on you and your unread threads one card at a time, each with the
 thread itself, so you can read and answer them without opening each one.
-Open it from the **Catch up** page in the navigation (its badge counts the cards
-in the current workspace; hover for *8 to catch up · 3 waiting on you*, where the
-second number is the workspace tab's, less the cards you passed until later), with ⌥⇧C (*Catch up on unread threads*, rebindable under
-Settings → Keyboard), from ⌘K, or from the *Catch up* card above Your move on the home page.
+Open **Catch up** in the navigation to use the full pane for the conversation and
+composer. Its badge counts the cards in the current workspace; hover for *8 to catch
+up · 3 waiting on you*, where the second number is the workspace tab's, less the cards
+you passed until later. For a compact overlay, use ⌥⇧C (*Catch up on unread threads*,
+rebindable under Settings → Keyboard), ⌘K, or the *Catch up* card above Your move on
+the home page. If the page is already open, the shortcut focuses it.
 
 - **What's in it.** Every thread that waits on you in the current workspace tab, read
   or not: the threads in **Now** in the Triage sidebar (**Needs me** with Now and Focus

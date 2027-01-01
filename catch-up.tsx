@@ -840,6 +840,7 @@ function CatchUpDeck({
         ) : (
           <CardView
             key={`${active.index}:${thread.id}`}
+            chatVariant={variant === "page" ? "full" : "compact"}
             thread={thread}
             item={item}
             since={card?.since}
@@ -995,6 +996,7 @@ export function sinceLine(item: CatchUpItem, since: Since | undefined, latestAt:
 }
 
 function CardView({
+  chatVariant,
   thread,
   item,
   since,
@@ -1009,6 +1011,7 @@ function CardView({
   swipe,
   onOpen,
 }: {
+  chatVariant: "full" | "compact";
   thread: PluginSidebarThread;
   item: CatchUpItem;
   since: Since | undefined;
@@ -1091,7 +1094,7 @@ function CardView({
         ) : null}
       </div>
       <div className="jf-catchup-chat">
-        <ThreadChat threadId={thread.id} variant="compact" layout="contained" focusRequest={focusComposer || undefined} />
+        <ThreadChat threadId={thread.id} variant={chatVariant} layout="contained" focusRequest={focusComposer || undefined} />
       </div>
     </article>
   );
