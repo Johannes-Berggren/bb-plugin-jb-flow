@@ -121,8 +121,10 @@ the home page. If the page is already open, the shortcut focuses it.
 - **The end** shows what you did, how many threads are still working, and offers the
   threads you passed with Later and the ones you kept unread again. If a thread turns up while it's showing, its card
   takes the screen. Reopen within 15 minutes and the deck carries on where you left off,
-  also after the window or the plugin reloads. Undo starts again after a reload, and an
-  archive or answer the reload cut short gets its card back.
+  also after the window or the plugin reloads. Undo starts again after a reload. An
+  answer still inside its undo window is sent as the page goes. If it didn't get out,
+  the deck sends it when it comes back within two minutes, and says so; after that its
+  card comes back. So does the card of an archive the reload cut short.
 - **Counts.** The end screen also says how long the deck took, and once there is more
   to compare with, the last 7 days: *3 cards in 38 s · Last 7 days: 41 cards, 11 s a
   card*. A card counts the time it was on screen, up to 5 minutes, while the window was

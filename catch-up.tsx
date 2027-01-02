@@ -32,6 +32,7 @@ import {
   badgeFor,
   buildQueue,
   bulkReadable,
+  confirmAnswer,
   countsOver,
   current,
   deckPace,
@@ -65,6 +66,7 @@ import {
   type CardMove,
   type CatchUpBadge,
   type CatchUpItem,
+  type OwedAnswer,
   type Outcome,
   type Session,
   type Since,
@@ -94,6 +96,8 @@ type Strip = { id: number; text: string; undoable: boolean; error?: boolean };
 const UNDO_MS = 8_000;
 /** How long a card's composer may keep focusing itself after the first time it is sent back. */
 const SETTLE_MS = 600;
+/** After a reload, an answer it cut short waits this long: by then the thread list shows a reply that did leave with the page. */
+const RESEND_DELAY_MS = 1_500;
 
 const errorText = (cause: unknown) => (cause instanceof Error ? cause.message : String(cause));
 const plural = (count: number, word: string) => `${count} ${word}${count === 1 ? "" : "s"}`;
@@ -432,19 +436,25 @@ function CatchUpDeck({
   // Deal once the threads and the plugin state are in, or carry on a recent session.
   const [dealtFor, setDealtFor] = useState<{ scope: string | null } | null>(null);
   const [resumedWith, setResumedWith] = useState<number | null>(null);
+  const sendOwed = useRef<(owed: readonly OwedAnswer[]) => void>(() => undefined);
   useEffect(() => {
     if (!ready || (dealtFor !== null && dealtFor.scope === scope)) return;
     const at = Date.now();
     // What a reload may have cut short is checked against the threads first.
     let carried = session;
+    let owed: OwedAnswer[] = [];
     if (unchecked && session !== null) {
-      const checked = reconcile(session, liveById, needs);
+      const checked = reconcile(session, liveById, needs, at);
       carried = checked.session;
+      owed = checked.resend;
       // Those cards are to handle again, so they aren't counted. A key's answer was counted as answered.
       for (const entry of checked.reopened) if (entry.outcome !== null) addCount(entry.outcome === "replied" ? "answered" : entry.outcome, entry.ms, -1);
+      // An answer the reload cut short goes out now, also if the deck closes meanwhile.
+      if (owed.length > 0) window.setTimeout(() => sendOwed.current(owed), RESEND_DELAY_MS);
     }
     unchecked = false;
-    if (dealtFor === null && resumable(carried, scope, at)) {
+    // With an answer still to send, the deck comes back as it was, even at its end.
+    if (dealtFor === null && carried !== null && (owed.length > 0 ? carried.scope === scope : resumable(carried, scope, at))) {
       setResumedWith(carried.items.filter((entry) => entry.outcome === null).length);
       setSession({ ...carried, touchedAt: at });
     } else {
@@ -565,6 +575,33 @@ function CatchUpDeck({
   const latest = useRef({ liveById, actions });
   latest.current = { liveById, actions };
   const pendingAnswer = useRef<{ threadId: string; title: string; text: string; attentionAt: number; timer: number } | null>(null);
+  const sendAnswer = useCallback(
+    (threadId: string, text: string, title: string, unread: boolean) =>
+      rpc.call("thread_reply", { threadId, text }).then(
+        () => {
+          updateSession((current) => confirmAnswer(current, threadId));
+          notifyReplyChoiceSent(threadId);
+          if (unread) void latest.current.actions.setRead(threadId, true).catch(() => undefined);
+        },
+        () => {
+          reopenCard(threadId);
+          say(`Your answer to “${short(title)}” could not be sent. Its card is back in the deck.`, false, true);
+        },
+      ),
+    [rpc, say],
+  );
+  sendOwed.current = (owed) => {
+    for (const { threadId, text, actedAt } of owed) {
+      const target = latest.current.liveById.get(threadId);
+      // The thread has moved since: the reply left with the page after all, or the question is gone.
+      if (!target || target.status !== "idle" || target.hasPendingInteraction || target.queuedWork !== "none" || target.latestAttentionAt > actedAt) {
+        updateSession((current) => confirmAnswer(current, threadId));
+        continue;
+      }
+      say(`Your answer to “${short(target.displayTitle)}” went out after the reload: ${text}`, false);
+      void sendAnswer(threadId, text, target.displayTitle, target.isUnread);
+    }
+  };
   const commitAnswer = useCallback(() => {
     const due = pendingAnswer.current;
     if (due === null) return;
@@ -578,17 +615,8 @@ function CatchUpDeck({
       return;
     }
     updateSession((current) => sealAnswer(current, due.threadId));
-    rpc.call("thread_reply", { threadId: due.threadId, text: due.text }).then(
-      () => {
-        notifyReplyChoiceSent(due.threadId);
-        if (target.isUnread) void latest.current.actions.setRead(due.threadId, true).catch(() => undefined);
-      },
-      () => {
-        reopenCard(due.threadId);
-        say(`Your answer to “${short(due.title)}” could not be sent. Its card is back in the deck.`, false, true);
-      },
-    );
-  }, [rpc, say]);
+    void sendAnswer(due.threadId, due.text, due.title, target.isUnread);
+  }, [say, sendAnswer]);
   useEffect(() => {
     // Leaving the page or closing the deck sends what's waiting.
     window.addEventListener("pagehide", commitAnswer);
@@ -599,12 +627,12 @@ function CatchUpDeck({
   }, [commitAnswer]);
 
   const title = thread?.displayTitle ?? "this thread";
-  const act = (outcome: Outcome) => {
+  const act = (outcome: Outcome, reply: string | null = null) => {
     setResumedWith(null);
     const watch = clock.current;
     // A card the deck only steps past ("This thread is gone") wasn't handled.
     const ms = outcome === "elsewhere" ? null : watch.ms + (watch.since === 0 ? 0 : Date.now() - watch.since);
-    updateSession((current) => record(current, outcome, Date.now(), ms));
+    updateSession((current) => record(current, outcome, Date.now(), ms, reply));
     addCount(outcome, ms);
   };
 
@@ -684,7 +712,8 @@ function CatchUpDeck({
     commitArchive();
     commitAnswer();
     pendingAnswer.current = { threadId: thread.id, title, text, attentionAt: thread.latestAttentionAt, timer: window.setTimeout(commitAnswer, UNDO_MS) };
-    act("answered");
+    // The answer stays with the card until it has gone out, so a reload can still send it.
+    act("answered", text);
     const option = pick === "go" ? null : move.options.find((candidate) => candidate.n === pick);
     say(`Answering “${short(title)}”: ${text}${option ? ` · ${short(option.text)}` : ""}`);
     return true;
