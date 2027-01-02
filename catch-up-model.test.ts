@@ -17,6 +17,7 @@ import {
   eligible,
   freshIds,
   laterUntil,
+  nextLine,
   paceLine,
   parseSession,
   progress,
@@ -301,6 +302,21 @@ test("a sent reply is an undo barrier", () => {
   session = record(session, "replied", NOW + 1);
   assert.equal(undoBlocked(session), true);
   assert.equal(undo(session, NOW + 2), null);
+});
+
+test("the card's Next line: the question, its options when the question only names them, else the report", () => {
+  const options = [
+    { n: 1, text: "Run it on staging · takes 20 minutes", recommended: false },
+    { n: 2, text: "Add a dashboard", recommended: false },
+  ];
+  assert.equal(nextLine({ title: "Decision needed: which rollout?", options }, "Pick one."), "Decision needed: which rollout?");
+  assert.equal(nextLine({ title: "Ship it?", options }, ""), "Ship it?");
+  assert.equal(nextLine({ title: "Path forward: staging", options }, ""), "Path forward: staging");
+  for (const title of ["Next steps", "Options:", ""]) {
+    assert.equal(nextLine({ title, options }, "Reply go for both."), "1 Run it on staging · 2 Add a dashboard", `"${title}" says nothing by itself`);
+  }
+  assert.equal(nextLine(null, "Wait for the review."), "Wait for the review.");
+  assert.equal(nextLine(null, ""), "");
 });
 
 test("answer keys: a number for that option, G for every step of a go-list", () => {

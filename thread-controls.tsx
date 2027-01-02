@@ -44,7 +44,7 @@ export function ThreadControls({ children }: { children: ReactNode }) {
 }
 
 export function ThreadControl({
-  name, label, shortLabel, count, icon, children, tone, title, quickActions, preview, badge, sideAction,
+  name, label, shortLabel, count, icon, children, tone, title, quickActions, preview, badge, sideAction, resting,
 }: {
   name: Control;
   label: string;
@@ -58,6 +58,8 @@ export function ThreadControl({
   preview?: string;
   badge?: string;
   sideAction?: ReactNode;
+  /** Nothing is happening behind this control: a place short of room (Catch up on a phone) leaves it out. */
+  resting?: boolean;
 }) {
   const controls = useContext(ControlsContext);
   const close = controls?.close;
@@ -81,6 +83,7 @@ export function ThreadControl({
         type="button"
         className={`jf-thread-control-toggle ${tone ?? ""}`}
         data-control={name}
+        data-resting={resting || undefined}
         data-preview={!!preview || undefined}
         aria-expanded={open}
         aria-controls={id}

@@ -992,6 +992,27 @@ it.each([
   slot.lifecycle.unmount();
 });
 
+it("marks an idle thread's compact status control as resting, so Catch up on a phone can leave it out", () => {
+  const empty: ActivityData = { activeBackgroundCommands: [], goal: null, activeWorkflows: [], rows: [], pendingTodos: null } as unknown as ActivityData;
+  const status = (running: boolean) => {
+    const slot = renderSlot(
+      {
+        component: () => (
+          <ThreadControls>
+            <ActivityCard data={empty} running={running} startedAt={running ? 1000 : null} now={2000} updatedAt={2000} connected phase={running ? "working" : undefined} />
+          </ThreadControls>
+        ),
+      },
+      {},
+    );
+    const resting = slot.container.querySelector('[data-control="status"]')!.hasAttribute("data-resting");
+    slot.lifecycle.unmount();
+    return resting;
+  };
+  expect(status(false)).toBe(true);
+  expect(status(true)).toBe(false);
+});
+
 it("marks an idle monitor with nothing to show as quiet, so Catch up can hide it", () => {
   const empty: ActivityData = { activeBackgroundCommands: [], goal: null, activeWorkflows: [], rows: [], pendingTodos: null } as unknown as ActivityData;
   const slot = renderSlot(

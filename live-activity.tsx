@@ -1124,6 +1124,8 @@ export function ActivityCard({
       tone={label === "Blocked" ? tone("needs") : undefined}
       icon="Activity"
       sideAction={updateButton}
+      // An idle thread without a goal or a plan: the control only repeats its last report.
+      resting={connected && !hasActivity && !goal && todos.length === 0}
     >
       {content}
     </ThreadControl>

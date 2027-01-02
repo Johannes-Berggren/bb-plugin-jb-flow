@@ -543,6 +543,27 @@ describe("Catch up", () => {
     }
   });
 
+  it("names the steps on the card when the line over them is only a heading", async () => {
+    const offer = thread("g", "Migrate the invoices table", { latestAttentionAt: NOW - 90_000 });
+    const steps = {
+      ...card(),
+      move: {
+        mode: "go" as const,
+        title: "Next steps",
+        options: [
+          { n: 1, text: "Run it on staging · takes 20 minutes", recommended: false },
+          { n: 2, text: "Add a dashboard", recommended: false },
+        ],
+      },
+      report: { done: "Wrote the plan.", next: "Reply go for both.", blocked: "" },
+    };
+    await mount({ threads: [offer], rpc: { catch_up_card: (() => steps) as never } });
+    await openDeck();
+    await waitFor(() =>
+      expect(deck().querySelector(".jf-catchup-report")?.textContent).toBe("DoneWrote the plan.Next1 Run it on staging · 2 Add a dashboard"),
+    );
+  });
+
   it("runs a go-list with G, sends it when the deck closes, and leaves the keys alone while a draft is open", async () => {
     const offer = thread("g", "Migrate the invoices table", { latestAttentionAt: NOW - 90_000 });
     const steps = {

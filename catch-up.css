@@ -592,7 +592,7 @@
   }
   /* The bar, summary and actions keep a margin; the thread gets the full width. */
   .jf-catchup-page {
-    padding: 4px 0 6px;
+    padding: 0 0 6px;
   }
   .jf-catchup[data-variant] .jf-catchup-bar {
     gap: 8px;
@@ -639,7 +639,7 @@
   }
   .jf-catchup[data-variant] .jf-catchup-summary {
     max-height: 35%;
-    padding: 8px 12px;
+    padding: 6px 12px 4px;
   }
   .jf-catchup[data-variant] .jf-catchup-chat {
     min-height: 160px;
@@ -660,8 +660,32 @@
   .jf-catchup-project {
     flex-shrink: 2;
   }
-  /* Merges still show in the meta line; a lone "+2 closed" is noise here. */
-  .jf-catchup-prs[data-closed-only] {
+  /* The meta line names a PR's state ("Ready to merge", "#12 merged") and the
+     thread's own PR control is under the conversation: no rows for them here. */
+  .jf-catchup-prs {
+    display: none;
+  }
+  /* One line each for Done, Blocked and Next; the thread below has the rest. */
+  .jf-catchup-report dd {
+    display: block;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .jf-catchup-title {
+    display: -webkit-box;
+    overflow: hidden;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    line-clamp: 2;
+  }
+  /* Under the thread, its composer keeps only what the card doesn't already say:
+     an idle thread's status control repeats Done and Next, and a theme's painting
+     over the composer is room the conversation can use. */
+  .jf-catchup-chat .jf-thread-control-toggle[data-resting],
+  .jf-catchup-chat .jf-thread-control-entry:has(> .jf-thread-control-toggle[data-resting]) {
+    display: none;
+  }
+  html.jb-flow-shell.jf-glow .jf-catchup .jf-catchup-chat form[data-promptbox]::before {
     display: none;
   }
   /* Footer: Keep · Snooze · Archive · Done. Open is the title, Reply is the composer. */
@@ -693,8 +717,8 @@
     order: 1;
   }
   .jf-catchup-strip {
-    min-height: 40px;
-    padding: 4px 12px;
+    min-height: 36px;
+    padding: 2px 12px;
   }
   .jf-catchup-strip button {
     min-height: 32px;
@@ -791,6 +815,39 @@
   .jf-catchup-tools .jf-catchup-icon {
     width: 34px;
     height: 34px;
+  }
+}
+/* Phones again, after the touch sizes: the bar is one thin line. The count, the
+   progress bar and Mark all read share it, so the thread starts higher. */
+@media (max-width: 640px) {
+  .jf-catchup[data-variant] .jf-catchup-bar {
+    gap: 10px;
+    padding: 2px 12px;
+  }
+  .jf-catchup-progress {
+    position: static;
+    flex: 1;
+    order: 1;
+    min-width: 24px;
+    height: 3px;
+    border-radius: var(--jf-radius-pill);
+    background: var(--jf-fill-muted);
+  }
+  .jf-catchup-tools {
+    order: 2;
+  }
+  .jf-catchup-tools .jf-catchup-tool {
+    position: relative;
+    height: 28px;
+    padding: 0 2px;
+    border: 0;
+    color: var(--jf-text-muted);
+  }
+  /* The words are small; the target is not. */
+  .jf-catchup-tools .jf-catchup-tool::after {
+    position: absolute;
+    inset: -7px -8px;
+    content: "";
   }
 }
 
