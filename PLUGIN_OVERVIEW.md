@@ -2,7 +2,7 @@
 
 Open **Catch up** in the navigation. It deals one card per thread: first the threads waiting on you, read or not, then your unread updates. A card says why the thread is there, shows the agent's **Done** line and its question, and has the live conversation with its composer below.
 
-Press `1`–`9` to answer with that option, or `g` to run the steps an agent offers with *Reply go*. `→` marks an update read and `←` keeps it unread. An answer waits 8 seconds before it is sent, so **Undo** takes it back. A waiting thread you pass with **Later** returns the next morning, or sooner if it moves. On a phone the same actions are buttons under the thread.
+Press `1`–`9` to answer with the option of that number, or `g` to run the steps an agent offers with *Reply go*. `→` marks an update read and `←` keeps it unread. An answer waits 8 seconds before it is sent, so **Undo** takes it back. A waiting thread you pass with **Later** returns the next morning, or sooner if it moves. On a phone the same actions are buttons under the thread.
 
 The deck also opens with ⌥⇧C, and from the home page, the count on a workspace tab, the **Now** header in the sidebar and the Dashboard.
 

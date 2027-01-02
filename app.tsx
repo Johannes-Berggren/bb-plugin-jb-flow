@@ -396,7 +396,7 @@ export default definePluginApp((app) => {
   });
   app.commands.register({
     id: "catch-up",
-    title: "Catch up on unread threads",
+    title: "Catch up",
     defaultShortcut: { key: "c", alt: true, shift: true },
     isAvailable: () => catchUpEnabled,
     run: () => {

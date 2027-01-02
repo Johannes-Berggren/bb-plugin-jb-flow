@@ -1029,10 +1029,8 @@ function CatchUpDeck({
             project={projectName(thread.projectId)?.name ?? null}
             parent={thread.parentThreadId === null ? null : (liveById.get(thread.parentThreadId)?.displayTitle ?? null)}
             sentHere={sentHere}
-            move={move}
-            answerable={answerable}
+            ask={move?.title ?? ""}
             report={card?.report ?? null}
-            onAnswer={answer}
             later={staysWaiting}
             focusComposer={focusComposer}
             swipe={swipe}
@@ -1185,10 +1183,8 @@ function CardView({
   project,
   parent,
   sentHere,
-  move,
-  answerable,
+  ask,
   report,
-  onAnswer,
   later,
   focusComposer,
   swipe,
@@ -1205,13 +1201,10 @@ function CardView({
   /** The thread this one runs under, for a subthread's card. */
   parent: string | null;
   sentHere: boolean;
-  /** The one question the last reply asks, with its options. */
-  move: CardMove | null;
-  /** A key or a click can answer it now. */
-  answerable: boolean;
+  /** The line that asks the question the number keys answer ("" when there is none). */
+  ask: string;
   /** The last reply's status report. */
   report: CardData["report"];
-  onAnswer: (pick: number | "go") => unknown;
   /** Done would leave it waiting: the swipe says Later. */
   later: boolean;
   focusComposer: number;
@@ -1231,6 +1224,7 @@ function CardView({
   // The sidebar's own words for why it waits: "Sign in to continue", "Due today · Waiting for your answer".
   const reason = triageReason(thread, undefined, false, { state: flow, nowEnabled, now });
   const waitedFor = item.needs && flow ? waited(now - entryFor(sidebarNowThread(thread, false), flow, now).since) : null;
+  const next = ask || report?.next || "";
   return (
     <article className="jf-catchup-card" data-tier={item.tier} style={swipe.style} data-swiping={swipe.dx !== 0 || undefined}>
       {swipe.dx !== 0 ? (
@@ -1267,15 +1261,14 @@ function CardView({
         ) : item.tier === 1 ? (
           <p className="jf-catchup-callout jf-catchup-callout-error">{thread.indicatorLabel ?? "The last turn failed"}. Retry from the thread below.</p>
         ) : null}
-        {/* What the last reply reports. Next gives way to the question when there is one. */}
-        {report && !sentHere && (report.done || report.blocked || (move === null && report.next)) ? (
+        {/* What the last reply reports. Next gives way to the question when there is one: its options are in the thread below. */}
+        {!sentHere && (report?.done || report?.blocked || next) ? (
           <dl className="jf-catchup-report">
-            {report.done ? <ReportLine label="Done" text={report.done} /> : null}
-            {report.blocked ? <ReportLine label="Blocked" text={report.blocked} /> : null}
-            {move === null && report.next ? <ReportLine label="Next" text={report.next} /> : null}
+            {report?.done ? <ReportLine label="Done" text={report.done} /> : null}
+            {report?.blocked ? <ReportLine label="Blocked" text={report.blocked} /> : null}
+            {next ? <ReportLine label="Next" text={next} /> : null}
           </dl>
         ) : null}
-        {move ? <AnswerOptions move={move} enabled={answerable} onAnswer={onAnswer} /> : null}
         {prs.length > 0 ? (
           <div className="jf-catchup-prs" data-closed-only={open.length === 0 || undefined}>
             {shownPrs.length > 0 ? <PrList prs={shownPrs} compact /> : null}
@@ -1304,53 +1297,6 @@ function ReportLine({ label, text }: { label: string; text: string }) {
     <div className="jf-catchup-report-line">
       <dt>{label}</dt>
       <dd title={text}>{text}</dd>
-    </div>
-  );
-}
-
-/**
- * The question the thread's last reply asks, at the top of the card: one button
- * per option, with the key that sends it. A number answers with that option
- * (or runs only that step), G runs every step of a go-list.
- */
-function AnswerOptions({ move, enabled, onAnswer }: { move: CardMove; enabled: boolean; onAnswer: (pick: number | "go") => unknown }) {
-  const go = move.mode === "go";
-  // One step to run: Go is the whole answer, so it carries the step's text.
-  const oneStep = go && move.options.length === 1 ? move.options[0]! : null;
-  return (
-    <div className="jf-catchup-answer" role="group" aria-label={go ? "Next steps" : "Your answer"}>
-      {move.title ? <p className="jf-catchup-ask">{move.title}</p> : null}
-      <div className="jf-catchup-options">
-        {(oneStep ? [] : move.options).map((option) => (
-          <button
-            key={option.n}
-            type="button"
-            className="jf-catchup-option"
-            disabled={!enabled}
-            data-recommended={option.recommended || undefined}
-            aria-label={`${go ? "Run only step" : "Answer"} ${option.n}: ${option.text}`}
-            title={`${go ? `Run only this step (go ${option.n})` : `Answer ${option.n}`} and go on${option.n <= 9 ? ` (${option.n})` : ""}: ${option.text}`}
-            onClick={() => onAnswer(option.n)}
-          >
-            <span className="jf-catchup-option-n" aria-hidden="true">{option.n}</span>
-            <span className="jf-catchup-option-text">{option.text}</span>
-            {option.recommended ? <span className="jf-catchup-option-tag">Recommended</span> : null}
-          </button>
-        ))}
-        {go ? (
-          <button
-            type="button"
-            className="jf-catchup-option jf-catchup-option-go"
-            disabled={!enabled}
-            aria-label={oneStep ? `Go: ${oneStep.text}` : `Go: run all ${move.options.length} steps`}
-            title="Reply go and go on (G)"
-            onClick={() => onAnswer("go")}
-          >
-            <span className="jf-catchup-option-n" aria-hidden="true">G</span>
-            <span className="jf-catchup-option-text">{oneStep ? `Go: ${oneStep.text}` : `Go: all ${move.options.length} steps`}</span>
-          </button>
-        ) : null}
-      </div>
     </div>
   );
 }
@@ -1426,7 +1372,7 @@ function EndScreen({
 const KEYS: ReadonlyArray<[string, string]> = [
   ["→  D", "Done: mark read, next. Later on a thread that still waits on you"],
   ["←  U", "Keep unread, next"],
-  ["1–9  G", "Answer the card's question with that option, or Go, and move on"],
+  ["1–9  G", "Answer the thread's question with that option, or Go, and move on"],
   ["R", "Write in the thread (Esc returns to these keys)"],
   ["S", "Snooze (or long-press a card)"],
   ["E", "Archive"],

@@ -826,14 +826,14 @@ describe("palette preview", () => {
     const off = await mount({ threads: unread });
     let input = await openPalette(off);
     fireEvent.change(input, { target: { value: "catch up" } });
-    expect(options(off).some((row) => row.includes("Catch up on unread threads"))).toBe(false);
+    expect(options(off).some((row) => row.startsWith("Catch up"))).toBe(false);
     cleanup();
 
     const slot = await mount({ threads: unread, settings: { catchUp: true } });
     input = await openPalette(slot);
     fireEvent.change(input, { target: { value: "catch up" } });
     const row = await waitFor(() => {
-      const found = slot.getAllByRole("option").find((option) => option.textContent?.includes("Catch up on unread threads"));
+      const found = slot.getAllByRole("option").find((option) => option.textContent?.startsWith("Catch up"));
       expect(found).toBeTruthy();
       return found!;
     });

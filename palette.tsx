@@ -884,9 +884,9 @@ export function Palette({
       );
       entries.push({
         id: "catch-up",
-        title: "Catch up on unread threads",
+        title: "Catch up",
         detail: deck.length ? queueLine(deck) : "All caught up",
-        keywords: "unread inbox read cards triage swipe",
+        keywords: "unread waiting threads inbox read cards triage swipe",
         icon: <Icon name="MailOpen" />,
         run: () => window.dispatchEvent(new CustomEvent(CATCH_UP_EVENT)),
       });
