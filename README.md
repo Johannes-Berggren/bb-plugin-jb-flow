@@ -31,7 +31,7 @@ thread itself, so you can read and answer them without opening each one.
 Open **Catch up** in the navigation to use the full pane for the conversation and
 composer. Its badge counts the cards in the current workspace; hover for *8 to catch
 up · 3 waiting on you*, where the second number is the workspace tab's, less the cards
-you passed until later. For a compact overlay, use ⌥⇧C (*Catch up on unread threads*,
+you passed until later. For a compact overlay, use ⌥⇧C (*Catch up*,
 rebindable under Settings → Keyboard), ⌘K, or the *Catch up* card above Your move on
 the home page. If the page is already open, the shortcut focuses it.
 
@@ -79,10 +79,11 @@ the home page. If the page is already open, the shortcut focuses it.
   next move*, or write a reply, as in the thread view. bb marks a thread read while
   its conversation is on screen, here as in the thread view, so **Keep unread** is how
   you hold on to one.
-- **Answer on the card.** When the last reply asks one question, the card leads with it:
-  the question and one row per option, each with its key. `1`–`9` answers with that
+- **Answer with a key.** When the last reply asks one question, its line takes the
+  place of **Next** at the top of the card. The options stay in the thread below, in the
+  reply and on *Your next move*. `1`–`9` answers with that
   option and moves on; for steps offered with *Reply go*, `g` runs them all and a number
-  runs only that step. A click on a row does the same. The reply waits 8 seconds before
+  runs only that step. The reply waits 8 seconds before
   it is sent, so **Undo** takes it back; closing the deck sends it right away. If the
   thread moves on in the meantime nothing is sent and the card comes back. A reply that
   asks several questions at once, or wants several options together, is answered with
@@ -92,7 +93,7 @@ the home page. If the page is already open, the shortcut focuses it.
 
   | Key | Action |
   | --- | --- |
-  | `1`–`9`, `g` | Answer the card's question with that option, or Go, and go on |
+  | `1`–`9`, `g` | Answer the thread's question with that option, or Go, and go on |
   | `→` or `d` | Done: mark read and go on (Later on a thread that still waits on you) |
   | `←` or `u` | Keep unread and go on |
   | `r` | Write in the thread's composer (Esc comes back to these keys) |

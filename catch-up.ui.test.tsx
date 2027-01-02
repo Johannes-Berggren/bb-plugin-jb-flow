@@ -507,11 +507,10 @@ describe("Catch up", () => {
     });
     await openDeck();
     expect(title()).toBe("Pick an export format");
-    // The card leads with what was done, the question and its options.
-    const answers = await waitFor(() => within(deck()).getByRole("group", { name: "Your answer" }));
-    expect(answers.textContent).toContain("Which format should the export use?");
-    expect(within(answers).getAllByRole("button").map((button) => button.textContent)).toEqual(["1CSV · opens anywhereRecommended", "2Parquet · smaller files"]);
-    expect(deck().querySelector(".jf-catchup-report")!.textContent).toBe("DoneCompared both formats on last month's data.");
+    // The card leads with what was done and the question. Its options stay in the thread below: no buttons up here.
+    const report = () => deck().querySelector(".jf-catchup-report")?.textContent;
+    await waitFor(() => expect(report()).toBe("DoneCompared both formats on last month's data.NextWhich format should the export use?"));
+    expect(within(deck().querySelector<HTMLElement>(".jf-catchup-summary")!).getAllByRole("button").map((button) => button.textContent)).toEqual(["Pick an export format"]);
     const replies = () => slot.rpcCalls.filter((call) => call.method === "thread_reply").map((call) => call.input);
     // A key with no option behind it does nothing.
     press("3");
@@ -528,15 +527,14 @@ describe("Catch up", () => {
       await waitFor(() => expect(title()).toBe("Pick an export format"));
       await act(() => vi.advanceTimersByTimeAsync(9_000));
       expect(replies()).toEqual([]);
-      // A click answers too. Once the window is over the reply goes out and can't be undone.
-      fireEvent.click(within(deck()).getByRole("button", { name: "Answer 1: CSV · opens anywhere" }));
+      // Once the window is over the reply goes out and can't be undone.
+      press("1");
       await waitFor(() => expect(title()).toBe("Mail templates"));
       await act(() => vi.advanceTimersByTimeAsync(9_000));
       expect(replies()).toEqual([{ threadId: "q", text: "1" }]);
       press("z");
       await waitFor(() => expect(deck().textContent).toContain("A sent reply can't be undone."));
-      // An update card shows the report's lines and takes no answer keys.
-      expect(within(deck()).queryByRole("group", { name: "Your answer" })).toBeNull();
+      // An update card takes no answer keys.
       press("1");
       expect(title()).toBe("Mail templates");
       expect(replies()).toHaveLength(1);
@@ -561,8 +559,7 @@ describe("Catch up", () => {
     };
     const slot = await mount({ threads: [offer], rpc: { catch_up_card: (() => steps) as never } });
     await openDeck();
-    const list = await waitFor(() => within(deck()).getByRole("group", { name: "Next steps" }));
-    expect(within(list).getByRole("button", { name: "Go: run all 2 steps" })).toBeTruthy();
+    await waitFor(() => expect(deck().querySelector(".jf-catchup-report")?.textContent).toBe("DoneWrote the plan.NextPath forward: staging first."));
     // Typing in the thread's composer keeps its own keys.
     const editor = addEditor("dra");
     act(() => editor.focus());
@@ -590,7 +587,7 @@ describe("Catch up", () => {
     };
     const slot = await mount({ threads: [asked], state: { awaiting: { q: NOW - 90_000 } }, rpc: { catch_up_card: (() => choice) as never } });
     await openDeck();
-    await waitFor(() => within(deck()).getByRole("group", { name: "Your answer" }));
+    await waitFor(() => expect(deck().querySelector(".jf-catchup-report")?.textContent).toBe("NextWhich format?"));
     vi.useFakeTimers({ shouldAdvanceTime: true });
     try {
       press("1");

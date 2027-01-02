@@ -11,8 +11,7 @@ A UI feature, with no CLI, on while the **Catch up** setting is (the default). I
 through one queue, one card at a time: every thread that waits on the user, read or
 not (the threads in Now, subthreads included), then the unread ones. The **Catch up**
 page in the navigation uses the full pane for the thread and composer. To open the
-compact overlay, use ⌥⇧C (*Catch up on unread threads*), ⌘K → *Catch up on unread
-threads*, or the line above *Your move* on the home page. If the page is already open,
+compact overlay, use ⌥⇧C (*Catch up*), ⌘K → *Catch up*, or the line above *Your move* on the home page. If the page is already open,
 the shortcut focuses it. The deck also opens from the count on a workspace tab (which
 switches to that workspace first), from **Catch up** on the sidebar's **Now** header
 (shown on hover) and from **Catch up** beside **Needs attention** on the Dashboard.
@@ -21,8 +20,8 @@ waiting, in Now's order, then updates. Each card says why the thread is there an
 happened since the user last read it, then shows the thread itself with its composer,
 so they can read and answer in place. `→` marks read, `←` keeps it unread, `r` writes
 in the thread, and `s`, `e`, `o` and `z` snooze, archive, open and undo. When the last
-reply asks one question, the card leads with it and its options: `1`–`9` answers with
-that option and moves on, and `g` runs the steps offered with *Reply go* (a number runs
+reply asks one question, the card shows its line and the numbered options are in the
+thread below: `1`–`9` answers with that option and moves on, and `g` runs the steps offered with *Reply go* (a number runs
 only that step). The answer is sent after 8 seconds, so undo takes it back. On a thread
 that still waits on the user `→` is **Later**: the card stays out until the next
 morning or until the thread moves, and the end screen offers **Go through the N still
@@ -36,9 +35,9 @@ On a phone the same actions are a row of buttons under the thread.
 
 When a user asks "what did I miss?", "what's waiting on me?" or wants to clear unread threads, point them here.
 Hand-backs that end with a status report (Goal/Done/Next/Blocked plus Next steps) read
-well in Catch up: the card shows the report's Done line and the question with its
-numbered options at the top, ready for a one-key answer, and the latest reply is at the
-bottom of the card's thread.
+well in Catch up: the card shows the report's Done line and the question at the top, a
+number key answers with that option, and the latest reply is at the bottom of the
+card's thread.
 
 ## Settings
 
