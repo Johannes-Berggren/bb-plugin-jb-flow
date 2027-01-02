@@ -32,7 +32,8 @@ when nothing is left; it names the threads still working, which come back as car
 keeps its place across a reload for 15 minutes, and an answer the reload cut short
 still goes out. The end screen also says how long the
 deck took and the pace of the last 7 days, counted in the browser and sent nowhere.
-On a phone the same actions are a row of buttons under the thread.
+On a phone the same actions are a row of buttons under the thread, and the card
+keeps to a few lines so the conversation gets the screen.
 
 When a user asks "what did I miss?", "what's waiting on me?" or wants to clear unread threads, point them here.
 Hand-backs that end with a status report (Goal/Done/Next/Blocked plus Next steps) read

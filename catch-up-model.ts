@@ -446,6 +446,18 @@ export type CardMove = {
   options: { n: number; text: string; recommended: boolean }[];
 };
 
+/**
+ * The card's Next line: the line that asks. When that line only names the list
+ * ("Next steps", "Options:"), the list itself says more: "1 Run it on staging · 2 Add a dashboard"
+ * (each option without its " · why"). Without a question, what the report says comes next.
+ */
+export function nextLine(move: Pick<CardMove, "title" | "options"> | null, reportNext: string): string {
+  if (move === null) return reportNext;
+  const title = move.title.trim();
+  const onlyNames = /^[^:?]*:?$/.test(title) && title.split(/\s+/).length <= 3;
+  return onlyNames ? move.options.map((option) => `${option.n} ${option.text.split(" · ")[0]}`).join(" · ") : title;
+}
+
 /** The answer a key stands for: 1 to 9 for that option, G to run every step. */
 export const answerKey = (key: string): number | "go" | null => (/^[1-9]$/.test(key) ? Number(key) : key === "g" || key === "G" ? "go" : null);
 

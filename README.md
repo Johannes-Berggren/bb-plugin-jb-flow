@@ -80,7 +80,9 @@ the home page. If the page is already open, the shortcut focuses it.
   its conversation is on screen, here as in the thread view, so **Keep unread** is how
   you hold on to one.
 - **Answer with a key.** When the last reply asks one question, its line takes the
-  place of **Next** at the top of the card. The options stay in the thread below, in the
+  place of **Next** at the top of the card. A line that only names the list
+  (*Next steps*) gives way to the options themselves: *1 Run it on staging · 2 Add a
+  dashboard*. The options stay in the thread below, in the
   reply and on *Your next move*. `1`–`9` answers with that
   option and moves on; for steps offered with *Reply go*, `g` runs them all and a number
   runs only that step. The reply waits 8 seconds before
@@ -108,10 +110,14 @@ the home page. If the page is already open, the shortcut focuses it.
   Snooze also marks the thread read. Keep unread puts back a thread you wrote in.
 - **Touch.** Swipe a card's summary right for Done (or Later) and left to keep it
   unread; a long press opens Snooze.
-- **Phones.** The thread runs edge to edge, with Keep, Snooze, Archive and Done as one
-  row of thumb-sized buttons under it. Tap the title to open the thread; reply in its
-  composer. The undo line shows above the buttons, so Done stays where your thumb is.
-  The overlay is a bottom sheet.
+- **Phones.** The thread gets the room. It runs edge to edge; the count, the progress
+  bar and *Mark all read* share one thin line, and the card says Done, Blocked and Next
+  in one line each. Rows the thread already shows are left out: the card's PR list (the
+  thread's own PR control is under the conversation), an idle thread's status control
+  and an illustrated theme's painting over the composer. Keep, Snooze, Archive and Done
+  are one row of thumb-sized buttons under the thread. Tap the title to open the thread;
+  reply in its composer. The undo line shows above the buttons, so Done stays where your
+  thumb is. The overlay is a bottom sheet.
 - **Undo** reverses the last actions in order: read, Later, snooze and Mark all read
   are reverted, and an archive waits 8 seconds before it happens (bb removes an archived
   thread's worktree), so undoing it in time changes nothing. An answer from a key waits

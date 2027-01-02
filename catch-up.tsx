@@ -39,6 +39,7 @@ import {
   freshIds,
   isBusy,
   keyAnswerable,
+  nextLine,
   laterUntil,
   paceLine,
   parseSession,
@@ -1058,7 +1059,7 @@ function CatchUpDeck({
             project={projectName(thread.projectId)?.name ?? null}
             parent={thread.parentThreadId === null ? null : (liveById.get(thread.parentThreadId)?.displayTitle ?? null)}
             sentHere={sentHere}
-            ask={move?.title ?? ""}
+            next={nextLine(move, card?.report?.next ?? "")}
             report={card?.report ?? null}
             later={staysWaiting}
             focusComposer={focusComposer}
@@ -1212,7 +1213,7 @@ function CardView({
   project,
   parent,
   sentHere,
-  ask,
+  next,
   report,
   later,
   focusComposer,
@@ -1230,8 +1231,8 @@ function CardView({
   /** The thread this one runs under, for a subthread's card. */
   parent: string | null;
   sentHere: boolean;
-  /** The line that asks the question the number keys answer ("" when there is none). */
-  ask: string;
+  /** The Next line: the question the number keys answer, or what the report says comes next ("" when neither). */
+  next: string;
   /** The last reply's status report. */
   report: CardData["report"];
   /** Done would leave it waiting: the swipe says Later. */
@@ -1253,7 +1254,6 @@ function CardView({
   // The sidebar's own words for why it waits: "Sign in to continue", "Due today · Waiting for your answer".
   const reason = triageReason(thread, undefined, false, { state: flow, nowEnabled, now });
   const waitedFor = item.needs && flow ? waited(now - entryFor(sidebarNowThread(thread, false), flow, now).since) : null;
-  const next = ask || report?.next || "";
   return (
     <article className="jf-catchup-card" data-tier={item.tier} style={swipe.style} data-swiping={swipe.dx !== 0 || undefined}>
       {swipe.dx !== 0 ? (
