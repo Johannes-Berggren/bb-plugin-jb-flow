@@ -279,6 +279,8 @@ export type CatchUpItem = {
   actedAt: number | null;
   /** How long its card was on screen before you handled it (null: handled unseen, as Mark all read does). */
   ms: number | null;
+  /** The answer a key gave, until it is known to have gone out (null: none, or it went out). */
+  reply: string | null;
 };
 export type UndoEntry = { kind: "one"; index: number; outcome: Outcome } | { kind: "bulk"; indices: number[] };
 export type Session = {
@@ -303,6 +305,7 @@ const item = (queued: Queued<CatchUpThread>): CatchUpItem => ({
   outcome: null,
   actedAt: null,
   ms: null,
+  reply: null,
 });
 
 export function startSession(queue: readonly Queued<CatchUpThread>[], scope: string | null, now: number): Session {
@@ -343,12 +346,12 @@ export function upcoming(session: Session, count: number): CatchUpItem[] {
   return ahead;
 }
 
-/** Handle the current card and move on. `ms` is how long the card was on screen. */
-export function record(session: Session, outcome: Outcome, now: number, ms: number | null = null): Session {
+/** Handle the current card and move on. `ms` is how long the card was on screen, `reply` the answer a key gave. */
+export function record(session: Session, outcome: Outcome, now: number, ms: number | null = null, reply: string | null = null): Session {
   const at = session.index;
   const entry = session.items[at];
   if (entry === undefined || entry.outcome !== null) return session;
-  const items = session.items.map((candidate, index) => (index === at ? { ...candidate, outcome, actedAt: now, ms } : candidate));
+  const items = session.items.map((candidate, index) => (index === at ? { ...candidate, outcome, actedAt: now, ms, reply } : candidate));
   return { ...session, items, index: nextPending(items, at), undo: [...session.undo, { kind: "one", index: at, outcome }], touchedAt: now };
 }
 
@@ -364,7 +367,7 @@ export function undo(session: Session, now: number): { session: Session; entry: 
   if (entry === undefined || undoBlocked(session)) return null;
   const indices = entry.kind === "one" ? [entry.index] : entry.indices;
   const items = session.items.map((candidate, index) =>
-    indices.includes(index) ? { ...candidate, outcome: null, actedAt: null, ms: null } : candidate,
+    indices.includes(index) ? { ...candidate, outcome: null, actedAt: null, ms: null, reply: null } : candidate,
   );
   return {
     session: { ...session, items, index: entry.kind === "one" ? entry.index : session.index, undo: session.undo.slice(0, -1), touchedAt: now },
@@ -462,7 +465,7 @@ export function answerText(move: Pick<CardMove, "mode" | "options">, pick: numbe
   return move.options.length === 1 ? "go" : `go ${pick}`;
 }
 
-/** The answer has been sent: the card is replied to, and undo stops there. */
+/** The answer is on its way: the card is replied to, and undo stops there. */
 export function sealAnswer(session: Session, threadId: string): Session {
   const sealed = new Set(session.items.flatMap((entry, index) => (entry.threadId === threadId && entry.outcome === "answered" ? [index] : [])));
   if (sealed.size === 0) return session;
@@ -473,6 +476,12 @@ export function sealAnswer(session: Session, threadId: string): Session {
   };
 }
 
+/** The answer went out: nothing is left to send for this thread. */
+export function confirmAnswer(session: Session, threadId: string): Session {
+  if (!session.items.some((entry) => entry.threadId === threadId && entry.reply !== null)) return session;
+  return { ...session, items: session.items.map((entry) => (entry.threadId === threadId && entry.reply !== null ? { ...entry, reply: null } : entry)) };
+}
+
 /** The answer wasn't sent after all (the thread moved on, or sending failed): its card is pending again and comes round. */
 export function reopenAnswer(session: Session, threadId: string, now: number): Session {
   let at = -1;
@@ -480,7 +489,7 @@ export function reopenAnswer(session: Session, threadId: string, now: number): S
     if (entry.threadId === threadId && (entry.outcome === "answered" || entry.outcome === "replied")) at = index;
   });
   if (at === -1) return session;
-  const items = session.items.map((entry, index) => (index === at ? { ...entry, outcome: null, actedAt: null, ms: null } : entry));
+  const items = session.items.map((entry, index) => (index === at ? { ...entry, outcome: null, actedAt: null, ms: null, reply: null } : entry));
   return {
     ...session,
     items,
@@ -492,7 +501,7 @@ export function reopenAnswer(session: Session, threadId: string, now: number): S
 
 /** Go through the cards you kept unread again. */
 export function requeueKept(session: Session, now: number): Session {
-  const items = session.items.map((candidate) => (candidate.outcome === "kept" ? { ...candidate, outcome: null, actedAt: null, ms: null } : candidate));
+  const items = session.items.map((candidate) => (candidate.outcome === "kept" ? { ...candidate, outcome: null, actedAt: null, ms: null, reply: null } : candidate));
   const first = items.findIndex((candidate) => candidate.outcome === null);
   return { ...session, items, index: first === -1 ? items.length : first, undo: [], touchedAt: now };
 }
@@ -543,7 +552,7 @@ const firstPending = (items: readonly CatchUpItem[]) => {
   const at = items.findIndex((entry) => entry.outcome === null);
   return at === -1 ? items.length : at;
 };
-const pendingAgain = (entry: CatchUpItem): CatchUpItem => ({ ...entry, outcome: null, actedAt: null, ms: null });
+const pendingAgain = (entry: CatchUpItem): CatchUpItem => ({ ...entry, outcome: null, actedAt: null, ms: null, reply: null });
 /** The same session with `items`; the card on screen stays if it's still to handle. */
 const withItems = (session: Session, items: CatchUpItem[]): Session => ({
   ...session,
@@ -564,42 +573,63 @@ export function parseSession(stored: unknown): Session | null {
   const parsed: CatchUpItem[] = [];
   for (const raw of items as unknown[]) {
     if (raw === null || typeof raw !== "object") return null;
-    const { threadId, tier, needs, unread, since, outcome, actedAt, ms } = raw as Record<string, unknown>;
+    const { threadId, tier, needs, unread, since, outcome, actedAt, ms, reply } = raw as Record<string, unknown>;
     if (typeof threadId !== "string" || typeof tier !== "number" || !(tier in TIER_LABEL) || typeof needs !== "boolean" || typeof unread !== "boolean") return null;
     if (!numberOrNull(since) || !numberOrNull(actedAt) || !numberOrNull(ms ?? null)) return null;
     if (outcome !== null && (typeof outcome !== "string" || !OUTCOMES.has(outcome))) return null;
-    parsed.push({ threadId, tier: tier as Tier, needs, unread, since, outcome: outcome as Outcome | null, actedAt, ms: (ms as number | null | undefined) ?? null });
+    if (reply !== undefined && reply !== null && typeof reply !== "string") return null;
+    parsed.push({ threadId, tier: tier as Tier, needs, unread, since, outcome: outcome as Outcome | null, actedAt, ms: (ms as number | null | undefined) ?? null, reply: reply ?? null });
   }
   return withItems({ items: parsed, index: Math.max(0, Math.min(Math.trunc(index), parsed.length)), undo: [], scope, touchedAt }, parsed);
 }
 
+/** After a reload, an answer given this recently is sent instead of asked for again. */
+export const RESEND_MS = 2 * 60_000;
+export type OwedAnswer = { threadId: string; text: string; actedAt: number };
+
 /**
  * A reload can cut an answer or an archive short: both wait out their undo
- * window, and a reply leaves as the page goes. An answer still inside its window
- * was never sent. For a reply or an archive, the thread tells: where it shows no
- * sign of it (still waiting with nothing new, or still there), its card is to
- * handle again. `reopened` lists those cards as they were, to take their counts back.
+ * window, and a reply leaves as the page goes. The thread tells what became of
+ * it. An answer the thread shows no sign of (it still waits, idle, with nothing
+ * new) is still owed: given within RESEND_MS it is listed in `resend`, to send
+ * now; an older one, and an archive that didn't happen, get their card back.
+ * `reopened` lists those cards as they were, to take their counts back.
  */
 export function reconcile(
   session: Session,
   live: ReadonlyMap<string, CatchUpThread>,
   waiting: ReadonlySet<string>,
-): { session: Session; reopened: CatchUpItem[] } {
+  now: number,
+): { session: Session; reopened: CatchUpItem[]; resend: OwedAnswer[] } {
   const reopened: CatchUpItem[] = [];
+  const resend: OwedAnswer[] = [];
+  let changed = false;
   const items = session.items.map((entry) => {
     const thread = live.get(entry.threadId);
+    const unanswered =
+      thread !== undefined && entry.actedAt !== null && waiting.has(thread.id) && !isBusy(thread) && thread.latestAttentionAt <= entry.actedAt;
+    if (entry.reply !== null && entry.actedAt !== null && (entry.outcome === "answered" || entry.outcome === "replied")) {
+      if (unanswered && now - entry.actedAt <= RESEND_MS) {
+        resend.push({ threadId: entry.threadId, text: entry.reply, actedAt: entry.actedAt });
+        if (entry.outcome === "replied") return entry;
+        changed = true;
+        return { ...entry, outcome: "replied" as const };
+      }
+      if (entry.outcome === "replied" && !unanswered) {
+        // The thread is working or has written since: the reply went out as the page left.
+        changed = true;
+        return { ...entry, reply: null };
+      }
+    }
     const lost =
       entry.outcome === "answered" ||
-      (thread !== undefined &&
-        entry.actedAt !== null &&
-        (entry.outcome === "archived"
-          ? !thread.isArchived
-          : entry.outcome === "replied" && waiting.has(thread.id) && !isBusy(thread) && thread.latestAttentionAt <= entry.actedAt));
+      (thread !== undefined && entry.actedAt !== null && (entry.outcome === "archived" ? !thread.isArchived : entry.outcome === "replied" && unanswered));
     if (!lost) return entry;
     reopened.push(entry);
+    changed = true;
     return pendingAgain(entry);
   });
-  return { session: reopened.length > 0 ? withItems(session, items) : session, reopened };
+  return { session: changed ? withItems(session, items) : session, reopened, resend };
 }
 
 // --- counts ------------------------------------------------------------------------

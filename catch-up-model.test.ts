@@ -4,8 +4,10 @@ import {
   answerKey,
   answerText,
   badgeFor,
+  RESEND_MS,
   buildQueue,
   bulkReadable,
+  confirmAnswer,
   countCard,
   countSince,
   countsOver,
@@ -440,14 +442,14 @@ test("a stored session keeps the cards and your place, not undo", () => {
   assert.deepEqual(kept.undo, []);
   assert.equal(kept.scope, null);
   // An answer still inside its undo window was never sent: its card is to handle again.
-  const back = reconcile(kept, new Map(), new Set());
+  const back = reconcile(kept, new Map(), new Set(), NOW + 10);
   assert.deepEqual(back.session.items.map((entry) => entry.outcome), ["done", null, null]);
   assert.deepEqual(back.reopened.map((entry) => [entry.threadId, entry.outcome, entry.ms]), [["b", "answered", 6_000]]);
   assert.equal(current(back.session)?.threadId, "c");
   // At the end of the deck, that card takes the screen again.
   const ended = parseSession(JSON.parse(JSON.stringify(storable(record(session, "done", NOW + 3, 1_000)))))!;
   assert.equal(current(ended), null);
-  assert.equal(current(reconcile(ended, new Map(), new Set()).session)?.threadId, "b");
+  assert.equal(current(reconcile(ended, new Map(), new Set(), NOW + 10).session)?.threadId, "b");
   // A session stored before time was kept per card still reads.
   const older = { ...storable(session), items: storable(session).items.map(({ ms: _ms, ...entry }) => entry) };
   assert.equal(parseSession(JSON.parse(JSON.stringify(older)))!.items[0]!.ms, null);
@@ -475,14 +477,51 @@ test("reconcile: an archive or a reply a reload cut short comes back as a card",
     ["c", thread("c", { status: "active" })],
     ["d", thread("d")],
   ]);
-  const back = reconcile(session, live, new Set(["b", "c"]));
+  const back = reconcile(session, live, new Set(["b", "c"]), NOW + 10);
   assert.deepEqual(back.session.items.map((entry) => entry.outcome), [null, null, "replied", null], "a is still there, b still waits with nothing new, c is working");
   assert.deepEqual(back.reopened.map((entry) => entry.outcome), ["archived", "replied"]);
   assert.equal(current(back.session)?.threadId, "d", "the card on screen stays");
   // Archived for real, and a reply the thread has answered: nothing to bring back.
   const settled = new Map([["a", thread("a", { isArchived: true })], ["b", thread("b", { latestAttentionAt: NOW + 60_000 })], ["c", thread("c")]]);
-  assert.deepEqual(reconcile(session, settled, new Set(["b"])), { session, reopened: [] });
-  assert.equal(reconcile(session, new Map(), new Set()).session, session, "a thread that's gone stays handled");
+  assert.deepEqual(reconcile(session, settled, new Set(["b"]), NOW + 10), { session, reopened: [], resend: [] });
+  assert.equal(reconcile(session, new Map(), new Set(), NOW + 10).session, session, "a thread that's gone stays handled");
+});
+
+test("reconcile: an answer a reload cut short is sent while it is recent, and asked for again after that", () => {
+  let session = deal(["a", "b", "c", "d"]);
+  // a: still inside its undo window. b and c: sealed as the page left, so whether they went out is unknown.
+  session = record(session, "answered", NOW + 1, 2_000, "1");
+  session = sealAnswer(record(session, "answered", NOW + 2, 3_000, "go"), "b");
+  session = sealAnswer(record(session, "answered", NOW + 3, 4_000, "2"), "c");
+  const stored = parseSession(JSON.parse(JSON.stringify(storable(session))))!;
+  assert.deepEqual(stored.items.map((entry) => [entry.outcome, entry.reply]), [["answered", "1"], ["replied", "go"], ["replied", "2"], [null, null]]);
+  // a and b still wait with nothing new; c is working, so its reply did leave.
+  const live = new Map([["a", thread("a")], ["b", thread("b")], ["c", thread("c", { status: "active" })], ["d", thread("d")]]);
+  const waiting = new Set(["a", "b", "c"]);
+  const soon = reconcile(stored, live, waiting, NOW + 5_000);
+  assert.deepEqual(soon.resend, [{ threadId: "a", text: "1", actedAt: NOW + 1 }, { threadId: "b", text: "go", actedAt: NOW + 2 }]);
+  assert.deepEqual(soon.reopened, []);
+  assert.deepEqual(soon.session.items.map((entry) => [entry.outcome, entry.reply]), [["replied", "1"], ["replied", "go"], ["replied", null], [null, null]]);
+  assert.equal(current(soon.session)?.threadId, "d", "the card on screen stays");
+  // Sent: nothing is owed any more, so another reload sends nothing.
+  const sent = confirmAnswer(confirmAnswer(soon.session, "a"), "b");
+  assert.deepEqual(sent.items.map((entry) => entry.reply), [null, null, null, null]);
+  assert.equal(confirmAnswer(sent, "a"), sent);
+  const busy = new Map([...live, ["a", thread("a", { status: "active" })], ["b", thread("b", { latestAttentionAt: NOW + 4_000 })]]);
+  assert.deepEqual(reconcile(sent, busy, waiting, NOW + 6_000).resend, []);
+  // Too long ago to send unasked: the cards come back instead.
+  const late = reconcile(stored, live, waiting, NOW + RESEND_MS + 5_000);
+  assert.deepEqual(late.resend, []);
+  assert.deepEqual(late.reopened.map((entry) => [entry.threadId, entry.outcome, entry.ms]), [["a", "answered", 2_000], ["b", "replied", 3_000]]);
+  assert.deepEqual(late.session.items.map((entry) => [entry.outcome, entry.reply]), [[null, null], [null, null], ["replied", null], [null, null]]);
+  // A thread that moved on before its answer left its undo window was never answered.
+  const moved = reconcile(stored, new Map([...live, ["a", thread("a", { latestAttentionAt: NOW + 4_000 })]]), waiting, NOW + 5_000);
+  assert.deepEqual(moved.resend.map((entry) => entry.threadId), ["b"]);
+  assert.deepEqual(moved.reopened.map((entry) => entry.threadId), ["a"]);
+  // Undo and a failed send drop the answer with the card's outcome.
+  assert.equal(undo(record(deal(["a"]), "answered", NOW + 1, null, "1"), NOW + 2)!.session.items[0]!.reply, null);
+  assert.equal(reopenAnswer(session, "b", NOW + 9).items[1]!.reply, null);
+  assert.equal(parseSession({ ...JSON.parse(JSON.stringify(stored)), items: [{ ...stored.items[0], reply: 4 }] }), null);
 });
 
 test("counts: cards a day by outcome, with the time capped and undo taking one back", () => {

@@ -662,6 +662,75 @@ describe("Catch up", () => {
     await waitFor(() => expect(deck().textContent).toContain("2 read · 1 kept unread"));
   });
 
+  it("sends an answer a reload cut short when the deck comes back, and deals the card again once it is too old", async () => {
+    const asked = thread("q", "Pick an export format", { isUnread: false, latestAttentionAt: NOW - 90_000 });
+    const update = thread("c", "Mail templates", { latestAttentionAt: NOW - 40_000 });
+    const decision = {
+      ...card(),
+      move: { mode: "choice" as const, title: "Which format?", options: [{ n: 1, text: "CSV", recommended: true }, { n: 2, text: "Parquet", recommended: false }] },
+      report: null,
+    };
+    const options = {
+      threads: [asked, update],
+      state: { awaiting: { q: NOW - 90_000 } },
+      rpc: { catch_up_card: ((input: { threadId: string }) => (input.threadId === "q" ? decision : card())) as never },
+    };
+    const replies = (slot: Awaited<ReturnType<typeof mount>>) => slot.rpcCalls.filter((call) => call.method === "thread_reply").map((call) => call.input);
+    await mount(options);
+    await openDeck();
+    await waitFor(() => expect(deck().querySelector(".jf-catchup-report")?.textContent).toBe("NextWhich format?"));
+    press("1");
+    await waitFor(() => expect(title()).toBe("Mail templates"));
+    // The page goes inside the undo window. What the reload finds is the answer, sealed, with no word that it left.
+    window.dispatchEvent(new Event("pagehide"));
+    const stored = sessionStorage.getItem("jb-flow:catch-up-session")!;
+    expect(JSON.parse(stored).items[0]).toMatchObject({ threadId: "q", outcome: "replied", reply: "1" });
+    // Here the request does arrive. A reload drops it, and this window's memory with it, so let it finish first.
+    await waitFor(() => expect(JSON.parse(sessionStorage.getItem("jb-flow:catch-up-session")!).items[0].reply).toBeNull());
+    cleanup();
+
+    // The thread still waits with nothing new: the answer goes out, and its card stays handled.
+    sessionStorage.setItem("jb-flow:catch-up-session", stored);
+    reloadCatchUp();
+    vi.useFakeTimers({ shouldAdvanceTime: true });
+    try {
+      const back = await mount(options);
+      await openDeck();
+      expect(title()).toBe("Mail templates");
+      expect(replies(back)).toEqual([]);
+      await act(() => vi.advanceTimersByTimeAsync(2_000));
+      expect(replies(back)).toEqual([{ threadId: "q", text: "1" }]);
+      expect(deck().textContent).toContain("Your answer to “Pick an export format” went out after the reload: 1");
+      await waitFor(() => expect(JSON.parse(sessionStorage.getItem("jb-flow:catch-up-session")!).items[0]).toMatchObject({ outcome: "replied", reply: null }));
+      cleanup();
+
+      // The thread is working: the reply left with the page, so nothing is sent twice.
+      sessionStorage.setItem("jb-flow:catch-up-session", stored);
+      reloadCatchUp();
+      const busy = await mount({ ...options, threads: [{ ...asked, status: "active" }, update] });
+      await openDeck();
+      await act(() => vi.advanceTimersByTimeAsync(2_000));
+      expect(replies(busy)).toEqual([]);
+      expect(title()).toBe("Mail templates");
+      cleanup();
+
+      // Three minutes on, the answer isn't sent unasked: the card comes round again.
+      const old = JSON.parse(stored) as { items: { actedAt: number | null }[]; touchedAt: number };
+      old.items[0]!.actedAt = Date.now() - 180_000;
+      sessionStorage.setItem("jb-flow:catch-up-session", JSON.stringify(old));
+      reloadCatchUp();
+      const late = await mount({ ...options, threads: [{ ...asked, latestAttentionAt: NOW - 600_000 }, update] });
+      await openDeck();
+      expect(deck().textContent).toContain("Resuming · 2 left");
+      await act(() => vi.advanceTimersByTimeAsync(2_000));
+      expect(replies(late)).toEqual([]);
+      press("ArrowRight");
+      await waitFor(() => expect(title()).toBe("Pick an export format"));
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
   it("starts a new deck when the stored one is for another workspace or unreadable", async () => {
     sessionStorage.setItem("jb-flow:catch-up-session", "{not json");
     reloadCatchUp();
